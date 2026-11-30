@@ -137,7 +137,8 @@ export default async function SchoolPage({ params }: SchoolPageProps) {
   if (!isSchoolSlug(slug)) notFound();
 
   const locale = await getRequestLocale();
-  const copy = getPublicCopy(locale).schoolPage;
+  const publicCopy = getPublicCopy(locale);
+  const copy = publicCopy.schoolPage;
   const localizedSchools = getSchools(locale);
   const school = localizedSchools[slug];
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
@@ -150,6 +151,12 @@ export default async function SchoolPage({ params }: SchoolPageProps) {
       href: localizeHref(locale, `/schools/${school.slug}`),
     },
   ]);
+  const browseProgrammes = {
+    en: 'Explore programmes',
+    fr: 'Voir les programmes',
+    ar: 'استعرض البرامج',
+  }[locale];
+
   const cmsProgrammes = await getProgrammesForSchool(slug);
   const programmes: Array<{
     id: string;
@@ -157,6 +164,7 @@ export default async function SchoolPage({ params }: SchoolPageProps) {
     description: string;
     slug?: string;
     delivery?: string | null;
+    languages?: string[];
     actionLabel?: string;
     image?: EditorialMediaAsset | null;
   }> = cmsProgrammes?.length
@@ -165,7 +173,7 @@ export default async function SchoolPage({ params }: SchoolPageProps) {
         const isWaitlist = programmeSlug
           ? isProgrammeWaitlist(programmeSlug)
           : false;
-        const publicCopy = programmeSlug
+        const programmeCopy = programmeSlug
           ? localizeProgrammePublicCopy(locale, {
               ...programme,
               slug: { current: programmeSlug },
@@ -174,12 +182,17 @@ export default async function SchoolPage({ params }: SchoolPageProps) {
 
         return {
           id: programme._id,
-          title: publicCopy.title,
-          description: publicCopy.summary,
+          title: programmeCopy.title,
+          description: programmeCopy.summary,
           slug: programmeSlug,
           delivery: isWaitlist
             ? localizeProgrammeWaitlistLabel(locale)
             : localizeProgrammeDelivery(locale, programme.delivery),
+          languages: isWaitlist
+            ? []
+            : (programme.languages ?? []).map(
+                (language) => publicCopy.programmes.languageNames[language],
+              ),
           actionLabel: isWaitlist
             ? localizeProgrammeWaitlistAction(locale)
             : copy.askProgram,
@@ -356,22 +369,30 @@ export default async function SchoolPage({ params }: SchoolPageProps) {
                     program.title
                   )}
                 </h3>
-                {program.delivery ? (
-                  <small className={styles.programDelivery}>
-                    {program.delivery}
-                  </small>
+                {program.delivery || program.languages?.length ? (
+                  <ul className={styles.programFacts}>
+                    {program.delivery && <li>{program.delivery}</li>}
+                    {program.languages?.map((language) => (
+                      <li key={language}>{language}</li>
+                    ))}
+                  </ul>
                 ) : null}
                 <p dir="auto">{program.description}</p>
                 <Link
                   href={
                     program.slug
                       ? buildProgrammeContactHref(locale, program.slug)
-                      : localizeHref(locale, '/contact')
+                      : localizeHref(
+                          locale,
+                          `/programmes?school=${school.slug}`,
+                        )
                   }
-                  aria-label={`${program.actionLabel ?? copy.askProgram}: ${program.title}`}
+                  aria-label={`${program.slug ? (program.actionLabel ?? copy.askProgram) : browseProgrammes}: ${program.title}`}
                 >
-                  {program.actionLabel ?? copy.askProgram}{' '}
-                  <b aria-hidden="true">→</b>
+                  {program.slug
+                    ? (program.actionLabel ?? copy.askProgram)
+                    : browseProgrammes}{' '}
+                  <b aria-hidden="true">{locale === 'ar' ? '←' : '→'}</b>
                 </Link>
               </article>
             ))}

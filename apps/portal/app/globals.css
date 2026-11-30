@@ -989,11 +989,15 @@ main.auth-page {
   }
 }
 
-body:has(.auth-page) {
+html:has(.auth-page) {
   --auth-night: #040f1b;
   --auth-gold: #f3d48f;
   --auth-cyan: #8bdeef;
   --auth-ink: var(--color-brand-surface);
+  background: var(--auth-night);
+  color-scheme: dark;
+}
+body:has(.auth-page) {
   min-height: 100svh;
   background:
     radial-gradient(
@@ -1027,6 +1031,13 @@ main.auth-page {
 .auth-clerk-root {
   width: min(100%, 27rem);
   min-width: 0;
+}
+.auth-form,
+.auth-clerk-card {
+  max-inline-size: 100%;
+}
+.auth-help {
+  overflow-wrap: anywhere;
 }
 .auth-help {
   display: inline-flex;

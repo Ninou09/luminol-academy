@@ -1017,3 +1017,20 @@
     justify-self: start;
   }
 }
+
+.programFacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.45rem 0;
+  padding: 0;
+  list-style: none;
+}
+.programFacts li {
+  padding: 0.28rem 0.45rem;
+  border: 1px solid var(--color-brand-line);
+  border-radius: 0.45rem;
+  color: var(--color-brand-ink-soft);
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}

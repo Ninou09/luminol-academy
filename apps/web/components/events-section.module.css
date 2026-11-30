@@ -300,3 +300,12 @@
   align-items: center;
   gap: 0.25rem 0.75rem;
 }
+
+.past li > *,
+.latestEvents li > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.past a {
+  white-space: normal;
+}

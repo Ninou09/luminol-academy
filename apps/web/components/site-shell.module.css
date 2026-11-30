@@ -616,7 +616,7 @@
   translate: 0 0 !important;
 }
 
-/* Learner portal entry: a quiet icon, with its label on wide screens. */
+/* Learner portal entry. */
 .accountLink {
   display: inline-flex;
   gap: 0.45rem;
@@ -644,15 +644,6 @@
 .accountLink:focus-visible {
   outline: 2px solid var(--color-brand-gold-strong);
   outline-offset: 4px;
-}
-.accountLabel {
-  display: none;
-}
-@media (min-width: 1600px) {
-  .accountLabel {
-    display: inline;
-    white-space: nowrap;
-  }
 }
 @media (max-width: 640px) {
   .accountLink {
@@ -795,7 +786,7 @@
   backdrop-filter: none;
 }
 .header .nav {
-  justify-self: start;
+  justify-self: center;
   width: auto;
   padding: 0;
   border: 0;
@@ -813,10 +804,17 @@
     min-height: 3.45rem;
   }
 }
-@media (min-width: 1081px) and (max-width: 1190px) {
+@media (min-width: 1081px) {
   .header .nav :is(a, button) {
-    letter-spacing: 0;
-    padding-inline: 0.35rem;
+    letter-spacing: 0.025em;
+    padding-inline: clamp(0.27rem, 0.52vw, 0.52rem);
+  }
+  .header .contactLink {
+    padding-inline: 0.68rem;
+    letter-spacing: 0.025em;
+  }
+  .header .actions {
+    gap: 0.4rem;
   }
 }
 
@@ -832,4 +830,62 @@
 .header :global(.locale-switcher a[aria-current='page']) {
   background: var(--color-brand-cyan-light);
   color: var(--color-brand-night);
+}
+
+@media (min-width: 1360px) {
+  .header .headerInner {
+    grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr);
+  }
+}
+
+.footer .footerMain {
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.85fr) minmax(0, 1fr);
+  gap: clamp(1rem, 4vw, 3.5rem);
+  align-items: start;
+  padding-block-end: clamp(1.1rem, 3vw, 2.5rem);
+}
+.footerMain > * {
+  min-width: 0;
+}
+.footer .footerBrand {
+  grid-column: auto;
+}
+.footer :is(.footerNav a, .footerHours, .footerBottom) {
+  overflow-wrap: anywhere;
+}
+.footer .footerBottom {
+  gap: 0.6rem 1.4rem;
+  flex-wrap: wrap;
+}
+.footer .footerBottom p {
+  margin: 0;
+}
+.footer .megaMark {
+  max-width: 82rem;
+  margin-inline: auto;
+  font-size: clamp(3.2rem, 10vw, 8rem);
+}
+@media (max-width: 840px) {
+  .footer .footerMain {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .footer .footerBrand {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 560px) {
+  .footer .footerMain {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .footer .footerNav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.4rem 0.75rem;
+  }
+  .footer .footerBottom {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .footer .megaMark {
+    text-align: center;
+  }
 }

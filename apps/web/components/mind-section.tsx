@@ -19,6 +19,11 @@ const copy = {
     body: 'Psychology studies how thoughts, feelings and actions shape one another.',
     library: 'Explore psychology resources',
     labels: ['Thoughts', 'Feelings', 'Actions'],
+    notes: [
+      'The way we interpret a situation can influence what we feel and do next.',
+      'Emotions can draw our attention to what matters to us in the moment.',
+      'A new response can change how a familiar situation unfolds.',
+    ],
   },
   fr: {
     eyebrow: 'Au cœur de l’esprit',
@@ -26,6 +31,11 @@ const copy = {
     body: 'La psychologie étudie la façon dont les pensées, les émotions et les actions s’influencent.',
     library: 'Consulter la bibliothèque de psychologie',
     labels: ['Pensées', 'Émotions', 'Actions'],
+    notes: [
+      'Notre interprétation d’une situation peut influencer nos émotions et nos actes.',
+      'Les émotions peuvent attirer notre attention sur ce qui compte à un moment donné.',
+      'Une nouvelle façon de réagir peut modifier le déroulement d’une situation familière.',
+    ],
   },
   ar: {
     eyebrow: 'داخل العقل',
@@ -33,6 +43,11 @@ const copy = {
     body: 'يدرس علم النفس كيف تؤثر الأفكار والمشاعر والأفعال في بعضها البعض.',
     library: 'تصفّح مكتبة علم النفس',
     labels: ['الأفكار', 'المشاعر', 'الأفعال'],
+    notes: [
+      'قد تؤثر طريقة تفسيرنا للموقف في ما نشعر به وما نفعله بعد ذلك.',
+      'قد تلفت مشاعرنا انتباهنا إلى ما يهمّنا في تلك اللحظة.',
+      'قد تغيّر استجابة جديدة الطريقة التي يتطوّر بها موقف مألوف.',
+    ],
   },
 } as const satisfies Record<
   Locale,
@@ -42,6 +57,7 @@ const copy = {
     body: string;
     library: string;
     labels: readonly string[];
+    notes: readonly string[];
   }
 >;
 
@@ -122,11 +138,14 @@ export function MindSection({ locale }: { locale: Locale }) {
           </h2>
           <GoldAccent name="thread" />
           <p className={styles.body}>{text.body}</p>
-          <ul className={styles.labels} data-no-split>
-            {text.labels.map((label) => (
-              <li key={label}>{label}</li>
+          <div className={styles.insights}>
+            {text.labels.map((label, index) => (
+              <details key={label} name="mind-connections" open={index === 0}>
+                <summary>{label}</summary>
+                <p>{text.notes[index]}</p>
+              </details>
             ))}
-          </ul>
+          </div>
           <a
             className={styles.libraryLink}
             href={localizeHref(locale, '/psy-library')}

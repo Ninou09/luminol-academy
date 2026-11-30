@@ -1,22 +1,12 @@
 import { localizeHref, type Locale } from '@luminol/localization';
 
 import { eventsCopy, hasEventEnded } from '../../lib/events';
-import {
-  clinicalPathways,
-  familyPathways,
-  founderProgrammeSource,
-} from '../../lib/psychology-library';
-import { getPublicEvents, isEventScheduled } from '../../lib/public-events';
+import { isEventScheduled, type PublishedEvent } from '../../lib/public-events';
 import { getUpcomingWorkshops } from '../../lib/workshop-plan';
 import styles from './page.module.css';
 
 const labels = {
   en: {
-    founder: 'Programmes from the founder’s site',
-    founderIntro:
-      'Course outlines published by Kheddaoui Fettouma in Arabic. Check the original page for availability and enrolment details.',
-    outline: 'Open the original outline',
-    source: 'See the full source list',
     paid: 'Paid training and sessions',
     agenda: 'Proposed paid workshops',
     agendaIntro:
@@ -27,11 +17,6 @@ const labels = {
     details: 'Explore events',
   },
   fr: {
-    founder: 'Programmes du site de la fondatrice',
-    founderIntro:
-      'Plans de cours publiés en arabe par Kheddaoui Fettouma. Consultez la page d’origine pour les disponibilités et les modalités d’inscription.',
-    outline: 'Consulter le plan original',
-    source: 'Voir la liste sur le site de la fondatrice',
     paid: 'Formations et séances payantes',
     agenda: 'Ateliers payants prévisionnels',
     agendaIntro:
@@ -42,11 +27,6 @@ const labels = {
     details: 'Consulter les événements',
   },
   ar: {
-    founder: 'البرامج على موقع المؤسّسة',
-    founderIntro:
-      'محاور دورات نشرتها خداوي فطومة باللغة العربية. اطّلع على الصفحة الأصلية لمعرفة التوفّر وشروط التسجيل.',
-    outline: 'اطّلع على المحاور الأصلية',
-    source: 'عرض القائمة على موقع المؤسّسة',
     paid: 'تكوينات ولقاءات مدفوعة',
     agenda: 'الورش المدفوعة المقترحة',
     agendaIntro: 'ستؤكد الأكاديمية المواعيد ورسوم المشاركة لكل ورشة على حدة.',
@@ -57,20 +37,23 @@ const labels = {
   },
 } as const;
 
-export async function SourceCatalogue({
+export function CatalogueEvents({
   locale,
-  hasPublishedAct,
+  events,
+  exclude,
+  now,
 }: {
   locale: Locale;
-  hasPublishedAct: boolean;
+  events: readonly PublishedEvent[];
+  exclude: readonly string[];
+  now: Date;
 }) {
   const text = labels[locale];
-  const outlines = [...clinicalPathways, ...familyPathways].filter(
-    ({ slug }) => !hasPublishedAct || slug !== 'act-therapy-techniques-course',
-  );
-  const now = new Date();
-  const paidEvents = (await getPublicEvents()).filter(
-    (event) => event.free === false && isEventScheduled(event),
+  const paidEvents = events.filter(
+    (event) =>
+      !exclude.includes(event.id) &&
+      event.free === false &&
+      isEventScheduled(event),
   );
   const workshops = getUpcomingWorkshops(now);
   const formatDate = new Intl.DateTimeFormat(
@@ -84,26 +67,6 @@ export async function SourceCatalogue({
     formatDate.format(new Date(`${date}T12:00:00+01:00`));
   return (
     <div className={styles.sourceCatalogue}>
-      <section aria-labelledby="founder-catalogue-title">
-        <h2 id="founder-catalogue-title">{text.founder}</h2>
-        <p>{text.founderIntro}</p>
-        <ul className={styles.sourceGrid}>
-          {outlines.map((outline) => (
-            <li key={outline.slug}>
-              <h3>{outline.title[locale]}</h3>
-              <p>{outline.summary[locale]}</p>
-              <a
-                href={new URL('/' + outline.slug, founderProgrammeSource).href}
-              >
-                {text.outline} <span aria-hidden="true">↗</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-        <a href={founderProgrammeSource}>
-          {text.source} <span aria-hidden="true">↗</span>
-        </a>
-      </section>
       {paidEvents.length > 0 && (
         <section aria-labelledby="paid-catalogue-title">
           <h2 id="paid-catalogue-title">{text.paid}</h2>

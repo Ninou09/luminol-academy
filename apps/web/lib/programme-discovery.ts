@@ -49,7 +49,7 @@ function parseSingleParam(value: unknown, maxLength: number) {
   return parsed.data.trim().slice(0, maxLength);
 }
 
-function fold(value: string) {
+export function foldProgrammeSearch(value: string) {
   return value
     .normalize('NFKD')
     .toLocaleLowerCase('en')
@@ -107,21 +107,23 @@ function textScore(programme: PublicCmsProgramme, foldedQuery: string) {
   const localizedCopies = (['ar', 'fr', 'en'] as const).map((locale) =>
     localizeProgrammePublicCopy(locale, programme),
   );
-  const titles = localizedCopies.map((copy) => fold(copy.title));
-  const summaries = localizedCopies.map((copy) => fold(copy.summary));
-  const delivery = fold(
+  const titles = localizedCopies.map((copy) => foldProgrammeSearch(copy.title));
+  const summaries = localizedCopies.map((copy) =>
+    foldProgrammeSearch(copy.summary),
+  );
+  const delivery = foldProgrammeSearch(
     (['ar', 'fr', 'en'] as const)
       .map(
         (locale) => localizeProgrammeDelivery(locale, programme.delivery) ?? '',
       )
       .join(' '),
   );
-  const school = fold(
+  const school = foldProgrammeSearch(
     (['ar', 'fr', 'en'] as const)
       .map((locale) => getSchools(locale)[programme.school].name)
       .join(' '),
   );
-  const languageText = fold(
+  const languageText = foldProgrammeSearch(
     programme.languages
       .map((code) => programmeLanguageSearchLabels[code])
       .join(' '),
@@ -172,7 +174,7 @@ export function filterPublicProgrammes(
   programmes: readonly PublicCmsProgramme[],
   filters: ProgrammeDiscoveryFilters,
 ) {
-  const foldedQuery = fold(filters.query);
+  const foldedQuery = foldProgrammeSearch(filters.query);
   const eligible = programmes.filter(
     (programme) =>
       (!filters.school || programme.school === filters.school) &&
@@ -193,7 +195,7 @@ export function filterPublicProgrammes(
   // An explicit language or format in the query is a hard constraint, so the
   // fallback never widens "Leadership Arabic" to programmes in English.
   const constraintWords = new Set(
-    fold(
+    foldProgrammeSearch(
       [
         ...Object.values(programmeLanguageSearchLabels),
         ...(['ar', 'fr', 'en'] as const).flatMap((locale) =>
@@ -211,7 +213,7 @@ export function filterPublicProgrammes(
   if (foldedQuery && scored.length === 0 && !hasConstraint) {
     const intents = matchSearchIntents(foldedQuery);
     scored = eligible.flatMap((programme) => {
-      const text = fold(
+      const text = foldProgrammeSearch(
         (['ar', 'fr', 'en'] as const)
           .map((locale) => {
             const copy = localizeProgrammePublicCopy(locale, programme);
@@ -222,7 +224,11 @@ export function filterPublicProgrammes(
       const score = intents.reduce(
         (total, intent) =>
           total +
-          (intent.topics.some((topic) => text.includes(fold(topic))) ? 25 : 0) +
+          (intent.topics.some((topic) =>
+            text.includes(foldProgrammeSearch(topic)),
+          )
+            ? 25
+            : 0) +
           (intent.school === programme.school ? 12 : 0),
         0,
       );

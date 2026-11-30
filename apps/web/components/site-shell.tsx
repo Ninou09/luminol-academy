@@ -305,7 +305,6 @@ export async function SiteHeader({
                 <circle cx="12" cy="8.5" r="3.6" />
                 <path d="M4.8 20c1.2-3.6 4-5.4 7.2-5.4s6 1.8 7.2 5.4" />
               </svg>
-              <span className={styles.accountLabel}>{portalLabel[locale]}</span>
             </a>
             <CurrentPageLink
               className={styles.contactLink}
