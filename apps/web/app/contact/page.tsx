@@ -82,21 +82,18 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
             intro:
               'Leave your contact details so the academy can let you know when the next session is confirmed.',
             action: 'Go to the form',
-            form: 'Your contact details',
           },
           fr: {
             title: 'Rejoindre la liste d’attente pour la formation ACT',
             intro:
               'Laissez vos coordonnées pour être informé lorsque la prochaine session sera confirmée.',
             action: 'Accéder au formulaire',
-            form: 'Vos coordonnées',
           },
           ar: {
             title: 'الانضمام إلى قائمة انتظار تكوين ACT',
             intro:
               'اترك بيانات التواصل لتخبرك الأكاديمية عند تأكيد موعد الدورة القادمة.',
             action: 'انتقل إلى النموذج',
-            form: 'بيانات التواصل',
           },
         }[locale]
       : null;
@@ -108,21 +105,18 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
     : null;
   const contactPaths = [
     {
-      number: '01',
       school: schools.psychology,
       description: psychologyPathDescription,
       href: localizeHref(locale, '/consultations'),
       tone: styles.psychology ?? '',
     },
     {
-      number: '02',
       school: schools.languages,
       description: copy.pathDescriptions.languages,
       href: localizeHref(locale, `/schools/${schools.languages.slug}`),
       tone: styles.languages ?? '',
     },
     {
-      number: '03',
       school: schools.training,
       description: copy.pathDescriptions.training,
       href: localizeHref(locale, `/schools/${schools.training.slug}`),
@@ -208,30 +202,6 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
           className={styles.enquirySection}
           aria-labelledby="contact-next-title"
         >
-          <div className={styles.enquiryContext} data-reveal>
-            <p className={`${styles.eyebrow} ${styles.eyebrowLight}`}>
-              {copy.nextEyebrow}
-            </p>
-            <h2 id="contact-next-title">{copy.nextTitle}</h2>
-            <ol className={styles.timeline}>
-              {copy.steps.map((step, index) => (
-                <li key={step}>
-                  <GlassIcon
-                    name={stepIcons[index % stepIcons.length]!}
-                    size="sm"
-                    delay={index}
-                  />
-                  {step}
-                </li>
-              ))}
-            </ol>
-            <p className={styles.privacyNote}>
-              {copy.privacyNote}{' '}
-              <Link href={localizeHref(locale, '/privacy')}>
-                {privacyPolicy[locale].linkLabel}
-              </Link>
-            </p>
-          </div>
           <div
             className={`${styles.formSurface} ${enquiryStyles.compact}`}
             data-contact-form
@@ -265,15 +235,36 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
             )}
             <EnquiryForm
               locale={locale}
-              copy={
-                actContact
-                  ? { ...publicCopy.form, title: actContact.form }
-                  : publicCopy.form
-              }
+              copy={publicCopy.form}
               initialSchool={enquiryDefaults?.school}
               initialMessage={enquiryDefaults?.message}
+              showInitialMessage={!programme}
               initialProgrammeSlug={programmeSlug ?? undefined}
             />
+          </div>
+          <div className={styles.enquiryContext} data-reveal>
+            <p className={`${styles.eyebrow} ${styles.eyebrowLight}`}>
+              {copy.nextEyebrow}
+            </p>
+            <h2 id="contact-next-title">{copy.nextTitle}</h2>
+            <ol className={styles.timeline}>
+              {copy.steps.map((step, index) => (
+                <li key={step}>
+                  <GlassIcon
+                    name={stepIcons[index % stepIcons.length]!}
+                    size="sm"
+                    delay={index}
+                  />
+                  {step}
+                </li>
+              ))}
+            </ol>
+            <p className={styles.privacyNote}>
+              {copy.privacyNote}{' '}
+              <Link href={localizeHref(locale, '/privacy')}>
+                {privacyPolicy[locale].linkLabel}
+              </Link>
+            </p>
           </div>
         </section>
 
@@ -283,9 +274,7 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
         >
           <div className={styles.exploreInner}>
             <div className={styles.pathsHeading} data-reveal>
-              <h2 className={styles.eyebrow} id="contact-paths-title">
-                {copy.exploreEyebrow}
-              </h2>
+              <h2 id="contact-paths-title">{copy.exploreEyebrow}</h2>
             </div>
             <div className={styles.pathGrid} data-stagger>
               {contactPaths.map((path) => (
@@ -305,12 +294,11 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
                     />
                   </span>
                   <span className={styles.pathBody}>
-                    <span className={styles.pathNumber}>{path.number}</span>
                     <h3 id={`contact-path-${path.school.slug}-title`}>
                       {path.school.name}
                     </h3>
                     <p>{path.description}</p>
-                    <b aria-hidden="true">→</b>
+                    <b aria-hidden="true">{locale === 'ar' ? '←' : '→'}</b>
                   </span>
                 </Link>
               ))}

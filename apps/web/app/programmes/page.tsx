@@ -39,6 +39,7 @@ import {
   serializeJsonLd,
 } from '../../lib/structured-data';
 import styles from './page.module.css';
+import { SourceCatalogue } from './source-catalogue';
 import { illustrativePhotoCredit } from '../../lib/people-photos';
 
 type ProgrammesPageProps = {
@@ -397,17 +398,15 @@ export default async function ProgrammesPage({
             results
           )}
         </section>
-        <aside className={styles.catalogueHelp}>
-          <Link href={localizeHref(locale, '/psy-library#clinical-pathways')}>
-            {
-              {
-                en: 'Read the founder’s psychology course outlines',
-                fr: 'Consulter les plans de cours de la fondatrice',
-                ar: 'اطّلع على محاور دورات علم النفس للمؤسسة',
-              }[locale]
-            }
-          </Link>
-        </aside>
+        <SourceCatalogue
+          locale={locale}
+          hasPublishedAct={
+            sourceProgrammes?.some(
+              ({ slug }) =>
+                slug.current === 'acceptance-commitment-therapy-act',
+            ) ?? false
+          }
+        />
       </main>
       <SiteFooter />
     </>

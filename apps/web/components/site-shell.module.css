@@ -775,3 +775,65 @@
 .footer[data-founder-theme] .footerCta {
   background: linear-gradient(120deg, var(--founder-gold), var(--founder-ink));
 }
+
+/* One navigation surface, with consistent spacing across localized routes. */
+:global(html) .header {
+  padding-block: 0;
+  background: var(--color-brand-night) !important;
+  border-block-end: 1px solid var(--color-brand-line);
+}
+.header .headerInner,
+:global(html[data-scrolled]) .header .headerInner {
+  width: min(100%, 80rem);
+  min-height: 3.9rem;
+  gap: clamp(0.55rem, 1.1vw, 1rem);
+  padding: 0.3rem 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  backdrop-filter: none;
+}
+.header .nav {
+  justify-self: start;
+  width: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  gap: clamp(0.13rem, 0.55vw, 0.5rem);
+}
+.header .actions {
+  gap: clamp(0.35rem, 0.65vw, 0.65rem);
+}
+.header :is(.contactLink, .accountLink) {
+  min-height: 44px;
+}
+@media (max-width: 620px) {
+  .header .headerInner {
+    min-height: 3.45rem;
+  }
+}
+@media (min-width: 1081px) and (max-width: 1190px) {
+  .header .nav :is(a, button) {
+    letter-spacing: 0;
+    padding-inline: 0.35rem;
+  }
+}
+
+.header :global(.locale-switcher) {
+  border: 1px solid var(--color-brand-line);
+  border-radius: 0.65rem;
+  background: color-mix(
+    in srgb,
+    var(--color-brand-ink) 7%,
+    var(--color-brand-night)
+  );
+}
+.header :global(.locale-switcher a) {
+  color: var(--color-brand-ink);
+  font-size: 0.72rem;
+}
+.header :global(.locale-switcher a[aria-current='page']) {
+  background: var(--color-brand-gold-strong);
+  color: var(--color-brand-night);
+}

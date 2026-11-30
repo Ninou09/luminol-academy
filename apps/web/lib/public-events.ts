@@ -22,6 +22,7 @@ const eventSchema = z.object({
   endsAt: z.iso.datetime({ offset: true }).nullish(),
   scheduleStatus: z.enum(['scheduled', 'cancelled', 'postponed']).nullish(),
   registerHref: z.url({ protocol: /^https$/ }).nullish(),
+  billing: z.enum(['paid', 'free']).nullish(),
 });
 export type PublishedEvent = Pick<
   LuminolEvent,
@@ -30,12 +31,14 @@ export type PublishedEvent = Pick<
   | 'date'
   | 'secondDate'
   | 'endsAt'
+  | 'status'
   | 'pageHref'
   | 'recording'
   | 'registerHref'
   | 'presenters'
 > & {
   venue?: 'blida' | 'zoom';
+  free?: boolean;
   startsAt?: string;
   scheduleStatus?: 'scheduled' | 'cancelled' | 'postponed';
   audience?: LuminolEvent['audience'];
@@ -45,7 +48,7 @@ async function getPublishedEvents(): Promise<PublishedEvent[]> {
   const config = getSanityConfig();
   if (!config) return [];
   const query =
-    '*[_type == "academyEvent" && active == true && !(_id in path("drafts.**"))] | order(date asc) { "id": slug.current, title, date, venue, startsAt, endsAt, scheduleStatus, registerHref }';
+    '*[_type == "academyEvent" && active == true && !(_id in path("drafts.**"))] | order(date asc) { "id": slug.current, title, date, venue, startsAt, endsAt, scheduleStatus, registerHref, billing }';
   const url = new URL(
     `https://${config.projectId}.api.sanity.io/v2024-01-01/data/query/${config.dataset}`,
   );
@@ -60,8 +63,14 @@ async function getPublishedEvents(): Promise<PublishedEvent[]> {
     return payload.data.result.flatMap((entry) => {
       const event = eventSchema.safeParse(entry);
       if (!event.success) return [];
-      const { startsAt, endsAt, scheduleStatus, registerHref, ...data } =
-        event.data;
+      const {
+        startsAt,
+        endsAt,
+        scheduleStatus,
+        registerHref,
+        billing,
+        ...data
+      } = event.data;
       if (
         (startsAt && algeriaDay.format(new Date(startsAt)) !== data.date) ||
         (endsAt &&
@@ -76,6 +85,7 @@ async function getPublishedEvents(): Promise<PublishedEvent[]> {
           ...(endsAt ? { endsAt } : {}),
           ...(scheduleStatus ? { scheduleStatus } : {}),
           ...(registerHref ? { registerHref } : {}),
+          ...(billing ? { free: billing === 'free' } : {}),
           presenters: [],
         },
       ];
@@ -100,6 +110,9 @@ export async function getPublicEvents() {
     const existing = events.get(event.id);
     events.set(event.id, {
       ...event,
+      ...(event.free === undefined && existing?.free !== undefined
+        ? { free: existing.free }
+        : {}),
       presenters: existing?.presenters ?? event.presenters,
       ...(existing?.audience ? { audience: existing.audience } : {}),
       ...(existing?.pageHref ? { pageHref: existing.pageHref } : {}),

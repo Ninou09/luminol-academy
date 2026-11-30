@@ -470,6 +470,18 @@ const academyEvent = defineType({
       },
     }),
     defineField({
+      name: 'billing',
+      title: 'Participation fee status',
+      description: 'Leave blank if payment is not confirmed.',
+      type: 'string',
+      options: {
+        list: [
+          { title: 'Paid', value: 'paid' },
+          { title: 'Free', value: 'free' },
+        ],
+      },
+    }),
+    defineField({
       name: 'registerHref',
       title: 'Registration link',
       type: 'url',

@@ -460,9 +460,8 @@ export default async function SchoolPage({ params }: SchoolPageProps) {
                   data-related-school={related.slug}
                   data-reveal
                 >
-                  <span aria-hidden="true">{related.number}</span>
                   <h3 id={relatedTitleId}>{related.name}</h3>
-                  <b aria-hidden="true">↗</b>
+                  <b aria-hidden="true">{locale === 'ar' ? '←' : '→'}</b>
                 </Link>
               );
             })}
@@ -482,7 +481,8 @@ export default async function SchoolPage({ params }: SchoolPageProps) {
             <h2 id="school-cta-title">{copy.ctaTitle}</h2>
           </div>
           <ButtonLink href={localizeHref(locale, '/contact')} size="lg">
-            {copy.startJourney} <span aria-hidden="true">→</span>
+            {copy.startJourney}{' '}
+            <span aria-hidden="true">{locale === 'ar' ? '←' : '→'}</span>
           </ButtonLink>
         </section>
       </main>

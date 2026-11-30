@@ -713,16 +713,6 @@
   background: transparent;
   color: var(--color-brand-ink);
 }
-/* Light "paper" islands keep the original light palette (e.g. CMS programme). */
-.page[data-cosmos] [data-programme-spotlight] {
-  --color-brand-ink: #102a43;
-  --color-brand-ink-soft: #243b53;
-  --color-brand-muted: #627d98;
-  --color-brand-line: #d9e2ec;
-  --color-brand-canvas: #fafaf8;
-  --color-brand-cyan-deep: #087397;
-  color: var(--color-brand-ink);
-}
 .page[data-cosmos] .hero {
   background: transparent;
 }

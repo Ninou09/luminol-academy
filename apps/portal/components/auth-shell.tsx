@@ -83,6 +83,9 @@ export const clerkAppearance = {
   elements: {
     rootBox: 'auth-clerk-root',
     cardBox: 'auth-clerk-card',
+    formFieldInput: { minHeight: '44px' },
+    formButtonPrimary: { minHeight: '44px' },
+    socialButtonsBlockButton: { minHeight: '44px' },
   },
 } as const;
 
@@ -126,7 +129,9 @@ export async function AuthShell({
       </section>
       <section className="auth-form">
         {children}
-        <p className="auth-help">{text.help}</p>
+        <a className="auth-help" href="https://wa.me/213553140293">
+          {text.help}
+        </a>
       </section>
     </main>
   );

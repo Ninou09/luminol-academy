@@ -12,6 +12,7 @@ const copy: Record<
     title: string;
     body: string;
     centre: string;
+    selection: string;
     processes: readonly { name: string; hint: string }[];
   }
 > = {
@@ -20,6 +21,7 @@ const copy: Record<
     title: 'Six processes, one flexible mind.',
     body: 'Acceptance and Commitment Therapy works with six connected processes that together build psychological flexibility. The course explores each of them in practice.',
     centre: 'Psychological flexibility',
+    selection: 'Choose an ACT process',
     processes: [
       { name: 'Acceptance', hint: 'Making room for difficult feelings' },
       { name: 'Cognitive defusion', hint: 'Seeing thoughts as thoughts' },
@@ -34,6 +36,7 @@ const copy: Record<
     title: 'Six processus, un esprit flexible.',
     body: 'La thérapie d’acceptation et d’engagement s’appuie sur six processus reliés qui, ensemble, développent la flexibilité psychologique. La formation les explore en pratique.',
     centre: 'Flexibilité psychologique',
+    selection: 'Choisir un processus de l’ACT',
     processes: [
       {
         name: 'Acceptation',
@@ -54,6 +57,7 @@ const copy: Record<
     title: 'ست عمليات، وعقل مرن واحد.',
     body: 'يعمل العلاج بالتقبل والالتزام على ست عمليات مترابطة تبني معًا المرونة النفسية، ويستكشف التكوين كل واحدة منها بشكل عملي.',
     centre: 'المرونة النفسية',
+    selection: 'اختر إحدى عمليات ACT',
     processes: [
       { name: 'التقبّل', hint: 'إفساح المجال للمشاعر الصعبة' },
       { name: 'فكّ الاندماج المعرفي', hint: 'رؤية الأفكار كأفكار' },
@@ -91,33 +95,38 @@ export function ActHexaflex({ locale }: { locale: Locale }) {
           />
         </figure>
       </div>
-      <div className={styles.diagram}>
-        <svg className={styles.lines} viewBox="0 0 400 400" aria-hidden="true">
-          <polygon points="200,40 339,120 339,280 200,360 61,280 61,120" />
-          <g>
-            <line x1="200" y1="40" x2="200" y2="360" />
-            <line x1="339" y1="120" x2="61" y2="280" />
-            <line x1="339" y1="280" x2="61" y2="120" />
-          </g>
-          <circle cx="200" cy="200" r="150" className={styles.orbit} />
-        </svg>
-        <div className={styles.centre}>
-          <span>{text.centre}</span>
-        </div>
-        <ol className={styles.nodes}>
+      <fieldset className={styles.interactive}>
+        <legend>{text.selection}</legend>
+        <div className={styles.selection}>
           {text.processes.map((process, index) => (
-            <li
-              key={process.name}
-              className={styles.node}
-              style={{ '--n': index } as React.CSSProperties}
-              tabIndex={0}
-            >
-              <strong>{process.name}</strong>
-              <small>{process.hint}</small>
-            </li>
+            <label className={styles.option} key={process.name}>
+              <input
+                type="radio"
+                name="act-process"
+                value={index}
+                defaultChecked={index === 0}
+                aria-describedby={`act-process-description-${index}`}
+              />
+              <span>{process.name}</span>
+            </label>
           ))}
-        </ol>
-      </div>
+          <div className={styles.model}>
+            <div className={styles.sphere} aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </div>
+            <strong>{text.centre}</strong>
+            <ul className={styles.explanations}>
+              {text.processes.map((process, index) => (
+                <li id={`act-process-description-${index}`} key={process.name}>
+                  {process.hint}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </fieldset>
     </section>
   );
 }

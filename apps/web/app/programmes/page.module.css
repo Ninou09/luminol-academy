@@ -663,8 +663,7 @@
 }
 
 .hero,
-.catalogueResults,
-.catalogueHelp {
+.catalogueResults {
   width: min(calc(100% - 2 * var(--luminol-page-gutter)), 74rem);
   margin-inline: auto;
 }
@@ -699,17 +698,6 @@
   height: auto;
   overflow: visible;
 }
-.catalogueHelp {
-  margin-block-end: clamp(1.2rem, 4vw, 2.5rem);
-  padding-block: 0.7rem;
-  border-block-start: 1px solid var(--color-brand-line);
-}
-.catalogueHelp a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--color-brand-cyan-light);
-}
 @media (max-width: 900px) {
   .heroCopy .filters {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -726,4 +714,86 @@
   .heroCopy .filters[data-format-filter] {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+.sourceCatalogue {
+  width: min(calc(100% - 2 * var(--luminol-page-gutter)), 74rem);
+  margin: 0 auto clamp(1.5rem, 4vw, 3rem);
+}
+.sourceCatalogue section {
+  margin-block-start: 1rem;
+  padding: clamp(0.85rem, 2.25vw, 1.6rem);
+  border: 1px solid var(--color-brand-line);
+  border-radius: var(--luminol-media-radius);
+  background: var(--color-brand-night);
+}
+.sourceCatalogue h2 {
+  margin: 0;
+  font: 500 clamp(1.6rem, 3.1vw, 2.55rem) / 1.15 var(--font-display);
+}
+.sourceCatalogue h2:dir(rtl) {
+  font-family: var(--font-arabic);
+}
+.sourceCatalogue p {
+  margin: 0.4rem 0 0;
+  color: var(--color-brand-ink-soft);
+}
+.sourceCatalogue a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  width: fit-content;
+  padding-inline: 0.15rem;
+  color: var(--color-brand-cyan-light);
+}
+.sourceCatalogue a:focus-visible {
+  outline: 2px solid var(--color-brand-gold-strong);
+  outline-offset: 3px;
+}
+.sourceGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 0.6rem;
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+}
+.sourceGrid li {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 0.2rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--color-brand-line);
+  border-radius: 0.7rem;
+}
+.sourceGrid h3 {
+  margin: 0;
+  font-size: 1.08rem;
+  line-height: 1.35;
+}
+.sourceGrid p {
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.sourceGrid time,
+.catalogueAgenda time {
+  color: var(--color-brand-gold-strong);
+}
+.catalogueAgenda summary {
+  cursor: pointer;
+  font-size: clamp(1.1rem, 2.3vw, 1.5rem);
+  font-weight: 750;
+  padding-block: 0.45rem;
+}
+.catalogueAgenda ol {
+  list-style: none;
+  padding: 0;
+  margin: 0.7rem 0 0;
+}
+.catalogueAgenda li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  padding-block: 0.55rem;
+  border-block-start: 1px solid var(--color-brand-line);
 }

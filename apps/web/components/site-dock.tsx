@@ -1,7 +1,7 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { setCalmMode, useCalmMode } from '../lib/calm-mode';
 import type { Locale } from '@luminol/localization';
@@ -36,6 +36,14 @@ export function SiteDock({
   const calm = useCalmMode();
   const pathname = usePathname();
   const dockRef = useRef<HTMLDivElement>(null);
+  const [canGoUp, setCanGoUp] = useState(false);
+
+  useEffect(() => {
+    const sync = () => setCanGoUp(window.scrollY > 340);
+    sync();
+    window.addEventListener('scroll', sync, { passive: true });
+    return () => window.removeEventListener('scroll', sync);
+  }, []);
 
   useEffect(() => {
     const dock = dockRef.current;
@@ -46,12 +54,12 @@ export function SiteDock({
     const observer = new IntersectionObserver(([entry]) => {
       const visible = Boolean(entry?.isIntersecting);
       if (section.id === 'top') dock.toggleAttribute('data-at-hero', visible);
-      else dock.hidden = visible;
+      else dock.toggleAttribute('data-at-form', visible);
     });
     observer.observe(section);
     return () => {
       observer.disconnect();
-      dock.hidden = false;
+      dock.removeAttribute('data-at-form');
       dock.removeAttribute('data-at-hero');
     };
   }, [pathname]);
@@ -82,18 +90,39 @@ export function SiteDock({
         calm={calm}
         calmLabel={calmLabel}
         onCalmChange={() => setCalmMode(!calm)}
-        topLabel={topLabel}
-        onTop={() =>
-          window.scrollTo({
-            top: 0,
-            behavior:
-              calm ||
-              window.matchMedia('(prefers-reduced-motion: reduce)').matches
-                ? 'auto'
-                : 'smooth',
-          })
-        }
       />
+      {canGoUp && (
+        <button
+          type="button"
+          className={styles.backTop}
+          aria-label={topLabel}
+          title={topLabel}
+          onClick={() => {
+            document
+              .querySelector('header [data-academy-logo]')
+              ?.closest('a')
+              ?.focus({ preventScroll: true });
+            window.scrollTo({
+              top: 0,
+              behavior:
+                calm ||
+                window.matchMedia('(prefers-reduced-motion: reduce)').matches
+                  ? 'instant'
+                  : 'smooth',
+            });
+          }}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.7"
+          >
+            <path d="M12 19V5m-6 6 6-6 6 6" />
+          </svg>
+        </button>
+      )}
     </div>
   );
 }

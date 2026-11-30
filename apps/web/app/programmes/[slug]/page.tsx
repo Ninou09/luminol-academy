@@ -1,4 +1,3 @@
-import { GoldAccent } from '../../../components/gold-accent';
 import {
   buildLanguageAlternates,
   getOpenGraphLocale,
@@ -325,7 +324,6 @@ export default async function ProgrammeDetailPage({
               <h1 id="programme-detail-title" dir="auto">
                 {publicCopy.title}
               </h1>
-              {isAct && <GoldAccent name="notebook" />}
               <p className={styles.summary} dir="auto">
                 {summary}
               </p>

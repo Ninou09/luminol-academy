@@ -69,8 +69,36 @@
   display: none;
 }
 
+.backTop {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  aspect-ratio: 1;
+  border: 1px solid var(--color-brand-gold-strong);
+  border-radius: 50%;
+  color: var(--color-brand-gold-strong);
+  background: var(--color-brand-night);
+  cursor: pointer;
+}
+.backTop svg {
+  width: 1.25rem;
+}
+.backTop:is(:hover, :focus-visible) {
+  background: var(--color-brand-gold-strong);
+  color: var(--color-brand-night);
+}
+.backTop:focus-visible {
+  outline: 2px solid var(--color-brand-ink);
+  outline-offset: 3px;
+}
+.dock[data-at-form] > :not(.backTop) {
+  display: none;
+}
 @media (max-width: 640px) {
-  .dock[data-at-hero] > :not(:last-child) {
+  .dock[data-at-hero] > :is(a, [class*='assistant']) {
     display: none;
+  }
+  .dock[data-at-hero] > :has(button[aria-controls='a11y-panel']) {
+    display: grid;
   }
 }
