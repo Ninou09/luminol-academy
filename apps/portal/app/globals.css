@@ -779,13 +779,13 @@ body:has(.auth-page) {
 main.auth-page {
   box-sizing: border-box;
   display: grid;
-  grid-template-columns: minmax(0, 1.03fr) minmax(0, 0.97fr);
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
   align-content: center;
   gap: clamp(0.8rem, 2.2vw, 1.75rem);
-  width: min(100%, 68rem);
+  width: min(100%, 106rem);
   min-block-size: 100svh;
   margin-inline: auto;
-  padding: clamp(0.75rem, 3vw, 2.25rem);
+  padding: clamp(0.75rem, 2vw, 2rem);
   background: transparent;
 }
 .auth-story,
@@ -802,7 +802,7 @@ main.auth-page {
   justify-content: space-between;
   gap: clamp(0.85rem, 3vw, 2rem);
   overflow: hidden;
-  min-block-size: 29rem;
+  min-block-size: min(29rem, 62svh);
   padding: clamp(1.3rem, 3vw, 2.6rem);
 }
 .auth-story::before,
@@ -880,7 +880,7 @@ main.auth-page {
   background: color-mix(in srgb, var(--auth-ink) 4%, var(--auth-night));
 }
 .auth-clerk-root {
-  width: min(100%, 27rem);
+  width: min(100%, 43rem);
   min-width: 0;
 }
 .auth-clerk-card {
@@ -916,7 +916,7 @@ main.auth-page {
   main.auth-page {
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
-    max-inline-size: 32rem;
+    max-inline-size: 100%;
   }
   .auth-story {
     min-block-size: 0;
@@ -940,5 +940,37 @@ main.auth-page {
   }
   .auth-clerk-card .cl-card {
     padding-inline: clamp(0.65rem, 4vw, 1rem);
+  }
+}
+
+.auth-clerk-content {
+  gap: clamp(0.65rem, 1.7vh, 1rem);
+  padding-block: clamp(0.85rem, 2.4vh, 1.65rem);
+}
+.auth-clerk-fields {
+  gap: clamp(0.5rem, 1.45vh, 0.85rem);
+}
+@media (max-width: 780px) {
+  [data-auth-mode='signUp'] .auth-story {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 0.6rem;
+  }
+  [data-auth-mode='signUp'] .auth-story-body {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  [data-auth-mode='signUp'] .auth-back {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    text-align: end;
+  }
+  [data-auth-mode='signUp'] :is(.auth-lede, .auth-eyebrow) {
+    display: none;
+  }
+  [data-auth-mode='signUp'] .auth-story h1 {
+    margin: 0 0 0.25rem;
   }
 }
