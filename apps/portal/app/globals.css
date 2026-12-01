@@ -749,278 +749,85 @@ html[dir='rtl'] body {
   font-family: var(--font-arabic);
 }
 
-/* Sign-in / sign-up: the same night-blue, gold and cyan world as the website. */
-main.auth-page {
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  min-height: 100svh;
-  background:
-    radial-gradient(
-      60% 50% at 85% 10%,
-      rgb(139 222 239 / 0.14),
-      transparent 70%
-    ),
-    radial-gradient(
-      50% 40% at 10% 90%,
-      rgb(243 212 143 / 0.12),
-      transparent 70%
-    ),
-    #040f1b;
-  color: #f4f8fb;
-}
-.auth-story {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 2rem;
-  padding: clamp(1.5rem, 4vw, 3.5rem);
-  overflow: hidden;
-  isolation: isolate;
-}
-.auth-story::before {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  background: url('/media/portal-evening-study.webp') center 62% / cover
-    no-repeat;
-  content: '';
-}
-.auth-story::after {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  /* The photo is already a night scene: shade only behind the words. */
-  background: linear-gradient(
-    90deg,
-    rgb(4 15 27 / 0.72),
-    rgb(4 15 27 / 0.25) 70%,
-    transparent
-  );
-  content: '';
-}
-.auth-brand {
-  width: fit-content;
-  color: #f4f8fb;
-  text-decoration: none;
-}
-.auth-story-body {
-  max-width: 34rem;
-}
-.auth-eyebrow {
-  margin: 0;
-  color: #f0cf8e;
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-}
-.auth-story h1 {
-  margin: 0.9rem 0 0;
-  font-family: var(--font-display, Georgia, serif);
-  font-size: clamp(2.6rem, 5.5vw, 4.6rem);
-  font-weight: 500;
-  letter-spacing: -0.035em;
-  line-height: 1;
-}
-.auth-lede {
-  margin: 1.2rem 0 0;
-  color: rgb(212 229 238 / 0.88);
-  font-size: clamp(1rem, 1.4vw, 1.15rem);
-  line-height: 1.75;
-}
-.auth-points {
-  display: grid;
-  gap: 0.6rem;
-  margin: 1.6rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-.auth-points li {
-  display: flex;
-  gap: 0.7rem;
-  align-items: center;
-  color: #e6f3f8;
-  font-weight: 600;
-}
-.auth-points li::before {
-  width: 0.55rem;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #f3d48f, #8bdeef);
-  box-shadow: 0 0 0.8rem rgb(139 222 239 / 0.6);
-  content: '';
-}
-.auth-back {
-  width: fit-content;
-  color: #8bdeef;
-  font-weight: 700;
-  text-decoration: none;
-}
-.auth-back:hover {
-  color: #f3d48f;
-}
-.auth-form {
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 1rem;
-  padding: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 3vw, 2rem);
-}
-.auth-clerk-root {
-  width: min(100%, 26rem);
-}
-.auth-clerk-card {
-  width: 100%;
-  border: 1px solid rgb(255 255 255 / 0.12);
-  box-shadow:
-    0 2rem 4rem -1.5rem rgb(0 0 0 / 0.8),
-    0 0 3rem rgb(139 222 239 / 0.08);
-}
-.auth-help {
-  max-width: 26rem;
-  margin: 0;
-  color: rgb(212 229 238 / 0.7);
-  font-size: 0.82rem;
-  text-align: center;
-}
-@media (max-width: 860px) {
-  main.auth-page {
-    grid-template-columns: 1fr;
-  }
-  .auth-story {
-    min-height: 0;
-    padding-block-end: 1.5rem;
-  }
-  .auth-points,
-  .auth-back {
-    display: none;
-  }
-  .auth-story h1 {
-    font-size: clamp(2.2rem, 9vw, 3rem);
-  }
-}
-
-main.auth-page {
-  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
-  align-content: center;
-  gap: clamp(1rem, 3vw, 2.5rem);
-  max-width: 88rem;
-  margin-inline: auto;
-  padding: clamp(0.8rem, 3vw, 2.4rem);
-  background: transparent;
-}
-.auth-story {
-  justify-content: start;
-  min-height: 36rem;
-  gap: clamp(0.9rem, 3vw, 1.8rem);
-  padding: clamp(1rem, 3vw, 2.4rem);
-  border: 1px solid rgb(243 212 143 / 0.29);
-  border-radius: 1.45rem;
-}
-.auth-story::after {
-  background: linear-gradient(
-    180deg,
-    rgb(4 15 27 / 0.94),
-    rgb(4 15 27 / 0.7) 48%,
-    rgb(4 15 27 / 0.34) 86%
-  );
-}
-.auth-story-body {
-  margin-block-start: clamp(0.5rem, 3vw, 2.3rem);
-}
-.auth-story h1 {
-  font-size: clamp(2.1rem, 4.7vw, 3.9rem);
-  line-height: 1.1;
-}
-.auth-lede {
-  margin-block-start: 0.65rem;
-}
-.auth-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  min-height: 44px;
-  margin-block-start: auto;
-}
-.auth-form {
-  place-content: center stretch;
-  min-width: 0;
-  gap: 0.65rem;
-  padding: clamp(0.4rem, 3vw, 1.65rem);
-}
-.auth-clerk-root {
-  width: min(100%, 27rem);
-}
-.auth-clerk-card {
-  max-width: 100%;
-}
-@media (max-width: 860px) {
-  main.auth-page {
-    grid-template-columns: minmax(0, 1fr);
-    align-content: start;
-    gap: 0.75rem;
-  }
-  .auth-story {
-    gap: 0.6rem;
-    min-height: 0;
-  }
-  .auth-story-body {
-    margin: 0;
-  }
-  .auth-story h1 {
-    font-size: clamp(1.85rem, 7vw, 2.5rem);
-  }
-  .auth-lede {
-    font-size: 0.92rem;
-    line-height: 1.5;
-  }
-  .auth-back {
-    min-height: 36px;
-    font-size: 0.82rem;
-  }
-}
-@media (max-width: 400px) {
-  .auth-form {
-    padding-inline: 0;
-  }
-  .auth-clerk-card .cl-card {
-    padding-inline: clamp(0.75rem, 5vw, 1.25rem);
-  }
-}
-
+/* Sign-in and sign-up share a full-viewport surface. */
 html:has(.auth-page) {
-  --auth-night: #040f1b;
-  --auth-gold: #f3d48f;
-  --auth-cyan: #8bdeef;
-  --auth-ink: var(--color-brand-surface);
+  --auth-night: var(--color-brand-night, #071a2b);
+  --auth-ink: var(--color-brand-surface, #f4f8fb);
+  --auth-gold: var(--color-brand-gold, #f3d48f);
+  --auth-cyan: var(--color-brand-cyan-light, #8bdeef);
+  --auth-muted: color-mix(in srgb, var(--auth-ink) 78%, var(--auth-night));
+  --auth-line: color-mix(in srgb, var(--auth-gold) 24%, transparent);
   background: var(--auth-night);
   color-scheme: dark;
 }
 body:has(.auth-page) {
-  min-height: 100svh;
+  min-block-size: 100svh;
+  color: var(--auth-ink);
   background:
     radial-gradient(
-      ellipse at 18% 12%,
-      color-mix(in srgb, var(--auth-cyan) 14%, transparent),
-      transparent 54%
+      ellipse at 90% 18%,
+      color-mix(in srgb, var(--auth-cyan) 12%, transparent),
+      transparent 52%
     ),
     radial-gradient(
-      ellipse at 93% 90%,
-      color-mix(in srgb, var(--auth-gold) 11%, transparent),
-      transparent 53%
+      ellipse at 8% 92%,
+      color-mix(in srgb, var(--auth-gold) 10%, transparent),
+      transparent 48%
     ),
     var(--auth-night);
-  color: var(--auth-ink);
 }
 main.auth-page {
-  max-width: 73rem;
-  align-items: stretch;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  gap: clamp(1rem, 3vw, 2rem);
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1.03fr) minmax(0, 0.97fr);
+  align-content: center;
+  gap: clamp(0.8rem, 2.2vw, 1.75rem);
+  width: min(100%, 68rem);
+  min-block-size: 100svh;
+  margin-inline: auto;
+  padding: clamp(0.75rem, 3vw, 2.25rem);
+  background: transparent;
+}
+.auth-story,
+.auth-form {
+  min-width: 0;
+  border: 1px solid var(--auth-line);
+  border-radius: 1.35rem;
 }
 .auth-story {
-  min-height: 29rem;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(0.85rem, 3vw, 2rem);
+  overflow: hidden;
+  min-block-size: 29rem;
+  padding: clamp(1.3rem, 3vw, 2.6rem);
+}
+.auth-story::before,
+.auth-story::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+.auth-story::before {
+  z-index: -2;
+  background: url('/media/portal-evening-study.webp') center 62% / cover
+    no-repeat;
+}
+.auth-story::after {
+  z-index: -1;
+  background: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--auth-night) 94%, transparent),
+    color-mix(in srgb, var(--auth-night) 72%, transparent) 54%,
+    color-mix(in srgb, var(--auth-night) 92%, transparent)
+  );
+}
+.auth-brand {
+  width: fit-content;
+  text-decoration: none;
 }
 .auth-brand span {
   color: var(--auth-ink);
@@ -1028,44 +835,110 @@ main.auth-page {
 .auth-brand span span {
   color: var(--auth-gold);
 }
+.auth-eyebrow {
+  margin: 0;
+  color: var(--auth-gold);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.auth-story h1 {
+  margin: 0.6rem 0 0;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: clamp(2rem, 4vw, 3.6rem);
+  font-weight: 500;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+.auth-story h1:dir(rtl) {
+  font-family: var(--font-arabic);
+  line-height: 1.35;
+}
+.auth-lede {
+  margin: 0.65rem 0 0;
+  color: var(--auth-muted);
+  line-height: 1.55;
+}
+.auth-points {
+  display: grid;
+  gap: 0.45rem;
+  margin: 1rem 0 0;
+  padding-inline-start: 1.15rem;
+  color: var(--auth-ink);
+  font-size: 0.94rem;
+}
+.auth-points li::marker {
+  color: var(--auth-gold);
+}
+.auth-form {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.5rem;
+  padding: clamp(0.65rem, 1.6vw, 1.25rem);
+  background: color-mix(in srgb, var(--auth-ink) 4%, var(--auth-night));
+}
 .auth-clerk-root {
   width: min(100%, 27rem);
   min-width: 0;
 }
-.auth-form,
 .auth-clerk-card {
+  width: 100%;
   max-inline-size: 100%;
+  border: 1px solid var(--auth-line);
+  box-shadow: 0 1rem 2.5rem
+    color-mix(in srgb, var(--auth-night) 75%, transparent);
 }
+.auth-back,
 .auth-help {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  max-inline-size: 100%;
+  color: var(--auth-cyan);
+  font-size: 0.85rem;
+  font-weight: 650;
+  text-underline-offset: 0.22em;
   overflow-wrap: anywhere;
 }
 .auth-help {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  justify-content: center;
-  color: var(--auth-cyan);
-  text-underline-offset: 0.25em;
+  text-align: center;
 }
+.auth-back:focus-visible,
 .auth-help:focus-visible,
-.auth-back:focus-visible {
+.auth-brand:focus-visible {
   outline: 2px solid var(--auth-gold);
   outline-offset: 3px;
 }
-@media (max-width: 860px) {
+@media (max-width: 780px) {
   main.auth-page {
     grid-template-columns: minmax(0, 1fr);
-    max-width: 34rem;
-    padding-block: 0.75rem 1.5rem;
+    align-content: start;
+    max-inline-size: 32rem;
   }
   .auth-story {
-    min-height: 0;
-    padding: 1rem;
+    min-block-size: 0;
+    padding: 0.9rem 1rem 0.5rem;
+    gap: 0.35rem;
   }
-  .auth-story::after {
-    background: color-mix(in srgb, var(--auth-night) 82%, transparent);
+  .auth-story h1 {
+    font-size: clamp(1.8rem, 6.4vw, 2.5rem);
   }
+  .auth-lede {
+    margin-block-start: 0.35rem;
+    font-size: 0.9rem;
+  }
+  .auth-points {
+    display: none;
+  }
+}
+@media (max-width: 400px) {
   .auth-form {
-    padding: 0;
+    padding-inline: 0.32rem;
+  }
+  .auth-clerk-card .cl-card {
+    padding-inline: clamp(0.65rem, 4vw, 1rem);
   }
 }

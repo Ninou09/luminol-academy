@@ -4,15 +4,16 @@ import { isEventScheduled, type PublishedEvent } from '../../lib/public-events';
 import Image from 'next/image';
 
 import {
-  actPhotos,
   editorialPhotos,
-  extraPhotos,
   illustrativePhotoCredit,
   newEditorialPhotos,
   peoplePhotos,
-  programmePhotos,
   type PeoplePhoto,
 } from '../../lib/people-photos';
+import {
+  getProgrammeCover,
+  programmeCoverCredit,
+} from '../../lib/programme-covers';
 import {
   clinicalPathways,
   familyPathways,
@@ -24,19 +25,6 @@ import {
 } from '../../lib/programme-discovery';
 import { getSchools, type SchoolSlug } from '../../lib/schools';
 import styles from './page.module.css';
-
-const covers: Record<string, PeoplePhoto> = {
-  'act-therapy-techniques-course': actPhotos.cover,
-  'cbt-techniques-course': newEditorialPhotos.worksheet,
-  'eft-training-course': peoplePhotos.academyRoleplay,
-  'marriage-counseling-course': editorialPhotos.seminar,
-  'family-counselor-course': peoplePhotos.therapyFamily,
-  'schema-therapy-course': peoplePhotos.academySupervision,
-  'learning-difficulties-course': editorialPhotos.homework,
-  'child-psychology-diagnosis-intervention': programmePhotos.psychology[1]!,
-  'effective-parenting-program': extraPhotos.parenting,
-  'learning-difficulties-parents-teachers': editorialPhotos.family,
-};
 
 const copy = {
   en: {
@@ -133,7 +121,7 @@ function ReferenceCard({
   summary,
   status,
   detail,
-  image,
+  fallbackImage,
   action,
   outline = false,
 }: {
@@ -144,10 +132,17 @@ function ReferenceCard({
   summary?: string | undefined;
   status: string;
   detail: string;
-  image: PeoplePhoto;
+  fallbackImage: PeoplePhoto;
   action?: { href: string; label: string } | undefined;
   outline?: boolean;
 }) {
+  const cover = getProgrammeCover(
+    id === 'act-therapy-techniques-course'
+      ? 'acceptance-commitment-therapy-act'
+      : id,
+  );
+  const image = cover ?? fallbackImage;
+  const credit = cover ? programmeCoverCredit : illustrativePhotoCredit;
   const titleId = `catalogue-reference-${id}`;
   return (
     <article
@@ -162,9 +157,10 @@ function ReferenceCard({
         alt={image.alt[locale]}
         width={image.width}
         height={image.height}
-        sizes="(max-width: 760px) 95vw, (max-width: 1280px) 44vw, 520px"
-        data-media-source={illustrativePhotoCredit.source}
-        data-media-license={illustrativePhotoCredit.license}
+        sizes="(max-width: 580px) 92vw, (max-width: 920px) 45vw, 370px"
+        data-media-source={credit.source}
+        data-media-license={credit.license}
+        data-media-crop="center-center"
       />
       <div className={styles.cardBody}>
         <div className={styles.meta}>
@@ -218,7 +214,7 @@ export function CatalogueOutline({
       summary={entry.summary[locale]}
       status={text.status}
       detail={text.language}
-      image={covers[entry.slug] ?? peoplePhotos.academyLecture}
+      fallbackImage={peoplePhotos.academyLecture}
       action={{
         href: new URL('/' + entry.slug, founderProgrammeSource).href,
         label: text.action,
@@ -256,7 +252,7 @@ export function CataloguePaidTraining({
           ? `${copy.paid} · ${date}`
           : copy.paid
       }
-      image={image}
+      fallbackImage={image}
       action={
         event.registerHref
           ? {
