@@ -83,6 +83,8 @@ export const clerkAppearance = {
   elements: {
     rootBox: 'auth-clerk-root',
     cardBox: 'auth-clerk-card',
+    card: 'auth-clerk-content',
+    form: 'auth-clerk-fields',
     formFieldInput: { minHeight: '44px' },
     formButtonPrimary: { minHeight: '44px' },
     socialButtonsBlockButton: { minHeight: '44px' },
@@ -101,7 +103,7 @@ export async function AuthShell({
   const site = websiteUrl(locale);
 
   return (
-    <main className="auth-page">
+    <main className="auth-page" data-auth-mode={mode}>
       <section
         className="auth-story"
         aria-labelledby="auth-title"
