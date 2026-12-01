@@ -321,6 +321,15 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
         >
           <div className={styles.directHeading} data-reveal>
             <h2 id="contact-direct-title">{contactLabels[locale].title}</h2>
+            <p>
+              {
+                {
+                  en: 'Ask a question or plan your visit to the academy in Blida.',
+                  fr: 'Posez une question ou préparez votre visite à l’académie de Blida.',
+                  ar: 'اطرح سؤالًا أو خطّط لزيارة الأكاديمية في البليدة.',
+                }[locale]
+              }
+            </p>
           </div>
           <ContactCards locale={locale} />
           <AddressCard locale={locale} />

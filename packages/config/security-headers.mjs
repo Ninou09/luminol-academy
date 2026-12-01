@@ -28,9 +28,8 @@ export const securityHeaders = [
 ];
 
 /**
- * The public website embeds the academy's Google map and lets visitors share
- * their location to plan a route, so it allows Google Maps frames and
- * same-origin geolocation. React's development build also needs `eval` for
+ * The public website uses Photon and FOSSGIS to plan routes by request and
+ * allows same-origin geolocation. React's development build also needs `eval` for
  * debugging; production never receives 'unsafe-eval'.
  */
 const isDevelopment = globalThis.process?.env?.NODE_ENV === 'development';
@@ -40,8 +39,8 @@ const publicWebsiteCsp = csp
     `script-src 'self' 'unsafe-inline'${isDevelopment ? " 'unsafe-eval'" : ''}`,
   )
   .replace(
-    'frame-src https://*.clerk.accounts.dev',
-    'frame-src https://www.google.com https://maps.google.com https://*.clerk.accounts.dev',
+    "connect-src 'self'",
+    "connect-src 'self' https://photon.komoot.io/api/ https://routing.openstreetmap.de/routed-car/",
   );
 
 export const publicWebsiteSecurityHeaders = securityHeaders.map((header) => {

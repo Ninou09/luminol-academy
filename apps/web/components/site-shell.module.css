@@ -599,7 +599,7 @@
   padding-block: 0.02em 0.12em;
 }
 /* Phones: the burger menu replaces the scrolling nav row. */
-@media (max-width: 1080px) {
+@media (width <= 1180px) {
   .nav {
     display: none !important;
   }
@@ -687,7 +687,7 @@
   padding-inline: clamp(0.38rem, 0.7vw, 0.7rem);
   letter-spacing: 0.035em;
 }
-@media (min-width: 1081px) and (max-width: 1240px) {
+@media (width > 1180px) and (max-width: 1240px) {
   .headerInner {
     gap: 0.55rem;
     padding-inline: 0.75rem 0.45rem;
@@ -804,7 +804,7 @@
     min-height: 3.45rem;
   }
 }
-@media (min-width: 1081px) {
+@media (width > 1180px) {
   .header .nav {
     gap: clamp(0.12rem, 0.32vw, 0.4rem);
   }
@@ -823,7 +823,7 @@
   }
 }
 
-@media (min-width: 1081px) and (max-width: 1199px) {
+@media (width > 1180px) and (max-width: 1199px) {
   .header .nav > a,
   .header .nav > div > button {
     font-size: 0.68rem;
@@ -946,5 +946,28 @@
   }
   .footer .megaMark {
     text-align: center;
+  }
+}
+
+/* Keep the three slots in one row, including after scrolling or zooming. */
+.header .headerInner > .brand {
+  grid-area: 1 / 1;
+}
+.header .headerInner > .nav {
+  grid-area: 1 / 2;
+  flex-wrap: nowrap;
+}
+.header .headerInner > .actions {
+  grid-area: 1 / 3;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+@media (width <= 1180px) {
+  .header .headerInner,
+  :global(html[data-scrolled]) .header .headerInner {
+    grid-template-columns: minmax(0, 1fr) max-content;
+  }
+  .header .headerInner > .actions {
+    grid-column: 2;
   }
 }

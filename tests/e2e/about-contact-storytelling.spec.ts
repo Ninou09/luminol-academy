@@ -222,24 +222,52 @@ test('Arabic About and Contact storytelling stay RTL and mobile-safe', async ({
   }
 });
 
-test('contact opens Google Maps directions from a typed starting point', async ({
+test('contact draws driving directions on the academy map', async ({
   page,
 }) => {
-  await page.route('https://www.google.com/maps/dir/**', (route) =>
-    route.fulfill({ body: 'Directions' }),
+  await page.route('https://photon.komoot.io/api/**', (route) =>
+    route.fulfill({
+      json: {
+        features: [
+          {
+            geometry: { coordinates: [3.05, 36.75] },
+            properties: { name: 'Alger', countrycode: 'DZ' },
+          },
+        ],
+      },
+    }),
+  );
+  await page.route('https://routing.openstreetmap.de/routed-car/**', (route) =>
+    route.fulfill({
+      json: {
+        routes: [
+          {
+            distance: 40900,
+            duration: 2220,
+            geometry: {
+              coordinates: [
+                [3.05, 36.75],
+                [2.91, 36.58],
+                [2.8340435028076, 36.487462285152],
+              ],
+            },
+          },
+        ],
+      },
+    }),
   );
   await page.goto('/en/contact');
 
-  await page.getByLabel('Plan your route').fill('Place des Martyrs, Alger');
-  await page.getByRole('button', { name: 'Route in Google Maps' }).click();
-  await expect(page).toHaveURL(/^https:\/\/www\.google\.com\/maps\/dir\//);
+  await page.getByLabel('Plan your route').fill('Alger');
+  await page.getByRole('button', { name: 'Show route' }).click();
 
-  const directions = new URL(page.url());
-  expect(directions.searchParams.get('api')).toBe('1');
-  expect(directions.searchParams.get('origin')).toBe(
-    'Place des Martyrs, Alger',
+  await expect(page.locator('[data-visit-route-summary]')).toHaveText(
+    'By car · 40.9 km · 37 min',
   );
-  expect(directions.searchParams.get('destination')).toBe(
-    '36.487462285152,2.8340435028076',
-  );
+  await expect(
+    page.locator(
+      '[data-visit-map] .leaflet-overlay-pane path[stroke="#156bd5"]',
+    ),
+  ).toHaveCount(1);
+  await expect(page).toHaveURL(/\/en\/contact$/);
 });
