@@ -75,6 +75,10 @@ test('study navigation opens and returns focus with the keyboard', async ({
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/en/programmes');
+  await expect(page.locator('html')).toHaveAttribute(
+    'data-motion',
+    /^(full|reduced)$/,
+  );
   const nav = page.getByRole('navigation', { name: 'Primary navigation' });
   const study = nav.getByRole('button', { name: 'Study at Luminol' });
   await study.focus();
