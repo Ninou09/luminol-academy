@@ -58,17 +58,29 @@ export function getCatalogueOutlines(
   if (slugs.has('acceptance-commitment-therapy-act')) {
     slugs.add('act-therapy-techniques-course');
   }
-  const words = foldProgrammeSearch(filters.query).split(' ').filter(Boolean);
   return [...clinicalPathways, ...familyPathways].filter(
-    ({ slug, title, summary }) => {
-      if (slugs.has(slug)) return false;
-      if (!words.length) return true;
-      const content = foldProgrammeSearch(
-        [slug, ...Object.values(title), ...Object.values(summary)].join(' '),
-      );
-      return words.every((word) => content.includes(word));
-    },
+    ({ slug, title, summary }) =>
+      !slugs.has(slug) &&
+      matchesCatalogueText(filters.query, 'psychology', [
+        slug,
+        ...Object.values(title),
+        ...Object.values(summary),
+      ]),
   );
+}
+
+function matchesCatalogueText(
+  query: string,
+  school: SchoolSlug,
+  values: readonly string[],
+) {
+  const schoolNames = (['en', 'fr', 'ar'] as const).map(
+    (locale) => getSchools(locale)[school].name,
+  );
+  const text = foldProgrammeSearch([...values, ...schoolNames].join(' '));
+  return foldProgrammeSearch(query)
+    .split(' ')
+    .every((word) => text.includes(word));
 }
 
 const paidTrainingCovers = {
@@ -90,7 +102,6 @@ export function getPaidTrainingRows(
 ) {
   if (filters.language || filters.format) return [];
   const slugs = new Set(published?.map(({ slug }) => slug.current));
-  const query = foldProgrammeSearch(filters.query);
   return events.flatMap((event) => {
     const cover = Object.hasOwn(paidTrainingCovers, event.id)
       ? paidTrainingCovers[event.id as keyof typeof paidTrainingCovers]
@@ -103,10 +114,11 @@ export function getPaidTrainingRows(
       !isEventScheduled(event) ||
       hasEventEnded(event, now) ||
       (filters.school && filters.school !== cover.school) ||
-      (query &&
-        !Object.values(event.title).some((title) =>
-          foldProgrammeSearch(title).includes(query),
-        ))
+      !matchesCatalogueText(filters.query, cover.school, [
+        event.id,
+        ...Object.values(event.title),
+        ...Object.values(event.audience ?? {}),
+      ])
     )
       return [];
     return [{ event, ...cover }];

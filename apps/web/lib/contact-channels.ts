@@ -61,7 +61,6 @@ export const addressCopy: Record<
       useLocation: string;
       locating: string;
       locationUnavailable: string;
-      reset: string;
     };
   }
 > = {
@@ -74,12 +73,11 @@ export const addressCopy: Record<
       mapTitle: 'Interactive map of Luminol Academy in Blida',
       originLabel: 'Plan your route',
       originPlaceholder: 'Your starting point, e.g. Algiers or Boufarik',
-      showRoute: 'Show route',
+      showRoute: 'Route in Google Maps',
       useLocation: 'Use my location',
       locating: 'Finding your location…',
       locationUnavailable:
         'Your location is not available. Type a starting point instead.',
-      reset: 'Show the academy only',
     },
   },
   fr: {
@@ -91,12 +89,11 @@ export const addressCopy: Record<
       mapTitle: 'Carte interactive de Luminol Academy à Blida',
       originLabel: 'Préparer votre trajet',
       originPlaceholder: 'Point de départ, par ex. Alger ou Boufarik',
-      showRoute: 'Afficher l’itinéraire',
+      showRoute: 'Itinéraire dans Google Maps',
       useLocation: 'Utiliser ma position',
       locating: 'Recherche de votre position…',
       locationUnavailable:
         'Votre position n’est pas disponible. Saisissez un point de départ.',
-      reset: 'Afficher seulement l’académie',
     },
   },
   ar: {
@@ -108,11 +105,10 @@ export const addressCopy: Record<
       mapTitle: 'خريطة تفاعلية لأكاديمية لومينول في البليدة',
       originLabel: 'خطّط لطريقك',
       originPlaceholder: 'نقطة انطلاقك، مثل الجزائر العاصمة أو بوفاريك',
-      showRoute: 'اعرض الطريق',
+      showRoute: 'الاتجاهات في خرائط Google',
       useLocation: 'استخدم موقعي',
       locating: 'جارٍ تحديد موقعك…',
       locationUnavailable: 'تعذّر تحديد موقعك. اكتب نقطة انطلاق بدلًا من ذلك.',
-      reset: 'اعرض الأكاديمية فقط',
     },
   },
 };

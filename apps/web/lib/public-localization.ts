@@ -294,7 +294,7 @@ export const PUBLIC_COPY = {
         'Luminol is a founder-led ecosystem for mental wellbeing, language learning and professional development—built around the whole person, not only one skill.',
       visualCaption: 'Knowledge · Humanity · Progress',
       originEyebrow: 'The founding idea',
-      originTitle: 'Growth becomes transformative when knowledge connects.',
+      originTitle: 'Growth across three disciplines.',
       originLede:
         'Luminol began with a simple observation: emotional strength, communication and professional capability constantly shape one another.',
       originBodyOne:
@@ -571,8 +571,7 @@ export const PUBLIC_COPY = {
         'Luminol est un écosystème porté par sa fondatrice, dédié au bien-être psychologique, aux langues et au développement professionnel, construit autour de la personne dans sa globalité.',
       visualCaption: 'Savoir · Humanité · Progrès',
       originEyebrow: 'L’idée fondatrice',
-      originTitle:
-        'La croissance devient transformatrice lorsque les savoirs se relient.',
+      originTitle: 'Grandir dans trois disciplines.',
       originLede:
         'Luminol est partie d’un constat simple : équilibre émotionnel, communication et capacité professionnelle s’influencent constamment.',
       originBodyOne:
@@ -852,7 +851,7 @@ export const PUBLIC_COPY = {
         'لومينول منظومة تقودها رؤيتها المؤسسة، تجمع التوازن النفسي وتعلّم اللغات والتطور المهني، وتبني التجربة حول الإنسان ككل لا حول مهارة واحدة فقط.',
       visualCaption: 'معرفة · إنسانية · تقدّم',
       originEyebrow: 'الفكرة المؤسسة',
-      originTitle: 'يصبح النمو تحوليًا عندما تترابط المعارف.',
+      originTitle: 'النمو عبر ثلاثة مجالات.',
       originLede:
         'بدأت لومينول من ملاحظة بسيطة: القوة النفسية والتواصل والقدرة المهنية تؤثر في بعضها باستمرار.',
       originBodyOne:

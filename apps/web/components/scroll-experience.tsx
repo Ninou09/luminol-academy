@@ -36,7 +36,7 @@ export function ScrollExperience() {
 
   // Smooth scrolling for wheel and trackpad only; touch keeps native physics.
   const allowMotion = useMotionAllowed();
-  const quietPage = /\/(consultations|contact)\/?$/.test(pathname);
+  const quietPage = /\/contact\/?$/.test(pathname);
   useEffect(() => {
     if (!allowMotion || quietPage) return;
     const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');

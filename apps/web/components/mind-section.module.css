@@ -26,7 +26,7 @@
   width: 100%;
   height: 100%;
 }
-.mind[data-scene='live'] .visual img {
+:global([data-brain-visual][data-scene='live']) .fallback {
   visibility: hidden;
 }
 .intro {
@@ -111,7 +111,7 @@
 }
 
 @media (hover: hover) {
-  .mind[data-scene='live'] .canvas {
+  :global([data-brain-visual][data-scene='live']) .canvas {
     cursor: crosshair;
   }
 }

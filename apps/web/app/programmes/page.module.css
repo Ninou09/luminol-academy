@@ -818,3 +818,30 @@
     max-height: 9rem;
   }
 }
+
+.heroCopy .filters {
+  margin-block-end: 0.8rem;
+}
+.filterHint {
+  margin: 0.15rem 0 0.55rem;
+  color: var(--color-brand-ink-soft);
+  font-size: 0.86rem;
+}
+.catalogueResults .grid {
+  align-items: start;
+}
+.catalogueResults .card > .image {
+  aspect-ratio: 2.25;
+  max-height: 9.5rem;
+}
+.catalogueResults .cardBody {
+  gap: 0.45rem;
+}
+.catalogueResults .cardActions {
+  margin-block-start: 0.15rem;
+}
+@media (max-width: 580px) {
+  .catalogueResults .card > .image {
+    max-height: 8.4rem;
+  }
+}

@@ -1,6 +1,6 @@
 .card {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
   overflow: hidden;
   border: 1px solid rgb(255 255 255 / 0.12);
   border-radius: 1.75rem;
@@ -167,7 +167,7 @@
 /* Interactive Google map with an in-page route planner. */
 .liveMap {
   display: grid;
-  grid-template-rows: minmax(18rem, 1fr) auto;
+  grid-template-rows: minmax(clamp(20rem, 35vw, 28rem), 1fr) auto;
   min-width: 0;
   background: #06182a;
 }
@@ -241,7 +241,7 @@
 }
 @media (max-width: 860px) {
   .liveMap {
-    grid-template-rows: 16rem auto;
+    grid-template-rows: clamp(18rem, 64vw, 24rem) auto;
   }
   .mapFrame {
     min-height: 16rem;

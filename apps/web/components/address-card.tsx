@@ -5,8 +5,8 @@ import { LiveMap } from './live-map';
 import styles from './address-card.module.css';
 
 /**
- * The academy's address beside an interactive Google map with in-page route
- * planning. The privacy policy explains that the map is served by Google.
+ * The academy's address beside an interactive Google map with directions
+ * through Google Maps. The privacy policy explains that the map is served by Google.
  */
 export function AddressCard({ locale }: { locale: Locale }) {
   const copy = addressCopy[locale];

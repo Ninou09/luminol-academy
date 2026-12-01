@@ -1,15 +1,9 @@
 'use client';
 
-import { GoldAccent } from './gold-accent';
-import { useMotionAllowed } from '../lib/calm-mode';
-
 import { localizeHref, type Locale } from '@luminol/localization';
-import { useEffect, useRef } from 'react';
 
-import type { MindScene } from './mind-scene';
-import { observeScene } from '../lib/visible-scene';
-import Image from 'next/image';
-import { psychologyArtwork, brandArtworkCredit } from '../lib/academy-media';
+import { BrainVisual } from './brain-visual';
+import { GoldAccent } from './gold-accent';
 import styles from './mind-section.module.css';
 
 const copy = {
@@ -63,74 +57,14 @@ const copy = {
 
 export function MindSection({ locale }: { locale: Locale }) {
   const text = copy[locale];
-  const sectionRef = useRef<HTMLElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const allowMotion = useMotionAllowed();
-  useEffect(() => {
-    const section = sectionRef.current;
-    const canvas = canvasRef.current;
-    if (
-      !allowMotion ||
-      !section ||
-      !canvas ||
-      window.matchMedia('(max-width: 760px) and (pointer: coarse)').matches
-    )
-      return;
-    let scene: MindScene | null = null;
-    const steer = (event: PointerEvent) => {
-      if (!scene || event.pointerType === 'touch') return;
-      const rect = canvas.getBoundingClientRect();
-      scene.setPointer(
-        2 * ((event.clientX - rect.left) / rect.width) - 1,
-        2 * ((event.clientY - rect.top) / rect.height) - 1,
-      );
-    };
-    const reset = () => scene?.setPointer(0, 0);
-    canvas.addEventListener('pointermove', steer);
-    canvas.addEventListener('pointerleave', reset);
-    const dispose = observeScene(section, async () => {
-      const { createMindScene } = await import('./mind-scene');
-      return () => {
-        scene = createMindScene(canvas, {
-          compact: true,
-          mobile: window.matchMedia('(max-width: 760px)').matches,
-        });
-        scene?.setProgress(1);
-        return scene;
-      };
-    });
-    return () => {
-      canvas.removeEventListener('pointermove', steer);
-      canvas.removeEventListener('pointerleave', reset);
-      dispose();
-    };
-  }, [allowMotion]);
 
   return (
-    <section
-      ref={sectionRef}
-      className={styles.mind}
-      aria-labelledby="mind-title"
-    >
+    <section className={styles.mind} aria-labelledby="mind-title">
       <div className={styles.stage}>
-        <div
-          className={styles.visual}
-          data-media-source={brandArtworkCredit.source}
-          data-media-license={brandArtworkCredit.license}
-          data-media-crop="center-center"
-        >
-          <Image
-            fill
-            sizes="(max-width: 760px) 100vw, 45vw"
-            src={psychologyArtwork.neuronTree.src}
-            alt=""
-          />
-          <canvas
-            ref={canvasRef}
-            className={styles.canvas}
-            aria-hidden="true"
-          />
-        </div>
+        <BrainVisual
+          className={styles.visual ?? ''}
+          sizes="(max-width: 760px) 100vw, 45vw"
+        />
         <div className={styles.intro}>
           <p className={styles.eyebrow}>{text.eyebrow}</p>
           <h2 id="mind-title" className={styles.title} data-no-split>

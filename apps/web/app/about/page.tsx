@@ -181,6 +181,11 @@ const galleryLabel = {
 export default async function AboutPage() {
   const locale = await getRequestLocale();
   const copy = getPublicCopy(locale).about;
+  const introduction = {
+    en: 'In Blida and online, Luminol brings together psychology, language learning and professional training.',
+    fr: 'À Blida et en ligne, Luminol réunit la psychologie, l’apprentissage des langues et la formation professionnelle.',
+    ar: 'تجمع لومينول في البليدة وعبر الإنترنت بين علم النفس وتعلّم اللغات والتكوين المهني.',
+  }[locale];
   const founderName = founderNameByLocale[locale];
   const founderAuthority = founderAuthorityByLocale[locale];
 
@@ -203,13 +208,13 @@ export default async function AboutPage() {
             <h1 id="about-hero-title">
               {publicSearch['/about'][locale].heading}
             </h1>
-            <p>{copy.heroBody}</p>
+            <p>{introduction}</p>
           </div>
           <EditorialFilm
             className={styles.heroVisual}
             locale={locale}
             film={editorialFilms.about}
-            sizes="(max-width: 1000px) 100vw, 48vw"
+            sizes="(max-width: 900px) 94vw, 57vw"
           />
         </section>
 

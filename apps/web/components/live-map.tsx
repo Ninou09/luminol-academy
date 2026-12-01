@@ -12,13 +12,10 @@ type LiveMapCopy = {
   useLocation: string;
   locating: string;
   locationUnavailable: string;
-  reset: string;
 };
 
 /**
- * Interactive Google map of the academy. Visitors can pan and zoom, and draw
- * a route from a typed place or from their current location without leaving
- * the page. No API key is needed for this embed.
+ * The map shows the academy. Directions open in Google Maps using its public URL API.
  */
 export function LiveMap({
   latitude,
@@ -33,16 +30,16 @@ export function LiveMap({
 }) {
   const destination = `${latitude},${longitude}`;
   const placeSrc = `https://www.google.com/maps?q=${destination}&z=17&hl=${language}&output=embed`;
-  const [src, setSrc] = useState(placeSrc);
-  const [origin, setOrigin] = useState('');
   const [status, setStatus] = useState<'idle' | 'locating' | 'error'>('idle');
 
-  function routeFrom(start: string) {
-    const from = start.trim();
-    if (!from) return;
-    setSrc(
-      `https://www.google.com/maps?saddr=${encodeURIComponent(from)}&daddr=${destination}&hl=${language}&output=embed`,
-    );
+  function openDirections(origin: string) {
+    const directions = new URL('https://www.google.com/maps/dir/');
+    directions.search = new URLSearchParams({
+      api: '1',
+      destination,
+      origin,
+    }).toString();
+    window.location.assign(directions.href);
   }
 
   function useMyLocation() {
@@ -54,8 +51,8 @@ export function LiveMap({
     navigator.geolocation.getCurrentPosition(
       (position) => {
         setStatus('idle');
-        routeFrom(
-          `${position.coords.latitude.toFixed(5)},${position.coords.longitude.toFixed(5)}`,
+        openDirections(
+          `${position.coords.latitude},${position.coords.longitude}`,
         );
       },
       () => setStatus('error'),
@@ -68,7 +65,7 @@ export function LiveMap({
       <iframe
         className={styles.mapFrame}
         title={copy.mapTitle}
-        src={src}
+        src={placeSrc}
         loading="lazy"
         referrerPolicy="no-referrer-when-downgrade"
         allowFullScreen
@@ -77,19 +74,22 @@ export function LiveMap({
         className={styles.routeForm}
         onSubmit={(event) => {
           event.preventDefault();
-          routeFrom(origin);
+          const origin = event.currentTarget
+            .querySelector('input')
+            ?.value.trim();
+          if (origin) openDirections(origin);
         }}
       >
         <label htmlFor="route-origin">{copy.originLabel}</label>
         <div className={styles.routeRow}>
           <input
             id="route-origin"
-            name="origin"
             type="text"
             autoComplete="street-address"
             placeholder={copy.originPlaceholder}
-            value={origin}
-            onChange={(event) => setOrigin(event.target.value)}
+            required
+            maxLength={200}
+            pattern={String.raw`.*\S.*`}
           />
           <button type="submit">{copy.showRoute}</button>
         </div>
@@ -102,18 +102,6 @@ export function LiveMap({
           >
             {status === 'locating' ? copy.locating : copy.useLocation}
           </button>
-          {src !== placeSrc ? (
-            <button
-              type="button"
-              className={styles.ghost}
-              onClick={() => {
-                setSrc(placeSrc);
-                setStatus('idle');
-              }}
-            >
-              {copy.reset}
-            </button>
-          ) : null}
         </div>
         {status === 'error' ? (
           <p role="status" className={styles.routeError}>

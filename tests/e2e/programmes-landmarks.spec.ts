@@ -148,3 +148,24 @@ test('catalogue restores filters from the URL after browser Back', async ({
   await expect(page).toHaveURL(/[?&]language=fr(?:&|$)/);
   await expect(filters.locator('select[name="language"]')).toHaveValue('fr');
 });
+
+test.describe('catalogue with JavaScript disabled', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('matches a paid programme with a school and keyword in reverse order', async ({
+    page,
+  }) => {
+    await page.goto('/en/programmes');
+    const filters = page.getByRole('search');
+    await filters.getByRole('searchbox').fill('hypnosis self');
+    await filters.locator('select[name="school"]').selectOption('psychology');
+    await filters.getByRole('button', { name: 'Apply filters' }).click();
+
+    await expect(page).toHaveURL(/[?&]q=hypnosis\+self(?:&|$)/);
+    const results = page.locator(
+      'article:is([data-programme-card], [data-programme-outline-card], [data-paid-training-card])',
+    );
+    await expect(results).toHaveCount(1);
+    await expect(results.first()).toContainText('Self-hypnosis');
+  });
+});

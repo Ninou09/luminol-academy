@@ -775,7 +775,7 @@
 }
 .header .headerInner,
 :global(html[data-scrolled]) .header .headerInner {
-  width: min(100%, 83rem);
+  width: 100%;
   min-height: 3.9rem;
   gap: clamp(0.55rem, 1.1vw, 1rem);
   padding: 0.3rem 0;
@@ -851,31 +851,49 @@
   color: var(--color-brand-night);
 }
 
-@media (min-width: 1360px) {
-  .header .headerInner {
-    grid-template-columns:
-      minmax(0, 1fr) minmax(0, clamp(33.25rem, calc(100vw - 51rem), 39rem))
-      minmax(0, 1fr);
-    column-gap: clamp(0.65rem, 0.85vw, 0.95rem);
+@media (min-width: 1320px) {
+  .header .headerInner,
+  :global(html[data-scrolled]) .header .headerInner {
+    --header-control: clamp(2.85rem, 3.55vw, 4.25rem);
+    min-height: clamp(4.5rem, 5.25vw, 7rem);
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: clamp(0.65rem, 1.65vw, 2rem);
+  }
+  .header .brand {
+    --academy-logo-unit: clamp(1rem, 0.075rem + 1.22vw, 1.6rem);
   }
   .header .nav {
     width: 100%;
     justify-content: space-evenly;
-    gap: 0.12rem;
-    background: color-mix(
-      in srgb,
-      var(--color-brand-cyan-light) 5%,
-      transparent
-    );
-    border: 1px solid var(--color-brand-line);
-    border-radius: 999px;
-    padding-inline: 0.3rem;
+    gap: clamp(0.1rem, 0.4vw, 0.65rem);
+  }
+  .header .nav > a,
+  .header .nav > div > button,
+  .header .contactLink,
+  .header :global(.locale-switcher a) {
+    font-size: clamp(0.74rem, 0.94vw, 1.15rem);
+    letter-spacing: 0.01em;
+  }
+  .header .nav > a,
+  .header .nav > div > button {
+    min-height: var(--header-control);
+    padding-inline: clamp(0.3rem, 0.41vw, 0.55rem);
   }
   .header .actions {
-    min-width: 0;
+    gap: clamp(0.35rem, 0.52vw, 0.65rem);
+  }
+  .header .accountLink {
+    min-width: var(--header-control);
+  }
+  .header :is(.accountLink, .contactLink) {
+    min-height: var(--header-control);
   }
   .header .contactLink {
-    padding-inline: 0.62rem;
+    padding-inline: clamp(0.65rem, 0.9vw, 1.15rem);
+  }
+  .header :global(.locale-switcher a) {
+    padding-block: clamp(0.4rem, 0.57vw, 0.72rem);
+    padding-inline: clamp(0.45rem, 0.68vw, 0.85rem);
   }
 }
 

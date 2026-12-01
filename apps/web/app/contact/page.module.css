@@ -769,3 +769,41 @@
     max-height: 14rem;
   }
 }
+
+.enquirySection {
+  padding-block-end: 0.6rem;
+}
+.enquiryContext {
+  padding: clamp(0.9rem, 2.2vw, 1.5rem);
+}
+.timeline {
+  gap: 0.55rem 1rem;
+}
+.explore {
+  padding-block: clamp(1.05rem, 2.25vw, 1.8rem) clamp(1.5rem, 3.2vw, 2.7rem);
+}
+.exploreInner {
+  width: min(calc(100% - 2 * var(--luminol-page-gutter)), 73rem);
+}
+.pathsHeading {
+  display: grid;
+  gap: 0.4rem;
+  margin-block-end: 0.95rem;
+  padding-inline-start: clamp(0.7rem, 2vw, 1.1rem);
+  border-inline-start: 2px solid var(--color-brand-gold-strong);
+}
+.pathsHeading h2,
+.pathsHeading p {
+  margin: 0;
+  text-wrap: balance;
+}
+.pathsHeading p {
+  color: var(--color-brand-ink-soft);
+  line-height: 1.55;
+}
+.page .pathCard {
+  border-radius: 1rem;
+}
+.page .pathPhoto {
+  aspect-ratio: 1.85;
+}

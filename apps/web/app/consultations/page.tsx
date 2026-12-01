@@ -23,7 +23,7 @@ import { addressCopy, officialAddress } from '../../lib/contact-channels';
 import { getPublicCopy } from '../../lib/public-localization';
 import { getRequestLocale } from '../../lib/request-locale';
 import styles from './page.module.css';
-import { PhotoCard } from '../../components/live-photo';
+import { BrainVisual } from '../../components/brain-visual';
 import {
   consultationPhotos,
   newEditorialPhotos,
@@ -217,12 +217,7 @@ export default async function ConsultationsPage() {
         label={copy.heroTitle}
       />
       <SiteHeader />
-      <main
-        id="main-content"
-        tabIndex={-1}
-        className={styles.page}
-        data-quiet-page
-      >
+      <main id="main-content" tabIndex={-1} className={styles.page}>
         <section className={styles.hero} aria-labelledby="consultation-title">
           <div className={styles.heroCopy}>
             <p className={styles.eyebrow}>{copy.eyebrow as string}</p>
@@ -234,18 +229,15 @@ export default async function ConsultationsPage() {
               </ButtonLink>
             </div>
             <p className={styles.consultationLocation}>
-              <a href={officialAddress.mapHref}>
+              <a href={officialAddress.directionsHref}>
                 {addressCopy[locale].directions}
               </a>
             </p>
             <p className={styles.feesNote}>{copy.feesNote as string}</p>
           </div>
-          <PhotoCard
-            className={styles.heroStack}
-            locale={locale}
-            photo={consultationPhotos.firstMeeting}
-            priority
-            caption
+          <BrainVisual
+            className={styles.consultationVisual ?? ''}
+            sizes="(max-width: 900px) 92vw, 47vw"
           />
         </section>
 
@@ -253,6 +245,7 @@ export default async function ConsultationsPage() {
           id="consultation-enquiry"
           className={styles.enquiry}
           aria-labelledby="consultation-enquiry-title"
+          data-no-split
         >
           <div
             className={styles.enquiryBackdrop}
@@ -286,7 +279,7 @@ export default async function ConsultationsPage() {
         </section>
 
         <section className={styles.routing} aria-labelledby="routing-title">
-          <div className={styles.routingHeader}>
+          <div className={styles.routingHeader} data-reveal>
             <div>
               <p className={styles.eyebrow}>{copy.routingEyebrow as string}</p>
               <h2 id="routing-title">{copy.routingTitle as string}</h2>

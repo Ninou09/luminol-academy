@@ -4,7 +4,6 @@ import type { Metadata } from 'next';
 
 import { buildPublicMetadata } from '../../lib/public-metadata';
 import { publicSearch } from '../../lib/public-seo';
-import Form from 'next/form';
 import Image from 'next/image';
 import Link from 'next/link';
 
@@ -409,11 +408,12 @@ export default async function ProgrammesPage({
               }
             </h1>
             <p>{copy.heroBody}</p>
-            <Form
+            <form
               key={JSON.stringify(filters)}
               className={styles.filters}
               data-format-filter={formats.length > 0 || undefined}
               action={localizeHref(locale, '/programmes')}
+              method="get"
               autoComplete="off"
               role="search"
               aria-label={copy.searchLabel}
@@ -427,7 +427,13 @@ export default async function ProgrammesPage({
                   dir="auto"
                   defaultValue={filters.query}
                   maxLength={100}
-                  placeholder={copy.searchPlaceholder}
+                  placeholder={
+                    {
+                      en: 'Try ACT or parenting',
+                      fr: 'Ex. ACT ou parentalité',
+                      ar: 'مثال: ACT أو التربية',
+                    }[locale]
+                  }
                 />
               </label>
 
@@ -486,7 +492,18 @@ export default async function ProgrammesPage({
                   {copy.clear}
                 </Link>
               </div>
-            </Form>
+            </form>
+            {(filters.language || filters.format) && (
+              <p className={styles.filterHint}>
+                {
+                  {
+                    en: 'These filters match courses with a confirmed language or format.',
+                    fr: 'Ces filtres affichent les formations dont la langue ou la modalité est confirmée.',
+                    ar: 'تعرض هذه الفلاتر الدورات التي تأكّدت لغة تقديمها أو صيغتها.',
+                  }[locale]
+                }
+              </p>
+            )}
           </div>
         </section>
 

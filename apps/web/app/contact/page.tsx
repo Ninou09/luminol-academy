@@ -275,6 +275,15 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
           <div className={styles.exploreInner}>
             <div className={styles.pathsHeading} data-reveal>
               <h2 id="contact-paths-title">{copy.exploreEyebrow}</h2>
+              <p>
+                {
+                  {
+                    en: 'See what each school offers before you choose a direction.',
+                    fr: 'Découvrez ce que propose chaque école pour choisir votre parcours.',
+                    ar: 'تعرّف على ما تقدّمه كل مدرسة لاختيار المسار الأنسب لك.',
+                  }[locale]
+                }
+              </p>
             </div>
             <div className={styles.pathGrid} data-stagger>
               {contactPaths.map((path) => (

@@ -221,3 +221,25 @@ test('Arabic About and Contact storytelling stay RTL and mobile-safe', async ({
     expect(horizontalOverflow).toBeLessThanOrEqual(1);
   }
 });
+
+test('contact opens Google Maps directions from a typed starting point', async ({
+  page,
+}) => {
+  await page.route('https://www.google.com/maps/dir/**', (route) =>
+    route.fulfill({ body: 'Directions' }),
+  );
+  await page.goto('/en/contact');
+
+  await page.getByLabel('Plan your route').fill('Place des Martyrs, Alger');
+  await page.getByRole('button', { name: 'Route in Google Maps' }).click();
+  await expect(page).toHaveURL(/^https:\/\/www\.google\.com\/maps\/dir\//);
+
+  const directions = new URL(page.url());
+  expect(directions.searchParams.get('api')).toBe('1');
+  expect(directions.searchParams.get('origin')).toBe(
+    'Place des Martyrs, Alger',
+  );
+  expect(directions.searchParams.get('destination')).toBe(
+    '36.487462285152,2.8340435028076',
+  );
+});
