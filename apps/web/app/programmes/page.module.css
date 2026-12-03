@@ -845,3 +845,31 @@
     max-height: 8.4rem;
   }
 }
+
+.catalogueResults .card[data-catalogue-feature] {
+  border-color: color-mix(
+    in srgb,
+    var(--color-brand-gold-strong) 40%,
+    transparent
+  );
+}
+@media (min-width: 760px) {
+  .catalogueResults .card[data-catalogue-feature] {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: stretch;
+  }
+  .catalogueResults .card[data-catalogue-feature] > .image {
+    height: 100%;
+    max-height: 22rem;
+    aspect-ratio: auto;
+  }
+  .catalogueResults .card[data-catalogue-feature] .cardBody {
+    justify-content: center;
+    padding: clamp(1rem, 3vw, 2.15rem);
+  }
+  .catalogueResults .card[data-catalogue-feature] h3 {
+    font-size: clamp(1.55rem, 3vw, 2.55rem);
+  }
+}

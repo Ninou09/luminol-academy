@@ -7,6 +7,8 @@
   --color-brand-cyan-light: #8bdeef;
   --color-brand-cyan-deep: #087397;
   --color-brand-night: #071a2b;
+  --color-editorial-brass: #e8c37a;
+  --color-editorial-brass-light: #f0cf8e;
   /* The public site has one luminous accent. Legacy "gold" accents resolve to
      the luminol cyan so every page matches the logo and the home page. */
   --color-brand-gold: var(--color-brand-cyan);
@@ -672,8 +674,8 @@ body {
   --color-brand-line: rgb(255 255 255 / 0.16);
   --color-brand-canvas: #071a2b;
   --color-brand-cyan-deep: #35b9dd;
-  --color-brand-gold: #e8c37a;
-  --color-brand-gold-strong: #f0cf8e;
+  --color-brand-gold: var(--color-editorial-brass);
+  --color-brand-gold-strong: var(--color-editorial-brass-light);
   --color-school-psychology: #5fd0c0;
   --color-school-languages: #8fb6ec;
   --color-school-training: #e0b07a;
@@ -1168,4 +1170,60 @@ main#main-content .form-grid textarea {
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+/* Warm accents for the documentary home and the public enquiry paths. */
+main#main-content:is([data-documentary-home], [data-editorial-surface]) {
+  --color-brand-gold: var(--color-editorial-brass);
+  --color-brand-gold-strong: var(--color-editorial-brass-light);
+}
+main#main-content[data-documentary-home] {
+  --color-brand-ink: var(--color-brand-surface);
+  --color-brand-canvas: var(--color-brand-night);
+  --color-brand-muted: var(--home-muted);
+  --color-brand-ink-soft: var(--home-muted);
+  --color-brand-line: var(--home-rule);
+}
+main#main-content:is([data-documentary-home], [data-editorial-surface])
+  :is(h1, h2) {
+  text-shadow: none;
+}
+main#main-content:is([data-documentary-home], [data-editorial-surface])
+  .luminol-button.luminol-button--primary {
+  border: 1px solid transparent;
+  background: color-mix(
+    in srgb,
+    var(--color-brand-surface) 73%,
+    var(--color-brand-gold)
+  );
+  color: var(--color-brand-night);
+  box-shadow: none;
+}
+main#main-content:is([data-documentary-home], [data-editorial-surface])
+  .luminol-button.luminol-button--primary:hover {
+  background: var(--color-brand-gold);
+}
+main#main-content:is([data-documentary-home], [data-editorial-surface])
+  .luminol-button.luminol-button--secondary {
+  border: 1px solid color-mix(in srgb, currentColor 50%, transparent);
+  background: transparent;
+  color: var(--color-brand-ink);
+  box-shadow: none;
+}
+main#main-content:is([data-documentary-home], [data-editorial-surface])
+  .luminol-button.luminol-button--secondary:hover {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+main#main-content:is([data-documentary-home], [data-editorial-surface])
+  :is(
+    a,
+    button,
+    summary,
+    input,
+    select,
+    textarea,
+    [tabindex='0']
+  ):focus-visible {
+  outline: 2px solid var(--color-brand-gold-strong);
+  outline-offset: 3px;
 }

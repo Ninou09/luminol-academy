@@ -844,3 +844,18 @@
   color: var(--color-brand-ink-soft);
   line-height: 1.55;
 }
+
+.page .heroStack {
+  box-shadow: none;
+}
+.page .directHeading h2 {
+  text-wrap: balance;
+  font-size: clamp(1.7rem, 3.4vw, 2.75rem);
+}
+.page :is(.enquiryContext, .direct) {
+  border-color: color-mix(
+    in srgb,
+    var(--color-brand-gold-strong) 25%,
+    transparent
+  );
+}

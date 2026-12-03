@@ -12,6 +12,12 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { ActHexaflex } from '../../../components/act-hexaflex';
+import { ArchiveGallery } from '../../../components/archive-gallery';
+import { academyArchive } from '../../../lib/academy-archive';
+import {
+  getProgrammeCover,
+  programmeCoverCredit,
+} from '../../../lib/programme-covers';
 import {
   newEditorialPhotos,
   illustrativePhotoCredit,
@@ -222,6 +228,7 @@ export default async function ProgrammeDetailPage({
   const school = schools[programme.school];
   const isWaitlist = isProgrammeWaitlist(programme.slug.current);
   const isAct = programme.slug.current === ACT_SLUG;
+  const actCover = isAct ? getProgrammeCover(ACT_SLUG) : null;
   const summary = isAct ? ACT_INTRO[locale] : publicCopy.summary;
   const enquiryCard = (
     <ProgrammeEnquiryCard
@@ -292,6 +299,7 @@ export default async function ProgrammeDetailPage({
         id="main-content"
         tabIndex={-1}
         className={styles.page}
+        data-editorial-surface
         data-act-programme={isAct || undefined}
       >
         <section
@@ -374,15 +382,25 @@ export default async function ProgrammeDetailPage({
                 ) ? (
                 <figure
                   className={`${styles.mediaFrame} ${styles.coverPhoto}`}
-                  data-media-source={illustrativePhotoCredit.source}
-                  data-media-license={illustrativePhotoCredit.license}
+                  data-media-source={
+                    actCover
+                      ? programmeCoverCredit.source
+                      : illustrativePhotoCredit.source
+                  }
+                  data-media-license={
+                    actCover
+                      ? programmeCoverCredit.license
+                      : illustrativePhotoCredit.license
+                  }
                   data-media-crop="center-center"
                 >
                   <Image
-                    src={newEditorialPhotos.actExercise.src}
-                    alt={newEditorialPhotos.actExercise.alt[locale]}
-                    width={newEditorialPhotos.actExercise.width}
-                    height={newEditorialPhotos.actExercise.height}
+                    src={(actCover ?? newEditorialPhotos.actExercise).src}
+                    alt={
+                      (actCover ?? newEditorialPhotos.actExercise).alt[locale]
+                    }
+                    width={(actCover ?? newEditorialPhotos.actExercise).width}
+                    height={(actCover ?? newEditorialPhotos.actExercise).height}
                     priority
                     sizes="(max-width: 900px) 100vw, 46vw"
                   />
@@ -399,6 +417,25 @@ export default async function ProgrammeDetailPage({
         {programme.slug.current.startsWith('acceptance-commitment-therapy') ? (
           <ActHexaflex locale={locale} />
         ) : null}
+        {programme.slug.current ===
+          'child-psychology-diagnosis-intervention' && (
+          <ArchiveGallery
+            id="child-psychology-gallery"
+            title={
+              {
+                en: 'Child psychology in practice',
+                fr: 'La psychologie de l’enfant en pratique',
+                ar: 'علم نفس الطفل في الممارسة',
+              }[locale]
+            }
+            locale={locale}
+            photos={[
+              academyArchive.founderTeaching,
+              academyArchive.patterns,
+              academyArchive.painting,
+            ]}
+          />
+        )}
 
         <section className={styles.content}>
           <div className={styles.contentInner}>

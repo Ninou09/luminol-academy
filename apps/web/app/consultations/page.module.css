@@ -775,3 +775,17 @@
     max-block-size: 19rem;
   }
 }
+
+.page .consultationVisual {
+  aspect-ratio: 1.52;
+  border-radius: var(--luminol-media-radius);
+  box-shadow: none;
+  transform: none;
+}
+.page .consultationVisual::after {
+  display: none;
+}
+.page .consultationVisual img {
+  object-fit: cover;
+  object-position: center;
+}

@@ -163,6 +163,10 @@ export default async function ProgrammesPage({
       ]
     : [];
   const isUnfilteredCatalogue = !hasProgrammeDiscoveryFilters(filters);
+  const featuredProgramme =
+    isUnfilteredCatalogue && publishedRows.length <= 4
+      ? publishedRows[0]
+      : undefined;
   const programmeListJsonLd =
     programmes !== null && programmes.length > 0 && isUnfilteredCatalogue
       ? buildProgrammeListJsonLd(
@@ -223,6 +227,9 @@ export default async function ProgrammesPage({
         key={programme._id}
         aria-labelledby={titleId}
         data-programme-card
+        data-catalogue-feature={
+          featuredProgramme?._id === programme._id || undefined
+        }
       >
         {!dedicatedCover && programme.image ? (
           <Image
@@ -392,7 +399,7 @@ export default async function ProgrammesPage({
         />
       ) : null}
       <SiteHeader />
-      <main id="main-content" tabIndex={-1}>
+      <main id="main-content" tabIndex={-1} data-editorial-surface>
         <section
           className={styles.hero}
           aria-labelledby="programmes-hero-title"

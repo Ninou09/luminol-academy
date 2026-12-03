@@ -3,9 +3,6 @@ import { getLocaleDirection, getOpenGraphLocale } from '@luminol/localization';
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 
-import { CountUp } from '../components/count-up';
-import { InnerUniverse } from '../components/inner-universe';
-import { LuminousCursor } from '../components/luminous-cursor';
 import { PublicAnalytics } from '../components/public-analytics';
 import { PublicInteractions } from '../components/public-interactions';
 import { PublicMotionController } from '../components/public-motion-controller';
@@ -140,14 +137,11 @@ export default async function RootLayout({
       dir={getLocaleDirection(locale)}
     >
       <body>
-        <InnerUniverse />
         <PageNavigation />
         <PublicMotionController />
         <PublicInteractions />
         <ScrollExperience />
-        <LuminousCursor />
         <SiteChrome />
-        <CountUp />
         {children}
         <SiteDock
           whatsappHref={getWhatsAppHref(channelCopy[locale].whatsappMessage)}

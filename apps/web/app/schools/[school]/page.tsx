@@ -9,6 +9,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { AcademyImage } from '../../../components/academy-image';
+import { ArchiveGallery } from '../../../components/archive-gallery';
+import { academyArchive } from '../../../lib/academy-archive';
 import {
   EditorialMedia,
   type EditorialMediaAsset,
@@ -232,6 +234,7 @@ export default async function SchoolPage({ params }: SchoolPageProps) {
         id="main-content"
         tabIndex={-1}
         className={`${styles.page} ${schoolTone[school.slug]}`}
+        data-editorial-surface
       >
         <section
           className={styles.hero}
@@ -398,6 +401,27 @@ export default async function SchoolPage({ params }: SchoolPageProps) {
             ))}
           </div>
         </section>
+
+        {slug === 'psychology' && (
+          <ArchiveGallery
+            locale={locale}
+            id="psychology-workshop-gallery"
+            title={
+              {
+                en: 'Practice in pictures',
+                fr: 'Les ateliers en images',
+                ar: 'أنشطة الورش بالصور',
+              }[locale]
+            }
+            photos={[
+              academyArchive.patterns,
+              academyArchive.shapes,
+              academyArchive.paints,
+              academyArchive.painting,
+              academyArchive.drawing,
+            ]}
+          />
+        )}
 
         <section
           className={styles.method}

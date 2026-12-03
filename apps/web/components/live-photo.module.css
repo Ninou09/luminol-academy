@@ -60,3 +60,13 @@
 .card[data-tilt-active] .cardGlare {
   opacity: 1;
 }
+
+.archive {
+  box-shadow: none;
+  transform: none;
+}
+
+.archive::after,
+.archive .cardGlare {
+  display: none;
+}

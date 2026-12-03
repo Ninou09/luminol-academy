@@ -10,6 +10,12 @@ export type PeoplePhoto = {
   width: number;
   height: number;
   alt: Record<Locale, string>;
+  credit?: {
+    source: string;
+    license: string;
+    label: Record<Locale, string>;
+    crop: string;
+  };
 };
 
 export const illustrativePhotoCredit = {

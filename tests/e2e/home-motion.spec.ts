@@ -12,7 +12,7 @@ test('premium home shell exposes core navigation and brand surfaces', async ({
   await expect(page.getByRole('heading', { level: 1 })).toContainText(
     'Psychology, languages and professional training in Blida',
   );
-  await expect(page.locator('[data-reveal]')).not.toHaveCount(0);
+  await expect(page.locator('[data-documentary-home]')).toHaveCount(1);
   await expect(page.getByRole('contentinfo')).toBeVisible();
 });
 
@@ -28,74 +28,30 @@ test('motion controller honors reduced motion without hiding content', async ({
     'true',
   );
   await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'auto');
-  await expect(page.locator('[data-reveal]').first()).toHaveAttribute(
-    'data-reveal-state',
-    'visible',
-  );
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  await expect(page.locator('#top img').first()).toBeVisible();
-  // Reduced motion keeps the static artwork and never starts the WebGL field.
-  await expect(
-    page.locator('#top [data-media-source="luminol-commissioned-3d"]'),
-  ).not.toHaveAttribute('data-field', 'live');
-});
-
-test('full motion progressively reveals the homepage', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.goto('/en');
-
-  await expect(page.locator('html')).toHaveAttribute('data-motion', 'full');
-  await expect(page.locator('html')).toHaveAttribute(
-    'data-motion-ready',
-    'true',
+  await expect(page.locator('#top img')).toBeVisible();
+  await expect(page.locator('#top canvas')).toHaveCount(0);
+  await expect(page.locator('#top')).not.toHaveAttribute(
+    'style',
+    /--photo-progress/,
   );
-  await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'smooth');
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  const reveal = page.locator('[data-reveal]').first();
-  await reveal.scrollIntoViewIfNeeded();
-  await expect(reveal).toHaveAttribute('data-reveal-state', 'visible');
-  await expect(reveal).toBeVisible();
 });
 
-test('mobile in-page navigation clears the sticky header', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 812 });
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/en');
-
-  await page.locator('#top a[href="#schools"]').click();
-  await expect(page).toHaveURL(/#schools$/);
-  await expect
-    .poll(() =>
-      page.locator('#schools').evaluate((target) => {
-        const header = document.querySelector('header');
-        if (!header) return Number.NEGATIVE_INFINITY;
-        return (
-          target.getBoundingClientRect().top -
-          header.getBoundingClientRect().bottom
-        );
-      }),
-    )
-    .toBeGreaterThanOrEqual(-1);
-});
-
-test('motion targets are discovered after client navigation to home', async ({
+test('scroll effects are bound after client navigation to home', async ({
   page,
 }) => {
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/en/about');
-  // The logo link is named by its visible wordmark, "Luminol Academy".
   await page
     .getByRole('banner')
     .getByRole('link', { name: /^luminol\s+academy$/i })
     .first()
     .click();
-
   await expect(page).toHaveURL(/\/en\/?$/);
-  await expect(page.locator('html')).toHaveAttribute('data-motion', 'full');
-  const reveal = page.locator('[data-reveal]').first();
-  await reveal.scrollIntoViewIfNeeded();
-  await expect(reveal).toHaveAttribute('data-reveal-state', 'visible');
-  await expect(reveal).toBeVisible();
+  await expect(page.locator('[data-home-chapter]')).toHaveAttribute(
+    'style',
+    /--river-progress/,
+  );
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 });
 
 test('school cards have native links with a visible keyboard focus', async ({
@@ -142,7 +98,7 @@ test('manual calm mode persists before any WebGL scene starts on reload', async 
     'home-schools-title',
     'mind-title',
     'home-about-title',
-    'pathway-title',
+    'home-contact-title',
   ]) {
     await page
       .locator(`section[aria-labelledby="${id}"]`)
@@ -172,7 +128,7 @@ test('data saver keeps school links and posters available', async ({
   await expect(page).toHaveURL(/\/fr\/schools\/training$/);
 });
 
-test('without WebGL mobile videos autoplay and school links work by touch', async ({
+test('without WebGL mobile photography and school links work by touch', async ({
   browser,
   baseURL,
 }) => {
@@ -198,16 +154,51 @@ test('without WebGL mobile videos autoplay and school links work by touch', asyn
     const page = await ctx.newPage();
     await page.goto('/en');
     await expect(page.locator('#top img')).toBeVisible();
-    for (const area of ['#about', 'section[aria-labelledby="pathway-title"]']) {
-      await page.locator(area).scrollIntoViewIfNeeded();
-      const video = page.locator(area).locator('video');
-      await expect(video).toHaveJSProperty('paused', false);
-      await expect(video).toHaveJSProperty('loop', true);
-      await expect(video).toHaveJSProperty('muted', true);
-    }
+    await expect(page.locator('#about img').first()).toBeVisible();
     await page.locator('[data-school-card] a').nth(1).tap();
     await expect(page).toHaveURL(/\/en\/schools\/languages$/);
   } finally {
     await ctx.close();
   }
+});
+
+for (const locale of ['en', 'ar']) {
+  test(`${locale} reviews scroll both ways and open the cropped original`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 850 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(`/${locale}`);
+    const reviews = page.locator('[data-academy-reviews]');
+    const buttons = reviews.getByRole('button');
+    await expect(buttons.first()).toBeDisabled();
+    await buttons.last().click();
+    await expect(buttons.first()).toBeEnabled();
+    const rail = reviews.getByRole('region');
+    const scrollPosition = () => rail.evaluate((element) => element.scrollLeft);
+    await expect
+      .poll(async () => Math.abs(await scrollPosition()))
+      .toBeGreaterThan(0);
+    expect(Math.sign(await scrollPosition())).toBe(locale === 'ar' ? -1 : 1);
+    await buttons.first().click();
+    await expect(buttons.first()).toBeDisabled();
+    await reviews.locator('summary').first().click();
+    await expect(reviews.locator('details[open] img').first()).toBeVisible();
+    await expect(reviews.locator('details[open] img').first()).toHaveAttribute(
+      'data-media-crop',
+      'comment-only',
+    );
+  });
+}
+
+test('the compact breathing exercise is idle until requested', async ({
+  page,
+}) => {
+  await page.goto('/en');
+  const exercise = page.locator('[data-breathing]');
+  await expect(exercise).toHaveAttribute('data-breathing', 'idle');
+  await exercise.getByRole('button', { name: 'Start breathing' }).click();
+  await expect(exercise).not.toHaveAttribute('data-breathing', 'idle');
+  await exercise.getByRole('button', { name: /pause/i }).click();
+  await expect(exercise).toHaveAttribute('data-breathing', 'idle');
 });

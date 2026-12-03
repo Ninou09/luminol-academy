@@ -37,7 +37,12 @@ export default async function SchoolsPage() {
   return (
     <>
       <SiteHeader />
-      <main id="main-content" tabIndex={-1} className={styles.page}>
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className={styles.page}
+        data-editorial-surface
+      >
         <section className={styles.hero} aria-labelledby="schools-title">
           <GoldAccent name="rings" />
           <p className={styles.eyebrow}>{copy.home.schoolsEyebrow}</p>

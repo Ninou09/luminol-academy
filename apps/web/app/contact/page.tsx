@@ -135,6 +135,7 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
         id="main-content"
         tabIndex={-1}
         className={styles.page}
+        data-editorial-surface
         data-quiet-page
         data-act-contact={actContact ? true : undefined}
       >

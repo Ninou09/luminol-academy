@@ -23,7 +23,7 @@ import { addressCopy, officialAddress } from '../../lib/contact-channels';
 import { getPublicCopy } from '../../lib/public-localization';
 import { getRequestLocale } from '../../lib/request-locale';
 import styles from './page.module.css';
-import { BrainVisual } from '../../components/brain-visual';
+import { PhotoCard } from '../../components/live-photo';
 import {
   consultationPhotos,
   newEditorialPhotos,
@@ -217,7 +217,12 @@ export default async function ConsultationsPage() {
         label={copy.heroTitle}
       />
       <SiteHeader />
-      <main id="main-content" tabIndex={-1} className={styles.page}>
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className={styles.page}
+        data-editorial-surface
+      >
         <section className={styles.hero} aria-labelledby="consultation-title">
           <div className={styles.heroCopy}>
             <p className={styles.eyebrow}>{copy.eyebrow as string}</p>
@@ -235,9 +240,12 @@ export default async function ConsultationsPage() {
             </p>
             <p className={styles.feesNote}>{copy.feesNote as string}</p>
           </div>
-          <BrainVisual
+          <PhotoCard
+            photo={newEditorialPhotos.quietRoom}
+            locale={locale}
             className={styles.consultationVisual ?? ''}
             sizes="(max-width: 900px) 92vw, 47vw"
+            priority
           />
         </section>
 

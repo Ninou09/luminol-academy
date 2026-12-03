@@ -22,10 +22,11 @@ export function PhotoBand({
 }: {
   photo: PeoplePhoto;
   locale: Locale;
-  reveal?: 'zoom' | 'portal' | 'curtain';
+  reveal?: 'zoom' | 'portal' | 'curtain' | 'editorial';
   className?: string | undefined;
   priority?: boolean;
 }) {
+  const credit = photo.credit ?? illustrativePhotoCredit;
   return (
     <figure
       className={classes(
@@ -37,11 +38,14 @@ export function PhotoBand({
       )}
       data-band-reveal={reveal}
       data-no-reveal
-      data-media-source={illustrativePhotoCredit.source}
-      data-media-license={illustrativePhotoCredit.license}
-      data-media-crop="center-center"
+      data-media-source={credit.source}
+      data-media-license={credit.license}
+      data-media-crop={photo.credit?.crop ?? 'center-center'}
     >
-      <div className={bandStyles.bandInner} data-zoom>
+      <div
+        className={bandStyles.bandInner}
+        data-zoom={reveal !== 'editorial' || undefined}
+      >
         <Image
           className={bandStyles.bandImage}
           src={photo.src}
@@ -52,8 +56,12 @@ export function PhotoBand({
           priority={priority}
         />
       </div>
-      <span className={bandStyles.bandVeil} aria-hidden="true" />
-      <span className={bandStyles.bandSheen} aria-hidden="true" />
+      {reveal !== 'editorial' && (
+        <>
+          <span className={bandStyles.bandVeil} aria-hidden="true" />
+          <span className={bandStyles.bandSheen} aria-hidden="true" />
+        </>
+      )}
     </figure>
   );
 }
@@ -74,13 +82,19 @@ export function PhotoCard({
   priority?: boolean;
   caption?: boolean;
 }) {
+  const credit = photo.credit ?? illustrativePhotoCredit;
   return (
     <figure
-      className={classes(styles.card, className)}
-      data-tilt="6"
-      data-media-source={illustrativePhotoCredit.source}
-      data-media-license={illustrativePhotoCredit.license}
-      data-media-crop="center-center"
+      className={classes(
+        styles.card,
+        photo.credit && styles.archive,
+        className,
+      )}
+      data-tilt={photo.credit ? undefined : '6'}
+      data-no-reveal={Boolean(photo.credit) || undefined}
+      data-media-source={credit.source}
+      data-media-license={credit.license}
+      data-media-crop={photo.credit?.crop ?? 'center-center'}
     >
       <Image
         className={styles.cardImage}
@@ -92,7 +106,7 @@ export function PhotoCard({
       />
       {caption && (
         <figcaption className="scene-caption">
-          {illustrativePhotoCredit.label[locale]}
+          {credit.label[locale]}
         </figcaption>
       )}
       <span className={styles.cardGlare} aria-hidden="true" />

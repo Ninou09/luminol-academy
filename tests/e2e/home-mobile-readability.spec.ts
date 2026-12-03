@@ -101,14 +101,16 @@ test('Arabic desktop hero preserves its poster under reduced motion', async ({
 
 test('mobile training and consultation links work without JavaScript', async ({
   browser,
+  baseURL,
 }) => {
   const context = await browser.newContext({
+    baseURL,
     javaScriptEnabled: false,
     viewport: { width: 390, height: 900 },
   });
   try {
     const page = await context.newPage();
-    await page.goto('http://127.0.0.1:3000/ar');
+    await page.goto('/ar');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await page.locator('#top a[href*="/programmes"]').click();
     await expect(page).toHaveURL(/\/ar\/programmes$/);

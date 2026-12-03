@@ -1,9 +1,5 @@
-'use client';
-
 import { localizeHref, type Locale } from '@luminol/localization';
 
-import { BrainVisual } from './brain-visual';
-import { GoldAccent } from './gold-accent';
 import styles from './mind-section.module.css';
 
 const copy = {
@@ -61,16 +57,11 @@ export function MindSection({ locale }: { locale: Locale }) {
   return (
     <section className={styles.mind} aria-labelledby="mind-title">
       <div className={styles.stage}>
-        <BrainVisual
-          className={styles.visual ?? ''}
-          sizes="(max-width: 760px) 100vw, 45vw"
-        />
         <div className={styles.intro}>
           <p className={styles.eyebrow}>{text.eyebrow}</p>
           <h2 id="mind-title" className={styles.title} data-no-split>
             {text.title}
           </h2>
-          <GoldAccent name="thread" />
           <p className={styles.body}>{text.body}</p>
           <div className={styles.insights}>
             {text.labels.map((label, index) => (
