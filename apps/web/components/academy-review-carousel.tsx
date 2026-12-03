@@ -2,7 +2,7 @@
 
 import type { Locale } from '@luminol/localization';
 import Image from 'next/image';
-import { useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
 import { academyReviews } from '../lib/academy-reviews';
 import { useMotionAllowed } from '../lib/calm-mode';
@@ -34,7 +34,12 @@ const copy = {
 
 export function AcademyReviewCarousel({ locale }: { locale: Locale }) {
   const [active, setActive] = useState(0);
+  const [ready, setReady] = useState(false);
   const rail = useRef<HTMLDivElement>(null);
+  const attachRail = useCallback((element: HTMLDivElement | null) => {
+    rail.current = element;
+    setReady(element !== null);
+  }, []);
   const motion = useMotionAllowed();
   const text = copy[locale];
   const rtl = locale === 'ar';
@@ -68,7 +73,7 @@ export function AcademyReviewCarousel({ locale }: { locale: Locale }) {
             type="button"
             aria-label={text.previous}
             aria-controls="academy-review-slides"
-            disabled={active === 0}
+            disabled={!ready || active === 0}
             onClick={() => move(active - 1)}
           >
             {rtl ? '→' : '←'}
@@ -81,7 +86,7 @@ export function AcademyReviewCarousel({ locale }: { locale: Locale }) {
             type="button"
             aria-label={text.next}
             aria-controls="academy-review-slides"
-            disabled={active === academyReviews.length - 1}
+            disabled={!ready || active === academyReviews.length - 1}
             onClick={() => move(active + 1)}
           >
             {rtl ? '←' : '→'}
@@ -89,7 +94,7 @@ export function AcademyReviewCarousel({ locale }: { locale: Locale }) {
         </div>
       </div>
       <div
-        ref={rail}
+        ref={attachRail}
         id="academy-review-slides"
         className={styles.rail}
         role="region"
