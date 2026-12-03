@@ -9,6 +9,7 @@
   --color-brand-night: #071a2b;
   --color-editorial-brass: #e8c37a;
   --color-editorial-brass-light: #f0cf8e;
+  --color-editorial-cream: #f9efdb;
   /* The public site has one luminous accent. Legacy "gold" accents resolve to
      the luminol cyan so every page matches the logo and the home page. */
   --color-brand-gold: var(--color-brand-cyan);
@@ -1191,11 +1192,7 @@ main#main-content:is([data-documentary-home], [data-editorial-surface])
 main#main-content:is([data-documentary-home], [data-editorial-surface])
   .luminol-button.luminol-button--primary {
   border: 1px solid transparent;
-  background: color-mix(
-    in srgb,
-    var(--color-brand-surface) 73%,
-    var(--color-brand-gold)
-  );
+  background: var(--color-editorial-cream);
   color: var(--color-brand-night);
   box-shadow: none;
 }
