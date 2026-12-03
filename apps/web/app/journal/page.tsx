@@ -11,7 +11,6 @@ import { journalArticles, journalCopy } from '../../lib/journal';
 import { illustrativePhotoCredit } from '../../lib/people-photos';
 import { getRequestLocale } from '../../lib/request-locale';
 import styles from './journal.module.css';
-import { StoryRail } from './story-rail';
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getRequestLocale();
@@ -25,6 +24,21 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function JournalPage() {
   const locale = await getRequestLocale();
   const copy = journalCopy[locale];
+  const published = journalArticles.filter(({ draft }) => !draft);
+  const empty = {
+    en: [
+      'New articles will appear here after editorial review.',
+      'Explore the Psychology Library',
+    ],
+    fr: [
+      'De nouveaux articles paraîtront ici après validation éditoriale.',
+      'Découvrir la bibliothèque de psychologie',
+    ],
+    ar: [
+      'تُنشر المقالات الجديدة هنا بعد مراجعتها تحريرياً.',
+      'استكشف مكتبة علم النفس',
+    ],
+  }[locale];
 
   return (
     <>
@@ -36,50 +50,58 @@ export default async function JournalPage() {
           <p className={styles.lede}>{copy.heroBody}</p>
         </section>
 
-        <StoryRail locale={locale}>
-          {journalArticles.map((article) => (
-            <li key={article.slug}>
-              <Link
-                href={localizeHref(locale, `/journal/${article.slug}`)}
-                className={styles.card}
-              >
-                <span
-                  className={styles.cardImage}
-                  data-media-source={illustrativePhotoCredit.source}
-                  data-media-license={illustrativePhotoCredit.license}
-                  data-media-crop="center-center"
-                >
-                  <Image
-                    src={article.cover}
-                    alt={article.coverAlt[locale]}
-                    fill
-                    sizes="(max-width: 700px) 86vw, (max-width: 1080px) 46vw, (max-width: 1280px) 30vw, 400px"
-                  />
-                </span>
-                <div className={styles.storyBody}>
-                  <span className={styles.meta}>
-                    {article.draft ? (
-                      <span className={styles.draft}>{copy.draft}</span>
-                    ) : null}
-                    <span>
-                      {article.minutes} {copy.minutes}
-                    </span>
-                  </span>
-                  <h3>{article.title[locale]}</h3>
-                  <span className={styles.summary}>
-                    {article.summary[locale]}
-                  </span>
-                  <b className={styles.read}>
-                    {copy.read}{' '}
-                    <span aria-hidden="true">
-                      {locale === 'ar' ? '←' : '→'}
-                    </span>
-                  </b>
-                </div>
+        <section className={styles.edition} data-paper aria-label={copy.title}>
+          {published.length === 0 && (
+            <div className={styles.empty}>
+              <p>{empty[0]}</p>
+              <Link href={localizeHref(locale, '/psy-library')}>
+                {empty[1]}{' '}
+                <span aria-hidden="true">{locale === 'ar' ? '←' : '→'}</span>
               </Link>
-            </li>
-          ))}
-        </StoryRail>
+            </div>
+          )}
+          <ul className={styles.editionGrid}>
+            {published.map((article) => (
+              <li key={article.slug}>
+                <Link
+                  href={localizeHref(locale, `/journal/${article.slug}`)}
+                  className={styles.card}
+                >
+                  <span
+                    className={styles.cardImage}
+                    data-media-source={illustrativePhotoCredit.source}
+                    data-media-license={illustrativePhotoCredit.license}
+                    data-media-crop="center-center"
+                  >
+                    <Image
+                      src={article.cover}
+                      alt={article.coverAlt[locale]}
+                      fill
+                      sizes="(max-width: 700px) 86vw, (max-width: 1080px) 46vw, (max-width: 1280px) 30vw, 400px"
+                    />
+                  </span>
+                  <div className={styles.storyBody}>
+                    <span className={styles.meta}>
+                      <span>
+                        {article.minutes} {copy.minutes}
+                      </span>
+                    </span>
+                    <h3>{article.title[locale]}</h3>
+                    <span className={styles.summary}>
+                      {article.summary[locale]}
+                    </span>
+                    <b className={styles.read}>
+                      {copy.read}{' '}
+                      <span aria-hidden="true">
+                        {locale === 'ar' ? '←' : '→'}
+                      </span>
+                    </b>
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       </main>
       <SiteFooter />
     </>

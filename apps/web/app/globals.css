@@ -11,6 +11,8 @@
      the luminol cyan so every page matches the logo and the home page. */
   --color-brand-gold: var(--color-brand-cyan);
   --color-brand-gold-strong: var(--color-brand-cyan-deep);
+  --color-editorial-brass: #e8c37a;
+  --color-editorial-brass-light: #f0cf8e;
   --luminol-glow: 0 0 2.5rem
     color-mix(in srgb, var(--color-brand-cyan) 45%, transparent);
 }
@@ -672,8 +674,8 @@ body {
   --color-brand-line: rgb(255 255 255 / 0.16);
   --color-brand-canvas: #071a2b;
   --color-brand-cyan-deep: #35b9dd;
-  --color-brand-gold: #e8c37a;
-  --color-brand-gold-strong: #f0cf8e;
+  --color-brand-gold: var(--color-editorial-brass);
+  --color-brand-gold-strong: var(--color-editorial-brass-light);
   --color-school-psychology: #5fd0c0;
   --color-school-languages: #8fb6ec;
   --color-school-training: #e0b07a;
@@ -1168,4 +1170,56 @@ main#main-content .form-grid textarea {
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+/* Public editorial surfaces and shared action hierarchy. */
+main#main-content .luminol-button.luminol-button--primary {
+  background: color-mix(
+    in srgb,
+    var(--color-brand-surface) 73%,
+    var(--color-brand-gold)
+  );
+  color: var(--color-brand-night);
+  border: 1px solid transparent;
+  box-shadow: none;
+}
+main#main-content .luminol-button.luminol-button--primary:hover {
+  background: var(--color-brand-gold);
+  color: var(--color-brand-night);
+}
+main#main-content .luminol-button.luminol-button--secondary {
+  background: transparent;
+  color: var(--color-brand-ink);
+  border: 1px solid color-mix(in srgb, currentColor 50%, transparent);
+  box-shadow: none;
+}
+main#main-content .luminol-button.luminol-button--secondary:hover {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  color: var(--color-brand-ink);
+}
+main#main-content :is(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--color-brand-gold-strong);
+  outline-offset: 3px;
+}
+main#main-content [data-paper] {
+  --color-brand-ink: #172839;
+  --color-brand-ink-soft: #32485b;
+  --color-brand-muted: #385063;
+  --color-brand-line: rgb(26 47 64 / 0.19);
+  --color-brand-cyan-light: #23536b;
+  --color-brand-gold-strong: #735528;
+  background: color-mix(in srgb, #f8f2e7 84%, #fff);
+  color: var(--color-brand-ink);
+}
+main#main-content [data-paper] :is(h1, h2, h3) {
+  color: var(--color-brand-ink);
+  text-shadow: none;
+}
+main#main-content[data-academy-home] {
+  --color-brand-ink: var(--color-brand-surface);
+  --color-brand-gold: var(--color-editorial-brass);
+  --color-brand-gold-strong: var(--color-editorial-brass-light);
+}
+main#main-content[data-academy-home] :is(h1, h2) {
+  text-shadow: none;
 }

@@ -10,7 +10,7 @@ import { getPublicCopy } from '../lib/public-localization';
 import { getPublicProgrammes, type PublicCmsProgramme } from '../lib/sanity';
 import { getSchools } from '../lib/schools';
 import { EditorialMedia } from './editorial-media';
-import { peoplePhotos } from '../lib/people-photos';
+import { getProgrammeCover } from '../lib/programme-covers';
 import styles from './published-programme-spotlight.module.css';
 
 export function ProgrammeSpotlight({
@@ -24,6 +24,7 @@ export function ProgrammeSpotlight({
   const presentation = getProgrammeSpotlightPresentation(locale, programme);
   const { isWaitlist, asset, enquiryAction } = presentation;
   const isAct = programme.slug.current === 'acceptance-commitment-therapy-act';
+  const cover = isAct ? getProgrammeCover(programme.slug.current) : undefined;
   const actSummary = {
     en: 'Explore psychological flexibility and practise core ACT techniques in a course for psychology professionals and learners.',
     fr: 'Explorez la flexibilité psychologique et pratiquez les techniques clés de l’ACT dans une formation destinée aux professionnels et aux apprenants en psychologie.',
@@ -86,10 +87,10 @@ export function ProgrammeSpotlight({
         <EditorialMedia
           school={programme.school}
           asset={
-            isAct
+            cover
               ? {
-                  src: peoplePhotos.academyActWorkshop.src,
-                  alt: peoplePhotos.academyActWorkshop.alt[locale],
+                  src: cover.src,
+                  alt: cover.alt[locale],
                   source: 'illustrative',
                 }
               : asset

@@ -893,3 +893,18 @@
     scale: 1.035;
   }
 }
+
+.page .hero {
+  background: linear-gradient(
+    126deg,
+    var(--founder-deep),
+    color-mix(in srgb, var(--founder-panel) 68%, var(--color-brand-night))
+  );
+}
+.page .timeline {
+  border-inline-start: 1px solid var(--founder-line);
+  padding-inline-start: 0.85rem;
+}
+.page .timeline details[open] {
+  border-inline-start: 2px solid var(--founder-gold);
+}

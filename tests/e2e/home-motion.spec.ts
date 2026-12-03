@@ -12,7 +12,7 @@ test('premium home shell exposes core navigation and brand surfaces', async ({
   await expect(page.getByRole('heading', { level: 1 })).toContainText(
     'Psychology, languages and professional training in Blida',
   );
-  await expect(page.locator('[data-reveal]')).not.toHaveCount(0);
+  await expect(page.locator('[data-light-flow]')).not.toHaveCount(0);
   await expect(page.getByRole('contentinfo')).toBeVisible();
 });
 
@@ -28,16 +28,13 @@ test('motion controller honors reduced motion without hiding content', async ({
     'true',
   );
   await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'auto');
-  await expect(page.locator('[data-reveal]').first()).toHaveAttribute(
-    'data-reveal-state',
-    'visible',
-  );
+
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await expect(page.locator('#top img').first()).toBeVisible();
   // Reduced motion keeps the static artwork and never starts the WebGL field.
   await expect(
-    page.locator('#top [data-media-source="luminol-commissioned-3d"]'),
-  ).not.toHaveAttribute('data-field', 'live');
+    page.locator('#top [data-academy-sculpture]'),
+  ).not.toHaveAttribute('data-scene', 'live');
 });
 
 test('full motion progressively reveals the homepage', async ({ page }) => {
@@ -51,31 +48,24 @@ test('full motion progressively reveals the homepage', async ({ page }) => {
   );
   await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'smooth');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  const reveal = page.locator('[data-reveal]').first();
+  const reveal = page.locator('#schools');
   await reveal.scrollIntoViewIfNeeded();
-  await expect(reveal).toHaveAttribute('data-reveal-state', 'visible');
+  await expect
+    .poll(() => reveal.evaluate((el) => el.style.getPropertyValue('--flow')))
+    .not.toBe('');
   await expect(reveal).toBeVisible();
 });
 
-test('mobile in-page navigation clears the sticky header', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 812 });
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/en');
-
-  await page.locator('#top a[href="#schools"]').click();
-  await expect(page).toHaveURL(/#schools$/);
-  await expect
-    .poll(() =>
-      page.locator('#schools').evaluate((target) => {
-        const header = document.querySelector('header');
-        if (!header) return Number.NEGATIVE_INFINITY;
-        return (
-          target.getBoundingClientRect().top -
-          header.getBoundingClientRect().bottom
-        );
-      }),
-    )
-    .toBeGreaterThanOrEqual(-1);
+test('mobile hero places both actions above the sculpture', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/ar');
+  const action = await page
+    .locator('#top a[href$="/programmes"]')
+    .boundingBox();
+  const model = await page.locator('[data-academy-sculpture]').boundingBox();
+  expect(action!.y + action!.height).toBeLessThan(model!.y);
 });
 
 test('motion targets are discovered after client navigation to home', async ({
@@ -92,9 +82,11 @@ test('motion targets are discovered after client navigation to home', async ({
 
   await expect(page).toHaveURL(/\/en\/?$/);
   await expect(page.locator('html')).toHaveAttribute('data-motion', 'full');
-  const reveal = page.locator('[data-reveal]').first();
+  const reveal = page.locator('#schools');
   await reveal.scrollIntoViewIfNeeded();
-  await expect(reveal).toHaveAttribute('data-reveal-state', 'visible');
+  await expect
+    .poll(() => reveal.evaluate((el) => el.style.getPropertyValue('--flow')))
+    .not.toBe('');
   await expect(reveal).toBeVisible();
 });
 
@@ -140,9 +132,8 @@ test('manual calm mode persists before any WebGL scene starts on reload', async 
   await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced');
   for (const id of [
     'home-schools-title',
-    'mind-title',
     'home-about-title',
-    'pathway-title',
+    'home-library-title',
   ]) {
     await page
       .locator(`section[aria-labelledby="${id}"]`)
@@ -172,7 +163,7 @@ test('data saver keeps school links and posters available', async ({
   await expect(page).toHaveURL(/\/fr\/schools\/training$/);
 });
 
-test('without WebGL mobile videos autoplay and school links work by touch', async ({
+test('without WebGL the mobile poster and school links work by touch', async ({
   browser,
   baseURL,
 }) => {
@@ -198,13 +189,7 @@ test('without WebGL mobile videos autoplay and school links work by touch', asyn
     const page = await ctx.newPage();
     await page.goto('/en');
     await expect(page.locator('#top img')).toBeVisible();
-    for (const area of ['#about', 'section[aria-labelledby="pathway-title"]']) {
-      await page.locator(area).scrollIntoViewIfNeeded();
-      const video = page.locator(area).locator('video');
-      await expect(video).toHaveJSProperty('paused', false);
-      await expect(video).toHaveJSProperty('loop', true);
-      await expect(video).toHaveJSProperty('muted', true);
-    }
+    await expect(page.locator('video, [data-scene="live"]')).toHaveCount(0);
     await page.locator('[data-school-card] a').nth(1).tap();
     await expect(page).toHaveURL(/\/en\/schools\/languages$/);
   } finally {

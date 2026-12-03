@@ -236,14 +236,22 @@ export function EventsSection({
         <>
           <h2 className={styles.groupTitle}>{copy.upcoming}</h2>
           <ol className={styles.past}>
-            {confirmed.map((event) => (
-              <li id={`event-${event.id}`} key={event.id}>
+            {confirmed.map((event, index) => (
+              <li
+                id={`event-${event.id}`}
+                key={event.id}
+                data-next-confirmed={index === 0 || undefined}
+              >
                 <time dateTime={event.nextDate}>
                   {formatDate(event.nextDate, locale)}
                 </time>
                 <div>
                   <strong dir="auto">{event.title[locale]}</strong>
-                  <span>{text[event.venue ?? 'zoom']}</span>
+                  <span>
+                    {event.venue
+                      ? `${text.confirmed} · ${text[event.venue]}`
+                      : text.confirmed}
+                  </span>
                   <EventTime startsAt={event.startsAt} locale={locale} />
                 </div>
                 <div className={styles.eventActions}>

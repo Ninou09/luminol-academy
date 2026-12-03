@@ -315,7 +315,7 @@ export async function SiteHeader({
               <span className={styles.contactLabel}>
                 {copy.site.nav.contact}
               </span>{' '}
-              <span aria-hidden="true">↗︎</span>
+              <span aria-hidden="true">{locale === 'ar' ? '←' : '→'}</span>
             </CurrentPageLink>
           </div>
         </div>
@@ -428,7 +428,8 @@ export async function SiteFooter({
             className={styles.footerCta}
             href={localizeHref(locale, '/contact')}
           >
-            {copy.site.nav.contact} <span aria-hidden="true">↗</span>
+            {copy.site.nav.contact}{' '}
+            <span aria-hidden="true">{locale === 'ar' ? '←' : '→'}</span>
           </Link>
         </div>
       </div>

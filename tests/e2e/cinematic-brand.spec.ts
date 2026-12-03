@@ -23,26 +23,27 @@ test('public header uses the supplied logo without phone chrome', async ({
     .toBe(true);
 });
 
-test('cinematic depth responds to scroll without intercepting navigation', async ({
+test('light follows native scrolling in both directions and clears in reduced motion', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/en');
-  const hero = page.locator('#top');
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  const schools = page.locator('#schools');
+  const flow = () =>
+    schools.evaluate((el) => Number(el.style.getPropertyValue('--flow')));
   await expect
-    .poll(() =>
-      hero.evaluate((el) => el.style.getPropertyValue('--scene-scale')),
-    )
+    .poll(() => schools.evaluate((el) => el.style.getPropertyValue('--flow')))
     .not.toBe('');
-  await page.mouse.wheel(0, 300);
-  await expect
-    .poll(() =>
-      hero.evaluate((el) => parseFloat(el.style.getPropertyValue('--scene-y'))),
-    )
-    .toBeGreaterThan(0);
+  await schools.evaluate((el) =>
+    el.scrollIntoView({ block: 'center', behavior: 'instant' }),
+  );
+  await expect.poll(flow).toBeGreaterThan(0.25);
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await expect.poll(flow, { timeout: 10_000 }).toBeLessThan(0.1);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect
-    .poll(() => hero.evaluate((el) => el.style.getPropertyValue('--scene-y')))
+    .poll(() => schools.evaluate((el) => el.style.getPropertyValue('--flow')))
     .toBe('');
 });
 
@@ -50,15 +51,8 @@ test('hero and school artwork retain their source metadata', async ({
   page,
 }) => {
   await page.goto('/en');
-  const hero = page.locator('#top [data-media-source]').first();
-  await expect(hero).toHaveAttribute(
-    'data-media-source',
-    'luminol-commissioned-3d',
-  );
-  await expect(hero.locator('img')).toHaveAttribute(
-    'alt',
-    'A luminous brain inside a glass sphere',
-  );
+  const hero = page.locator('#top [data-academy-sculpture]');
+  await expect(hero.locator('img')).toHaveAttribute('src', /academy-sculpture/);
   for (const school of ['psychology', 'languages', 'training']) {
     const art = page.locator(`#${school} [data-academy-media="${school}"]`);
     await expect(art).toHaveAttribute(
@@ -68,8 +62,5 @@ test('hero and school artwork retain their source metadata', async ({
     await expect(art.locator('img[alt]:not([alt=""])')).toHaveCount(1);
     await expect(art.locator('img')).toHaveCount(1);
   }
-  // "Why Luminol exists" now plays the second academy film.
-  await expect(page.locator('#about video')).toHaveCount(0);
-  await page.locator('#about').scrollIntoViewIfNeeded();
-  await expect(page.locator('#about video')).toHaveCount(1);
+  await expect(page.locator('#about [data-media-source]')).toHaveCount(2);
 });

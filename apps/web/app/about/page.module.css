@@ -998,3 +998,13 @@
     border-block-start: 1px solid var(--color-brand-line);
   }
 }
+.page .heroVisual[data-about-portrait] img {
+  object-position: 76% 32%;
+}
+.page .academyFilm {
+  width: min(calc(100% - var(--luminol-page-gutter) * 2), 60rem);
+  margin: clamp(1.25rem, 3vw, 2.45rem) auto 0;
+  aspect-ratio: 2.2;
+  overflow: hidden;
+  border-radius: var(--luminol-media-radius);
+}
