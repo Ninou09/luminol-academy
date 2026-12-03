@@ -111,26 +111,11 @@ export function ActHexaflex({ locale }: { locale: Locale }) {
             </label>
           ))}
           <div className={styles.model}>
-            <svg
-              className={styles.connections}
-              viewBox="0 0 170 130"
-              aria-hidden="true"
-            >
-              {[
-                [24, 18],
-                [85, 12],
-                [146, 18],
-                [24, 112],
-                [85, 118],
-                [146, 112],
-              ].map(([x, y]) => (
-                <g key={`${x}-${y}`}>
-                  <line x1={x} y1={y} x2="85" y2="65" />
-                  <circle cx={x} cy={y} r="5" />
-                </g>
-              ))}
-              <circle className={styles.centre} cx="85" cy="65" r="13" />
-            </svg>
+            <div className={styles.sphere} aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </div>
             <strong>{text.centre}</strong>
             <ul className={styles.explanations}>
               {text.processes.map((process, index) => (

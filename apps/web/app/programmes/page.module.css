@@ -845,26 +845,3 @@
     max-height: 8.4rem;
   }
 }
-
-.catalogueResults [data-catalogue-feature] {
-  grid-column: 1 / -1;
-}
-.catalogueResults .cohortDetails {
-  font-weight: 750;
-  color: var(--color-brand-gold-strong);
-}
-@media (min-width: 761px) {
-  .catalogueResults [data-catalogue-feature] {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-  .catalogueResults [data-catalogue-feature] > .image {
-    min-height: 100%;
-    max-height: none;
-    aspect-ratio: 1.8;
-  }
-  .catalogueResults [data-catalogue-feature] .cardBody {
-    align-self: center;
-    padding: clamp(1rem, 3vw, 2rem);
-  }
-}

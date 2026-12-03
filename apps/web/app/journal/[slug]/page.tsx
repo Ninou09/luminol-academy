@@ -23,9 +23,7 @@ import styles from '../journal.module.css';
 type Props = { params: Promise<{ slug: string }> };
 
 function findArticle(slug: string) {
-  return journalArticles.find(
-    (article) => article.slug === slug && !article.draft,
-  );
+  return journalArticles.find((article) => article.slug === slug);
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -40,6 +38,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       canonical: localizePathname(locale, path),
       languages: buildLanguageAlternates(path),
     },
+    // Drafts stay out of search results until Luminol approves them.
+    robots: article.draft ? { index: false, follow: true } : undefined,
     openGraph: {
       title: article.title[locale],
       description: article.summary[locale],
@@ -101,6 +101,9 @@ export default async function JournalArticlePage({ params }: Props) {
             {copy.back}
           </Link>
           <p className={styles.meta}>
+            {article.draft ? (
+              <span className={styles.draft}>{copy.draft}</span>
+            ) : null}
             <span>
               {journalAuthor[locale].label} {journalAuthor[locale].name}
             </span>

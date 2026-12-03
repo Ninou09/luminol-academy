@@ -32,6 +32,19 @@ const stepPhotos: Record<string, PeoplePhoto | undefined> = {
   practice: approachPhotos.practice,
 };
 
+/** A small luminous drawing for each step, made of light, not stickers. */
+function StepGlyph({ kind }: { kind: string }) {
+  return (
+    <span className={`${styles.glyph} ${styles[`glyph_${kind}`] ?? ''}`}>
+      <span />
+      <span />
+      <span />
+      <span />
+      <span />
+    </span>
+  );
+}
+
 export default async function ApproachPage() {
   const locale = await getRequestLocale();
   const copy = approachCopy[locale];
@@ -94,6 +107,9 @@ export default async function ApproachPage() {
                     fill
                     sizes="(max-width: 900px) 100vw, 40vw"
                   />
+                  {step.key === 'progress' ? null : (
+                    <StepGlyph kind={step.key} />
+                  )}
                 </div>
               </div>
             </li>

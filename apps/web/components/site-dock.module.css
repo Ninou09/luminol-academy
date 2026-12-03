@@ -102,27 +102,3 @@
     display: grid;
   }
 }
-
-@media (max-width: 640px) {
-  .dock {
-    display: flex;
-    align-items: center;
-    inset-inline-end: max(0.55rem, env(safe-area-inset-right));
-    inset-block-end: max(0.45rem, env(safe-area-inset-bottom));
-    gap: 0.33rem;
-    padding: 0.25rem;
-    border-radius: 999px;
-    background: var(--color-brand-night);
-  }
-  .dock[data-at-form] {
-    display: none;
-  }
-}
-.whatsapp {
-  animation: none;
-}
-@media (max-width: 640px) {
-  :global(body:has(main :is(input, textarea, select):focus)) .dock {
-    display: none;
-  }
-}

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('homepage sections follow the reading order and school articles have accessible names', async ({
+test('homepage sections, pathway navigation and school articles have accessible names', async ({
   page,
 }) => {
   await page.goto('/en');
@@ -8,6 +8,10 @@ test('homepage sections follow the reading order and school articles have access
   await expect(page.locator('#schools')).toHaveAttribute(
     'aria-labelledby',
     'home-schools-title',
+  );
+  await expect(page.locator('#approach')).toHaveAttribute(
+    'aria-labelledby',
+    'home-approach-title',
   );
   await expect(page.locator('#about')).toHaveAttribute(
     'aria-labelledby',
@@ -18,20 +22,44 @@ test('homepage sections follow the reading order and school articles have access
     'home-contact-title',
   );
 
-  const sections = await page
-    .locator('main > section')
-    .evaluateAll((regions) =>
-      regions.map((region) => region.getAttribute('aria-labelledby')),
-    );
-  expect(sections.indexOf('home-schools-title')).toBeLessThan(
-    sections.indexOf('home-about-title'),
-  );
-  expect(sections.indexOf('home-about-title')).toBeLessThan(
-    sections.indexOf('events-title'),
-  );
-  expect(sections.indexOf('home-library-title')).toBeLessThan(
-    sections.indexOf('home-contact-title'),
-  );
+  const pathwayHeading = page.locator('#pathway-title');
+  const pathwayName = ((await pathwayHeading.textContent()) ?? '').trim();
+  expect(pathwayName).not.toBe('');
+  const pathwayNavigation = page.getByRole('navigation', {
+    name: pathwayName,
+    exact: true,
+  });
+  await expect(pathwayNavigation).toBeVisible();
+
+  const pathwayLinks = pathwayNavigation.getByRole('link');
+  await expect(pathwayLinks).toHaveCount(3);
+
+  const expectedPathways = [
+    '/en/consultations',
+    '/en/schools/languages',
+    '/en/schools/training',
+  ] as const;
+
+  for (let index = 0; index < (await pathwayLinks.count()); index += 1) {
+    const link = pathwayLinks.nth(index);
+    const href = await link.getAttribute('href');
+    expect(href).toBe(expectedPathways[index]);
+
+    const accessibleName = (
+      (await link.getAttribute('aria-label')) ?? ''
+    ).trim();
+    if (accessibleName) {
+      await expect(link).toHaveAccessibleName(accessibleName);
+      continue;
+    }
+
+    const visibleName = (await link.innerText())
+      .replace('↗', '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    expect(visibleName).not.toBe('');
+    await expect(link).toHaveAccessibleName(visibleName);
+  }
 
   const schoolCards = page.locator('[data-school-card]');
   await expect(schoolCards).toHaveCount(3);

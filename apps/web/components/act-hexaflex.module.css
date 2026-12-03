@@ -102,6 +102,7 @@
   );
 }
 .model {
+  --rotation: 0deg;
   grid-column: 1 / -1;
   display: grid;
   place-items: center;
@@ -116,24 +117,34 @@
   );
   perspective: 520px;
 }
-.connections {
-  inline-size: min(100%, 12rem);
-  fill: var(--color-brand-night);
-  stroke: var(--color-brand-line);
-  stroke-width: 2;
+.sphere {
+  position: relative;
+  width: clamp(5rem, 11vw, 8rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 34% 23%,
+    var(--color-brand-ink),
+    var(--color-brand-gold-strong) 32%,
+    var(--color-brand-night) 95%
+  );
+  box-shadow: 0 0 2rem
+    color-mix(in srgb, var(--color-brand-gold-strong) 27%, transparent);
+  transform-style: preserve-3d;
+  transform: rotateX(-22deg) rotateY(var(--rotation));
 }
-.centre {
-  stroke: var(--color-brand-gold-strong);
+.sphere i {
+  position: absolute;
+  inset: -7%;
+  border: 1px solid var(--color-brand-gold-strong);
+  border-radius: 50%;
+  transform: rotateY(65deg) rotateX(15deg);
 }
-.selection:has(.option:nth-child(1) :checked) .connections g:nth-child(1),
-.selection:has(.option:nth-child(2) :checked) .connections g:nth-child(2),
-.selection:has(.option:nth-child(3) :checked) .connections g:nth-child(3),
-.selection:has(.option:nth-child(4) :checked) .connections g:nth-child(4),
-.selection:has(.option:nth-child(5) :checked) .connections g:nth-child(5),
-.selection:has(.option:nth-child(6) :checked) .connections g:nth-child(6) {
-  stroke: var(--color-brand-gold-strong);
-  fill: var(--color-brand-gold);
-  stroke-width: 3;
+.sphere i:nth-child(2) {
+  transform: rotateY(-65deg) rotateX(15deg);
+}
+.sphere i:nth-child(3) {
+  transform: rotateX(70deg);
 }
 .explanations {
   margin: 0;
@@ -152,6 +163,26 @@
 .selection:has(.option:nth-child(6) :checked) .explanations li:nth-child(6) {
   display: block;
 }
+.selection:has(.option:nth-child(2) :checked) .model {
+  --rotation: 45deg;
+}
+.selection:has(.option:nth-child(3) :checked) .model {
+  --rotation: 90deg;
+}
+.selection:has(.option:nth-child(4) :checked) .model {
+  --rotation: 135deg;
+}
+.selection:has(.option:nth-child(5) :checked) .model {
+  --rotation: 180deg;
+}
+.selection:has(.option:nth-child(6) :checked) .model {
+  --rotation: 225deg;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global(html[data-motion='full']) .sphere {
+    transition: transform 520ms var(--luminol-ease-out, ease);
+  }
+}
 @media (max-width: 860px) {
   .section {
     grid-template-columns: minmax(0, 1fr);
@@ -162,14 +193,6 @@
 }
 @media (max-width: 440px) {
   .selection {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .option span {
-    place-items: center start;
-    text-align: start;
-    padding-inline: 0.75rem;
-  }
-  .connections {
-    display: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

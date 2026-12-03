@@ -231,22 +231,3 @@
 .page :is(h2[id], section[id]) {
   scroll-margin-block-start: 7rem;
 }
-
-.page .section[data-paper] {
-  padding: clamp(1rem, 3.2vw, 2.5rem);
-  border-radius: var(--luminol-media-radius);
-}
-.page .section[data-paper] :is(.resource, .pathway) {
-  background: color-mix(in srgb, var(--color-brand-ink) 4%, transparent);
-  color: var(--color-brand-ink);
-  border-color: var(--color-brand-line);
-}
-.page .section[data-paper] :is(.resource, .pathway):is(:hover, :focus-within) {
-  background: color-mix(in srgb, var(--color-brand-ink) 8%, transparent);
-}
-.page .section[data-paper] :is(.pathway a, .resource > span) {
-  color: var(--color-brand-cyan-light);
-}
-.page .toolsLayout .resource:first-child {
-  min-height: 7rem;
-}

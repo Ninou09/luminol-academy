@@ -309,12 +309,3 @@
 .past a {
   white-space: normal;
 }
-
-.section .past [data-next-confirmed] {
-  border-inline-start: 2px solid var(--color-brand-gold-strong);
-  background: color-mix(
-    in srgb,
-    var(--color-brand-gold-strong) 9%,
-    var(--color-brand-night)
-  );
-}

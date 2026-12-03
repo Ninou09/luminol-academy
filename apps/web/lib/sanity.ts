@@ -119,12 +119,6 @@ const cmsProgrammeImageSchema = z
     }
   });
 
-const confirmedCohortSchema = z.object({
-  startsOn: z.iso.date().nullish(),
-  feeDzd: z.number().int().min(0).max(10_000_000).nullish(),
-  status: z.enum(['open', 'waitlist', 'closed']).nullish(),
-});
-
 const cmsProgrammeSchema = z.object({
   _id: z.string().min(1),
   title: z.string().trim().min(1).max(120),
@@ -134,7 +128,6 @@ const cmsProgrammeSchema = z.object({
   school: schoolSlugSchema.nullish(),
   languages: z.array(programmeLanguageSchema).max(3).optional(),
   delivery: z.string().trim().max(80).nullish(),
-  publicCohort: confirmedCohortSchema.nullish().catch(null),
   featured: z.boolean().default(false),
   image: cmsProgrammeImageSchema.nullish(),
 });
@@ -321,7 +314,6 @@ export async function getProgrammesForSchool(
     school,
     "languages": coalesce(languages, []),
     delivery,
-    "publicCohort": select(publicCohort.publicationApproved == true => publicCohort{startsOn, feeDzd, status}),
     "featured": coalesce(featured, false),
     "image": select(
       defined(image.asset) &&
@@ -381,7 +373,6 @@ export async function getPublicProgrammes(): Promise<
     school,
     "languages": coalesce(languages, []),
     delivery,
-    "publicCohort": select(publicCohort.publicationApproved == true => publicCohort{startsOn, feeDzd, status}),
     "featured": coalesce(featured, false),
     "image": select(
       defined(image.asset) &&

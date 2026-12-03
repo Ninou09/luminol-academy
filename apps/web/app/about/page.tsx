@@ -16,12 +16,7 @@ import { EditorialFilm } from '../../components/cinematic-backdrop';
 import { editorialFilms } from '../../lib/editorial-films';
 import { FounderJsonLd } from '../../components/founder-json-ld';
 import { TeamSection } from '../../components/events-section';
-import {
-  founderPath,
-  founderCopy,
-  founderNameByLocale,
-  founderEditorialPortrait,
-} from '../../lib/founder';
+import { founderPath, founderCopy } from '../../lib/founder';
 import { founderPhotoCredit, founderPhotos } from '../../lib/founder-photos';
 import { PhotoMosaic } from '../../components/photo-mosaic';
 import { SiteFooter, SiteHeader } from '../../components/site-shell';
@@ -44,6 +39,12 @@ const valueIcons = [
   'value-progress',
   'value-connected',
 ] as const;
+
+const founderNameByLocale = {
+  en: 'Kheddaoui Fettouma',
+  fr: 'Kheddaoui Fettouma',
+  ar: 'خداوي فطومة',
+} as const;
 
 const founderAuthorityByLocale = {
   en: {
@@ -209,20 +210,12 @@ export default async function AboutPage() {
             </h1>
             <p>{introduction}</p>
           </div>
-          <figure
+          <EditorialFilm
             className={styles.heroVisual}
-            data-about-portrait
-            data-media-source={founderEditorialPortrait.source}
-            data-media-crop="right-portrait"
-          >
-            <Image
-              src={founderEditorialPortrait.src}
-              alt={founderName}
-              fill
-              priority
-              sizes="(max-width: 900px) 94vw, 57vw"
-            />
-          </figure>
+            locale={locale}
+            film={editorialFilms.about}
+            sizes="(max-width: 900px) 94vw, 57vw"
+          />
         </section>
 
         <section
@@ -241,18 +234,13 @@ export default async function AboutPage() {
 
         <PhotoMosaic
           label={galleryLabel[locale]}
-          chapters={[
-            galleryChapters[locale][1],
-            galleryChapters[locale][2],
-            galleryChapters[locale][0],
-            ...galleryChapters[locale].slice(3),
-          ]}
+          chapters={galleryChapters[locale]}
           locale={locale}
           preserveFrame={aboutPhotos.graduate.src}
           photos={[
+            editorialPhotos.workday,
             editorialPhotos.seminar,
             editorialPhotos.afterClass,
-            editorialPhotos.workday,
             aboutPhotos.event,
             aboutPhotos.family,
             aboutPhotos.online,
@@ -263,13 +251,6 @@ export default async function AboutPage() {
             newEditorialPhotos.illustrativeEntrance,
             aboutPhotos.graduate,
           ]}
-        />
-
-        <EditorialFilm
-          className={styles.academyFilm}
-          locale={locale}
-          film={editorialFilms.about}
-          sizes="(max-width: 900px) 94vw, 57vw"
         />
 
         <section

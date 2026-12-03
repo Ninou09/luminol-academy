@@ -1,5 +1,5 @@
 import { localizeHref } from '@luminol/localization';
-import { ButtonLink, Card } from '@luminol/ui';
+import { ButtonLink } from '@luminol/ui';
 import type { Metadata } from 'next';
 
 import { buildPublicMetadata } from '../lib/public-metadata';
@@ -7,48 +7,45 @@ import { publicSearch } from '../lib/public-seo';
 import Image from 'next/image';
 import Link from 'next/link';
 
-import { AcademyLightFlow } from '../components/academy-light-flow';
+import { BreathingSpace } from '../components/breathing-space';
+import { CinematicBackdrop } from '../components/cinematic-backdrop';
+import { InkBlot } from '../components/ink-blot';
+import { MindSection } from '../components/mind-section';
+import { CinematicScroll } from '../components/cinematic-scroll';
+import { LuminousBackdrop } from '../components/luminous-backdrop';
 import { OrganizationJsonLd } from '../components/organization-json-ld';
 import { PublishedProgrammeSpotlight } from '../components/published-programme-spotlight';
 import { SiteFooter, SiteHeader } from '../components/site-shell';
+import { ThoughtNetwork } from '../components/thought-network';
+import { VelocityMarquee } from '../components/velocity-marquee';
+import { cinematicCopy } from '../lib/academy-media';
 import { getPublicCopy } from '../lib/public-localization';
 import { getRequestLocale } from '../lib/request-locale';
 import { getSchools } from '../lib/schools';
-import {
-  founderEditorialPortrait,
-  founderNameByLocale,
-  founderPath,
-} from '../lib/founder';
+import styles from './home.module.css';
 import { HomeEvents } from '../components/events-section';
 import { PhotoCard } from '../components/live-photo';
 import {
-  editorialPhotos,
   homeSchoolPhotos,
   illustrativePhotoCredit,
+  peoplePhotos,
 } from '../lib/people-photos';
-import styles from './home.module.css';
 
-const editorial = {
+const practiceCopy = {
   en: {
-    founder: 'Meet the founder',
-    library: 'Psychology Library',
-    libraryIntro:
-      'Explore practical reading on psychology, family support and clinical training.',
-    libraryAction: 'Browse the library',
+    title: 'Put what you learn into practice',
+    body: 'Work through examples, exchange feedback and practise skills you can take into your work and daily life.',
+    action: 'Explore programmes',
   },
   fr: {
-    founder: 'Rencontrer la fondatrice',
-    library: 'Bibliothèque de psychologie',
-    libraryIntro:
-      'Explorez des lectures pratiques sur la psychologie, l’accompagnement des familles et la formation clinique.',
-    libraryAction: 'Parcourir la bibliothèque',
+    title: 'Mettre en pratique ses apprentissages',
+    body: 'Travaillez sur des exemples, échangez des retours et entraînez-vous à mobiliser vos acquis au travail comme au quotidien.',
+    action: 'Découvrir les programmes',
   },
   ar: {
-    founder: 'تعرّف على المؤسّسة',
-    library: 'مكتبة علم النفس',
-    libraryIntro:
-      'استكشف قراءات عملية في علم النفس ودعم الأسرة والتكوين العيادي.',
-    libraryAction: 'تصفّح المكتبة',
+    title: 'حوّل ما تتعلّمه إلى ممارسة',
+    body: 'ناقش أمثلة وتبادل الملاحظات وتدرّب على مهارات يمكنك استخدامها في العمل والحياة اليومية.',
+    action: 'استكشف البرامج',
   },
 } as const;
 
@@ -67,25 +64,16 @@ export default async function Page() {
     languages: styles.languages ?? '',
     training: styles.training ?? '',
   };
-  const story = editorial[locale];
-  const arrow = locale === 'ar' ? '←' : '→';
+  const cinematic = cinematicCopy[locale];
+  const practice = practiceCopy[locale];
   return (
     <>
       <SiteHeader />
+      <CinematicScroll />
       <OrganizationJsonLd description={publicSearch['/'][locale].description} />
-      <main
-        id="main-content"
-        tabIndex={-1}
-        className={styles.page}
-        data-cosmos
-        data-academy-home
-      >
-        <section
-          id="top"
-          className={styles.hero}
-          aria-labelledby="hero-title"
-          data-light-flow
-        >
+      <main id="main-content" tabIndex={-1} className={styles.page} data-cosmos>
+        <section id="top" className={styles.hero} aria-labelledby="hero-title">
+          <LuminousBackdrop locale={locale} />
           <div className={styles.heroCopy}>
             <h1 id="hero-title" className={styles.heroTitle} data-no-split>
               {publicSearch['/'][locale].heading}
@@ -107,18 +95,21 @@ export default async function Page() {
               </ButtonLink>
             </div>
           </div>
-          <AcademyLightFlow
-            className={styles.sculpture ?? ''}
-            rtl={locale === 'ar'}
-          />
+          <a className={styles.scrollCue} href="#schools">
+            {cinematic.discover} <span aria-hidden="true">↓</span>
+          </a>
         </section>
-        <dl className={styles.proof} aria-label={copy.strengthsAria}>
+        <dl
+          className={styles.proof}
+          aria-label={copy.strengthsAria}
+          data-stagger
+        >
           <div>
-            <dt>3</dt>
+            <dt data-count="3">3</dt>
             <dd>{copy.connectedSchools}</dd>
           </div>
           <div>
-            <dt>31+</dt>
+            <dt data-count="31">31+</dt>
             <dd>{copy.humanJourney}</dd>
           </div>
           <div>
@@ -133,27 +124,17 @@ export default async function Page() {
           id="schools"
           className={`${styles.section} ${styles.schoolsSection}`}
           aria-labelledby="home-schools-title"
-          data-light-flow
         >
-          <div className={styles.sectionHeading}>
+          <div className={styles.sectionHeading} data-reveal>
             <div>
-              <h2 id="home-schools-title">{copy.schoolsEyebrow}</h2>
+              <h2 id="home-schools-title" data-split>
+                {copy.schoolsEyebrow}
+              </h2>
             </div>
           </div>
-          <svg
-            className={styles.schoolBranches}
-            viewBox="0 0 600 38"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            <path
-              pathLength="1"
-              d="M300 2V13M300 13C245 13 113 12 100 37M300 13V37M300 13C355 13 487 12 500 37"
-            />
-          </svg>
           <div className={styles.schoolGrid}>
             {schoolList.map((school) => (
-              <Card
+              <article
                 className={`${styles.schoolCard} ${schoolTone[school.slug]}`}
                 id={school.slug}
                 key={school.slug}
@@ -192,79 +173,174 @@ export default async function Page() {
                     </span>
                   </Link>
                 </div>
-              </Card>
+              </article>
             ))}
           </div>
         </section>
 
+        <MindSection locale={locale} />
+
         <section
-          id="about"
-          className={styles.founder}
-          aria-labelledby="home-about-title"
-          data-light-flow
+          id="approach"
+          className={styles.approach}
+          aria-labelledby="home-approach-title"
+          data-spotlight
         >
-          <div className={styles.founderCopy}>
-            <p className={styles.eyebrow}>{copy.aboutEyebrow}</p>
-            <h2 id="home-about-title">{founderNameByLocale[locale]}</h2>
-            <p>{copy.aboutBody}</p>
-            <Link
-              className={styles.textLink}
-              href={localizeHref(locale, founderPath)}
-            >
-              {story.founder} <span aria-hidden="true">{arrow}</span>
-            </Link>
+          <ThoughtNetwork className={styles.network} />
+          <div className={styles.approachIntro}>
+            <p className={`${styles.eyebrow} ${styles.light}`}>
+              {copy.approachEyebrow}
+            </p>
+            <h2 id="home-approach-title" data-no-split>
+              {copy.approachTitle}
+            </h2>
+            <p className={styles.approachDescription}>{copy.approachIntro}</p>
+            <div className={styles.approachLink}>
+              <Link
+                className={styles.textLink}
+                href={localizeHref(locale, '/approach')}
+              >
+                {copy.approachEyebrow}{' '}
+                <span aria-hidden="true">{locale === 'ar' ? '←' : '→'}</span>
+              </Link>
+            </div>
           </div>
-          <figure
-            className={styles.founderPortrait}
-            data-media-source={founderEditorialPortrait.source}
-            data-media-crop="right-portrait"
-          >
-            <Image
-              src={founderEditorialPortrait.src}
-              alt={founderNameByLocale[locale]}
-              fill
-              sizes="(max-width: 700px) 90vw, 40vw"
-            />
-          </figure>
-          <PhotoCard
-            photo={editorialPhotos.seminar}
-            className={styles.academyPhoto}
-            locale={locale}
-            sizes="(max-width: 1440px) 92vw, 1260px"
-            caption
-          />
+          <ul className={styles.approachSteps}>
+            {copy.principles.map((principle) => (
+              <li key={principle.title}>
+                <h3>{principle.title}</h3>
+                <p>{principle.text}</p>
+              </li>
+            ))}
+          </ul>
         </section>
 
         <HomeEvents locale={locale} />
 
         <section
-          data-paper
-          className={styles.library}
-          aria-labelledby="home-library-title"
-          data-light-flow
+          className={styles.practice}
+          aria-labelledby="home-practice-title"
         >
-          <h2 id="home-library-title">{story.library}</h2>
-          <p>{story.libraryIntro}</p>
-          <ButtonLink
-            variant="secondary"
-            href={localizeHref(locale, '/psy-library')}
+          <PhotoCard
+            photo={peoplePhotos.academySupervision}
+            locale={locale}
+            className={styles.practicePhoto}
+            sizes="(max-width: 680px) 92vw, (max-width: 1200px) 47vw, 640px"
+          />
+          <div className={styles.practiceCopy}>
+            <h2 id="home-practice-title">{practice.title}</h2>
+            <p>{practice.body}</p>
+            <Link
+              className={styles.textLink}
+              href={localizeHref(locale, '/programmes')}
+            >
+              {practice.action}{' '}
+              <span aria-hidden="true">{locale === 'ar' ? '←' : '→'}</span>
+            </Link>
+          </div>
+        </section>
+
+        <BreathingSpace locale={locale} />
+
+        <section
+          id="about"
+          className={`${styles.section} ${styles.about}`}
+          aria-labelledby="home-about-title"
+        >
+          <div
+            className={`${styles.aboutVisualWrap} ${styles.aboutFilm}`}
+            data-depth="0.08"
           >
-            {story.libraryAction} <span aria-hidden="true">{arrow}</span>
-          </ButtonLink>
+            <CinematicBackdrop
+              pauseLabel={cinematic.pause}
+              playLabel={cinematic.play}
+              src="/media/cinematic/hero-loop.mp4"
+              poster="/media/cinematic/hero-poster.webp"
+            />
+            <span className={styles.aboutFilmGlow} aria-hidden="true" />
+          </div>
+          <div className={styles.aboutCopy} data-reveal>
+            <p className={styles.eyebrow}>{copy.aboutEyebrow}</p>
+            <h2 id="home-about-title" data-split>
+              {copy.aboutTitle}
+            </h2>
+            <p className={styles.aboutLede} data-scrub-text>
+              {copy.aboutLede}
+            </p>
+            <p>{copy.aboutBody}</p>
+            <div className={styles.values}>
+              {copy.values.map((value) => (
+                <span key={value}>{value}</span>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <VelocityMarquee
+          words={schoolList.flatMap((school) =>
+            school.eyebrow.split('·').map((word) => word.trim()),
+          )}
+        />
+
+        <section
+          className={`${styles.section} ${styles.pathway} ${styles.pathwayFilm}`}
+          aria-labelledby="pathway-title"
+        >
+          <CinematicBackdrop
+            pauseLabel={cinematic.pause}
+            playLabel={cinematic.play}
+          />
+          <div data-reveal>
+            <p className={styles.eyebrow}>{copy.pathwayEyebrow}</p>
+            <h2 id="pathway-title" data-split>
+              {copy.pathwayTitle}
+            </h2>
+          </div>
+          <nav
+            className={styles.pathwayLinks}
+            aria-labelledby="pathway-title"
+            data-reveal
+          >
+            <Link href={localizeHref(locale, '/consultations')}>
+              <span>01</span>
+              {copy.pathwayPsychology}
+              <b aria-hidden="true">↗</b>
+            </Link>
+            <Link href={localizeHref(locale, '/schools/languages')}>
+              <span>02</span>
+              {copy.pathwayLanguages}
+              <b aria-hidden="true">↗</b>
+            </Link>
+            <Link href={localizeHref(locale, '/schools/training')}>
+              <span>03</span>
+              {copy.pathwayTraining}
+              <b aria-hidden="true">↗</b>
+            </Link>
+          </nav>
         </section>
 
         <section
           id="contact"
           className={styles.cta}
           aria-labelledby="home-contact-title"
-          data-light-flow
+          data-spotlight
         >
-          <div>
-            <h2 id="home-contact-title">{copy.ctaTitle}</h2>
+          <InkBlot className={styles.inkBlot} />
+          <div data-reveal>
+            <p className={`${styles.eyebrow} ${styles.light}`}>
+              {copy.ctaEyebrow}
+            </p>
+            <h2 id="home-contact-title" data-split>
+              {copy.ctaTitle}
+            </h2>
             <p>{copy.ctaBody}</p>
           </div>
-          <ButtonLink href={localizeHref(locale, '/contact')} size="lg">
-            {copy.startConversation} <span aria-hidden="true">{arrow}</span>
+          <ButtonLink
+            href={localizeHref(locale, '/contact')}
+            size="lg"
+            data-magnetic
+          >
+            {copy.startConversation} <span aria-hidden="true">→</span>
           </ButtonLink>
         </section>
       </main>

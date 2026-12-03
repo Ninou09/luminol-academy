@@ -186,7 +186,6 @@ export default async function PsychologyLibrary() {
 
         <section
           className={styles.section}
-          data-paper
           aria-labelledby="library-tools-title"
         >
           <div className={styles.toolsHeading}>
@@ -214,12 +213,7 @@ export default async function PsychologyLibrary() {
         </section>
 
         {groups.map(({ id, title, pathways, photo }) => (
-          <section
-            key={id}
-            data-paper
-            className={styles.section}
-            aria-labelledby={id}
-          >
+          <section key={id} className={styles.section} aria-labelledby={id}>
             <div className={styles.pathwayHeading}>
               <h2 id={id}>{title}</h2>
               <figure

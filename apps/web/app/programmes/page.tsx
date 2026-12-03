@@ -4,10 +4,6 @@ import type { Metadata } from 'next';
 
 import { buildPublicMetadata } from '../../lib/public-metadata';
 import { publicSearch } from '../../lib/public-seo';
-import {
-  formatConfirmedCohort,
-  selectSpotlightProgramme,
-} from '../../lib/programme-spotlight';
 import Image from 'next/image';
 import Link from 'next/link';
 
@@ -167,10 +163,6 @@ export default async function ProgrammesPage({
       ]
     : [];
   const isUnfilteredCatalogue = !hasProgrammeDiscoveryFilters(filters);
-  const featuredProgramme =
-    isUnfilteredCatalogue && publishedRows.length <= 4
-      ? selectSpotlightProgramme(publishedRows)
-      : null;
   const programmeListJsonLd =
     programmes !== null && programmes.length > 0 && isUnfilteredCatalogue
       ? buildProgrammeListJsonLd(
@@ -190,11 +182,7 @@ export default async function ProgrammesPage({
 
   const renderPublishedCard = (programme: (typeof publishedRows)[number]) => {
     const publicCopy = localizeProgrammePublicCopy(locale, programme);
-    const cohort = formatConfirmedCohort(locale, programme);
-    const isWaitlist =
-      programme.publicCohort?.status === 'waitlist' ||
-      (!programme.publicCohort?.status &&
-        isProgrammeWaitlist(programme.slug.current));
+    const isWaitlist = isProgrammeWaitlist(programme.slug.current);
     const waitlistLabel = isWaitlist
       ? localizeProgrammeWaitlistLabel(locale)
       : null;
@@ -235,9 +223,6 @@ export default async function ProgrammesPage({
         key={programme._id}
         aria-labelledby={titleId}
         data-programme-card
-        data-catalogue-feature={
-          featuredProgramme?._id === programme._id || undefined
-        }
       >
         {!dedicatedCover && programme.image ? (
           <Image
@@ -267,8 +252,7 @@ export default async function ProgrammesPage({
             <span>{schoolName}</span>
             {programme.featured ? <span>{copy.featured}</span> : null}
             <span data-enrolment={isWaitlist ? 'waitlist' : 'enquire'}>
-              {cohort.status ??
-                waitlistLabel ??
+              {waitlistLabel ??
                 {
                   en: 'Enquire about availability',
                   fr: 'Disponibilité sur demande',
@@ -276,9 +260,6 @@ export default async function ProgrammesPage({
                 }[locale]}
             </span>
           </div>
-          {cohort.details.length > 0 && (
-            <p className={styles.cohortDetails}>{cohort.details.join(' · ')}</p>
-          )}
           <h3 id={titleId} dir="auto">
             <Link
               className={styles.titleLink}
@@ -289,7 +270,7 @@ export default async function ProgrammesPage({
             </Link>
           </h3>
           <p dir="auto">
-            {isWaitlist && isProgrammeWaitlist(programme.slug.current)
+            {isWaitlist
               ? {
                   ar: 'لأخصائيي علم النفس والمهتمين بالعلاج بالتقبل والالتزام.',
                   fr: 'Pour les professionnels de la psychologie et les personnes qui souhaitent découvrir l’ACT.',

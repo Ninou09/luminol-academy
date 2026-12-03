@@ -23,7 +23,7 @@ import { addressCopy, officialAddress } from '../../lib/contact-channels';
 import { getPublicCopy } from '../../lib/public-localization';
 import { getRequestLocale } from '../../lib/request-locale';
 import styles from './page.module.css';
-import { PhotoCard } from '../../components/live-photo';
+import { BrainVisual } from '../../components/brain-visual';
 import {
   consultationPhotos,
   newEditorialPhotos,
@@ -235,13 +235,9 @@ export default async function ConsultationsPage() {
             </p>
             <p className={styles.feesNote}>{copy.feesNote as string}</p>
           </div>
-          <PhotoCard
-            className={styles.heroStack}
-            photo={newEditorialPhotos.quietRoom}
-            locale={locale}
-            sizes="(max-width: 900px) 92vw, 46vw"
-            caption
-            priority
+          <BrainVisual
+            className={styles.consultationVisual ?? ''}
+            sizes="(max-width: 900px) 92vw, 47vw"
           />
         </section>
 

@@ -1,11 +1,5 @@
 import type { Locale } from '@luminol/localization';
 
-export const founderNameByLocale = {
-  en: 'Kheddaoui Fettouma',
-  fr: 'Kheddaoui Fettouma',
-  ar: 'خداوي فطومة',
-} as const;
-
 export const founderPath = '/about/founder';
 export const founderExperience = '31+';
 export const founderWebsite = 'https://luminolacademy.nl/';
