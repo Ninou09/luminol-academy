@@ -28,7 +28,9 @@ test('homepage sections and the three school articles have accessible names', as
   await expect(paths.nth(1)).toHaveAttribute('href', '/en/schools/languages');
   await expect(paths.nth(2)).toHaveAttribute('href', '/en/schools/training');
   const sectionOrder = await page
-    .locator('#top, #schools, #about, [data-academy-reviews], #contact')
+    .locator(
+      '#top, #schools, #about, [data-academy-reviews], #next-chapter, #contact',
+    )
     .evaluateAll((elements) =>
       elements.map((element) => element.id || 'reviews'),
     );
@@ -37,13 +39,32 @@ test('homepage sections and the three school articles have accessible names', as
     'schools',
     'about',
     'reviews',
+    'next-chapter',
     'contact',
   ]);
 
-  await expect(page.locator('#home-schools-title')).toContainText(
+  await expect(page.locator('#pathway-title')).toHaveText(
     'Begin with the growth that matters now.',
   );
-  await expect(page.locator('main a[href^="/en/schools/"]')).toHaveCount(3);
+  const nextSteps = page.locator('#next-chapter a');
+  await expect(nextSteps).toHaveCount(3);
+  await expect(nextSteps.nth(0)).toHaveAttribute('href', '/en/consultations');
+  await expect(nextSteps.nth(1)).toHaveAttribute(
+    'href',
+    '/en/schools/languages',
+  );
+  await expect(nextSteps.nth(2)).toHaveAttribute(
+    'href',
+    '/en/schools/training',
+  );
+  await expect(page.locator('#contact a')).toHaveAttribute(
+    'href',
+    '/en/contact',
+  );
+  await expect(page.locator('#contact img')).toHaveAttribute(
+    'src',
+    /live-relief\.webp/,
+  );
 
   const schoolCards = page.locator('[data-school-card]');
   await expect(schoolCards).toHaveCount(3);

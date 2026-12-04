@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-for (const section of ['#about', '#contact']) {
+for (const section of ['#about', '#next-chapter']) {
   test(`the film in ${section} follows visibility and remembers pause`, async ({
     page,
   }) => {

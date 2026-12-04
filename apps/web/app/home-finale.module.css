@@ -1,0 +1,329 @@
+.sequence {
+  --finale-line: color-mix(
+    in srgb,
+    var(--color-editorial-brass) 42%,
+    transparent
+  );
+  --finale-gold: var(--color-editorial-brass-light);
+  color: var(--color-brand-surface);
+}
+
+.pathway,
+.contact {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  border-block-start: 1px solid var(--finale-line);
+  background: var(--color-brand-night);
+  scroll-margin-block-start: 6rem;
+}
+
+.pathwayInner,
+.contactInner {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-width: 0;
+  margin-inline: auto;
+  padding-inline: var(--luminol-page-gutter);
+}
+
+.pathwayInner {
+  width: min(100%, 112rem);
+  grid-template-columns: minmax(0, 0.81fr) minmax(0, 1.19fr);
+  gap: clamp(1.4rem, 5vw, 5.9rem);
+  padding-block: clamp(2.5rem, 3.3vw, 4.25rem) max(3.85rem, 3.3vw);
+  pointer-events: none;
+}
+
+.pathwayInner > * {
+  pointer-events: auto;
+}
+
+.pathwayInner > div {
+  align-self: start;
+}
+
+.sequence .pathway h2,
+.sequence .contact h2 {
+  font-size: clamp(2.85rem, 5.15vw, 6.1rem);
+  text-wrap: pretty;
+}
+
+.sequence .pathway h2 {
+  max-width: 12.5ch;
+}
+
+.sequence :is(.pathway, .contact) h2:dir(rtl) {
+  font-size: clamp(2.1rem, 4.1vw, 4.55rem);
+  max-width: 100%;
+}
+
+.film,
+.contact .contactPhoto {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+}
+
+.film {
+  --color-brand-ink: var(--color-brand-night);
+  --scene-veil-opacity: 0;
+}
+
+.film button {
+  inset-inline: max(
+      var(--luminol-page-gutter),
+      (100% - 112rem) / 2 + var(--luminol-page-gutter)
+    )
+    auto;
+  inset-block-end: 0.75rem;
+}
+
+.film::after,
+.contact .contactPhoto::after {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  content: '';
+  pointer-events: none;
+  background:
+    linear-gradient(
+      var(--veil-angle, 90deg),
+      var(--veil-start),
+      var(--veil-mid) 54%,
+      var(--veil-end)
+    ),
+    linear-gradient(0deg, var(--veil-floor), transparent 55%);
+}
+
+.film:dir(rtl),
+.contactPhoto:dir(rtl) {
+  --veil-angle: 270deg;
+}
+
+.film {
+  --veil-start: color-mix(in srgb, var(--color-brand-night) 83%, transparent);
+  --veil-mid: color-mix(in srgb, var(--color-brand-night) 56%, transparent);
+  --veil-end: color-mix(in srgb, var(--color-brand-night) 60%, transparent);
+  --veil-floor: color-mix(in srgb, var(--color-brand-night) 64%, transparent);
+}
+
+.film button {
+  inset-block: auto 0.55rem;
+  inset-inline: auto max(var(--luminol-page-gutter), (100% - 102rem) / 2);
+}
+
+.paths {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  border-block-start: 1px solid var(--finale-line);
+  list-style: none;
+}
+
+.paths li {
+  border-block-end: 1px solid var(--finale-line);
+}
+
+.paths a {
+  --arrow-turn: 38deg;
+  position: relative;
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) auto;
+  gap: clamp(0.55rem, 1.9vw, 1.55rem);
+  align-items: center;
+  min-block-size: clamp(5rem, 8.2vw, 8.55rem);
+  padding: clamp(0.85rem, 2.2vw, 2.15rem) clamp(0.55rem, 1.2vw, 1.3rem);
+  color: inherit;
+  font: 500 clamp(1.6rem, 2.75vw, 3.35rem) / 1.07 var(--font-display);
+  text-decoration: none;
+}
+
+.paths a:dir(rtl) {
+  --arrow-turn: -38deg;
+  font-family: var(--font-arabic);
+  font-size: clamp(1.12rem, 2.35vw, 2.45rem);
+  line-height: 1.45;
+}
+
+.paths a::after {
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 1px;
+  transform-origin: left;
+  scale: 0 1;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--finale-gold) 40%,
+    var(--color-brand-cyan-light) 82%,
+    transparent
+  );
+  content: '';
+  pointer-events: none;
+}
+
+.paths a:dir(rtl)::after {
+  transform-origin: right;
+}
+
+.paths a:focus-visible {
+  outline-offset: -3px;
+  border-radius: 0.2rem;
+}
+
+.index,
+.arrow {
+  color: var(--finale-gold);
+  font: 700 0.94rem / 1 var(--font-sans);
+}
+
+.arrow {
+  display: grid;
+  place-items: center;
+  inline-size: clamp(2.55rem, 3.2vw, 3.25rem);
+  aspect-ratio: 1;
+  border: 1px solid var(--finale-line);
+  border-radius: 50%;
+  font-size: 1.05rem;
+}
+
+.paths a:is(:hover, :focus-visible) .arrow {
+  border-color: var(--finale-gold);
+  background: var(--finale-gold);
+  color: var(--color-brand-night);
+}
+
+.paths a:is(:hover, :focus-visible)::after {
+  scale: 1 1;
+}
+
+.contact .contactPhoto {
+  --veil-start: color-mix(in srgb, var(--color-brand-night) 91%, transparent);
+  --veil-mid: color-mix(in srgb, var(--color-brand-night) 62%, transparent);
+  --veil-end: color-mix(in srgb, var(--color-brand-night) 30%, transparent);
+  --veil-floor: color-mix(in srgb, var(--color-brand-night) 37%, transparent);
+  border: 0;
+  border-radius: 0;
+  aspect-ratio: auto;
+  box-shadow: none;
+  transform: none;
+  pointer-events: none;
+}
+
+.contactPhoto img {
+  object-position: center 28%;
+}
+
+.contactInner {
+  width: min(100%, 104rem);
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: clamp(1rem, 4vw, 4rem);
+  min-block-size: clamp(21rem, 30vw, 35rem);
+  padding-block: clamp(3rem, 8vw, 8.5rem);
+}
+
+.contactInner h2 + p {
+  max-width: 62ch;
+  margin-block-end: 0;
+}
+
+.contactInner .contactButton {
+  align-self: center;
+  justify-self: start;
+  max-width: 100%;
+  min-block-size: 3.55rem;
+  padding-inline: 1.55rem;
+  color: var(--color-brand-night);
+  text-align: center;
+}
+
+@media (max-width: 850px) {
+  .pathwayInner,
+  .contactInner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sequence .pathway h2 {
+    max-width: 18ch;
+  }
+
+  .contact .contactPhoto {
+    --veil-start: color-mix(in srgb, var(--color-brand-night) 90%, transparent);
+    --veil-mid: color-mix(in srgb, var(--color-brand-night) 74%, transparent);
+    --veil-end: color-mix(in srgb, var(--color-brand-night) 57%, transparent);
+    --veil-floor: color-mix(in srgb, var(--color-brand-night) 65%, transparent);
+  }
+
+  .contactPhoto img {
+    object-position: 54% 36%;
+  }
+}
+
+@media (max-width: 440px) {
+  .paths a {
+    min-block-size: 4.55rem;
+    grid-template-columns: 1.3rem minmax(0, 1fr) auto;
+    font-size: 1.45rem;
+  }
+
+  .paths a:dir(rtl) {
+    font-size: 1.12rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(html[data-motion='full']) .paths a::after {
+    transition: scale 600ms var(--luminol-ease-out);
+  }
+
+  :global(html[data-motion='full']) .arrow {
+    transition:
+      rotate 400ms var(--luminol-ease-out),
+      background-color 200ms ease,
+      color 200ms ease;
+  }
+
+  :global(html[data-motion='full']) .paths a:is(:hover, :focus-visible) .arrow {
+    rotate: var(--arrow-turn);
+  }
+
+  @supports (animation-timeline: view()) {
+    :global(html[data-motion='full']) .contact .contactPhoto img {
+      animation: finale-drift linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+
+    :global(html[data-motion='full']) .pathway {
+      --scene-y: calc((var(--pathway-progress, 0.5) - 0.5) * 2.1rem);
+    }
+
+    :global(html[data-motion='full']) .paths li {
+      animation: finale-arrive linear both;
+      animation-timeline: view();
+      animation-range: entry 5% entry 87%;
+    }
+  }
+}
+
+@keyframes finale-drift {
+  from {
+    transform: scale(1.09) translateY(-2%);
+  }
+  to {
+    transform: scale(1.09) translateY(2%);
+  }
+}
+
+@keyframes finale-arrive {
+  from {
+    opacity: 0.78;
+    translate: 0 0.75rem;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}

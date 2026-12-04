@@ -24,21 +24,20 @@ import {
   founderNav,
   founderPath,
 } from '../lib/founder';
-import { homeSchoolPhotos } from '../lib/people-photos';
+import { homeSchoolPhotos, peoplePhotos } from '../lib/people-photos';
 import { getPublicCopy } from '../lib/public-localization';
 import { buildPublicMetadata } from '../lib/public-metadata';
 import { publicSearch } from '../lib/public-seo';
 import { getRequestLocale } from '../lib/request-locale';
 import { getSchools } from '../lib/schools';
+import finale from './home-finale.module.css';
 import styles from './home.module.css';
 
 const editorial = {
   en: {
     heroAccent: 'professional training in Blida',
-    schoolsAccent: 'growth that matters now.',
     approachAccent: 'changes how you live.',
     aboutAccent: 'human potential.',
-    closeAccent: 'with purpose?',
     schoolIntro:
       'Explore support for your wellbeing, practise a language or develop a skill for work.',
     aboutLink: 'Get to know the academy',
@@ -50,10 +49,8 @@ const editorial = {
   },
   fr: {
     heroAccent: 'formation professionnelle à Blida',
-    schoolsAccent: 'l’évolution qui compte maintenant.',
     approachAccent: 'transforme le quotidien.',
     aboutAccent: 'le potentiel humain.',
-    closeAccent: 'avec intention ?',
     schoolIntro:
       'Trouvez un accompagnement, pratiquez une langue ou développez une compétence professionnelle.',
     aboutLink: 'Faire connaissance avec l’académie',
@@ -65,10 +62,8 @@ const editorial = {
   },
   ar: {
     heroAccent: 'والتكوين المهني في البليدة',
-    schoolsAccent: 'بالنمو الذي يهمك الآن.',
     approachAccent: 'تغيّر طريقة عيشنا.',
     aboutAccent: 'الإمكانات البشرية.',
-    closeAccent: 'للتطور بهدف؟',
     schoolIntro:
       'تعرّف على سبل دعم توازنك النفسي، أو مارس لغة جديدة، أو طوّر مهارة مهنية.',
     aboutLink: 'تعرّف على الأكاديمية',
@@ -149,7 +144,8 @@ export default async function Page() {
                 </ButtonLink>
               </div>
             </div>
-            <div className={styles.heroPhoto}>
+            <div className={styles.heroPhoto} data-tilt="5" data-home-orbit>
+              <span className={styles.heroOrbit} aria-hidden="true" />
               <PhotoBand
                 photo={academyArchive.seminar}
                 locale={locale}
@@ -189,10 +185,7 @@ export default async function Page() {
                 <div>
                   <p className={styles.eyebrow}>{copy.schoolsEyebrow}</p>
                   <h2 id="home-schools-title" data-no-split>
-                    <HeadingText
-                      text={copy.pathwayTitle}
-                      accent={text.schoolsAccent}
-                    />
+                    {copy.schoolsTitle}
                   </h2>
                 </div>
                 <p>{text.schoolIntro}</p>
@@ -205,6 +198,7 @@ export default async function Page() {
                     className={styles.schoolCard}
                     data-school-card
                     data-school-tone={school.slug}
+                    data-tilt="4"
                     aria-labelledby={`home-school-${school.slug}-title`}
                   >
                     <PhotoCard
@@ -370,28 +364,78 @@ export default async function Page() {
           />
         </div>
 
-        <section
-          id="contact"
-          className={styles.cta}
-          aria-labelledby="home-contact-title"
-          data-spotlight
-        >
-          <div className={styles.ctaFilm} data-home-film>
-            <CinematicBackdrop
-              pauseLabel={cinematic.pause}
-              playLabel={cinematic.play}
+        <div className={finale.sequence}>
+          <section
+            id="next-chapter"
+            className={finale.pathway}
+            aria-labelledby="pathway-title"
+          >
+            <div className={finale.film} data-home-film>
+              <CinematicBackdrop
+                pauseLabel={cinematic.pause}
+                playLabel={cinematic.play}
+              />
+            </div>
+            <div className={finale.pathwayInner}>
+              <div>
+                <p className={styles.eyebrow}>{copy.pathwayEyebrow}</p>
+                <h2 id="pathway-title" data-no-split>
+                  {copy.pathwayTitle}
+                </h2>
+              </div>
+              <ul className={finale.paths}>
+                {(
+                  [
+                    ['/consultations', copy.pathwayPsychology],
+                    ['/schools/languages', copy.pathwayLanguages],
+                    ['/schools/training', copy.pathwayTraining],
+                  ] as const
+                ).map(([href, label], index) => (
+                  <li key={href}>
+                    <Link href={localizeHref(locale, href)}>
+                      <span className={finale.index} aria-hidden="true">
+                        {String(index + 1).padStart(2, '0')}
+                      </span>
+                      <span>{label}</span>
+                      <span className={finale.arrow} aria-hidden="true">
+                        {arrow}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+
+          <section
+            id="contact"
+            className={finale.contact}
+            aria-labelledby="home-contact-title"
+          >
+            <PhotoCard
+              photo={peoplePhotos.liveRelief}
+              locale={locale}
+              className={finale.contactPhoto}
+              sizes="100vw"
             />
-          </div>
-          <div className={styles.ctaCopy}>
-            <h2 id="home-contact-title" data-no-split>
-              <HeadingText text={copy.ctaTitle} accent={text.closeAccent} />
-            </h2>
-            <p className={styles.lede}>{copy.ctaBody}</p>
-            <ButtonLink href={localizeHref(locale, '/contact')} size="lg">
-              {copy.startConversation} <span aria-hidden="true">{arrow}</span>
-            </ButtonLink>
-          </div>
-        </section>
+            <div className={finale.contactInner}>
+              <div>
+                <p className={styles.eyebrow}>{copy.ctaEyebrow}</p>
+                <h2 id="home-contact-title" data-no-split>
+                  {copy.ctaTitle}
+                </h2>
+                <p className={styles.lede}>{copy.ctaBody}</p>
+              </div>
+              <ButtonLink
+                href={localizeHref(locale, '/contact')}
+                className={finale.contactButton}
+                size="lg"
+              >
+                {copy.startConversation} <span aria-hidden="true">{arrow}</span>
+              </ButtonLink>
+            </div>
+          </section>
+        </div>
       </main>
       <SiteFooter />
     </>

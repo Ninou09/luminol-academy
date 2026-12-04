@@ -15,7 +15,18 @@ export function DocumentaryScroll() {
     const chapter = home?.querySelector('[data-home-chapter]');
     const hero = home?.querySelector('[data-home-hero]');
     const schools = home?.querySelector('#schools');
+    const pathway = home?.querySelector('#next-chapter');
     if (!enabled || !home || !chapter || !hero || !schools) return;
+
+    const orbit = hero.querySelector<HTMLElement>('[data-home-orbit]');
+    const visibility = new IntersectionObserver(([entry]) => {
+      if (orbit)
+        orbit.toggleAttribute(
+          'data-orbit-visible',
+          Boolean(entry?.isIntersecting),
+        );
+    });
+    if (orbit) visibility.observe(orbit);
 
     const motion = gsap.matchMedia();
     motion.add(
@@ -35,6 +46,22 @@ export function DocumentaryScroll() {
             },
           },
         );
+        if (pathway) {
+          gsap.fromTo(
+            pathway,
+            { '--pathway-progress': 0 },
+            {
+              '--pathway-progress': 1,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: pathway,
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: true,
+              },
+            },
+          );
+        }
       },
       home,
     );
@@ -74,7 +101,11 @@ export function DocumentaryScroll() {
       home,
     );
 
-    return () => motion.revert();
+    return () => {
+      visibility.disconnect();
+      orbit?.removeAttribute('data-orbit-visible');
+      motion.revert();
+    };
   }, [enabled]);
   return null;
 }

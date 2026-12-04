@@ -41,6 +41,22 @@
     transparent
   );
   --home-accent: var(--color-editorial-brass-light);
+  --home-metal: linear-gradient(
+    125deg,
+    color-mix(
+      in srgb,
+      var(--color-editorial-brass) 55%,
+      var(--color-brand-night)
+    ),
+    var(--color-editorial-brass-light) 27%,
+    var(--color-editorial-cream) 45%,
+    var(--color-editorial-brass) 63%,
+    color-mix(
+      in srgb,
+      var(--color-editorial-brass) 60%,
+      var(--color-brand-night)
+    )
+  );
   --home-round: clamp(1.05rem, 2.4vw, 2rem);
   background: var(--color-brand-night);
   color: var(--color-brand-surface);
@@ -133,6 +149,11 @@
       color-mix(in srgb, var(--color-brand-cyan-deep) 35%, transparent),
       transparent 49%
     ),
+    radial-gradient(
+      ellipse at 9% 0%,
+      color-mix(in srgb, var(--color-editorial-brass) 14%, transparent),
+      transparent 46%
+    ),
     var(--color-brand-night);
 }
 
@@ -166,6 +187,18 @@
   margin-block-start: 0.03em;
 }
 
+.hero h1:dir(ltr) em {
+  color: transparent;
+  background: var(--home-metal);
+  background-clip: text;
+}
+
+@media (forced-colors: active) {
+  .hero h1:dir(ltr) em {
+    color: CanvasText;
+  }
+}
+
 .heroActions {
   display: flex;
   flex-wrap: wrap;
@@ -181,9 +214,10 @@
   --orbit-travel: 16deg;
   position: relative;
   isolation: isolate;
+  transform-style: preserve-3d;
   min-width: 0;
   padding: clamp(0.35rem, 0.85vw, 0.75rem);
-  border: 1px solid var(--home-rule);
+  border: 1px solid color-mix(in srgb, var(--home-accent) 57%, transparent);
   border-radius: calc(var(--home-round) + 0.4rem);
   background:
     linear-gradient(
@@ -194,7 +228,10 @@
       color-mix(in srgb, var(--color-brand-cyan-light) 25%, transparent)
     ),
     var(--home-panel);
-  box-shadow: 0 1.8rem 4rem -2rem var(--color-brand-cyan-deep);
+  box-shadow:
+    0 1.8rem 4rem -2rem var(--color-brand-cyan-deep),
+    0 0 2.7rem -1.2rem
+      color-mix(in srgb, var(--color-editorial-brass) 63%, transparent);
 }
 
 .heroPhoto:dir(rtl) {
@@ -206,13 +243,46 @@
   position: absolute;
   z-index: -1;
   inset: -1.5rem -2rem;
-  border: 1px solid var(--home-rule);
+  border: 1px solid color-mix(in srgb, var(--home-accent) 42%, transparent);
   border-radius: 50%;
   rotate: calc(
     var(--orbit-angle) + var(--orbit-travel) * var(--photo-progress, 0)
   );
   content: '';
   pointer-events: none;
+}
+
+.heroOrbit {
+  position: absolute;
+  z-index: 2;
+  inset: -0.75rem -0.9rem;
+  border: 1px solid transparent;
+  border-block-start-color: color-mix(
+    in srgb,
+    var(--home-accent) 76%,
+    transparent
+  );
+  border-radius: 50%;
+  transform: rotateZ(var(--orbit-angle)) rotateY(21deg) translateZ(0.9rem);
+  pointer-events: none;
+}
+
+.heroOrbit::after {
+  position: absolute;
+  inset-block-start: 10%;
+  inset-inline-end: 15%;
+  width: 0.63rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 35% 29%,
+    var(--color-brand-surface),
+    var(--home-accent) 33%,
+    var(--color-editorial-brass) 64%,
+    var(--color-brand-night)
+  );
+  box-shadow: 0 0 0.9rem var(--color-editorial-brass);
+  content: '';
 }
 
 .heroPhoto .heroBand {
@@ -491,7 +561,13 @@ main:global(#main-content).page :is(.schools, .journal) h2 {
 .calendar [data-home-events] {
   padding: clamp(1rem, 3.5vw, 2.6rem);
   border: 1px solid var(--home-rule);
-  background: var(--home-panel);
+  background:
+    radial-gradient(
+      ellipse at 100% 0%,
+      color-mix(in srgb, var(--color-editorial-brass) 13%, transparent),
+      transparent 58%
+    ),
+    var(--home-panel);
 }
 
 .calendar [data-programme-spotlight] h2,
@@ -582,7 +658,7 @@ main:global(#main-content).page :is(.schools, .journal) h2 {
     radial-gradient(
       circle,
       transparent 47%,
-      color-mix(in srgb, var(--home-accent) 26%, transparent) 47.4%,
+      color-mix(in srgb, var(--home-accent) 56%, transparent) 47.4%,
       transparent 48%
     ),
     radial-gradient(
@@ -631,8 +707,7 @@ main:global(#main-content).page :is(.schools, .journal) h2 {
   color: var(--founder-muted);
 }
 
-.aboutFilm,
-.ctaFilm {
+.aboutFilm {
   --color-brand-ink: var(--color-brand-night);
   position: relative;
   isolation: isolate;
@@ -655,7 +730,7 @@ main:global(#main-content).page :is(.schools, .journal) h2 {
   gap: 0.75rem clamp(1rem, 4vw, 3.5rem);
   margin-block-start: clamp(1.2rem, 4.2vw, 3.4rem);
   padding: clamp(0.65rem, 1.8vw, 1.35rem);
-  border: 1px solid var(--founder-line);
+  border: 1px solid color-mix(in srgb, var(--founder-gold) 36%, transparent);
   border-radius: var(--home-round);
   background: color-mix(in srgb, var(--founder-panel) 57%, var(--founder-deep));
 }
@@ -717,56 +792,6 @@ main:global(#main-content).page :is(.schools, .journal) h2 {
   --color-brand-cyan-deep: var(--color-editorial-brass);
 }
 
-.cta {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  min-height: clamp(24rem, 42vw, 38rem);
-  align-items: center;
-  padding: clamp(2.5rem, 7vw, 6rem)
-    max(var(--luminol-page-gutter), (100% - var(--home-max)) / 2);
-}
-
-.ctaFilm {
-  --scene-veil-opacity: 0.55;
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-}
-
-.ctaFilm::after {
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-  background: linear-gradient(
-    90deg,
-    var(--color-brand-night),
-    color-mix(in srgb, var(--color-brand-night) 58%, transparent) 64%,
-    transparent
-  );
-  content: '';
-  pointer-events: none;
-}
-
-.ctaFilm:dir(rtl)::after {
-  scale: -1 1;
-}
-
-.ctaCopy {
-  position: relative;
-  z-index: 1;
-  max-width: 38rem;
-}
-
-.ctaCopy h2 {
-  font-size: clamp(2.5rem, 5.5vw, 5.6rem);
-}
-
-.ctaCopy a {
-  max-width: 100%;
-  text-align: center;
-}
-
 @media (max-width: 780px) {
   .hero,
   .about,
@@ -801,6 +826,10 @@ main:global(#main-content).page :is(.schools, .journal) h2 {
     rotate: -5deg;
   }
 
+  .heroOrbit {
+    inset: -0.3rem -0.35rem;
+  }
+
   .schoolHeading {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -822,11 +851,6 @@ main:global(#main-content).page :is(.schools, .journal) h2 {
 
   .proof > div {
     align-content: start;
-  }
-
-  .cta {
-    min-height: 23rem;
-    padding-block-end: 4.7rem;
   }
 }
 
@@ -854,7 +878,11 @@ main:global(#main-content).page :is(.schools, .journal) h2 {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :is(.approach, .cta)::before {
+  :global(html[data-motion='full']) .heroPhoto[data-orbit-visible] .heroOrbit {
+    animation: orbit-float 10s ease-in-out infinite;
+  }
+
+  .approach::before {
     position: absolute;
     z-index: 0;
     inset: 0;
@@ -869,8 +897,7 @@ main:global(#main-content).page :is(.schools, .journal) h2 {
     pointer-events: none;
   }
 
-  :global(html[data-motion='full'])
-    :is(.approach, .cta)[data-spotlight-active]::before {
+  :global(html[data-motion='full']) .approach[data-spotlight-active]::before {
     opacity: 1;
   }
 
@@ -892,7 +919,19 @@ main:global(#main-content).page :is(.schools, .journal) h2 {
     }
   }
 
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
+    :global(html[data-motion='full']) :is(.heroPhoto, .schoolCard) {
+      transform: perspective(1050px) rotateX(var(--tilt-x, 0deg))
+        rotateY(var(--tilt-y, 0deg));
+      transition:
+        transform 320ms var(--luminol-ease-out),
+        box-shadow 380ms ease;
+    }
+
+    :global(html[data-motion='full']) .schoolCard[data-tilt-active] {
+      box-shadow: 0 1.3rem 2.5rem -1.3rem var(--home-paper-brass);
+    }
+
     :global(html[data-motion='full']) .schoolMedia img {
       transition: scale 600ms var(--luminol-ease-out);
     }
@@ -920,6 +959,17 @@ main:global(#main-content).page :is(.schools, .journal) h2 {
       span {
       translate: -0.18rem;
     }
+  }
+}
+
+@keyframes orbit-float {
+  0%,
+  100% {
+    transform: rotateZ(var(--orbit-angle)) rotateY(21deg) translateZ(0.9rem);
+  }
+  50% {
+    transform: rotateZ(calc(var(--orbit-angle) + 10deg)) rotateY(-16deg)
+      translate3d(0, -0.65rem, 3rem);
   }
 }
 
