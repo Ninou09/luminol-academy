@@ -13,10 +13,9 @@ import { MindSection } from '../components/mind-section';
 import { OrganizationJsonLd } from '../components/organization-json-ld';
 import { PublishedProgrammeSpotlight } from '../components/published-programme-spotlight';
 import { SiteFooter, SiteHeader } from '../components/site-shell';
-import { ThoughtNetwork } from '../components/thought-network';
 import { academyArchive, academyArchiveLabel } from '../lib/academy-archive';
 import { founderExperience, founderNav, founderPath } from '../lib/founder';
-import { homeSchoolPhotos, peoplePhotos } from '../lib/people-photos';
+import { homeSchoolPhotos } from '../lib/people-photos';
 import { getPublicCopy } from '../lib/public-localization';
 import { buildPublicMetadata } from '../lib/public-metadata';
 import { publicSearch } from '../lib/public-seo';
@@ -234,18 +233,16 @@ export default async function Page() {
           </div>
         </section>
 
-        <div className={styles.archive}>
-          <ArchiveGallery
-            id="home-archive-title"
-            title={text.archive}
-            locale={locale}
-            photos={[
-              academyArchive.certificateGroup,
-              academyArchive.certificateHandover,
-              academyArchive.ceremony,
-            ]}
-          />
-        </div>
+        <ArchiveGallery
+          id="home-archive-title"
+          title={text.archive}
+          locale={locale}
+          photos={[
+            academyArchive.certificateGroup,
+            academyArchive.certificateHandover,
+            academyArchive.ceremony,
+          ]}
+        />
         <AcademyReviewCarousel locale={locale} />
 
         <HomeEvents locale={locale} />
@@ -255,8 +252,7 @@ export default async function Page() {
           className={styles.approach}
           aria-labelledby="home-approach-title"
         >
-          <div className={styles.approachCopy}>
-            <ThoughtNetwork className={styles.network} />
+          <div>
             <p className={styles.kicker}>{copy.approachEyebrow}</p>
             <h2 id="home-approach-title" data-no-split>
               {copy.approachTitle}
@@ -270,22 +266,14 @@ export default async function Page() {
               {copy.approachEyebrow} <span aria-hidden="true">{arrow}</span>
             </Link>
           </div>
-          <div className={styles.approachPractice}>
-            <PhotoCard
-              photo={peoplePhotos.academySupervision}
-              locale={locale}
-              className={styles.approachPhoto}
-              sizes="(max-width: 700px) 90vw, 37vw"
-            />
-            <ul>
-              {copy.principles.map((principle) => (
-                <li key={principle.title}>
-                  <h3>{principle.title}</h3>
-                  <p>{principle.text}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <ul>
+            {copy.principles.map((principle) => (
+              <li key={principle.title}>
+                <h3>{principle.title}</h3>
+                <p>{principle.text}</p>
+              </li>
+            ))}
+          </ul>
         </section>
 
         <MindSection locale={locale} />

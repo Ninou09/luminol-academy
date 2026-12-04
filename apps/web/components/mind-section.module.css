@@ -56,39 +56,3 @@
     grid-template-columns: 1fr;
   }
 }
-
-.mind {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
-  align-items: stretch;
-  overflow: clip;
-  padding: 0;
-}
-.intro {
-  padding: clamp(0.9rem, 3vw, 1.65rem);
-}
-.film {
-  --color-brand-ink: var(--color-brand-night);
-  position: relative;
-  isolation: isolate;
-  min-height: 15rem;
-  border-inline-start: 1px solid var(--home-rule);
-}
-.film > div {
-  clip-path: none;
-}
-.film button {
-  inset-inline-end: 0.75rem;
-  inset-block-end: 0.75rem;
-}
-@media (max-width: 850px) {
-  .mind {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .film {
-    min-height: 0;
-    aspect-ratio: 2;
-    border-inline-start: 0;
-    border-block-start: 1px solid var(--home-rule);
-  }
-}

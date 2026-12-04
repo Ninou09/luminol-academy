@@ -1,7 +1,5 @@
 import { localizeHref, type Locale } from '@luminol/localization';
 
-import { cinematicCopy } from '../lib/academy-media';
-import { CinematicBackdrop } from './cinematic-backdrop';
 import styles from './mind-section.module.css';
 
 const copy = {
@@ -55,33 +53,31 @@ const copy = {
 
 export function MindSection({ locale }: { locale: Locale }) {
   const text = copy[locale];
-  const film = cinematicCopy[locale];
 
   return (
     <section className={styles.mind} aria-labelledby="mind-title">
-      <div className={styles.intro}>
-        <p className={styles.eyebrow}>{text.eyebrow}</p>
-        <h2 id="mind-title" className={styles.title} data-no-split>
-          {text.title}
-        </h2>
-        <p className={styles.body}>{text.body}</p>
-        <div className={styles.insights}>
-          {text.labels.map((label, index) => (
-            <details key={label} name="mind-connections" open={index === 0}>
-              <summary>{label}</summary>
-              <p>{text.notes[index]}</p>
-            </details>
-          ))}
+      <div className={styles.stage}>
+        <div className={styles.intro}>
+          <p className={styles.eyebrow}>{text.eyebrow}</p>
+          <h2 id="mind-title" className={styles.title} data-no-split>
+            {text.title}
+          </h2>
+          <p className={styles.body}>{text.body}</p>
+          <div className={styles.insights}>
+            {text.labels.map((label, index) => (
+              <details key={label} name="mind-connections" open={index === 0}>
+                <summary>{label}</summary>
+                <p>{text.notes[index]}</p>
+              </details>
+            ))}
+          </div>
+          <a
+            className={styles.libraryLink}
+            href={localizeHref(locale, '/psy-library')}
+          >
+            {text.library}
+          </a>
         </div>
-        <a
-          className={styles.libraryLink}
-          href={localizeHref(locale, '/psy-library')}
-        >
-          {text.library}
-        </a>
-      </div>
-      <div className={styles.film} data-home-library-film>
-        <CinematicBackdrop pauseLabel={film.pause} playLabel={film.play} />
       </div>
     </section>
   );

@@ -35,21 +35,3 @@ for (const width of [390, 1440]) {
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   });
 }
-
-test('the home library film loops while visible and has a static poster in reduced motion', async ({
-  page,
-}) => {
-  await page.goto('/en');
-  const film = page.locator('[data-home-library-film]');
-  const video = film.locator('video');
-  await expect(video).toHaveCount(0);
-  await film.scrollIntoViewIfNeeded();
-  await expect(video).toHaveJSProperty('paused', false);
-  await expect(video).toHaveJSProperty('muted', true);
-  await expect(video).toHaveJSProperty('loop', true);
-  await film.getByRole('button', { name: 'Pause background video' }).click();
-  await expect(video).toHaveJSProperty('paused', true);
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await expect(video).toHaveCount(0);
-  await expect(film.locator('img')).toBeVisible();
-});
