@@ -118,3 +118,9 @@
     align-content: start;
   }
 }
+@media (max-width: 640px) {
+  .section {
+    /* Keep the comment and screenshot clear of the fixed site controls. */
+    padding-inline-end: 1.8rem;
+  }
+}
