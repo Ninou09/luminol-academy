@@ -163,7 +163,7 @@ test('without WebGL mobile photography and school links work by touch', async ({
 });
 
 for (const locale of ['en', 'ar']) {
-  test(`${locale} reviews scroll both ways and open the cropped original`, async ({
+  test(`${locale} reviews scroll both ways and keep the original screenshot visible`, async ({
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 850 });
@@ -182,12 +182,13 @@ for (const locale of ['en', 'ar']) {
     expect(Math.sign(await scrollPosition())).toBe(locale === 'ar' ? -1 : 1);
     await buttons.first().click();
     await expect(buttons.first()).toBeDisabled();
-    await reviews.locator('summary').first().click();
-    await expect(reviews.locator('details[open] img').first()).toBeVisible();
-    await expect(reviews.locator('details[open] img').first()).toHaveAttribute(
+    const original = rail.locator('figure').first().locator('a');
+    await expect(original.locator('img')).toBeVisible();
+    await expect(original.locator('img')).toHaveAttribute(
       'data-media-crop',
       'comment-only',
     );
+    await expect(original).toHaveAttribute('href', /review-learning\.webp$/);
   });
 }
 

@@ -68,5 +68,7 @@ test('hero and school photographs retain their source metadata', async ({
     );
     await expect(art.locator('img[alt]:not([alt=""])')).toHaveCount(1);
   }
-  await expect(page.locator('#about [data-media-source]')).toHaveCount(2);
+  await expect(page.locator('#home-founder [data-media-source]')).toHaveCount(
+    2,
+  );
 });

@@ -142,8 +142,8 @@ export const academyArchive = {
   certificateGroup: archivePhoto(
     'certificate-group',
     'photo_5228901647143085826_y.jpg',
-    414,
-    391,
+    3840,
+    3626,
     'top-left-panel',
     {
       en: 'A group holds up their certificates at Luminol Academy',
@@ -154,8 +154,8 @@ export const academyArchive = {
   certificateHandover: archivePhoto(
     'certificate-handover',
     'photo_5228901647143085826_y.jpg',
-    350,
-    428,
+    3140,
+    3840,
     'top-right-panel',
     {
       en: 'Two people hold a certificate in front of a Luminol Academy banner',
@@ -166,8 +166,8 @@ export const academyArchive = {
   ceremony: archivePhoto(
     'recognition-ceremony',
     'photo_5228901647143085825_y.jpg',
-    850,
-    636,
+    3840,
+    2872,
     'full-frame',
     {
       en: 'A woman receives a presentation folder on stage during a ceremony',

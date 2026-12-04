@@ -1,5 +1,28 @@
 import { expect, test } from '@playwright/test';
 
+for (const section of ['#about', 'section[aria-labelledby="pathway-title"]']) {
+  test(`the film in ${section} follows visibility and remembers pause`, async ({
+    page,
+  }) => {
+    await page.goto('/en');
+    const area = page.locator(section);
+    const video = area.locator('video');
+    await expect(video).toHaveCount(0);
+    await area.scrollIntoViewIfNeeded();
+    await expect(video).toHaveJSProperty('paused', false);
+    await area.getByRole('button', { name: 'Pause background video' }).click();
+    await page.locator('#top').scrollIntoViewIfNeeded();
+    await expect(video).toHaveCount(0);
+    await area.scrollIntoViewIfNeeded();
+    await expect(video).toHaveJSProperty('paused', true);
+    await area.getByRole('button', { name: 'Play background video' }).click();
+    await expect(video).toHaveJSProperty('paused', false);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(video).toHaveCount(0);
+    await expect(area.locator('img').first()).toBeVisible();
+  });
+}
+
 for (const width of [390, 1440]) {
   test(`page navigation starts at the top at ${width}px and anchors still work`, async ({
     page,

@@ -22,7 +22,7 @@ test('homepage sections and the three school articles have accessible names', as
     'home-contact-title',
   );
 
-  const paths = page.locator('main a[href^="/en/schools/"]');
+  const paths = page.locator('#schools a[href^="/en/schools/"]');
   await expect(paths).toHaveCount(3);
   await expect(paths.nth(0)).toHaveAttribute('href', '/en/schools/psychology');
   await expect(paths.nth(1)).toHaveAttribute('href', '/en/schools/languages');
@@ -39,6 +39,13 @@ test('homepage sections and the three school articles have accessible names', as
     'reviews',
     'contact',
   ]);
+
+  const growthLinks = page.locator('nav[aria-labelledby="pathway-title"] a');
+  await expect(growthLinks).toHaveCount(3);
+  await expect(growthLinks.first()).toHaveAttribute(
+    'href',
+    '/en/consultations',
+  );
 
   const schoolCards = page.locator('[data-school-card]');
   await expect(schoolCards).toHaveCount(3);

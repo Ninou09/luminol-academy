@@ -1,24 +1,31 @@
 .section {
   width: min(calc(100% - var(--luminol-page-gutter) * 2), 79rem);
   margin: clamp(2rem, 5vw, 4rem) auto;
-  padding: clamp(1rem, 4vw, 2.4rem);
-  border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+  padding: clamp(0.9rem, 3.8vw, 2.45rem);
+  border: 1px solid var(--home-rule);
   border-radius: var(--luminol-media-radius);
-  background: color-mix(
-    in srgb,
-    var(--color-brand-night) 89%,
-    var(--color-brand-gold-strong)
-  );
+  background:
+    radial-gradient(
+      ellipse at 87% 2%,
+      color-mix(in srgb, var(--color-brand-cyan-deep) 36%, transparent),
+      transparent 68%
+    ),
+    var(--color-brand-night);
 }
 .header {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: end;
   justify-content: space-between;
   gap: 0.6rem 1rem;
 }
 .header h2 {
   font-size: clamp(1.7rem, 3.2vw, 2.75rem);
+}
+.header p {
+  margin: 0.4rem 0 0;
+  color: var(--home-muted);
+  line-height: 1.55;
 }
 .controls {
   display: flex;
@@ -46,45 +53,68 @@
 }
 .rail {
   display: flex;
-  align-items: start;
+  align-items: stretch;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  margin-top: 0.8rem;
+  margin-top: 1.1rem;
+  border: 1px solid var(--home-rule);
+  border-radius: var(--luminol-media-radius);
+  background: color-mix(
+    in srgb,
+    var(--color-editorial-cream) 88%,
+    var(--color-brand-surface)
+  );
+  color: var(--color-brand-night);
+  scrollbar-color: var(--color-editorial-brass) var(--color-brand-night);
 }
 .review {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: clamp(0.8rem, 3vw, 2.5rem);
   flex: 0 0 100%;
   min-width: 0;
+  max-width: 100%;
   margin: 0;
-  padding: 1rem 0.25rem 0.4rem;
+  padding: clamp(0.85rem, 3vw, 2.35rem);
   scroll-snap-align: start;
 }
 .review blockquote {
-  max-width: 54ch;
+  max-width: 48ch;
   margin: 0;
-  font: 500 clamp(1.35rem, 3vw, 2.3rem) / 1.28 var(--font-display);
+  font: 600 clamp(1.18rem, 2.45vw, 2rem) / 1.35 var(--font-display);
 }
 .review blockquote:dir(rtl) {
   font-family: var(--font-arabic);
-  line-height: 1.55;
+  line-height: 1.58;
 }
-.review figcaption {
-  margin-top: 0.6rem;
-  color: var(--home-muted);
-  font-size: 0.83rem;
+.review figcaption p {
+  margin: 0.65rem 0 0;
+  font-size: 0.85rem;
 }
-.review details {
-  margin-top: 0.6rem;
-  width: fit-content;
-  max-width: 100%;
+.original {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: clamp(0.35rem, 1vw, 0.75rem);
+  border: 1px solid
+    color-mix(in srgb, var(--color-brand-night) 20%, transparent);
+  border-radius: var(--radius-card);
+  background: var(--color-brand-surface);
 }
-.review summary {
-  padding-block: 0.5rem;
-  color: var(--color-brand-gold-strong);
-  cursor: pointer;
+.original:hover {
+  border-color: var(--color-brand-cyan-deep);
 }
 .review img {
-  width: auto;
-  max-width: 100%;
+  display: block;
+  width: 100%;
+  max-width: 29rem;
   height: auto;
-  border-radius: 0.35rem;
+  margin-inline: auto;
+}
+@media (max-width: 720px) {
+  .review {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
 }

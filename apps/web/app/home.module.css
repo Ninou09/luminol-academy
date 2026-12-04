@@ -41,9 +41,7 @@
 .hero,
 .proof,
 .schools,
-.founder,
-.approach,
-.cta {
+.founder {
   width: var(--home-width);
   margin-inline: auto;
   min-width: 0;
@@ -81,9 +79,7 @@
   line-height: 1.5;
 }
 .hero p,
-.founder p,
-.approach p,
-.cta p {
+.founder p {
   color: var(--home-muted);
   line-height: 1.64;
 }
@@ -197,9 +193,7 @@
   overflow-wrap: anywhere;
 }
 .schools,
-.founder,
-.approach,
-.cta {
+.founder {
   margin-block: var(--home-gap);
 }
 .page h2 {
@@ -357,9 +351,7 @@
 .founderCopy > p:not(.kicker) {
   margin: 0.65rem 0;
 }
-.founderCopy .kicker,
-.approach .kicker,
-.cta .kicker {
+.founderCopy .kicker {
   margin: 0 0 0.35rem;
   color: var(--color-brand-gold-strong);
   font-size: 0.75rem;
@@ -378,47 +370,6 @@
 .values li {
   padding-inline-start: 0.45rem;
   border-inline-start: 1px solid var(--color-brand-gold-strong);
-}
-.approach {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(0.9rem, 3vw, 2rem);
-  padding-block: 1.4rem;
-  border-block: 1px solid var(--home-rule);
-}
-.approach ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.approach li {
-  border-block-end: 1px solid var(--home-rule);
-  padding: 0.65rem 0;
-}
-.approach li:first-child {
-  padding-block-start: 0;
-}
-.approach li:last-child {
-  border: 0;
-  padding-block-end: 0;
-}
-.approach li :is(h3, p) {
-  margin: 0;
-}
-.approach li h3 {
-  font-weight: 750;
-}
-.cta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  justify-content: space-between;
-  gap: 0.75rem;
-  border-block-start: 1px solid var(--home-rule);
-  padding-block-start: 1.4rem;
-}
-.cta p:last-child {
-  margin-bottom: 0;
 }
 @media (max-width: 880px) {
   .page {
@@ -472,8 +423,7 @@
   .heroActions a {
     padding-inline: 0.65rem;
   }
-  .schoolGrid,
-  .approach {
+  .schoolGrid {
     grid-template-columns: 1fr;
   }
   .schoolCard .schoolMedia {
@@ -497,5 +447,70 @@
   .textLink span,
   .schoolMedia img {
     transition: none;
+  }
+}
+
+.page :is(h1, h2) {
+  text-wrap: balance;
+}
+main:global(#main-content).page .hero h1 {
+  text-shadow: 0 0 2rem
+    color-mix(in srgb, var(--color-brand-cyan-light) 27%, transparent);
+}
+.heroCopy::before {
+  display: block;
+  width: clamp(2.2rem, 5.3vw, 4.5rem);
+  height: 2px;
+  margin-block-end: 0.75rem;
+  background: linear-gradient(
+    90deg,
+    var(--color-brand-gold-strong),
+    transparent
+  );
+  content: '';
+}
+.heroCopy:dir(rtl)::before {
+  scale: -1 1;
+}
+.page :is(.schoolHeading, .founderCopy) h2,
+.page :is(:global(#home-archive-title), :global(#academy-reviews-title)) {
+  color: var(--color-editorial-cream);
+}
+.page
+  :is(:global(#home-archive-title), :global(#academy-reviews-title))::after {
+  display: block;
+  width: 2.4rem;
+  height: 1px;
+  margin-block-start: 0.65rem;
+  background: linear-gradient(
+    90deg,
+    var(--color-brand-gold-strong),
+    transparent
+  );
+  content: '';
+}
+.page
+  :is(:global(#home-archive-title), :global(#academy-reviews-title)):dir(
+    rtl
+  )::after {
+  scale: -1 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    :global(html[data-motion='full']) .page section h2 {
+      animation: home-title-settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 75%;
+    }
+  }
+}
+@keyframes home-title-settle {
+  from {
+    transform: translateY(0.45rem);
+    opacity: 0.88;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
   }
 }

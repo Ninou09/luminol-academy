@@ -12,21 +12,24 @@ const copy = {
   en: {
     title: 'What learners say',
     source: 'Learner feedback shared on Facebook',
-    original: 'Read the original Arabic comment',
+    original: 'Open the original Arabic screenshot',
+    intro: 'Read the translated excerpts alongside the original comments.',
     previous: 'Previous review',
     next: 'Next review',
   },
   fr: {
     title: 'La parole aux participants',
     source: 'Retour de formation publié sur Facebook',
-    original: 'Lire le commentaire original en arabe',
+    original: 'Ouvrir la capture originale en arabe',
+    intro: 'Lisez les extraits traduits à côté des commentaires originaux.',
     previous: 'Avis précédent',
     next: 'Avis suivant',
   },
   ar: {
     title: 'آراء المشاركين',
     source: 'تعليق من المشاركين منشور على فيسبوك',
-    original: 'اقرأ التعليق الأصلي',
+    original: 'افتح الصورة الأصلية للتعليق',
+    intro: 'اقرأ تعليقات المشاركين إلى جانب لقطات الشاشة الأصلية.',
     previous: 'الرأي السابق',
     next: 'الرأي التالي',
   },
@@ -67,7 +70,10 @@ export function AcademyReviewCarousel({ locale }: { locale: Locale }) {
       data-no-split
     >
       <div className={styles.header}>
-        <h2 id="academy-reviews-title">{text.title}</h2>
+        <div>
+          <h2 id="academy-reviews-title">{text.title}</h2>
+          <p>{text.intro}</p>
+        </div>
         <div className={styles.controls}>
           <button
             type="button"
@@ -112,20 +118,28 @@ export function AcademyReviewCarousel({ locale }: { locale: Locale }) {
       >
         {academyReviews.map((review) => (
           <figure key={review.id} className={styles.review}>
-            <blockquote>{review.quote[locale]}</blockquote>
-            <figcaption>{text.source}</figcaption>
-            <details>
-              <summary>{text.original}</summary>
+            <figcaption>
+              <blockquote>{review.quote[locale]}</blockquote>
+              <p>{text.source}</p>
+            </figcaption>
+            <a
+              className={styles.original}
+              href={`/media/academy-archive/review-${review.id}.webp`}
+              aria-label={text.original}
+              target="_blank"
+              rel="noopener"
+            >
               <Image
                 src={`/media/academy-archive/review-${review.id}.webp`}
                 width={review.width}
                 height={review.height}
                 alt={review.quote.ar}
+                unoptimized
                 lang="ar"
                 data-media-source={`Luminol Academy / Downloads.rar / Facebook screenshot ending ${review.file}`}
                 data-media-crop="comment-only"
               />
-            </details>
+            </a>
           </figure>
         ))}
       </div>

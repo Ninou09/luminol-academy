@@ -10,6 +10,12 @@
   font-family: var(--font-arabic);
   line-height: 1.45;
 }
+.introduction {
+  max-width: 58ch;
+  margin: 0 0 1.15rem;
+  color: var(--color-brand-ink-soft);
+  line-height: 1.6;
+}
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
@@ -19,9 +25,29 @@
   aspect-ratio: 1.25;
   border-radius: var(--luminol-media-radius);
 }
+.gallery[data-editorial-gallery] .photo {
+  border-color: color-mix(
+    in srgb,
+    var(--color-brand-gold-strong) 35%,
+    transparent
+  );
+}
+@media (min-width: 860px) {
+  .gallery[data-editorial-gallery] .grid {
+    grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 1fr));
+  }
+  .gallery[data-editorial-gallery] .photo {
+    aspect-ratio: auto;
+    min-block-size: clamp(13rem, 26vw, 22rem);
+  }
+}
 @media (max-width: 625px) {
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .gallery[data-editorial-gallery] .photo:first-child {
+    grid-column: 1 / -1;
+    aspect-ratio: 1.55;
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -126,13 +126,13 @@ export function BreathingSpace({ locale }: { locale: Locale }) {
         src={peoplePhotos.homeBreathe.src}
         alt=""
         fill
-        sizes="(max-width: 760px) 92vw, 79rem"
+        sizes="100vw"
         aria-hidden="true"
       />
       <span className={styles.photoVeil} aria-hidden="true" />
       <div className={styles.copy}>
         <p className={styles.eyebrow}>{text.eyebrow}</p>
-        <h2 id="breathing-title" className={styles.title} data-no-split>
+        <h2 id="breathing-title" className={styles.title} data-split>
           {text.title}
         </h2>
         <p className={styles.body}>{text.body}</p>
@@ -141,6 +141,7 @@ export function BreathingSpace({ locale }: { locale: Locale }) {
           className={styles.control}
           onClick={toggle}
           aria-pressed={running}
+          data-magnetic
         >
           <span aria-hidden="true">{running ? 'Ⅱ' : '▶'}</span>
           {running ? text.pause : text.start}
