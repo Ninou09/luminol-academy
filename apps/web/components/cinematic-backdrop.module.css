@@ -35,6 +35,7 @@
 
 .veil {
   z-index: 2;
+  opacity: var(--scene-veil-opacity, 1);
   background:
     linear-gradient(
       90deg,

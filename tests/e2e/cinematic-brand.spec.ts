@@ -23,7 +23,7 @@ test('public header uses the supplied logo without phone chrome', async ({
     .toBe(true);
 });
 
-test('hero photograph expands with scrolling and reverses with native scroll', async ({
+test('hero photograph zooms inside its frame and reverses with native scroll', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -32,21 +32,27 @@ test('hero photograph expands with scrolling and reverses with native scroll', a
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   const hero = page.locator('#top');
   const photo = hero.locator('figure');
+  const image = photo.locator('img');
+  const zoom = () =>
+    image.evaluate((img) => Number(getComputedStyle(img).scale));
   const progress = () =>
     hero.evaluate((element) =>
       element.style.getPropertyValue('--photo-progress'),
     );
   await expect.poll(progress).not.toBe('');
   const before = (await photo.boundingBox())!.width;
+  const restingZoom = await zoom();
   await page.evaluate(() => window.scrollTo({ top: 530, behavior: 'instant' }));
   await expect
     .poll(async () => Number(await progress()), { timeout: 10000 })
     .toBeGreaterThan(0.7);
-  expect((await photo.boundingBox())!.width).toBeGreaterThan(before * 1.4);
+  await expect.poll(zoom).toBeGreaterThan(restingZoom + 0.06);
+  expect((await photo.boundingBox())!.width).toBeCloseTo(before);
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   await expect
     .poll(async () => Number(await progress()), { timeout: 10000 })
     .toBeLessThan(0.1);
+  await expect.poll(zoom).toBeLessThan(restingZoom + 0.01);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect.poll(progress).toBe('');
   await expect(photo.locator('img')).toBeVisible();
@@ -69,6 +75,9 @@ test('hero and school photographs retain their source metadata', async ({
     await expect(art.locator('img[alt]:not([alt=""])')).toHaveCount(1);
   }
   await expect(page.locator('#home-founder [data-media-source]')).toHaveCount(
-    2,
+    1,
   );
+  await expect(
+    page.locator('[data-gallery-spread] img[src*="child-psychology-lesson"]'),
+  ).toHaveAttribute('alt', /Kheddaoui Fettouma teaches/);
 });

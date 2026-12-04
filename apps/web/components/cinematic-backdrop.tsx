@@ -15,6 +15,7 @@ type CinematicBackdropProps = {
   /** Defaults to the academy library film. */
   src?: string;
   poster?: string;
+  sizes?: string;
 };
 
 export function CinematicBackdrop({
@@ -22,6 +23,7 @@ export function CinematicBackdrop({
   playLabel,
   src = '/media/editorial/academy-film.mp4',
   poster = '/media/editorial/academy-poster.webp',
+  sizes = '100vw',
 }: CinematicBackdropProps) {
   const library = src === '/media/editorial/academy-film.mp4';
   return (
@@ -42,7 +44,7 @@ export function CinematicBackdrop({
       }
       data-media-crop="center-center"
     >
-      <Image className={styles.poster} src={poster} alt="" fill sizes="100vw" />
+      <Image className={styles.poster} src={poster} alt="" fill sizes={sizes} />
       <LoopVideo src={src} pauseLabel={pauseLabel} playLabel={playLabel} />
       <div className={styles.veil} />
     </div>

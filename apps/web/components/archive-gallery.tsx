@@ -17,11 +17,14 @@ export function ArchiveGallery({
   locale: Locale;
   photos: readonly PeoplePhoto[];
 }) {
+  const isFourPhotoSpread = Boolean(introduction) && photos.length === 4;
+
   return (
     <section
       className={styles.gallery}
       aria-labelledby={id}
       data-editorial-gallery={Boolean(introduction) || undefined}
+      data-gallery-spread={isFourPhotoSpread || undefined}
       data-no-split
     >
       <h2 id={id}>{title}</h2>
@@ -36,9 +39,13 @@ export function ArchiveGallery({
             photo={photo}
             locale={locale}
             sizes={
-              introduction && index === 0
-                ? '(max-width: 625px) 92vw, (max-width: 859px) 44vw, (max-width: 1320px) 40vw, 540px'
-                : '(max-width: 625px) 46vw, (max-width: 1000px) 31vw, 420px'
+              isFourPhotoSpread
+                ? index === 0
+                  ? '(max-width: 900px) 46vw, (max-width: 1450px) 44vw, 660px'
+                  : '(max-width: 900px) 46vw, (max-width: 1450px) 23vw, 330px'
+                : introduction && index === 0
+                  ? '(max-width: 625px) 92vw, (max-width: 859px) 44vw, (max-width: 1320px) 40vw, 540px'
+                  : '(max-width: 625px) 46vw, (max-width: 1000px) 31vw, 420px'
             }
           />
         ))}

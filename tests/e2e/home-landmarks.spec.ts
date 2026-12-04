@@ -40,12 +40,10 @@ test('homepage sections and the three school articles have accessible names', as
     'contact',
   ]);
 
-  const growthLinks = page.locator('nav[aria-labelledby="pathway-title"] a');
-  await expect(growthLinks).toHaveCount(3);
-  await expect(growthLinks.first()).toHaveAttribute(
-    'href',
-    '/en/consultations',
+  await expect(page.locator('#home-schools-title')).toContainText(
+    'Begin with the growth that matters now.',
   );
+  await expect(page.locator('main a[href^="/en/schools/"]')).toHaveCount(3);
 
   const schoolCards = page.locator('[data-school-card]');
   await expect(schoolCards).toHaveCount(3);

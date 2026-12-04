@@ -1,5 +1,5 @@
 import { localizeHref } from '@luminol/localization';
-import { ButtonLink, Card } from '@luminol/ui';
+import { ButtonLink } from '@luminol/ui';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
@@ -18,7 +18,12 @@ import { ThoughtNetwork } from '../components/thought-network';
 import { VelocityMarquee } from '../components/velocity-marquee';
 import { cinematicCopy } from '../lib/academy-media';
 import { academyArchive, academyArchiveLabel } from '../lib/academy-archive';
-import { founderExperience, founderNav, founderPath } from '../lib/founder';
+import {
+  founderCopy,
+  founderExperience,
+  founderNav,
+  founderPath,
+} from '../lib/founder';
 import { homeSchoolPhotos } from '../lib/people-photos';
 import { getPublicCopy } from '../lib/public-localization';
 import { buildPublicMetadata } from '../lib/public-metadata';
@@ -26,37 +31,65 @@ import { publicSearch } from '../lib/public-seo';
 import { getRequestLocale } from '../lib/request-locale';
 import { getSchools } from '../lib/schools';
 import styles from './home.module.css';
-import classic from './home-classic.module.css';
 
 const editorial = {
   en: {
-    founder: 'Kheddaoui Fettouma',
+    heroAccent: 'professional training in Blida',
+    schoolsAccent: 'growth that matters now.',
+    approachAccent: 'changes how you live.',
+    aboutAccent: 'human potential.',
+    closeAccent: 'with purpose?',
+    schoolIntro:
+      'Explore support for your wellbeing, practise a language or develop a skill for work.',
+    aboutLink: 'Get to know the academy',
+    founderBio:
+      'A clinical psychologist and former university lecturer in Blida, she founded Luminol Academy in 2019.',
     archive: 'Learning at Luminol',
     archiveIntro:
-      'From practical workshops to certificate presentations, a look inside life at the academy.',
-    studio: 'During a session on child psychology',
-    practice:
-      'Work through examples, exchange feedback and practise skills you can take into your work and daily life.',
+      'From a child psychology session to certificate presentations, a look inside life at the academy.',
   },
   fr: {
-    founder: 'Kheddaoui Fettouma',
+    heroAccent: 'formation professionnelle à Blida',
+    schoolsAccent: 'l’évolution qui compte maintenant.',
+    approachAccent: 'transforme le quotidien.',
+    aboutAccent: 'le potentiel humain.',
+    closeAccent: 'avec intention ?',
+    schoolIntro:
+      'Trouvez un accompagnement, pratiquez une langue ou développez une compétence professionnelle.',
+    aboutLink: 'Faire connaissance avec l’académie',
+    founderBio:
+      'Psychologue clinicienne et ancienne enseignante à l’université de Blida, elle a fondé Luminol Academy en 2019.',
     archive: 'La formation à Luminol, en images',
     archiveIntro:
-      'Des ateliers pratiques à la remise des certificats, découvrez la vie de l’académie.',
-    studio: 'Pendant une séance de psychologie de l’enfant',
-    practice:
-      'Travaillez sur des exemples, échangez des retours et entraînez-vous à mobiliser vos acquis au travail comme au quotidien.',
+      'D’une séance de psychologie de l’enfant à la remise des certificats, découvrez la vie de l’académie.',
   },
   ar: {
-    founder: 'خداوي فطومة',
+    heroAccent: 'والتكوين المهني في البليدة',
+    schoolsAccent: 'بالنمو الذي يهمك الآن.',
+    approachAccent: 'تغيّر طريقة عيشنا.',
+    aboutAccent: 'الإمكانات البشرية.',
+    closeAccent: 'للتطور بهدف؟',
+    schoolIntro:
+      'تعرّف على سبل دعم توازنك النفسي، أو مارس لغة جديدة، أو طوّر مهارة مهنية.',
+    aboutLink: 'تعرّف على الأكاديمية',
+    founderBio:
+      'أخصائية نفسية عيادية ومدرّسة سابقة بجامعة البليدة، أسّست أكاديمية لومينول عام 2019.',
     archive: 'لحظات من التكوين في لومينول',
     archiveIntro:
-      'من الورش التطبيقية إلى تسليم الشهادات، لقطات من الحياة في الأكاديمية.',
-    studio: 'خلال حصة في علم نفس الطفل',
-    practice:
-      'ناقش أمثلة وتبادل الملاحظات وتدرّب على مهارات يمكنك استخدامها في العمل والحياة اليومية.',
+      'من حصة في علم نفس الطفل إلى تسليم الشهادات، لقطات من الحياة في الأكاديمية.',
   },
 } as const;
+
+function HeadingText({ text, accent }: { text: string; accent: string }) {
+  if (!text.endsWith(accent)) return text;
+
+  return (
+    <>
+      {text.slice(0, -accent.length)}
+      <em>{accent}</em>
+    </>
+  );
+}
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getRequestLocale();
@@ -67,6 +100,7 @@ export default async function Page() {
   const locale = await getRequestLocale();
   const copy = getPublicCopy(locale).home;
   const text = editorial[locale];
+  const founder = founderCopy[locale];
   const cinematic = cinematicCopy[locale];
   const arrow = locale === 'ar' ? '←' : '→';
   const schools = Object.values(getSchools(locale));
@@ -79,7 +113,7 @@ export default async function Page() {
       <main
         id="main-content"
         tabIndex={-1}
-        className={`${styles.page} ${classic.page}`}
+        className={styles.page}
         data-cosmos
         data-documentary-home
       >
@@ -91,10 +125,14 @@ export default async function Page() {
             data-home-hero
           >
             <div className={styles.heroCopy}>
+              <p className={styles.eyebrow}>Luminol Academy</p>
               <h1 id="hero-title" data-no-split>
-                {publicSearch['/'][locale].heading}
+                <HeadingText
+                  text={publicSearch['/'][locale].heading}
+                  accent={text.heroAccent}
+                />
               </h1>
-              <p>{copy.heroLede}</p>
+              <p className={styles.lede}>{copy.heroLede}</p>
               <div className={styles.heroActions}>
                 <ButtonLink
                   href={localizeHref(locale, '/consultations')}
@@ -117,6 +155,7 @@ export default async function Page() {
                 locale={locale}
                 reveal="editorial"
                 className={styles.heroBand}
+                sizes="(max-width: 760px) 95vw, (max-width: 1440px) 52vw, 744px"
                 priority
               />
               <span className={styles.heroCaption}>
@@ -127,7 +166,7 @@ export default async function Page() {
 
           <dl className={styles.proof} aria-label={copy.strengthsAria}>
             <div>
-              <dt>3</dt>
+              <dt>{schools.length}</dt>
               <dd>{copy.connectedSchools}</dd>
             </div>
             <div>
@@ -140,259 +179,218 @@ export default async function Page() {
             </div>
           </dl>
 
-          <PublishedProgrammeSpotlight locale={locale} />
-
           <section
             id="schools"
             className={styles.schools}
             aria-labelledby="home-schools-title"
           >
-            <div className={styles.schoolHeading}>
-              <h2 id="home-schools-title" data-no-split>
-                {copy.schoolsEyebrow}
-              </h2>
-              <svg
-                viewBox="0 0 600 42"
-                preserveAspectRatio="none"
-                className={styles.branches}
-                aria-hidden="true"
-              >
-                <path
-                  pathLength="1"
-                  d="M300 1V12M300 12C236 12 102 11 100 41M300 12V41M300 12C364 12 498 11 500 41"
-                />
-              </svg>
-            </div>
-            <div className={styles.schoolGrid}>
-              {schools.map((school) => (
-                <Card
-                  key={school.slug}
-                  id={school.slug}
-                  className={styles.schoolCard}
-                  data-school-card
-                  data-school-tone={school.slug}
-                  aria-labelledby={`home-school-${school.slug}-title`}
-                >
-                  <PhotoCard
-                    photo={
-                      school.slug === 'psychology'
-                        ? academyArchive.classroom
-                        : homeSchoolPhotos[school.slug]
-                    }
-                    locale={locale}
-                    className={styles.schoolMedia}
-                    sizes="(max-width: 700px) 90vw, 29vw"
-                  />
-                  <div className={styles.schoolBody}>
-                    <h3 id={`home-school-${school.slug}-title`}>
-                      {school.name}
-                    </h3>
-                    <p>{school.promise}</p>
-                    <Link
-                      href={localizeHref(locale, `/schools/${school.slug}`)}
-                      className={styles.textLink}
-                      aria-label={`${copy.discoverSchool}: ${school.name}`}
-                    >
-                      {copy.discoverSchool}{' '}
-                      <span aria-hidden="true">{arrow}</span>
-                    </Link>
-                  </div>
-                </Card>
-              ))}
+            <div className={styles.shell}>
+              <div className={styles.schoolHeading}>
+                <div>
+                  <p className={styles.eyebrow}>{copy.schoolsEyebrow}</p>
+                  <h2 id="home-schools-title" data-no-split>
+                    <HeadingText
+                      text={copy.pathwayTitle}
+                      accent={text.schoolsAccent}
+                    />
+                  </h2>
+                </div>
+                <p>{text.schoolIntro}</p>
+              </div>
+              <div className={styles.schoolGrid}>
+                {schools.map((school) => (
+                  <article
+                    key={school.slug}
+                    id={school.slug}
+                    className={styles.schoolCard}
+                    data-school-card
+                    data-school-tone={school.slug}
+                    aria-labelledby={`home-school-${school.slug}-title`}
+                  >
+                    <PhotoCard
+                      photo={
+                        school.slug === 'psychology'
+                          ? academyArchive.classroom
+                          : homeSchoolPhotos[school.slug]
+                      }
+                      locale={locale}
+                      className={styles.schoolMedia}
+                      sizes="(max-width: 700px) 92vw, (max-width: 1450px) 30vw, 426px"
+                    />
+                    <div className={styles.schoolBody}>
+                      <h3 id={`home-school-${school.slug}-title`}>
+                        {school.name}
+                      </h3>
+                      <p>{school.promise}</p>
+                      <Link
+                        href={localizeHref(locale, `/schools/${school.slug}`)}
+                        className={styles.schoolLink}
+                        aria-label={`${copy.discoverSchool}: ${school.name}`}
+                      >
+                        {copy.discoverSchool}{' '}
+                        <span aria-hidden="true">{arrow}</span>
+                      </Link>
+                    </div>
+                  </article>
+                ))}
+              </div>
             </div>
           </section>
         </div>
 
-        <MindSection locale={locale} />
+        <div className={styles.calendar}>
+          <PublishedProgrammeSpotlight locale={locale} />
+          <HomeEvents locale={locale} />
+        </div>
 
-        <section
-          id="approach"
-          className={classic.approach}
-          aria-labelledby="home-approach-title"
-          data-spotlight
-        >
-          <ThoughtNetwork className={classic.network} />
-          <div className={classic.approachIntro}>
-            <p className={`${classic.eyebrow} ${classic.light}`}>
-              {copy.approachEyebrow}
-            </p>
-            <h2 id="home-approach-title" data-no-split>
-              {copy.approachTitle}
-            </h2>
-            <p className={classic.approachDescription}>{copy.approachIntro}</p>
-            <p className={classic.approachDescription}>{text.practice}</p>
-            <div className={classic.approachLink}>
+        <div className={styles.practice}>
+          <section
+            id="approach"
+            className={styles.approach}
+            aria-labelledby="home-approach-title"
+            data-spotlight
+          >
+            <ThoughtNetwork className={styles.network} />
+            <div className={styles.approachCopy}>
+              <p className={styles.eyebrow}>{copy.approachEyebrow}</p>
+              <h2 id="home-approach-title" data-no-split>
+                <HeadingText
+                  text={copy.approachTitle}
+                  accent={text.approachAccent}
+                />
+              </h2>
+              <p className={styles.lede}>{copy.approachIntro}</p>
               <Link
-                className={classic.textLink}
+                className={styles.textLink}
                 href={localizeHref(locale, '/approach')}
               >
-                {copy.approachEyebrow}{' '}
-                <span aria-hidden="true">{locale === 'ar' ? '←' : '→'}</span>
+                {copy.approachEyebrow} <span aria-hidden="true">{arrow}</span>
               </Link>
             </div>
-          </div>
-          <ul className={classic.approachSteps}>
-            {copy.principles.map((principle) => (
-              <li key={principle.title}>
-                <h3>{principle.title}</h3>
-                <p>{principle.text}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <HomeEvents locale={locale} />
-
-        <BreathingSpace locale={locale} />
-
-        <section
-          id="about"
-          className={`${classic.section} ${classic.about}`}
-          aria-labelledby="home-about-title"
-        >
-          <div
-            className={`${classic.aboutVisualWrap} ${classic.aboutFilm}`}
-            data-depth="0.08"
-          >
-            <CinematicBackdrop
-              pauseLabel={cinematic.pause}
-              playLabel={cinematic.play}
-              src="/media/cinematic/hero-loop.mp4"
-              poster="/media/cinematic/hero-poster.webp"
-            />
-            <span className={classic.aboutFilmGlow} aria-hidden="true" />
-          </div>
-          <div className={classic.aboutCopy}>
-            <p className={classic.eyebrow}>{copy.aboutEyebrow}</p>
-            <h2 id="home-about-title" data-no-split>
-              {copy.aboutTitle}
-            </h2>
-            <p className={classic.aboutLede}>{copy.aboutLede}</p>
-            <p>{copy.aboutBody}</p>
-            <div className={classic.values}>
-              {copy.values.map((value) => (
-                <span key={value}>{value}</span>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section
-          id="home-founder"
-          className={styles.founder}
-          aria-labelledby="home-founder-title"
-          data-founder-theme
-        >
-          <PhotoCard
-            photo={academyArchive.founder}
-            locale={locale}
-            className={styles.founderPortrait}
-          />
-          <div className={styles.founderCopy}>
-            <p className={styles.kicker}>{copy.aboutEyebrow}</p>
-            <h2 id="home-founder-title" data-no-split>
-              {text.founder}
-            </h2>
-            <p>{copy.aboutLede}</p>
-            <p>{copy.aboutBody}</p>
-            <ul className={styles.values}>
-              {copy.values.map((value) => (
-                <li key={value}>{value}</li>
+            <ul className={styles.principles}>
+              {copy.principles.map((principle) => (
+                <li key={principle.title}>
+                  <h3>{principle.title}</h3>
+                  <p>{principle.text}</p>
+                </li>
               ))}
             </ul>
-            <Link
-              href={localizeHref(locale, founderPath)}
-              className={styles.textLink}
+          </section>
+
+          <div className={styles.experiences}>
+            <MindSection locale={locale} />
+            <BreathingSpace locale={locale} />
+          </div>
+        </div>
+
+        <div className={styles.academy} data-founder-theme>
+          <div className={styles.shell}>
+            <section
+              id="about"
+              className={styles.about}
+              aria-labelledby="home-about-title"
             >
-              {founderNav[locale].description}{' '}
-              <span aria-hidden="true">{arrow}</span>
-            </Link>
+              <div className={styles.aboutCopy}>
+                <p className={styles.eyebrow}>{copy.aboutEyebrow}</p>
+                <h2 id="home-about-title" data-no-split>
+                  <HeadingText
+                    text={copy.aboutTitle}
+                    accent={text.aboutAccent}
+                  />
+                </h2>
+                <p className={styles.lede}>{copy.aboutLede}</p>
+                <Link
+                  className={styles.textLink}
+                  href={localizeHref(locale, '/about')}
+                >
+                  {text.aboutLink} <span aria-hidden="true">{arrow}</span>
+                </Link>
+              </div>
+              <div className={styles.aboutFilm} data-home-film>
+                <CinematicBackdrop
+                  pauseLabel={cinematic.pause}
+                  playLabel={cinematic.play}
+                  src="/media/cinematic/hero-loop.mp4"
+                  poster="/media/cinematic/hero-poster.webp"
+                  sizes="(max-width: 760px) 94vw, (max-width: 1450px) 51vw, 720px"
+                />
+              </div>
+            </section>
+
+            <section
+              id="home-founder"
+              className={styles.founder}
+              aria-labelledby="home-founder-title"
+            >
+              <PhotoCard
+                photo={academyArchive.founder}
+                locale={locale}
+                className={styles.founderPortrait}
+                sizes="(max-width: 440px) 128px, 220px"
+              />
+              <div className={styles.founderCopy}>
+                <p className={styles.eyebrow}>{founderNav[locale].label}</p>
+                <h2 id="home-founder-title" data-no-split>
+                  {founder.name}
+                </h2>
+                <p>{text.founderBio}</p>
+                <Link
+                  className={styles.textLink}
+                  href={localizeHref(locale, founderPath)}
+                >
+                  {founderNav[locale].description}{' '}
+                  <span aria-hidden="true">{arrow}</span>
+                </Link>
+              </div>
+            </section>
           </div>
-          <div className={styles.teaching}>
-            <PhotoCard
-              photo={academyArchive.founderTeaching}
-              locale={locale}
-              className={styles.teachingPhoto}
-              sizes="(max-width: 700px) 95vw, 29vw"
-            />
-            <p>{text.studio}</p>
-          </div>
-        </section>
+        </div>
 
-        <ArchiveGallery
-          id="home-archive-title"
-          title={text.archive}
-          introduction={text.archiveIntro}
-          locale={locale}
-          photos={[
-            academyArchive.ceremony,
-            academyArchive.certificateGroup,
-            academyArchive.certificateHandover,
-          ]}
-        />
-        <AcademyReviewCarousel locale={locale} />
-
-        <VelocityMarquee
-          words={schools.flatMap((school) =>
-            school.eyebrow.split('·').map((word) => word.trim()),
-          )}
-        />
-
-        <section
-          className={`${classic.section} ${classic.pathway} ${classic.pathwayFilm}`}
-          aria-labelledby="pathway-title"
-        >
-          <CinematicBackdrop
-            pauseLabel={cinematic.pause}
-            playLabel={cinematic.play}
+        <div className={styles.journal}>
+          <ArchiveGallery
+            id="home-archive-title"
+            title={text.archive}
+            introduction={text.archiveIntro}
+            locale={locale}
+            photos={[
+              academyArchive.ceremony,
+              academyArchive.founderTeaching,
+              academyArchive.certificateGroup,
+              academyArchive.certificateHandover,
+            ]}
           />
-          <div>
-            <p className={classic.eyebrow}>{copy.pathwayEyebrow}</p>
-            <h2 id="pathway-title" data-no-split>
-              {copy.pathwayTitle}
-            </h2>
-          </div>
-          <nav className={classic.pathwayLinks} aria-labelledby="pathway-title">
-            <Link href={localizeHref(locale, '/consultations')}>
-              <span aria-hidden="true">01</span>
-              {copy.pathwayPsychology}
-              <b aria-hidden="true">{arrow}</b>
-            </Link>
-            <Link href={localizeHref(locale, '/schools/languages')}>
-              <span aria-hidden="true">02</span>
-              {copy.pathwayLanguages}
-              <b aria-hidden="true">{arrow}</b>
-            </Link>
-            <Link href={localizeHref(locale, '/schools/training')}>
-              <span aria-hidden="true">03</span>
-              {copy.pathwayTraining}
-              <b aria-hidden="true">{arrow}</b>
-            </Link>
-          </nav>
-        </section>
+          <AcademyReviewCarousel locale={locale} />
+        </div>
+
+        <div className={styles.marquee}>
+          <VelocityMarquee
+            words={schools.flatMap((school) =>
+              school.eyebrow.split('·').map((word) => word.trim()),
+            )}
+          />
+        </div>
 
         <section
           id="contact"
-          className={classic.cta}
+          className={styles.cta}
           aria-labelledby="home-contact-title"
           data-spotlight
         >
-          <div>
-            <p className={`${classic.eyebrow} ${classic.light}`}>
-              {copy.ctaEyebrow}
-            </p>
-            <h2 id="home-contact-title" data-no-split>
-              {copy.ctaTitle}
-            </h2>
-            <p>{copy.ctaBody}</p>
+          <div className={styles.ctaFilm} data-home-film>
+            <CinematicBackdrop
+              pauseLabel={cinematic.pause}
+              playLabel={cinematic.play}
+            />
           </div>
-          <ButtonLink
-            href={localizeHref(locale, '/contact')}
-            size="lg"
-            data-magnetic
-          >
-            {copy.startConversation} <span aria-hidden="true">{arrow}</span>
-          </ButtonLink>
+          <div className={styles.ctaCopy}>
+            <h2 id="home-contact-title" data-no-split>
+              <HeadingText text={copy.ctaTitle} accent={text.closeAccent} />
+            </h2>
+            <p className={styles.lede}>{copy.ctaBody}</p>
+            <ButtonLink href={localizeHref(locale, '/contact')} size="lg">
+              {copy.startConversation} <span aria-hidden="true">{arrow}</span>
+            </ButtonLink>
+          </div>
         </section>
       </main>
       <SiteFooter />

@@ -18,12 +18,14 @@ export function PhotoBand({
   locale,
   reveal = 'zoom',
   className,
+  sizes = '100vw',
   priority = false,
 }: {
   photo: PeoplePhoto;
   locale: Locale;
   reveal?: 'zoom' | 'portal' | 'curtain' | 'editorial';
   className?: string | undefined;
+  sizes?: string;
   priority?: boolean;
 }) {
   const credit = photo.credit ?? illustrativePhotoCredit;
@@ -52,7 +54,7 @@ export function PhotoBand({
           alt={photo.alt[locale]}
           width={photo.width}
           height={photo.height}
-          sizes="100vw"
+          sizes={sizes}
           priority={priority}
         />
       </div>
