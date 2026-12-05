@@ -748,12 +748,6 @@
   min-height: 2rem;
 }
 
-:global(main#main-content) .heroActions a:global(.luminol-button--primary) {
-  background: var(--color-brand-ink);
-  color: var(--color-brand-canvas);
-  border: 1px solid var(--color-brand-cyan-light);
-}
-
 /* Who this school supports: title and audiences beside one landscape photo. */
 .audience {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);

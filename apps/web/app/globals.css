@@ -1206,17 +1206,6 @@ main#main-content:is([data-documentary-home], [data-editorial-surface])
   text-shadow: none;
 }
 main#main-content:is([data-documentary-home], [data-editorial-surface])
-  .luminol-button.luminol-button--primary {
-  border: 1px solid transparent;
-  background: var(--luminol-editorial-button, var(--color-editorial-cream));
-  color: var(--color-brand-night);
-  box-shadow: var(--luminol-editorial-shadow);
-}
-main#main-content:is([data-documentary-home], [data-editorial-surface])
-  .luminol-button.luminol-button--primary:hover {
-  background: var(--luminol-editorial-button-hover, var(--color-brand-gold));
-}
-main#main-content:is([data-documentary-home], [data-editorial-surface])
   .luminol-button.luminol-button--secondary {
   border: 1px solid color-mix(in srgb, currentColor 50%, transparent);
   background: transparent;

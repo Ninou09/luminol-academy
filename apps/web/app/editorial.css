@@ -140,8 +140,9 @@
 
 main#main-content .luminol-button.luminol-button--primary,
 [data-editorial-primary] {
-  border-color: var(--editorial-rule);
-  background: var(--color-editorial-brass) var(--luminol-editorial-button);
+  border: 1px solid var(--editorial-rule);
+  background-color: var(--color-editorial-brass);
+  background-image: var(--luminol-editorial-button);
   color: var(--color-brand-night);
   box-shadow: var(--luminol-editorial-shadow);
 }
