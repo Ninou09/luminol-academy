@@ -55,13 +55,28 @@ test('premium school storytelling preserves landmarks and governed media', async
   }
 
   const firstProgrammeCard = programmeCards.first();
-  const firstProgrammeTitle = (
-    await firstProgrammeCard.getByRole('heading', { level: 3 }).innerText()
-  ).trim();
-  const contactActionLabel = await firstProgrammeCard
-    .locator('a[href^="/en/contact?programme="]')
-    .getAttribute('aria-label');
-  expect(contactActionLabel).toContain(firstProgrammeTitle);
+  const firstProgrammeHeading = firstProgrammeCard.getByRole('heading', {
+    level: 3,
+  });
+  const firstProgrammeTitle = (await firstProgrammeHeading.innerText()).trim();
+  const detailLink = firstProgrammeHeading.getByRole('link');
+  const action = firstProgrammeCard.locator(':scope > a');
+  if ((await detailLink.count()) > 0) {
+    const slug = (await detailLink.getAttribute('href'))?.split('/').at(-1);
+    expect(slug).toBeTruthy();
+    await expect(action).toHaveAttribute(
+      'href',
+      `/en/contact?programme=${slug}`,
+    );
+  } else {
+    await expect(action).toHaveAttribute(
+      'href',
+      '/en/programmes?school=psychology',
+    );
+  }
+  expect(await action.getAttribute('aria-label')).toContain(
+    firstProgrammeTitle,
+  );
 
   const mediaSources = await page
     .locator('[data-programme-card] [data-media-source]')

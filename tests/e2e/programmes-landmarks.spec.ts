@@ -1,5 +1,8 @@
 import { expect, test } from '@playwright/test';
 
+const catalogueCard =
+  'article:is([data-programme-card], [data-programme-outline-card], [data-paid-training-card])';
+
 for (const locale of ['en', 'fr', 'ar'] as const) {
   test(`${locale} programmes hero, search, results and cards have accessible names`, async ({
     page,
@@ -25,7 +28,7 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
       page.getByRole('search', { name: searchName, exact: true }),
     ).toBeVisible();
 
-    const programmeCards = page.locator('[data-programme-card]');
+    const programmeCards = page.locator(catalogueCard);
     const programmeCardCount = await programmeCards.count();
 
     if (programmeCardCount === 0) {
@@ -162,9 +165,7 @@ test.describe('catalogue with JavaScript disabled', () => {
     await filters.getByRole('button', { name: 'Apply filters' }).click();
 
     await expect(page).toHaveURL(/[?&]q=hypnosis\+self(?:&|$)/);
-    const results = page.locator(
-      'article:is([data-programme-card], [data-programme-outline-card], [data-paid-training-card])',
-    );
+    const results = page.locator(catalogueCard);
     await expect(results).toHaveCount(1);
     await expect(results.first()).toContainText('Self-hypnosis');
   });
