@@ -190,3 +190,51 @@
     margin: 0 auto;
   }
 }
+
+.mind {
+  position: relative;
+  border-color: var(--home-rule);
+  background: radial-gradient(
+    ellipse at 79% 34%,
+    color-mix(
+      in srgb,
+      var(--color-brand-cyan-deep) 32%,
+      var(--color-brand-night)
+    ),
+    var(--color-brand-night) 66%
+  );
+}
+
+.mind:dir(rtl) {
+  background: radial-gradient(
+    ellipse at 21% 34%,
+    color-mix(
+      in srgb,
+      var(--color-brand-cyan-deep) 32%,
+      var(--color-brand-night)
+    ),
+    var(--color-brand-night) 66%
+  );
+}
+
+.stage {
+  padding: clamp(1.05rem, 4vw, 3.75rem);
+}
+
+.visual {
+  height: clamp(18rem, 34vw, 28rem);
+}
+
+.insights details[open] {
+  border-color: var(--color-editorial-brass);
+}
+
+.insights details[open] summary {
+  color: var(--color-editorial-brass-light);
+}
+
+@media (max-width: 760px) {
+  .visual {
+    height: clamp(13rem, 50vw, 19rem);
+  }
+}

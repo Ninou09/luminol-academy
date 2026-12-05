@@ -231,3 +231,8 @@
 .page :is(h2[id], section[id]) {
   scroll-margin-block-start: 7rem;
 }
+
+.photo {
+  border: 1px solid var(--editorial-rule);
+  box-shadow: 0 1.2rem 2.4rem -1.7rem var(--color-brand-night);
+}

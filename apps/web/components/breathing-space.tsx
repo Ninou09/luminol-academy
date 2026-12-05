@@ -141,7 +141,6 @@ export function BreathingSpace({ locale }: { locale: Locale }) {
           className={styles.control}
           onClick={toggle}
           aria-pressed={running}
-          data-magnetic
         >
           <span aria-hidden="true">{running ? 'Ⅱ' : '▶'}</span>
           {running ? text.pause : text.start}

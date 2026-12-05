@@ -102,3 +102,10 @@
     display: grid;
   }
 }
+
+@media (max-width: 640px) {
+  .dock[data-at-form],
+  .dock[data-obscures-control]:not(:focus-within) {
+    visibility: hidden;
+  }
+}

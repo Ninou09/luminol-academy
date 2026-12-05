@@ -307,7 +307,7 @@ export async function SiteHeader({
               </svg>
             </a>
             <CurrentPageLink
-              className={styles.contactLink}
+              className={`${styles.contactLink} luminol-button`}
               href={localizeHref(locale, '/contact')}
               activePathname="/contact"
               ariaLabel={copy.site.nav.contact}

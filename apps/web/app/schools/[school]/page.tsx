@@ -1,4 +1,3 @@
-import { GoldAccent } from '../../../components/gold-accent';
 import { localizeHref, type Locale } from '@luminol/localization';
 import { ButtonLink } from '@luminol/ui';
 import type { Metadata } from 'next';
@@ -255,11 +254,10 @@ export default async function SchoolPage({ params }: SchoolPageProps) {
               </span>
             </nav>
             <p className={styles.eyebrow}>{school.eyebrow}</p>
-            <h1 id="school-hero-title">
+            <h1 id="school-hero-title" data-editorial-heading="hero">
               {publicSearch[`/schools/${slug}`][locale].heading}
             </h1>
-            {slug === 'languages' && <GoldAccent name="dialogue" />}
-            {slug === 'training' && <GoldAccent name="workshop" />}
+            <span aria-hidden="true" data-school-mark={school.slug} />
             <p className={styles.heroLede}>{school.introduction}</p>
             <div className={styles.heroActions}>
               <ButtonLink href="#programs" size="lg">
@@ -317,7 +315,9 @@ export default async function SchoolPage({ params }: SchoolPageProps) {
           <div className={styles.sectionHeading} data-reveal>
             <div>
               <p className={styles.eyebrow}>{copy.programsEyebrow}</p>
-              <h2 id="school-programmes-title">{copy.programsTitle}</h2>
+              <h2 id="school-programmes-title" data-editorial-heading="section">
+                {copy.programsTitle}
+              </h2>
             </div>
             <Link
               className={styles.catalogueLink}

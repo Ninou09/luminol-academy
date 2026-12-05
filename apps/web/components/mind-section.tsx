@@ -2,8 +2,9 @@
 
 import { localizeHref, type Locale } from '@luminol/localization';
 
+import { useState } from 'react';
+
 import { BrainVisual } from './brain-visual';
-import { GoldAccent } from './gold-accent';
 import styles from './mind-section.module.css';
 
 const copy = {
@@ -57,6 +58,7 @@ const copy = {
 
 export function MindSection({ locale }: { locale: Locale }) {
   const text = copy[locale];
+  const [selection, select] = useState(0);
 
   return (
     <section className={styles.mind} aria-labelledby="mind-title">
@@ -64,17 +66,29 @@ export function MindSection({ locale }: { locale: Locale }) {
         <BrainVisual
           className={styles.visual ?? ''}
           sizes="(max-width: 760px) 100vw, 45vw"
+          selection={selection}
         />
         <div className={styles.intro}>
           <p className={styles.eyebrow}>{text.eyebrow}</p>
-          <h2 id="mind-title" className={styles.title} data-no-split>
+          <h2
+            id="mind-title"
+            className={styles.title}
+            data-editorial-heading="section"
+            data-no-split
+          >
             {text.title}
           </h2>
-          <GoldAccent name="thread" />
           <p className={styles.body}>{text.body}</p>
           <div className={styles.insights}>
             {text.labels.map((label, index) => (
-              <details key={label} name="mind-connections" open={index === 0}>
+              <details
+                key={label}
+                name="mind-connections"
+                open={index === 0}
+                onToggle={(event) => {
+                  if (event.currentTarget.open) select(index);
+                }}
+              >
                 <summary>{label}</summary>
                 <p>{text.notes[index]}</p>
               </details>

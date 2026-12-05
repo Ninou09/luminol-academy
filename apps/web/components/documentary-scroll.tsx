@@ -46,6 +46,36 @@ export function DocumentaryScroll() {
             },
           },
         );
+        const thread = Array.from(
+          home.querySelectorAll<HTMLElement>('[data-home-thread]'),
+        );
+        let threadFrame = 0;
+        const updateThread = () => {
+          threadFrame = 0;
+          const eye = window.innerHeight * 0.57;
+          const positions = thread.map((segment) =>
+            segment.getBoundingClientRect(),
+          );
+          const current = positions.findIndex(
+            ({ top, bottom }) => eye >= top && eye < bottom,
+          );
+          thread.forEach((segment, index) => {
+            const position = positions[index];
+            if (index === current && position) {
+              segment.style.setProperty(
+                '--thread-position',
+                `${(100 * (eye - position.top)) / position.height}%`,
+              );
+            }
+            segment.toggleAttribute('data-thread-active', index === current);
+          });
+        };
+        const scheduleThread = () => {
+          if (!threadFrame) threadFrame = requestAnimationFrame(updateThread);
+        };
+        window.addEventListener('scroll', scheduleThread, { passive: true });
+        window.addEventListener('resize', scheduleThread);
+        scheduleThread();
         if (pathway) {
           gsap.fromTo(
             pathway,
@@ -62,6 +92,15 @@ export function DocumentaryScroll() {
             },
           );
         }
+        return () => {
+          cancelAnimationFrame(threadFrame);
+          window.removeEventListener('scroll', scheduleThread);
+          window.removeEventListener('resize', scheduleThread);
+          for (const segment of thread) {
+            segment.removeAttribute('data-thread-active');
+            segment.style.removeProperty('--thread-position');
+          }
+        };
       },
       home,
     );

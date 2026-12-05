@@ -272,3 +272,14 @@
     aspect-ratio: 16 / 10;
   }
 }
+
+.feature[data-programme-spotlight] {
+  border-color: var(--editorial-rule);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--editorial-rule) 35%, transparent);
+}
+
+.feature[data-programme-spotlight] .status {
+  color: var(--color-editorial-brass-light);
+  border-color: var(--editorial-rule);
+}

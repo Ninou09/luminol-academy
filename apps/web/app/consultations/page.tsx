@@ -226,7 +226,9 @@ export default async function ConsultationsPage() {
         <section className={styles.hero} aria-labelledby="consultation-title">
           <div className={styles.heroCopy}>
             <p className={styles.eyebrow}>{copy.eyebrow as string}</p>
-            <h1 id="consultation-title">{copy.heroTitle as string}</h1>
+            <h1 id="consultation-title" data-editorial-heading="hero">
+              {copy.heroTitle as string}
+            </h1>
             <p className={styles.lede}>{copy.heroBody as string}</p>
             <div className={styles.heroActions}>
               <ButtonLink href="#consultation-enquiry">
@@ -290,7 +292,9 @@ export default async function ConsultationsPage() {
           <div className={styles.routingHeader} data-reveal>
             <div>
               <p className={styles.eyebrow}>{copy.routingEyebrow as string}</p>
-              <h2 id="routing-title">{copy.routingTitle as string}</h2>
+              <h2 id="routing-title" data-editorial-heading="section">
+                {copy.routingTitle as string}
+              </h2>
             </div>
             <div>
               <p>{copy.routingBody as string}</p>
@@ -336,6 +340,7 @@ export default async function ConsultationsPage() {
           <div className={styles.authorityVisual} data-reveal>
             <figure
               className={styles.authorityPhotoLarge}
+              data-editorial-frame
               data-media-source={founderPortrait.source}
               data-media-crop="center-top"
             >

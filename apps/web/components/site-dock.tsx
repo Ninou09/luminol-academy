@@ -64,8 +64,52 @@ export function SiteDock({
     };
   }, [pathname]);
 
+  useEffect(() => {
+    const dock = dockRef.current;
+    if (!dock) return;
+    const mobile = window.matchMedia('(max-width: 640px)');
+    let frame = 0;
+    const check = () => {
+      frame = 0;
+      if (!mobile.matches) {
+        dock.removeAttribute('data-obscures-control');
+        return;
+      }
+      const controls =
+        'main :is(a[href], button, input, select, textarea, summary)';
+      const obstructs = Array.from(dock.children).some((item) => {
+        const { left, right, top, bottom, width, height } =
+          item.getBoundingClientRect();
+        if (!width || !height) return false;
+        return [left + 1, (left + right) / 2, right - 1].some((x) =>
+          [top + 1, (top + bottom) / 2, bottom - 1].some((y) =>
+            document
+              .elementsFromPoint(x, y)
+              .some((element) => element.closest(controls)),
+          ),
+        );
+      });
+      dock.toggleAttribute('data-obscures-control', obstructs);
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(check);
+    };
+    schedule();
+    const observer = new ResizeObserver(schedule);
+    observer.observe(dock);
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      dock.removeAttribute('data-obscures-control');
+    };
+  }, [pathname]);
+
   return (
-    <div ref={dockRef} className={styles.dock}>
+    <div ref={dockRef} className={styles.dock} data-site-dock>
       {whatsappHref ? (
         <a
           className={styles.whatsapp}

@@ -152,7 +152,9 @@ export default async function PsychologyLibrary() {
       <main id="main-content" tabIndex={-1} className={styles.page}>
         <section className={styles.hero} aria-labelledby="library-title">
           <div>
-            <h1 id="library-title">{text.title}</h1>
+            <h1 id="library-title" data-editorial-heading="index">
+              {text.title}
+            </h1>
             <p>{text.intro}</p>
             <p className={styles.experience}>
               <strong>
@@ -189,7 +191,9 @@ export default async function PsychologyLibrary() {
           aria-labelledby="library-tools-title"
         >
           <div className={styles.toolsHeading}>
-            <h2 id="library-tools-title">{text.tools}</h2>
+            <h2 id="library-tools-title" data-editorial-heading="index">
+              {text.tools}
+            </h2>
             <GoldAccent name="bookmark" />
           </div>
           <div className={styles.toolsLayout}>

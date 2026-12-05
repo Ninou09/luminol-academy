@@ -329,7 +329,11 @@ export default async function ProgrammeDetailPage({
           <div className={styles.heroGrid}>
             <div className={styles.heroCopy}>
               <p className="eyebrow">{waitlistLabel ?? copy.eyebrow}</p>
-              <h1 id="programme-detail-title" dir="auto">
+              <h1
+                id="programme-detail-title"
+                data-editorial-heading="hero"
+                dir="auto"
+              >
                 {publicCopy.title}
               </h1>
               <p className={styles.summary} dir="auto">
@@ -382,6 +386,7 @@ export default async function ProgrammeDetailPage({
                 ) ? (
                 <figure
                   className={`${styles.mediaFrame} ${styles.coverPhoto}`}
+                  data-editorial-frame
                   data-media-source={
                     actCover
                       ? programmeCoverCredit.source

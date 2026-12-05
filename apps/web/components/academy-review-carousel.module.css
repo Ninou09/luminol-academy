@@ -124,3 +124,24 @@
     padding-inline-end: 1.8rem;
   }
 }
+
+.review blockquote::before {
+  display: block;
+  margin-block-end: 0.32rem;
+  color: color-mix(
+    in srgb,
+    var(--color-brand-night) 62%,
+    var(--color-editorial-brass)
+  );
+  font: 600 2.75rem / 0.9 var(--font-display);
+  content: '“' / '';
+}
+
+.review blockquote:dir(rtl)::before {
+  content: '”' / '';
+}
+
+.controls button:focus-visible {
+  outline: 2px solid var(--color-brand-cyan-deep);
+  outline-offset: 3px;
+}

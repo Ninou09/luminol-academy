@@ -100,7 +100,7 @@ export default async function JournalArticlePage({ params }: Props) {
             <span aria-hidden="true">{locale === 'ar' ? '→' : '←'}</span>{' '}
             {copy.back}
           </Link>
-          <p className={styles.meta}>
+          <p className={styles.meta} data-editorial-metadata>
             {article.draft ? (
               <span className={styles.draft}>{copy.draft}</span>
             ) : null}
@@ -112,9 +112,11 @@ export default async function JournalArticlePage({ params }: Props) {
               {article.minutes} {copy.minutes}
             </span>
           </p>
-          <h1 id="article-title">{article.title[locale]}</h1>
+          <h1 id="article-title" data-editorial-heading="index">
+            {article.title[locale]}
+          </h1>
           <p className={styles.lede}>{article.summary[locale]}</p>
-          <figure className={styles.articleCover}>
+          <figure className={styles.articleCover} data-editorial-frame>
             <Image
               src={article.articleImage.src}
               alt={article.articleImage.alt[locale]}

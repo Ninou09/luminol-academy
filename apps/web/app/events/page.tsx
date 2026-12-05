@@ -64,7 +64,9 @@ export default async function EventsArchive() {
         <section className={styles.hero} aria-labelledby="events-page-title">
           <div className={styles.heroCopy}>
             <div className={styles.heroTitle}>
-              <h1 id="events-page-title">{text.title}</h1>
+              <h1 id="events-page-title" data-editorial-heading="hero">
+                {text.title}
+              </h1>
               <GoldAccent name="calendar" />
             </div>
             <p>{text.intro}</p>
@@ -91,7 +93,9 @@ export default async function EventsArchive() {
           className={styles.settings}
           aria-labelledby="event-settings-title"
         >
-          <h2 id="event-settings-title">{text.settings}</h2>
+          <h2 id="event-settings-title" data-editorial-heading="section">
+            {text.settings}
+          </h2>
           <div className={styles.settingsPhotos}>
             {[newEditorialPhotos.remoteSession, newEditorialPhotos.doorway].map(
               (photo) => (

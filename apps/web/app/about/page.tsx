@@ -205,13 +205,14 @@ export default async function AboutPage() {
         >
           <div className={styles.heroCopy} data-reveal>
             <p className={styles.eyebrow}>{copy.heroEyebrow}</p>
-            <h1 id="about-hero-title">
+            <h1 id="about-hero-title" data-editorial-heading="hero">
               {publicSearch['/about'][locale].heading}
             </h1>
             <p>{introduction}</p>
           </div>
           <EditorialFilm
             className={styles.heroVisual}
+            data-editorial-frame
             locale={locale}
             film={editorialFilms.about}
             sizes="(max-width: 900px) 94vw, 57vw"
@@ -224,7 +225,9 @@ export default async function AboutPage() {
         >
           <div data-reveal>
             <p className={styles.eyebrow}>{copy.originEyebrow}</p>
-            <h2 id="about-origin-title">{copy.originTitle}</h2>
+            <h2 id="about-origin-title" data-editorial-heading="section">
+              {copy.originTitle}
+            </h2>
           </div>
           <div className={styles.originCopy} data-reveal>
             <p className={styles.originLede}>{copy.originLede}</p>
@@ -358,7 +361,9 @@ export default async function AboutPage() {
           <div className={styles.sectionHeading} data-reveal>
             <div>
               <p className={styles.eyebrow}>{copy.valuesEyebrow}</p>
-              <h2 id="values-title">{copy.valuesTitle}</h2>
+              <h2 id="values-title" data-editorial-heading="section">
+                {copy.valuesTitle}
+              </h2>
             </div>
             <p>{copy.valuesBody}</p>
           </div>

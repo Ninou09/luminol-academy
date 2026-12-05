@@ -1,4 +1,3 @@
-import { GoldAccent } from '../../components/gold-accent';
 import { localizeHref } from '@luminol/localization';
 import type { Metadata } from 'next';
 
@@ -44,9 +43,10 @@ export default async function SchoolsPage() {
         data-editorial-surface
       >
         <section className={styles.hero} aria-labelledby="schools-title">
-          <GoldAccent name="rings" />
           <p className={styles.eyebrow}>{copy.home.schoolsEyebrow}</p>
-          <h1 id="schools-title">{publicSearch['/schools'][locale].heading}</h1>
+          <h1 id="schools-title" data-editorial-heading="hero">
+            {publicSearch['/schools'][locale].heading}
+          </h1>
           <p className={styles.lede}>{copy.home.schoolsIntro}</p>
         </section>
 
@@ -75,6 +75,7 @@ export default async function SchoolsPage() {
               </span>
               <span className={styles.cardBody}>
                 <span className={styles.number}>{school.number}</span>
+                <span aria-hidden="true" data-school-mark={school.slug} />
                 <h2 id={`schools-card-${school.slug}`}>{school.name}</h2>
                 <span className={styles.promise}>{school.promise}</span>
                 <span className={styles.tags}>
@@ -97,7 +98,9 @@ export default async function SchoolsPage() {
         >
           <div className={styles.quizIntro}>
             <p className={styles.eyebrow}>{quiz.eyebrow}</p>
-            <h2 id="school-quiz-title">{quiz.title}</h2>
+            <h2 id="school-quiz-title" data-editorial-heading="section">
+              {quiz.title}
+            </h2>
             <p>{quiz.intro}</p>
           </div>
           <SchoolQuiz

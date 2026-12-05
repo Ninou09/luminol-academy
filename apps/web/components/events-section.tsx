@@ -111,11 +111,11 @@ export async function HomeEvents({ locale }: { locale: Locale }) {
       <div className={styles.scheduleHeading}>
         <div>
           <p className={styles.eyebrow}>{copy.eyebrow}</p>
-          <h2 id="events-title" data-no-split>
+          <h2 id="events-title" data-editorial-heading="section" data-no-split>
             {copy.title}
           </h2>
         </div>
-        <a className={styles.scheduleLink} href={calendar}>
+        <a className={styles.scheduleLink} data-editorial-link href={calendar}>
           {text.calendar} <span aria-hidden="true">{direction}</span>
         </a>
       </div>
@@ -161,7 +161,7 @@ export async function HomeEvents({ locale }: { locale: Locale }) {
             {next ? (
               <>
                 <h3 dir="auto">{next.title[locale]}</h3>
-                <p data-event-timing>
+                <p data-event-timing data-editorial-metadata>
                   <time dateTime={next.date}>
                     {formatDate(next.date, locale)}
                   </time>{' '}
@@ -175,6 +175,7 @@ export async function HomeEvents({ locale }: { locale: Locale }) {
                 </p>
                 <a
                   className={styles.scheduleLink}
+                  data-editorial-link
                   href={`${calendar}#${next.id ? `event-${next.id}` : 'upcoming-workshops'}`}
                 >
                   {copy.details} <span aria-hidden="true">{direction}</span>

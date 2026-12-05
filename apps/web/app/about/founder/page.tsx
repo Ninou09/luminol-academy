@@ -105,7 +105,9 @@ export default async function FounderPage() {
         <section className={styles.hero} aria-labelledby="founder-title">
           <div className={styles.intro}>
             <p className={styles.role}>{copy.role}</p>
-            <h1 id="founder-title">{copy.name}</h1>
+            <h1 id="founder-title" data-editorial-heading="hero">
+              {copy.name}
+            </h1>
             <p>{copy.intro}</p>
             <div className={styles.introActions}>
               <a className={styles.cta} href={founderWebsite}>
@@ -116,6 +118,7 @@ export default async function FounderPage() {
           </div>
           <figure
             className={styles.portrait}
+            data-editorial-frame
             data-media-source={founderEditorialPortrait.source}
             data-media-crop="desktop-full-mobile-right"
           >

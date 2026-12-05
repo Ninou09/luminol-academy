@@ -975,3 +975,7 @@
     grid-column: 2;
   }
 }
+
+.footer .footerBottom {
+  border-block-start: 1px solid var(--editorial-rule);
+}

@@ -136,7 +136,7 @@ export default async function Page() {
           >
             <div className={styles.heroCopy}>
               <p className={styles.eyebrow}>Luminol Academy</p>
-              <h1 id="hero-title" data-no-split>
+              <h1 id="hero-title" data-editorial-heading="hero" data-no-split>
                 <HeadingText
                   text={publicSearch['/'][locale].heading}
                   accent={text.heroAccent}
@@ -195,11 +195,20 @@ export default async function Page() {
             className={styles.schools}
             aria-labelledby="home-schools-title"
           >
+            <span
+              className={styles.lightThread}
+              data-home-thread
+              aria-hidden="true"
+            />
             <div className={styles.shell}>
               <div className={styles.schoolHeading}>
                 <div>
                   <p className={styles.eyebrow}>{copy.schoolsEyebrow}</p>
-                  <h2 id="home-schools-title" data-no-split>
+                  <h2
+                    id="home-schools-title"
+                    data-editorial-heading="section"
+                    data-no-split
+                  >
                     {copy.schoolsTitle}
                   </h2>
                 </div>
@@ -231,6 +240,7 @@ export default async function Page() {
                       }
                     />
                     <div className={styles.schoolBody}>
+                      <span aria-hidden="true" data-school-mark={school.slug} />
                       <h3 id={`home-school-${school.slug}-title`}>
                         {school.name}
                       </h3>
@@ -238,6 +248,7 @@ export default async function Page() {
                       <Link
                         href={localizeHref(locale, `/schools/${school.slug}`)}
                         className={styles.schoolLink}
+                        data-editorial-link
                         aria-label={`${copy.discoverSchool}: ${school.name}`}
                       >
                         {copy.discoverSchool}{' '}
@@ -252,6 +263,11 @@ export default async function Page() {
         </div>
 
         <div className={styles.calendar}>
+          <span
+            className={styles.lightThread}
+            data-home-thread
+            aria-hidden="true"
+          />
           <PublishedProgrammeSpotlight locale={locale} />
           <HomeEvents locale={locale} />
         </div>
@@ -266,7 +282,11 @@ export default async function Page() {
             <ThoughtNetwork className={styles.network} />
             <div className={styles.approachCopy}>
               <p className={styles.eyebrow}>{copy.approachEyebrow}</p>
-              <h2 id="home-approach-title" data-no-split>
+              <h2
+                id="home-approach-title"
+                data-editorial-heading="section"
+                data-no-split
+              >
                 <HeadingText
                   text={copy.approachTitle}
                   accent={text.approachAccent}
@@ -275,6 +295,7 @@ export default async function Page() {
               <p className={styles.lede}>{copy.approachIntro}</p>
               <Link
                 className={styles.textLink}
+                data-editorial-link
                 href={localizeHref(locale, '/approach')}
               >
                 {copy.approachEyebrow} <span aria-hidden="true">{arrow}</span>
@@ -291,12 +312,17 @@ export default async function Page() {
           </section>
 
           <div className={styles.experiences}>
+            <span
+              className={styles.lightThread}
+              data-home-thread
+              aria-hidden="true"
+            />
             <MindSection locale={locale} />
             <BreathingSpace locale={locale} />
           </div>
         </div>
 
-        <div className={styles.academy} data-founder-theme>
+        <div className={styles.academy}>
           <div className={styles.shell}>
             <section
               id="about"
@@ -305,7 +331,11 @@ export default async function Page() {
             >
               <div className={styles.aboutCopy}>
                 <p className={styles.eyebrow}>{copy.aboutEyebrow}</p>
-                <h2 id="home-about-title" data-no-split>
+                <h2
+                  id="home-about-title"
+                  data-editorial-heading="section"
+                  data-no-split
+                >
                   <HeadingText
                     text={copy.aboutTitle}
                     accent={text.aboutAccent}
@@ -314,6 +344,7 @@ export default async function Page() {
                 <p className={styles.lede}>{copy.aboutLede}</p>
                 <Link
                   className={styles.textLink}
+                  data-editorial-link
                   href={localizeHref(locale, '/about')}
                 >
                   {text.aboutLink} <span aria-hidden="true">{arrow}</span>
@@ -334,6 +365,7 @@ export default async function Page() {
               id="home-founder"
               className={styles.founder}
               aria-labelledby="home-founder-title"
+              data-founder-theme
               data-spotlight
             >
               <div className={styles.founderFrame} data-tilt="5">
@@ -346,12 +378,17 @@ export default async function Page() {
               </div>
               <div className={styles.founderCopy}>
                 <p className={styles.eyebrow}>{founderNav[locale].label}</p>
-                <h2 id="home-founder-title" data-no-split>
+                <h2
+                  id="home-founder-title"
+                  data-editorial-heading="section"
+                  data-no-split
+                >
                   {founder.name}
                 </h2>
                 <p>{text.founderBio}</p>
                 <Link
                   className={styles.textLink}
+                  data-editorial-link
                   href={localizeHref(locale, founderPath)}
                 >
                   {founderNav[locale].description}{' '}

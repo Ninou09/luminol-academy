@@ -309,3 +309,37 @@
 .past a {
   white-space: normal;
 }
+
+.scheduleHeading h2 {
+  line-height: var(--luminol-display-leading);
+}
+
+.nextEvent {
+  border-color: var(--editorial-rule);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--editorial-rule) 35%, transparent);
+}
+
+.nextCopy [data-event-timing] time {
+  display: inline-block;
+  margin-block: 0.18rem;
+  color: var(--color-editorial-brass-light);
+  font-weight: 720;
+}
+
+.nextCopy .eyebrow {
+  color: var(--color-editorial-brass-light);
+}
+
+@media (min-width: 720px) {
+  .section:not(:has(.scheduleGrid)) .past {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(0.65rem, 3vw, 2rem);
+  }
+
+  .section:not(:has(.scheduleGrid)) .past li {
+    align-content: start;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.4rem;
+  }
+}

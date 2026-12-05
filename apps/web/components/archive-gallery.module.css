@@ -80,3 +80,16 @@
     transition: none;
   }
 }
+
+.gallery[data-editorial-gallery] .grid .photo {
+  position: relative;
+  border-color: var(--color-editorial-brass);
+}
+
+.gallery[data-editorial-gallery] .grid .photo::after {
+  display: block;
+  inset: 0.35rem;
+  border: 1px solid var(--editorial-inlay);
+  border-radius: inherit;
+  background: none;
+}

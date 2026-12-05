@@ -1229,3 +1229,216 @@ main:global(#main-content).page :is(.schools, .journal) h2 {
     clip-path: inset(0 round var(--home-round));
   }
 }
+
+.schools {
+  --school-paper-edge: #a98450;
+  --school-paper-mid: #bc9a65;
+  --school-paper-light: #d0b382;
+  --home-paper-ink: color-mix(
+    in srgb,
+    var(--color-brand-night) 89%,
+    var(--school-paper-mid)
+  );
+  --home-paper-brass: var(--color-brand-night);
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(
+      ellipse at 42% 0%,
+      var(--school-paper-light),
+      transparent 68%
+    ),
+    linear-gradient(
+      110deg,
+      var(--school-paper-edge),
+      var(--school-paper-mid) 33% 78%,
+      var(--school-paper-edge)
+    );
+}
+
+.schools::before {
+  position: absolute;
+  z-index: -1;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: min(13vw, 9rem);
+  background: repeating-linear-gradient(
+    130deg,
+    transparent 0 8px,
+    var(--color-brand-night) 8px 9px
+  );
+  mask-image: linear-gradient(to left, #000, transparent);
+  opacity: 0.07;
+  pointer-events: none;
+  content: '';
+}
+
+.schools:dir(rtl)::before {
+  scale: -1 1;
+}
+
+.schoolGrid .schoolCard {
+  background-color: var(--home-paper);
+  box-shadow:
+    inset 0 0 0 1px
+      color-mix(in srgb, var(--color-editorial-cream) 26%, transparent),
+    0 0.9rem 2rem -1.35rem var(--color-brand-night);
+}
+
+@media (min-width: 1040px) and (min-height: 760px) {
+  .schoolGrid .schoolCard[data-school-tone='psychology'] {
+    background-color: var(--color-brand-night);
+  }
+}
+
+.heroOrbit {
+  inset-inline-end: -19%;
+  width: 97%;
+  --orbit-rise: calc(-1.3rem * var(--photo-progress, 0));
+}
+
+.heroBand img {
+  translate: 0 calc(-2rem * var(--photo-progress, 0));
+}
+
+.heroOrbit::before {
+  box-shadow: inset 0 0 1.15rem -0.5rem
+    color-mix(in srgb, var(--home-accent) 43%, transparent);
+}
+
+.heroOrbit::after {
+  filter: drop-shadow(0 0 0.3rem var(--home-accent));
+}
+
+.calendar,
+.experiences {
+  position: relative;
+}
+
+.calendar,
+.practice {
+  padding-block-start: clamp(1.4rem, 3.4vw, 3.5rem);
+}
+
+.approach {
+  padding-inline: clamp(1.15rem, 3vw, 2.8rem);
+  border-inline: 0;
+  border-radius: 0;
+  background: radial-gradient(
+    ellipse at 78% 30%,
+    var(--home-light),
+    transparent 70%
+  );
+}
+
+.academy {
+  border-color: var(--home-rule);
+  background:
+    radial-gradient(ellipse at 70% 8%, var(--home-panel), transparent 65%),
+    var(--color-brand-night);
+}
+
+.academy .lede {
+  color: var(--home-muted);
+}
+
+.aboutFilm {
+  border-color: var(--home-rule);
+  box-shadow: 0 1.5rem 3rem -1.65rem var(--home-light);
+}
+
+.lightThread {
+  --thread-ink: color-mix(
+    in srgb,
+    var(--color-editorial-brass-light) 49%,
+    transparent
+  );
+  position: absolute;
+  z-index: 1;
+  inset-inline-start: max(-1.4rem, calc(var(--luminol-page-gutter) * -0.72));
+  inset-block-start: -1.1rem;
+  inline-size: clamp(0.65rem, 2.1vw, 1.8rem);
+  block-size: min(47%, 14.5rem);
+  border: 1px solid var(--thread-ink);
+  border-inline-end: 0;
+  border-block-end: 0;
+  border-start-start-radius: 2rem;
+  pointer-events: none;
+}
+
+.schools .lightThread {
+  --thread-ink: color-mix(in srgb, var(--color-brand-night) 40%, transparent);
+  inset-inline-start: max(
+    0.45rem,
+    calc((100% - var(--home-feature-max)) / 2 - 1rem)
+  );
+  inset-block-start: auto;
+  inset-block-end: -0.45rem;
+  border-block-end: 1px solid var(--thread-ink);
+  border-block-start: 0;
+  border-radius: 0;
+  border-end-start-radius: 2rem;
+}
+
+.experiences .lightThread {
+  inset-inline-start: auto;
+  inset-inline-end: max(-1.4rem, calc(var(--luminol-page-gutter) * -0.72));
+  border-inline-start: 0;
+  border-inline-end: 1px solid var(--thread-ink);
+  border-radius: 0;
+  border-start-end-radius: 2rem;
+}
+
+:global(html[data-motion='full']) .lightThread[data-thread-active]::after {
+  position: absolute;
+  inset-block-start: var(--thread-position, 0%);
+  inset-inline-start: -0.25rem;
+  inline-size: 0.42rem;
+  block-size: 1.75rem;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse,
+    var(--color-editorial-cream),
+    transparent 70%
+  );
+  translate: 0 -50%;
+  filter: drop-shadow(0 0 0.35rem var(--color-editorial-brass-light));
+  content: '';
+}
+
+:global(html[data-motion='full'])
+  .experiences
+  .lightThread[data-thread-active]::after {
+  inset-inline-start: auto;
+  inset-inline-end: -0.25rem;
+}
+
+@media (max-width: 860px) {
+  .heroOrbit {
+    width: 87%;
+    inset-inline-end: -9%;
+  }
+
+  .heroBand img {
+    object-position: 76% 48%;
+  }
+
+  .lightThread {
+    block-size: min(32%, 8rem);
+  }
+}
+
+.schoolBody [data-school-mark] {
+  --school-mark-color: var(--school-text);
+  margin-block-end: 0.35rem;
+}
+
+.schools [data-editorial-heading] {
+  --heading-inlay: var(--home-paper-brass);
+}
+
+.page
+  :is(.heroCopy, .schoolHeading, .approachCopy, .aboutCopy, .founderCopy)
+  .eyebrow::before {
+  display: none;
+}

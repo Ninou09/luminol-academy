@@ -873,3 +873,17 @@
     font-size: clamp(1.55rem, 3vw, 2.55rem);
   }
 }
+
+.heroCopy .filters {
+  box-shadow: inset 0 1px 0 var(--editorial-rule);
+}
+
+.heroCopy .filters :is(input, select):focus-visible {
+  outline: 2px solid var(--color-editorial-brass-light);
+  outline-offset: 2px;
+}
+
+.card:global([data-programme-card]) {
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--editorial-rule) 35%, transparent);
+}

@@ -116,17 +116,21 @@ export function ActHexaflex({ locale }: { locale: Locale }) {
               viewBox="0 0 170 130"
               aria-hidden="true"
             >
+              <path
+                className={styles.engraving}
+                d="M85 2 142 34V96L85 128 28 96V34Z M85 43 104 54V76L85 87 66 76V54Z"
+              />
               {[
-                [24, 18],
-                [85, 12],
-                [146, 18],
-                [24, 112],
-                [85, 118],
-                [146, 112],
-              ].map(([x, y]) => (
-                <g key={`${x}-${y}`}>
-                  <line x1={x} y1={y} x2="85" y2="65" />
-                  <circle cx={x} cy={y} r="5" />
+                ['85,8 136,37 109,51 85,37', 109, 32],
+                ['136,37 136,93 109,79 109,51', 123, 65],
+                ['136,93 85,122 85,93 109,79', 109, 98],
+                ['85,122 34,93 61,79 85,93', 61, 98],
+                ['34,93 34,37 61,51 61,79', 47, 65],
+                ['34,37 85,8 85,37 61,51', 61, 32],
+              ].map(([shape, x, y]) => (
+                <g key={shape} className={styles.segment}>
+                  <polygon points={String(shape)} />
+                  <circle cx={x} cy={y} r="3" />
                 </g>
               ))}
               <circle className={styles.centre} cx="85" cy="65" r="13" />

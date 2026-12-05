@@ -19,6 +19,7 @@ import { getSocialPreviewImage } from '../lib/social-preview-metadata';
 import './globals.css';
 import './localization.css';
 import './motion.css';
+import './editorial.css';
 
 const manrope = localFont({
   src: './fonts/manrope.woff2',

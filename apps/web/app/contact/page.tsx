@@ -148,7 +148,7 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
               <span className={styles.pulse} aria-hidden="true" />
               {copy.eyebrow}
             </p>
-            <h1 id="contact-hero-title">
+            <h1 id="contact-hero-title" data-editorial-heading="hero">
               {actContact?.title ?? copy.heroTitle}
             </h1>
             <p className={styles.heroBody}>
@@ -157,8 +157,8 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
             <div className={styles.heroActions}>
               <a
                 className={styles.primaryChip}
+                data-editorial-primary
                 href="#contact-form"
-                data-magnetic
               >
                 {actContact?.action ?? channels.write}{' '}
                 <span aria-hidden="true">↓</span>
@@ -169,7 +169,6 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
                   href={bookingHref}
                   target="_blank"
                   rel="noopener"
-                  data-magnetic
                 >
                   {channels.book} <span aria-hidden="true">↗</span>
                 </a>
@@ -181,7 +180,6 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
                   target="_blank"
                   rel="noopener"
                   aria-label={channels.whatsappAria}
-                  data-magnetic
                 >
                   {channels.whatsapp} <span aria-hidden="true">↗</span>
                 </a>
@@ -274,7 +272,9 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
         >
           <div className={styles.exploreInner}>
             <div className={styles.pathsHeading} data-reveal>
-              <h2 id="contact-paths-title">{copy.exploreEyebrow}</h2>
+              <h2 id="contact-paths-title" data-editorial-heading="section">
+                {copy.exploreEyebrow}
+              </h2>
               <p>
                 {
                   {
@@ -320,7 +320,9 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
           aria-labelledby="contact-direct-title"
         >
           <div className={styles.directHeading} data-reveal>
-            <h2 id="contact-direct-title">{contactLabels[locale].title}</h2>
+            <h2 id="contact-direct-title" data-editorial-heading="section">
+              {contactLabels[locale].title}
+            </h2>
             <p>
               {
                 {

@@ -405,7 +405,7 @@ export default async function ProgrammesPage({
           aria-labelledby="programmes-hero-title"
         >
           <div className={styles.heroCopy}>
-            <h1 id="programmes-hero-title">
+            <h1 id="programmes-hero-title" data-editorial-heading="hero">
               {
                 {
                   en: 'Programme catalogue',

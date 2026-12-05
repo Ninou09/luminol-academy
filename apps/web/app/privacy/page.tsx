@@ -40,7 +40,9 @@ export default async function PrivacyPage() {
             aria-hidden="true"
           />
           <p className={styles.eyebrow}>{copy.eyebrow}</p>
-          <h1 id="privacy-title">{copy.heroTitle}</h1>
+          <h1 id="privacy-title" data-editorial-heading="hero">
+            {copy.heroTitle}
+          </h1>
           <p className={styles.lede}>{copy.heroBody}</p>
           <p className={styles.updated}>
             {copy.updatedLabel}:{' '}
@@ -77,11 +79,7 @@ export default async function PrivacyPage() {
                 ))}
               </section>
             ))}
-            <ButtonLink
-              href={localizeHref(locale, '/contact')}
-              size="lg"
-              data-magnetic
-            >
+            <ButtonLink href={localizeHref(locale, '/contact')} size="lg">
               {copy.contactCta} <span aria-hidden="true">→</span>
             </ButtonLink>
           </div>
