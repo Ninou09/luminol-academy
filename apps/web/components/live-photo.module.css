@@ -29,8 +29,45 @@
   transition: scale 1.2s var(--luminol-ease-out);
 }
 
-.card:hover .cardImage {
-  scale: 1.04;
+@media (hover: hover) and (pointer: fine) {
+  :global(html[data-motion='full']) .card:is(:hover, :focus-within) .cardImage {
+    scale: 1.05;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  :global(html[data-motion='full']) .card::before {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    background: radial-gradient(
+      ellipse at 50% 26%,
+      color-mix(in srgb, var(--color-editorial-brass-light) 35%, transparent),
+      transparent 68%
+    );
+    mix-blend-mode: screen;
+    pointer-events: none;
+    content: '';
+    animation: photo-light-pass linear both;
+    animation-timeline: view();
+    animation-range: entry;
+  }
+}
+
+@keyframes photo-light-pass {
+  from {
+    translate: -55% 0;
+    opacity: 0;
+  }
+
+  50% {
+    opacity: 0.6;
+  }
+
+  to {
+    translate: 45% 0;
+    opacity: 0;
+  }
 }
 
 .card::after {

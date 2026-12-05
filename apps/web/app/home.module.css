@@ -4,6 +4,11 @@
     calc(100% - 2 * var(--luminol-page-gutter)),
     var(--home-max)
   );
+  --home-feature-max: 106rem;
+  --home-feature-width: min(
+    calc(100% - 2 * var(--luminol-page-gutter)),
+    var(--home-feature-max)
+  );
   --home-space: clamp(2.8rem, 6vw, 6rem);
   --home-panel: color-mix(
     in srgb,
@@ -41,22 +46,6 @@
     transparent
   );
   --home-accent: var(--color-editorial-brass-light);
-  --home-metal: linear-gradient(
-    125deg,
-    color-mix(
-      in srgb,
-      var(--color-editorial-brass) 55%,
-      var(--color-brand-night)
-    ),
-    var(--color-editorial-brass-light) 27%,
-    var(--color-editorial-cream) 45%,
-    var(--color-editorial-brass) 63%,
-    color-mix(
-      in srgb,
-      var(--color-editorial-brass) 60%,
-      var(--color-brand-night)
-    )
-  );
   --home-light: color-mix(
     in srgb,
     var(--color-editorial-brass) 29%,
@@ -77,6 +66,12 @@
   margin-inline: auto;
 }
 
+.heroCopy,
+.proof,
+.schools .shell {
+  width: var(--home-feature-width);
+}
+
 .page :is(h1, h2, h3) {
   font-family: var(--font-display);
   text-wrap: balance;
@@ -87,7 +82,7 @@
   margin: 0;
   font-weight: 500;
   letter-spacing: -0.035em;
-  line-height: 1.02;
+  line-height: var(--luminol-display-leading);
 }
 
 .page h2 {
@@ -162,7 +157,7 @@
   isolation: isolate;
   display: grid;
   align-items: center;
-  min-block-size: clamp(36rem, 44vw, 48rem);
+  min-block-size: clamp(27rem, calc(85svh - 5rem), 42rem);
   overflow: clip;
   background: var(--hero-ink);
 }
@@ -175,10 +170,9 @@
 .heroCopy {
   position: relative;
   z-index: 1;
-  width: var(--home-width);
   min-width: 0;
   margin-inline: auto;
-  padding-block: clamp(2.6rem, 5vw, 5rem);
+  padding-block: clamp(1.7rem, 4.8svh, 3.35rem);
   pointer-events: none;
 }
 
@@ -188,38 +182,25 @@
 }
 
 .hero h1 {
-  max-width: 12.35ch;
-  font-size: clamp(3.2rem, 6vw, 7rem);
-  line-height: 0.96;
+  max-width: 14.5ch;
+  font-size: clamp(2.7rem, min(5.15vw, 9.3svh), 5.85rem);
   text-wrap: pretty;
 }
 
 .hero h1:dir(rtl) {
   max-width: 17ch;
-  font-size: clamp(2.25rem, 4.65vw, 5.2rem);
-  line-height: 1.48;
+  font-size: clamp(2.15rem, min(4.3vw, 7.3svh), 4.65rem);
 }
 
 .hero h1 em {
   display: block;
-  margin-block-start: 0.09em;
-}
-
-.hero h1:dir(ltr) em {
-  color: transparent;
-  background: var(--home-metal);
-  background-clip: text;
-}
-
-@media (forced-colors: active) {
-  .hero h1:dir(ltr) em {
-    color: CanvasText;
-  }
+  margin-block-start: 0.035em;
+  text-shadow: 0 0.075em 0.24em var(--hero-ink);
 }
 
 .hero .lede {
-  max-width: 38ch;
-  margin-block: 1.3rem 1.5rem;
+  max-width: 45ch;
+  margin-block: clamp(0.65rem, 2svh, 1.05rem) clamp(0.85rem, 2.4svh, 1.25rem);
 }
 
 .heroActions {
@@ -317,16 +298,16 @@
 
 .heroOrbit::after {
   inset: -0.5%;
-  padding: clamp(0.15rem, 0.4vw, 0.48rem);
+  padding: clamp(0.09rem, 0.28vw, 0.32rem);
   background: conic-gradient(
     from 25deg,
     transparent 6%,
     var(--color-editorial-brass) 15%,
-    var(--color-editorial-cream) 19%,
+    var(--color-editorial-brass-light) 19%,
     transparent 28%,
     transparent 48%,
     var(--color-editorial-brass) 67%,
-    var(--color-editorial-cream) 72%,
+    var(--color-editorial-brass-light) 72%,
     transparent 80%
   );
   mask:
@@ -340,7 +321,7 @@
   z-index: 2;
   inset-inline-end: max(
     var(--luminol-page-gutter),
-    (100vw - var(--home-max)) / 2
+    (100vw - var(--home-feature-max)) / 2
   );
   inset-block-end: 1rem;
   padding-block-start: 0.4rem;
@@ -386,7 +367,7 @@
   align-items: baseline;
   justify-content: center;
   gap: 0.25rem 0.75rem;
-  padding: clamp(0.85rem, 2.05vw, 1.4rem) clamp(0.35rem, 2.2vw, 1.55rem);
+  padding: clamp(0.7rem, 1.8svh, 1.12rem) clamp(0.35rem, 2.2vw, 1.55rem);
   text-align: center;
 }
 
@@ -425,7 +406,7 @@ main:global(#main-content).page :is(.schools, .journal) h2 {
 }
 
 .schools {
-  padding-block: var(--home-space);
+  padding-block: clamp(1.8rem, 5svh, 3.65rem);
 }
 
 .schoolHeading {
@@ -433,9 +414,9 @@ main:global(#main-content).page :is(.schools, .journal) h2 {
   display: grid;
   grid-template-columns: minmax(0, 1.28fr) minmax(0, 0.72fr);
   align-items: end;
-  gap: 0.6rem clamp(1rem, 5vw, 5rem);
-  margin-block-end: clamp(1rem, 2.55vw, 2rem);
-  padding-block-end: clamp(0.9rem, 2.5vw, 1.75rem);
+  gap: 0.6rem clamp(1rem, 4vw, 4rem);
+  margin-block-end: clamp(0.85rem, 2.25svh, 1.45rem);
+  padding-block-end: clamp(0.75rem, 2.25svh, 1.25rem);
   border-block-end: 1px solid var(--home-paper-rule);
 }
 
@@ -445,6 +426,10 @@ main:global(#main-content).page :is(.schools, .journal) h2 {
 
 .schoolHeading h2 {
   max-width: 21ch;
+}
+
+.page .schoolHeading h2:dir(ltr) {
+  font-size: clamp(2.05rem, min(4.2vw, 7.3svh), 3.9rem);
 }
 
 .schoolHeading > p {
@@ -511,7 +496,7 @@ main:global(#main-content).page :is(.schools, .journal) h2 {
   flex: 1 1 auto;
   flex-direction: column;
   align-items: start;
-  padding: clamp(0.8rem, 2vw, 1.5rem);
+  padding: clamp(0.7rem, 1.55vw, 1.2rem);
   border-block-start: 2px solid
     color-mix(in srgb, var(--school-tint) 62%, var(--color-editorial-brass));
   background: linear-gradient(
@@ -524,18 +509,18 @@ main:global(#main-content).page :is(.schools, .journal) h2 {
 .schoolBody h3 {
   margin: 0;
   color: var(--school-text);
-  font-size: clamp(1.55rem, 3vw, 2.6rem);
+  font-size: clamp(1.45rem, 2.45vw, 2.2rem);
   font-weight: 650;
-  line-height: 1.05;
+  line-height: var(--luminol-display-leading);
 }
 
 .schoolBody p {
-  margin: 0.55rem 0 0.55rem;
+  margin: 0.38rem 0 0.42rem;
   color: var(--home-paper-ink);
   line-height: 1.55;
 }
 
-@media (min-width: 1040px) {
+@media (min-width: 1040px) and (min-height: 760px) {
   .schoolGrid {
     grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
     gap: clamp(0.65rem, 1.25vw, 1.15rem);
@@ -544,7 +529,7 @@ main:global(#main-content).page :is(.schools, .journal) h2 {
   .schoolGrid .schoolCard {
     display: grid;
     grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
-    min-block-size: clamp(11.25rem, 16vw, 15rem);
+    min-block-size: clamp(10.5rem, 24svh, 12.65rem);
     border-radius: calc(var(--home-round) * 0.65);
   }
 
@@ -580,7 +565,7 @@ main:global(#main-content).page :is(.schools, .journal) h2 {
 
   [data-school-tone='psychology'] .schoolBody {
     position: relative;
-    padding: clamp(1.35rem, 3.6vw, 3.4rem);
+    padding: clamp(1.2rem, 2.6vw, 2.55rem);
     background: linear-gradient(
       0deg,
       var(--color-brand-night),
@@ -590,7 +575,7 @@ main:global(#main-content).page :is(.schools, .journal) h2 {
   }
 
   [data-school-tone='psychology'] .schoolBody h3 {
-    font-size: clamp(2.5rem, 4.8vw, 4.65rem);
+    font-size: clamp(2.25rem, 4.1vw, 3.9rem);
   }
 
   [data-school-tone='psychology'] .schoolBody p {
@@ -605,6 +590,17 @@ main:global(#main-content).page :is(.schools, .journal) h2 {
   [data-school-tone='psychology'] .schoolLink:is(:hover, :focus-visible) span {
     background: var(--color-editorial-brass-light);
     color: var(--color-brand-night);
+  }
+}
+
+@media (min-width: 1040px) and (height < 760px) {
+  .schoolHeading h2 {
+    max-width: 27ch;
+  }
+
+  .schoolCard .schoolMedia {
+    aspect-ratio: 2.15;
+    max-block-size: clamp(8.5rem, 28svh, 13rem);
   }
 }
 
@@ -954,17 +950,17 @@ main:global(#main-content).page :is(.schools, .journal) h2 {
   }
 
   .heroCopy {
-    padding-block: clamp(1.55rem, 5vw, 2.8rem) 1.35rem;
+    padding-block: clamp(1.15rem, 4vw, 2.1rem) 1rem;
   }
 
   .hero h1 {
     max-width: 16ch;
-    font-size: clamp(2.6rem, 8vw, 4.75rem);
+    font-size: clamp(2.25rem, min(7.7vw, 8.5svh), 4.25rem);
   }
 
   .hero h1:dir(rtl) {
     max-width: 19ch;
-    font-size: clamp(2rem, 6.8vw, 3.65rem);
+    font-size: clamp(1.8rem, min(6.6vw, 7svh), 3.35rem);
   }
 
   .hero .lede {
@@ -974,7 +970,7 @@ main:global(#main-content).page :is(.schools, .journal) h2 {
   .heroPhoto {
     position: relative;
     width: 100%;
-    block-size: clamp(12.5rem, 54vw, 24rem);
+    block-size: clamp(10.5rem, min(49vw, 37svh), 22rem);
   }
 
   .heroBand::after {
@@ -995,7 +991,7 @@ main:global(#main-content).page :is(.schools, .journal) h2 {
   }
 
   .schoolCard .schoolMedia {
-    aspect-ratio: 1.95;
+    aspect-ratio: 2.12;
   }
 
   .proof > div {
@@ -1031,13 +1027,13 @@ main:global(#main-content).page :is(.schools, .journal) h2 {
 
 @media (prefers-reduced-motion: no-preference) {
   :global(html[data-motion='full']) .heroPhoto[data-orbit-visible] .heroOrbit {
-    animation: orbit-float 13s ease-in-out infinite;
+    animation: orbit-float 11s ease-in-out infinite;
   }
 
   :global(html[data-motion='full'])
     .heroPhoto[data-orbit-visible]
     .heroOrbit::after {
-    animation: orbit-reflection 13s ease-in-out infinite alternate;
+    animation: orbit-reflection 11s ease-in-out infinite alternate;
   }
 
   :is(.hero, .approach, .founder)::before {
@@ -1065,17 +1061,25 @@ main:global(#main-content).page :is(.schools, .journal) h2 {
     opacity: 1;
   }
 
-  :global(html[data-motion='full']) .heroCopy {
-    animation: title-arrive 850ms var(--luminol-ease-out) both;
+  :global(html[data-motion='full'])
+    .heroCopy
+    > :is(.eyebrow, .lede, .heroActions) {
+    animation: detail-arrive 850ms var(--luminol-ease-out) both;
+  }
+
+  :global(html[data-motion='full']) .heroCopy > .lede {
+    animation-delay: 105ms;
+  }
+
+  :global(html[data-motion='full']) .heroCopy > .heroActions {
+    animation-delay: 200ms;
+  }
+
+  :global(html[data-motion='full']) .heroPhoto {
+    animation: photo-arrive 1150ms var(--luminol-ease-out);
   }
 
   @supports (animation-timeline: view()) {
-    :global(html[data-motion='full']) .page section h2 {
-      animation: title-arrive linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 100%;
-    }
-
     :global(html[data-motion='full']) :is(.calendar, .experiences) > section {
       animation: chapter-arrive linear both;
       animation-timeline: view();
@@ -1106,6 +1110,25 @@ main:global(#main-content).page :is(.schools, .journal) h2 {
 
     :global(html[data-motion='full']) .schoolCard[data-tilt-active] {
       box-shadow: 0 1.3rem 2.5rem -1.3rem var(--home-paper-brass);
+    }
+
+    .schoolCard::after {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        ellipse at var(--glare-x, 50%) var(--glare-y, 40%),
+        color-mix(in srgb, var(--color-editorial-brass-light) 25%, transparent),
+        transparent 60%
+      );
+      mix-blend-mode: soft-light;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 430ms ease;
+      content: '';
+    }
+
+    :global(html[data-motion='full']) .schoolCard[data-tilt-active]::after {
+      opacity: 1;
     }
 
     :global(html[data-motion='full']) .schoolMedia img {
@@ -1181,14 +1204,20 @@ main:global(#main-content).page :is(.schools, .journal) h2 {
   }
 }
 
-@keyframes title-arrive {
+@keyframes detail-arrive {
   from {
     opacity: 0.82;
-    transform: translateY(1.35rem);
+    transform: translateY(0.65rem);
   }
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes photo-arrive {
+  from {
+    opacity: 0.64;
   }
 }
 

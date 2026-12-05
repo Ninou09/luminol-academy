@@ -51,7 +51,7 @@
   font-family: var(--font-display);
   font-size: clamp(2.4rem, 6vw, 5.5rem);
   font-weight: 500;
-  line-height: 1.03;
+  line-height: var(--luminol-display-leading);
   overflow-wrap: anywhere;
   text-wrap: balance;
 }

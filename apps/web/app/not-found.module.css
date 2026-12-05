@@ -44,7 +44,7 @@
   font-size: clamp(4rem, 8vw, 8.25rem);
   font-weight: 500;
   letter-spacing: -0.055em;
-  line-height: 0.88;
+  line-height: var(--luminol-display-leading);
 }
 
 .body {

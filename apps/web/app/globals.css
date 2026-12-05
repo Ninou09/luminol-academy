@@ -7,11 +7,27 @@
   --color-brand-cyan-light: #8bdeef;
   --color-brand-cyan-deep: #087397;
   --color-brand-night: #071a2b;
-  --color-editorial-brass: #e8c37a;
-  --color-editorial-brass-light: #f0cf8e;
+  --color-editorial-brass: #ad8b60;
+  --color-editorial-brass-light: #cbb28c;
   --color-editorial-cream: #f9efdb;
-  /* The public site has one luminous accent. Legacy "gold" accents resolve to
-     the luminol cyan so every page matches the logo and the home page. */
+  --luminol-display-leading: 1.1;
+  --luminol-editorial-button: linear-gradient(
+    122deg,
+    var(--color-editorial-brass),
+    var(--color-editorial-brass-light) 68%,
+    color-mix(
+      in srgb,
+      var(--color-editorial-brass-light) 87%,
+      var(--color-editorial-cream)
+    )
+  );
+  --luminol-editorial-button-hover: var(--color-editorial-brass-light);
+  --luminol-editorial-shadow:
+    0 0.6rem 1.25rem -0.75rem
+      color-mix(in srgb, var(--color-brand-night) 85%, transparent),
+    inset 0 1px 0
+      color-mix(in srgb, var(--color-editorial-cream) 30%, transparent);
+  /* Legacy "gold" accents outside editorial sections use the brand cyan. */
   --color-brand-gold: var(--color-brand-cyan);
   --color-brand-gold-strong: var(--color-brand-cyan-deep);
   --luminol-glow: 0 0 2.5rem
@@ -67,7 +83,7 @@ a {
   max-width: 12ch;
   margin: 1.75rem 0 2rem;
   font-size: clamp(4.25rem, 7.4vw, 7.5rem);
-  line-height: 0.82;
+  line-height: var(--luminol-display-leading);
 }
 
 .hero h1 span {
@@ -81,7 +97,7 @@ a {
 .about h2 {
   margin: 1.25rem 0 0;
   font-size: clamp(3.25rem, 6vw, 5.8rem);
-  line-height: 0.94;
+  line-height: var(--luminol-display-leading);
 }
 
 .approach {
@@ -129,7 +145,7 @@ footer p:last-child {
   font-size: clamp(3rem, 5vw, 5rem);
   font-weight: 500;
   letter-spacing: -0.045em;
-  line-height: 0.95;
+  line-height: var(--luminol-display-leading);
 }
 
 .audience {
@@ -179,13 +195,13 @@ footer p:last-child {
   max-width: 12ch;
   margin: 1.25rem 0 0;
   font-size: clamp(3.2rem, 5.5vw, 5.5rem);
-  line-height: 0.95;
+  line-height: var(--luminol-display-leading);
 }
 
 .enquiry-context h2 {
   margin: 1.25rem 0 3rem;
   font-size: clamp(3rem, 5vw, 5rem);
-  line-height: 0.95;
+  line-height: var(--luminol-display-leading);
 }
 
 .enquiry-context ol {
@@ -220,7 +236,7 @@ footer p:last-child {
 .form-heading h2 {
   margin: 1.25rem 0;
   font-size: clamp(2.8rem, 4.5vw, 4.5rem);
-  line-height: 0.95;
+  line-height: var(--luminol-display-leading);
 }
 
 .form-heading > p:last-child {
@@ -424,16 +440,12 @@ html[dir='rtl'] body {
   background: linear-gradient(
     110deg,
     transparent 25%,
-    rgb(255 255 255 / 0.45) 50%,
+    color-mix(in srgb, var(--color-editorial-cream) 34%, transparent) 50%,
     transparent 75%
   );
   translate: -120% 0;
   transition: translate 800ms var(--luminol-ease-out);
   pointer-events: none;
-}
-
-.luminol-button:hover::before {
-  translate: 120% 0;
 }
 
 .luminol-button > span[aria-hidden='true'] {
@@ -932,7 +944,7 @@ body:not(:has(main[data-cosmos])) .inner-universe canvas[data-live] {
   font-size: clamp(2rem, 3vw, 3rem);
   font-weight: 500;
   letter-spacing: -0.035em;
-  line-height: 0.98;
+  line-height: var(--luminol-display-leading);
 }
 .enquiry-form .form-heading > p:last-child {
   color: var(--color-brand-muted);
@@ -1173,18 +1185,9 @@ main#main-content .form-grid textarea {
   }
 }
 
-/* Warm accents for the documentary home and the public enquiry paths. */
+/* Paper tone for the documentary home. */
 body:has(main[data-documentary-home]) {
-  --color-editorial-brass: #bb9b76;
-  --color-editorial-brass-light: #dfc7a6;
   --color-editorial-cream: #efe3d2;
-  --luminol-editorial-button: linear-gradient(
-    120deg,
-    var(--color-editorial-brass),
-    var(--color-editorial-brass-light) 52%,
-    var(--color-editorial-cream)
-  );
-  --luminol-editorial-button-hover: var(--color-editorial-brass-light);
 }
 
 main#main-content:is([data-documentary-home], [data-editorial-surface]) {
@@ -1207,7 +1210,7 @@ main#main-content:is([data-documentary-home], [data-editorial-surface])
   border: 1px solid transparent;
   background: var(--luminol-editorial-button, var(--color-editorial-cream));
   color: var(--color-brand-night);
-  box-shadow: none;
+  box-shadow: var(--luminol-editorial-shadow);
 }
 main#main-content:is([data-documentary-home], [data-editorial-surface])
   .luminol-button.luminol-button--primary:hover {

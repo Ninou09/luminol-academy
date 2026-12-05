@@ -54,6 +54,32 @@ test('scroll effects are bound after client navigation to home', async ({
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 });
 
+test('public headings animate without clipping and reflow at phone widths', async ({
+  page,
+}) => {
+  for (const [route, sectionId] of [
+    ['/en/about', 'about-origin-title'],
+    ['/fr/programmes', 'programme-results-title'],
+    ['/ar/contact', 'contact-direct-title'],
+  ] as const) {
+    await page.setViewportSize({ width: 1440, height: 850 });
+    await page.goto(route);
+    const title = page.getByRole('heading', { level: 1 });
+    const section = page.locator(`#${sectionId}`);
+    await expect(title).toHaveAttribute('data-title-arrived');
+    await expect(title).toHaveCSS('animation-name', 'luminol-title-arrival');
+    await expect(title.locator('div')).toHaveCount(0);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await section.scrollIntoViewIfNeeded();
+    await expect(section).toHaveAttribute('data-title-arrived');
+    await expect(section.locator('div')).toHaveCount(0);
+    await expect(section).toBeInViewport();
+    expect(
+      await title.evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+    ).toBe(true);
+  }
+});
+
 test('school cards have native links with a visible keyboard focus', async ({
   page,
 }) => {

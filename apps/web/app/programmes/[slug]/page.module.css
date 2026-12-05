@@ -155,7 +155,7 @@
   font-size: clamp(2rem, 3.8vw, 3.4rem);
   font-weight: 500;
   letter-spacing: -0.035em;
-  line-height: 1;
+  line-height: var(--luminol-display-leading);
 }
 
 .detailCard ul {
@@ -235,7 +235,7 @@
   font-size: clamp(2.7rem, 5vw, 5.2rem);
   font-weight: 500;
   letter-spacing: -0.04em;
-  line-height: 0.96;
+  line-height: var(--luminol-display-leading);
 }
 
 .footerCta p:not(.sectionLabel) {

@@ -132,7 +132,7 @@ export function BreathingSpace({ locale }: { locale: Locale }) {
       <span className={styles.photoVeil} aria-hidden="true" />
       <div className={styles.copy}>
         <p className={styles.eyebrow}>{text.eyebrow}</p>
-        <h2 id="breathing-title" className={styles.title} data-split>
+        <h2 id="breathing-title" className={styles.title}>
           {text.title}
         </h2>
         <p className={styles.body}>{text.body}</p>

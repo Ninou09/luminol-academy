@@ -65,7 +65,7 @@
   font-size: clamp(4rem, 8vw, 8rem);
   font-weight: 500;
   letter-spacing: -0.055em;
-  line-height: 0.88;
+  line-height: var(--luminol-display-leading);
 }
 
 .heroCopy > p:last-child {
@@ -201,7 +201,7 @@
   font-size: clamp(2.8rem, 5vw, 5.4rem);
   font-weight: 500;
   letter-spacing: -0.035em;
-  line-height: 0.95;
+  line-height: var(--luminol-display-leading);
 }
 
 .originCopy {
@@ -275,7 +275,7 @@
   font-family: var(--font-display);
   font-size: clamp(2.6rem, 4.5vw, 4.8rem);
   font-weight: 500;
-  line-height: 0.98;
+  line-height: var(--luminol-display-leading);
 }
 
 .missionVision p {
@@ -573,7 +573,7 @@
 }
 .page .origin h2 {
   font-size: clamp(2.2rem, 5vw, 4rem);
-  line-height: 1.05;
+  line-height: var(--luminol-display-leading);
   text-wrap: balance;
 }
 .page .missionVision article {

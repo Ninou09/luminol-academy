@@ -61,7 +61,7 @@
   font-size: clamp(2.6rem, 6vw, 5.2rem);
   font-weight: 500;
   letter-spacing: -0.035em;
-  line-height: 1;
+  line-height: var(--luminol-display-leading);
   text-wrap: balance;
 }
 .lede {
