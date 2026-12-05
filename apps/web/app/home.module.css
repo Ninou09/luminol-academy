@@ -69,7 +69,6 @@
 }
 
 .shell,
-.hero,
 .proof,
 .calendar,
 .practice {
@@ -148,48 +147,62 @@
 }
 
 .chapter {
-  background:
-    radial-gradient(
-      ellipse at 83% 13%,
-      color-mix(in srgb, var(--color-editorial-brass) 24%, transparent),
-      transparent 49%
-    ),
-    radial-gradient(
-      ellipse at 9% 0%,
-      color-mix(in srgb, var(--color-brand-cyan-deep) 25%, transparent),
-      transparent 46%
-    ),
-    var(--color-brand-night);
+  background: linear-gradient(
+    170deg,
+    var(--home-panel),
+    var(--color-brand-night) 62%
+  );
 }
 
 .hero {
+  --hero-ink: color-mix(in srgb, var(--color-brand-night) 89%, black);
+  --hero-direction: 90deg;
+  --hero-orbit-rotation: -19deg;
   position: relative;
+  isolation: isolate;
   display: grid;
-  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
   align-items: center;
-  gap: clamp(1rem, 3vw, 3rem);
-  padding-block: clamp(1.4rem, 4.4vw, 4rem) clamp(1.4rem, 3vw, 2.65rem);
+  min-block-size: clamp(36rem, 44vw, 48rem);
+  overflow: clip;
+  background: var(--hero-ink);
+}
+
+.hero:dir(rtl) {
+  --hero-direction: 270deg;
+  --hero-orbit-rotation: 19deg;
 }
 
 .heroCopy {
   position: relative;
   z-index: 1;
+  width: var(--home-width);
   min-width: 0;
+  margin-inline: auto;
+  padding-block: clamp(2.6rem, 5vw, 5rem);
+  pointer-events: none;
+}
+
+.heroCopy > * {
+  width: fit-content;
+  pointer-events: auto;
 }
 
 .hero h1 {
-  font-size: clamp(2.6rem, 5.65vw, 6.15rem);
+  max-width: 12.35ch;
+  font-size: clamp(3.2rem, 6vw, 7rem);
+  line-height: 0.96;
   text-wrap: pretty;
 }
 
 .hero h1:dir(rtl) {
-  font-size: clamp(2rem, 4.2vw, 4.7rem);
+  max-width: 17ch;
+  font-size: clamp(2.25rem, 4.65vw, 5.2rem);
   line-height: 1.48;
 }
 
 .hero h1 em {
   display: block;
-  margin-block-start: 0.03em;
+  margin-block-start: 0.09em;
 }
 
 .hero h1:dir(ltr) em {
@@ -204,10 +217,15 @@
   }
 }
 
+.hero .lede {
+  max-width: 38ch;
+  margin-block: 1.3rem 1.5rem;
+}
+
 .heroActions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.55rem;
+  gap: 0.65rem;
 }
 
 .heroActions a {
@@ -215,100 +233,20 @@
 }
 
 .heroPhoto {
-  --orbit-angle: -13deg;
-  --orbit-travel: 16deg;
-  position: relative;
-  isolation: isolate;
-  transform-style: preserve-3d;
-  min-width: 0;
-  padding: clamp(0.35rem, 0.85vw, 0.75rem);
-  border: 1px solid color-mix(in srgb, var(--home-accent) 57%, transparent);
-  border-radius: calc(var(--home-round) + 0.4rem);
-  border-start-end-radius: clamp(2.4rem, 8vw, 8rem);
-  background:
-    linear-gradient(
-      145deg,
-      color-mix(in srgb, var(--home-accent) 19%, transparent),
-      transparent 34%,
-      transparent 65%,
-      color-mix(in srgb, var(--color-brand-cyan-light) 25%, transparent)
-    ),
-    var(--home-panel);
-  box-shadow:
-    0 2rem 5rem -2rem var(--color-brand-night),
-    0 0 5.5rem -1.2rem var(--home-light);
-}
-
-.heroPhoto:dir(rtl) {
-  --orbit-angle: 13deg;
-  --orbit-travel: -16deg;
-}
-
-.heroPhoto::before {
   position: absolute;
-  z-index: -1;
-  inset: -1.5rem -2rem;
-  border: 1px solid color-mix(in srgb, var(--home-accent) 42%, transparent);
-  border-radius: 50%;
-  rotate: calc(
-    var(--orbit-angle) + var(--orbit-travel) * var(--photo-progress, 0)
-  );
-  content: '';
-  pointer-events: none;
-}
-
-.heroOrbit {
-  position: absolute;
-  z-index: 2;
-  inset: -0.75rem -0.9rem;
-  border: 1px solid transparent;
-  border-block-start-color: color-mix(
-    in srgb,
-    var(--home-accent) 76%,
-    transparent
-  );
-  border-radius: 50%;
-  transform: rotateZ(var(--orbit-angle)) rotateY(21deg) translateZ(0.9rem);
-  pointer-events: none;
-}
-
-.heroOrbit::before {
-  position: absolute;
-  inset: -0.75rem -0.45rem;
-  border: 1px solid transparent;
-  border-block-end-color: var(--home-light);
-  border-inline-end-color: var(--home-light);
-  border-radius: inherit;
-  rotate: 12deg;
-  content: '';
-}
-
-.heroOrbit::after {
-  position: absolute;
-  inset-block-start: 10%;
-  inset-inline-end: 15%;
-  width: 0.63rem;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle at 35% 29%,
-    var(--color-brand-surface),
-    var(--home-accent) 33%,
-    var(--color-editorial-brass) 64%,
-    var(--color-brand-night)
-  );
-  box-shadow: 0 0 0.9rem var(--color-editorial-brass);
-  content: '';
+  z-index: 0;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: min(74%, 102rem);
 }
 
 .heroPhoto .heroBand {
   width: 100%;
-  height: clamp(23rem, 38vw, 36rem);
+  height: 100%;
   margin: 0;
   overflow: clip;
   border: 0;
-  border-radius: var(--home-round);
-  border-start-end-radius: clamp(2.15rem, 7.5vw, 7.5rem);
+  border-radius: 0;
   box-shadow: none;
 }
 
@@ -317,15 +255,18 @@
   z-index: 1;
   inset: 0;
   background:
-    radial-gradient(
-      ellipse at var(--glare-x, 82%) var(--glare-y, 0%),
-      var(--home-light),
-      transparent 49%
-    ),
     linear-gradient(
-      0deg,
-      color-mix(in srgb, var(--color-brand-night) 44%, transparent),
-      transparent 40%
+      var(--hero-direction),
+      var(--hero-ink),
+      color-mix(in srgb, var(--hero-ink) 94%, transparent) 15%,
+      color-mix(in srgb, var(--hero-ink) 68%, transparent) 40%,
+      color-mix(in srgb, var(--hero-ink) 17%, transparent) 71%
+    ),
+    linear-gradient(0deg, var(--hero-ink), transparent 37%),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--hero-ink) 55%, transparent),
+      transparent 34%
     );
   pointer-events: none;
   content: '';
@@ -336,31 +277,84 @@
 }
 
 .heroBand img {
-  filter: none;
-  object-position: 87% center;
-  translate: 0 calc(-0.65rem * var(--photo-progress, 0));
-  scale: calc(1.02 + 0.09 * var(--photo-progress, 0));
+  filter: saturate(0.81) contrast(1.02);
+  object-position: 81% 50%;
+  translate: 0 calc(-2.2rem * var(--photo-progress, 0));
+  scale: calc(1.04 + 0.21 * var(--photo-progress, 0));
+}
+
+.heroOrbit {
+  --orbit-rise: calc(-2.2rem * var(--photo-progress, 0));
+  position: absolute;
+  z-index: 2;
+  inset-block-start: 50%;
+  inset-inline-end: -12%;
+  width: 102%;
+  aspect-ratio: 1.08;
+  border: 1px solid color-mix(in srgb, var(--home-accent) 70%, transparent);
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  transform: translateY(calc(-50% + var(--orbit-rise)))
+    rotateZ(var(--hero-orbit-rotation)) rotateY(29deg);
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.heroOrbit::before,
+.heroOrbit::after {
+  position: absolute;
+  inset: 3.2%;
+  border-radius: inherit;
+  pointer-events: none;
+  content: '';
+}
+
+.heroOrbit::before {
+  border: 1px solid color-mix(in srgb, var(--home-accent) 54%, transparent);
+  border-inline-start-color: transparent;
+  rotate: -13deg;
+}
+
+.heroOrbit::after {
+  inset: -0.5%;
+  padding: clamp(0.15rem, 0.4vw, 0.48rem);
+  background: conic-gradient(
+    from 25deg,
+    transparent 6%,
+    var(--color-editorial-brass) 15%,
+    var(--color-editorial-cream) 19%,
+    transparent 28%,
+    transparent 48%,
+    var(--color-editorial-brass) 67%,
+    var(--color-editorial-cream) 72%,
+    transparent 80%
+  );
+  mask:
+    linear-gradient(black 0 0) content-box,
+    linear-gradient(black 0 0);
+  mask-composite: exclude;
 }
 
 .heroCaption {
   position: absolute;
-  z-index: 1;
-  inset-inline-start: clamp(0.9rem, 2.2vw, 1.85rem);
-  inset-block-end: clamp(0.9rem, 2.2vw, 1.85rem);
-  max-width: calc(100% - 3rem);
-  padding: 0.35rem 0.68rem;
-  border: 1px solid var(--home-rule);
-  border-radius: var(--radius-pill);
-  background: var(--color-brand-night);
-  color: var(--color-brand-surface);
-  font-size: 0.72rem;
+  z-index: 2;
+  inset-inline-end: max(
+    var(--luminol-page-gutter),
+    (100vw - var(--home-max)) / 2
+  );
+  inset-block-end: 1rem;
+  padding-block-start: 0.4rem;
+  border-block-start: 1px solid var(--home-rule);
+  color: var(--color-editorial-cream);
+  font-size: 0.75rem;
+  text-shadow: 0 0.12em 0.25em var(--hero-ink);
 }
 
 .proof {
   position: relative;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-block: 0 clamp(1.5rem, 3.7vw, 3.3rem);
+  margin-block: 0;
   border-block: 1px solid var(--home-rule);
 }
 
@@ -392,7 +386,7 @@
   align-items: baseline;
   justify-content: center;
   gap: 0.25rem 0.75rem;
-  padding: 0.62rem clamp(0.35rem, 2.2vw, 1.55rem);
+  padding: clamp(0.85rem, 2.05vw, 1.4rem) clamp(0.35rem, 2.2vw, 1.55rem);
   text-align: center;
 }
 
@@ -403,8 +397,7 @@
 .proof dt {
   color: var(--home-accent);
   font-variant-numeric: tabular-nums;
-  font-size: clamp(0.76rem, 1.65vw, 1.44rem);
-  font-weight: 760;
+  font: 650 clamp(0.92rem, 2.25vw, 1.85rem) / 1.1 var(--font-display);
 }
 
 .proof dd {
@@ -540,6 +533,79 @@ main:global(#main-content).page :is(.schools, .journal) h2 {
   margin: 0.55rem 0 0.55rem;
   color: var(--home-paper-ink);
   line-height: 1.55;
+}
+
+@media (min-width: 1040px) {
+  .schoolGrid {
+    grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
+    gap: clamp(0.65rem, 1.25vw, 1.15rem);
+  }
+
+  .schoolGrid .schoolCard {
+    display: grid;
+    grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+    min-block-size: clamp(11.25rem, 16vw, 15rem);
+    border-radius: calc(var(--home-round) * 0.65);
+  }
+
+  .schoolGrid .schoolMedia {
+    aspect-ratio: auto;
+  }
+
+  .schoolGrid .schoolBody {
+    justify-content: center;
+    border-block-start: 0;
+  }
+
+  .schoolGrid .schoolLink {
+    margin-block-start: 0.25rem;
+  }
+
+  .schoolGrid .schoolCard[data-school-tone='psychology'] {
+    --school-text: var(--color-editorial-cream);
+    grid-row: span 2;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: end;
+    background: var(--color-brand-night);
+  }
+
+  [data-school-tone='psychology'] .schoolMedia {
+    position: absolute;
+    inset: 0;
+  }
+
+  [data-school-tone='psychology'] .schoolMedia img {
+    object-position: 70% 41%;
+  }
+
+  [data-school-tone='psychology'] .schoolBody {
+    position: relative;
+    padding: clamp(1.35rem, 3.6vw, 3.4rem);
+    background: linear-gradient(
+      0deg,
+      var(--color-brand-night),
+      color-mix(in srgb, var(--color-brand-night) 89%, transparent) 73%,
+      transparent
+    );
+  }
+
+  [data-school-tone='psychology'] .schoolBody h3 {
+    font-size: clamp(2.5rem, 4.8vw, 4.65rem);
+  }
+
+  [data-school-tone='psychology'] .schoolBody p {
+    max-width: 39ch;
+    color: var(--home-muted);
+  }
+
+  [data-school-tone='psychology'] .schoolLink span {
+    border-color: var(--home-rule);
+  }
+
+  [data-school-tone='psychology'] .schoolLink:is(:hover, :focus-visible) span {
+    background: var(--color-editorial-brass-light);
+    color: var(--color-brand-night);
+  }
 }
 
 .textLink,
@@ -867,41 +933,9 @@ main:global(#main-content).page :is(.schools, .journal) h2 {
 }
 
 @media (max-width: 780px) {
-  .hero,
   .about,
   .approach {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .hero {
-    gap: 1rem;
-  }
-
-  .hero h1 {
-    max-width: 21ch;
-    font-size: clamp(2.65rem, 7.8vw, 4.45rem);
-  }
-
-  .hero h1:dir(rtl) {
-    font-size: clamp(2rem, 6.3vw, 3.5rem);
-  }
-
-  .heroPhoto .heroBand {
-    height: auto;
-    aspect-ratio: 1.74;
-  }
-
-  .heroBand img {
-    object-position: center;
-  }
-
-  .heroPhoto::before {
-    inset: -0.5rem -0.75rem;
-    rotate: -5deg;
-  }
-
-  .heroOrbit {
-    inset: -0.3rem -0.35rem;
   }
 
   .schoolHeading {
@@ -911,6 +945,47 @@ main:global(#main-content).page :is(.schools, .journal) h2 {
   .aboutFilm {
     min-height: 0;
     aspect-ratio: 1.68;
+  }
+}
+
+@media (max-width: 860px) {
+  .hero {
+    min-block-size: 0;
+  }
+
+  .heroCopy {
+    padding-block: clamp(1.55rem, 5vw, 2.8rem) 1.35rem;
+  }
+
+  .hero h1 {
+    max-width: 16ch;
+    font-size: clamp(2.6rem, 8vw, 4.75rem);
+  }
+
+  .hero h1:dir(rtl) {
+    max-width: 19ch;
+    font-size: clamp(2rem, 6.8vw, 3.65rem);
+  }
+
+  .hero .lede {
+    margin-block: 0.7rem 0.85rem;
+  }
+
+  .heroPhoto {
+    position: relative;
+    width: 100%;
+    block-size: clamp(12.5rem, 54vw, 24rem);
+  }
+
+  .heroBand::after {
+    background:
+      linear-gradient(180deg, var(--hero-ink), transparent 24%),
+      linear-gradient(0deg, var(--hero-ink), transparent 37%);
+  }
+
+  .heroOrbit {
+    width: 92%;
+    inset-inline-end: -7%;
   }
 }
 
@@ -956,10 +1031,16 @@ main:global(#main-content).page :is(.schools, .journal) h2 {
 
 @media (prefers-reduced-motion: no-preference) {
   :global(html[data-motion='full']) .heroPhoto[data-orbit-visible] .heroOrbit {
-    animation: orbit-float 10s ease-in-out infinite;
+    animation: orbit-float 13s ease-in-out infinite;
   }
 
-  :is(.approach, .founder)::before {
+  :global(html[data-motion='full'])
+    .heroPhoto[data-orbit-visible]
+    .heroOrbit::after {
+    animation: orbit-reflection 13s ease-in-out infinite alternate;
+  }
+
+  :is(.hero, .approach, .founder)::before {
     position: absolute;
     z-index: 0;
     inset: 0;
@@ -974,13 +1055,18 @@ main:global(#main-content).page :is(.schools, .journal) h2 {
     pointer-events: none;
   }
 
+  .hero::before {
+    z-index: 1;
+    mix-blend-mode: screen;
+  }
+
   :global(html[data-motion='full'])
-    :is(.approach, .founder)[data-spotlight-active]::before {
+    :is(.hero, .approach, .founder)[data-spotlight-active]::before {
     opacity: 1;
   }
 
   :global(html[data-motion='full']) .heroCopy {
-    animation: title-arrive 650ms var(--luminol-ease-out) both;
+    animation: title-arrive 850ms var(--luminol-ease-out) both;
   }
 
   @supports (animation-timeline: view()) {
@@ -988,6 +1074,12 @@ main:global(#main-content).page :is(.schools, .journal) h2 {
       animation: title-arrive linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 100%;
+    }
+
+    :global(html[data-motion='full']) :is(.calendar, .experiences) > section {
+      animation: chapter-arrive linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 75%;
     }
 
     :global(html[data-motion='full']) .aboutFilm {
@@ -1004,8 +1096,7 @@ main:global(#main-content).page :is(.schools, .journal) h2 {
   }
 
   @media (hover: hover) and (pointer: fine) {
-    :global(html[data-motion='full'])
-      :is(.heroPhoto, .schoolCard, .founderFrame) {
+    :global(html[data-motion='full']) :is(.schoolCard, .founderFrame) {
       transform: perspective(1050px) rotateX(var(--tilt-x, 0deg))
         rotateY(var(--tilt-y, 0deg));
       transition:
@@ -1057,20 +1148,43 @@ main:global(#main-content).page :is(.schools, .journal) h2 {
 }
 
 @keyframes orbit-float {
-  0%,
-  100% {
-    transform: rotateZ(var(--orbit-angle)) rotateY(21deg) translateZ(0.9rem);
+  from,
+  to {
+    transform: translateY(calc(-50% + var(--orbit-rise)))
+      rotateZ(var(--hero-orbit-rotation)) rotateY(29deg);
   }
   50% {
-    transform: rotateZ(calc(var(--orbit-angle) + 10deg)) rotateY(-16deg)
-      translate3d(0, -0.65rem, 3rem);
+    transform: translateY(calc(-54% + var(--orbit-rise)))
+      rotateZ(calc(var(--hero-orbit-rotation) + 15deg)) rotateY(-12deg);
+  }
+}
+
+@keyframes orbit-reflection {
+  from {
+    opacity: 0.72;
+    rotate: -13deg;
+  }
+  to {
+    opacity: 1;
+    rotate: 13deg;
+  }
+}
+
+@keyframes chapter-arrive {
+  from {
+    opacity: 0.8;
+    translate: 0 1.75rem;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
   }
 }
 
 @keyframes title-arrive {
   from {
-    opacity: 0.75;
-    transform: translateY(0.65rem);
+    opacity: 0.82;
+    transform: translateY(1.35rem);
   }
   to {
     opacity: 1;

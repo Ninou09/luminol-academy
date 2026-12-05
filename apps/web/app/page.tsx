@@ -132,6 +132,7 @@ export default async function Page() {
             className={styles.hero}
             aria-labelledby="hero-title"
             data-home-hero
+            data-spotlight
           >
             <div className={styles.heroCopy}>
               <p className={styles.eyebrow}>Luminol Academy</p>
@@ -158,14 +159,14 @@ export default async function Page() {
                 </ButtonLink>
               </div>
             </div>
-            <div className={styles.heroPhoto} data-tilt="5" data-home-orbit>
+            <div className={styles.heroPhoto} data-home-orbit>
               <span className={styles.heroOrbit} aria-hidden="true" />
               <PhotoBand
                 photo={academyArchive.seminar}
                 locale={locale}
                 reveal="editorial"
                 className={styles.heroBand}
-                sizes="(max-width: 760px) 95vw, (max-width: 1440px) 52vw, 744px"
+                sizes="(max-width: 860px) 100vw, (max-width: 1980px) 73vw, 1440px"
                 priority
               />
               <span className={styles.heroCaption}>
@@ -223,7 +224,11 @@ export default async function Page() {
                       }
                       locale={locale}
                       className={styles.schoolMedia}
-                      sizes="(max-width: 700px) 92vw, (max-width: 1450px) 30vw, 426px"
+                      sizes={
+                        school.slug === 'psychology'
+                          ? '(max-width: 700px) 92vw, (max-width: 1450px) 48vw, 710px'
+                          : '(max-width: 700px) 92vw, (max-width: 1450px) 23vw, 315px'
+                      }
                     />
                     <div className={styles.schoolBody}>
                       <h3 id={`home-school-${school.slug}-title`}>

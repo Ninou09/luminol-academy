@@ -49,7 +49,16 @@ for (const locale of ['ar', 'fr', 'en'] as const) {
         expect(box!.x + box!.width).toBeLessThanOrEqual(width + 1);
       }
       const firstCard = page.locator('[data-school-card]').first();
-      await expect(firstCard).toHaveCSS('min-height', 'auto');
+      if (width < 1040) {
+        await expect(firstCard).toHaveCSS('min-height', 'auto');
+      } else {
+        const secondCard = page.locator('[data-school-card]').nth(1);
+        const [feature, companion] = await Promise.all([
+          firstCard.boundingBox(),
+          secondCard.boundingBox(),
+        ]);
+        expect(feature!.height).toBeGreaterThan(companion!.height * 1.7);
+      }
       await expect(firstCard.locator('a[href*="/schools/"]')).toHaveCSS(
         'min-height',
         '44px',
