@@ -1,0 +1,106 @@
+'use client';
+
+import Image from 'next/image';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
+
+import { psychologyArtwork, brandArtworkCredit } from '../lib/academy-media';
+import { useMotionAllowed } from '../lib/calm-mode';
+import { observeScene } from '../lib/visible-scene';
+import type { NeuronTreeScene } from './neuron-tree-scene';
+import styles from './mind-section.module.css';
+
+const desktopQuery =
+  '(min-width: 801px) and (hover: hover) and (pointer: fine)';
+const permitsScene = () => window.matchMedia(desktopQuery).matches;
+const staticScene = () => false;
+function subscribeToDesktop(update: () => void) {
+  const media = window.matchMedia(desktopQuery);
+  media.addEventListener('change', update);
+  return () => media.removeEventListener('change', update);
+}
+
+export function BrainVisual({
+  className,
+  sizes,
+  selection,
+}: {
+  className: string;
+  sizes: string;
+  selection: number;
+}) {
+  const sectionRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const sceneRef = useRef<NeuronTreeScene | null>(null);
+  const selectionRef = useRef(selection);
+  const desktop = useSyncExternalStore(
+    subscribeToDesktop,
+    permitsScene,
+    staticScene,
+  );
+  const allowMotion = useMotionAllowed();
+  useEffect(() => {
+    selectionRef.current = selection;
+    sceneRef.current?.select(selection);
+  }, [selection]);
+  useEffect(() => {
+    const section = sectionRef.current;
+    const canvas = canvasRef.current;
+    if (!allowMotion || !desktop || !section || !canvas) return;
+
+    const steer = (event: PointerEvent) => {
+      const scene = sceneRef.current;
+      if (!scene || event.pointerType === 'touch') return;
+      const rect = canvas.getBoundingClientRect();
+      scene.setPointer(
+        2 * ((event.clientX - rect.left) / rect.width) - 1,
+        2 * ((event.clientY - rect.top) / rect.height) - 1,
+      );
+    };
+    const reset = () => sceneRef.current?.setPointer(0, 0);
+    canvas.addEventListener('pointermove', steer);
+    canvas.addEventListener('pointerleave', reset);
+    const lostContext = () => {
+      sceneRef.current?.stop();
+      delete section.dataset.scene;
+    };
+    canvas.addEventListener('webglcontextlost', lostContext);
+    const dispose = observeScene(section, async () => {
+      const { createNeuronTreeScene } = await import('./neuron-tree-scene');
+      return () => {
+        const scene = createNeuronTreeScene(canvas);
+        sceneRef.current = scene;
+        scene?.select(selectionRef.current);
+        return scene;
+      };
+    });
+    return () => {
+      canvas.removeEventListener('pointermove', steer);
+      canvas.removeEventListener('pointerleave', reset);
+      canvas.removeEventListener('webglcontextlost', lostContext);
+      dispose();
+      sceneRef.current = null;
+    };
+  }, [allowMotion, desktop]);
+
+  return (
+    <div
+      ref={sectionRef}
+      className={className}
+      data-brain-visual
+      data-branch={selection}
+      data-media-source={brandArtworkCredit.source}
+      data-media-license={brandArtworkCredit.license}
+      data-media-crop="center-center"
+      aria-hidden="true"
+    >
+      <Image
+        className={styles.fallback}
+        fill
+        sizes={sizes}
+        src={psychologyArtwork.neuronTree.src}
+        alt=""
+      />
+      <canvas ref={canvasRef} className={styles.canvas} />
+    </div>
+  );
+}

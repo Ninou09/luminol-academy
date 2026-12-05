@@ -1,4 +1,3 @@
-import { GoldAccent } from '../../components/gold-accent';
 import { localizeHref } from '@luminol/localization';
 import type { Metadata } from 'next';
 
@@ -9,18 +8,15 @@ import Link from 'next/link';
 
 import { SchoolQuiz } from '../../components/school-quiz';
 import { SiteFooter, SiteHeader } from '../../components/site-shell';
-import { extraPhotos } from '../../lib/people-photos';
+import {
+  homeSchoolPhotos,
+  illustrativePhotoCredit,
+} from '../../lib/people-photos';
 import { getPublicCopy } from '../../lib/public-localization';
 import { getRequestLocale } from '../../lib/request-locale';
 import { schoolQuiz } from '../../lib/school-quiz';
 import { getSchools } from '../../lib/schools';
 import styles from './page.module.css';
-
-const coverPhotos = {
-  psychology: extraPhotos.hubPsychology,
-  languages: extraPhotos.hubLanguages,
-  training: extraPhotos.hubTraining,
-} as const;
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getRequestLocale();
@@ -40,11 +36,17 @@ export default async function SchoolsPage() {
   return (
     <>
       <SiteHeader />
-      <main id="main-content" tabIndex={-1} className={styles.page}>
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className={styles.page}
+        data-editorial-surface
+      >
         <section className={styles.hero} aria-labelledby="schools-title">
-          <GoldAccent name="rings" />
           <p className={styles.eyebrow}>{copy.home.schoolsEyebrow}</p>
-          <h1 id="schools-title">{publicSearch['/schools'][locale].heading}</h1>
+          <h1 id="schools-title" data-editorial-heading="hero">
+            {publicSearch['/schools'][locale].heading}
+          </h1>
           <p className={styles.lede}>{copy.home.schoolsIntro}</p>
         </section>
 
@@ -55,16 +57,25 @@ export default async function SchoolsPage() {
               href={localizeHref(locale, `/schools/${school.slug}`)}
               className={`${styles.card} ${styles[school.slug] ?? ''}`}
             >
-              <span className={styles.cardPhoto}>
+              <span
+                className={styles.cardPhoto}
+                data-media-source={illustrativePhotoCredit.source}
+                data-media-license={illustrativePhotoCredit.license}
+                data-media-crop="center-center"
+              >
                 <Image
-                  src={coverPhotos[school.slug].src}
-                  alt={coverPhotos[school.slug].alt[locale]}
+                  src={homeSchoolPhotos[school.slug].src}
+                  alt={homeSchoolPhotos[school.slug].alt[locale]}
                   fill
                   sizes="(max-width: 900px) 100vw, 33vw"
                 />
               </span>
+              <span className="scene-caption">
+                {illustrativePhotoCredit.label[locale]}
+              </span>
               <span className={styles.cardBody}>
                 <span className={styles.number}>{school.number}</span>
+                <span aria-hidden="true" data-school-mark={school.slug} />
                 <h2 id={`schools-card-${school.slug}`}>{school.name}</h2>
                 <span className={styles.promise}>{school.promise}</span>
                 <span className={styles.tags}>
@@ -87,7 +98,9 @@ export default async function SchoolsPage() {
         >
           <div className={styles.quizIntro}>
             <p className={styles.eyebrow}>{quiz.eyebrow}</p>
-            <h2 id="school-quiz-title">{quiz.title}</h2>
+            <h2 id="school-quiz-title" data-editorial-heading="section">
+              {quiz.title}
+            </h2>
             <p>{quiz.intro}</p>
           </div>
           <SchoolQuiz

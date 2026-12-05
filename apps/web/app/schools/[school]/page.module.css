@@ -90,7 +90,7 @@
   font-size: clamp(3.8rem, 7.6vw, 7.8rem);
   font-weight: 500;
   letter-spacing: -0.05em;
-  line-height: 0.9;
+  line-height: var(--luminol-display-leading);
 }
 
 .heroLede {
@@ -292,7 +292,7 @@
   font-size: clamp(2.7rem, 5vw, 5.3rem);
   font-weight: 500;
   letter-spacing: -0.035em;
-  line-height: 0.96;
+  line-height: var(--luminol-display-leading);
 }
 
 .sectionHeading > p,
@@ -343,7 +343,7 @@
   font-family: var(--font-display);
   font-size: clamp(1.8rem, 3vw, 2.8rem);
   font-weight: 500;
-  line-height: 1.04;
+  line-height: var(--luminol-display-leading);
 }
 
 .programDelivery {
@@ -748,12 +748,6 @@
   min-height: 2rem;
 }
 
-:global(main#main-content) .heroActions a:global(.luminol-button--primary) {
-  background: var(--color-brand-ink);
-  color: var(--color-brand-canvas);
-  border: 1px solid var(--color-brand-cyan-light);
-}
-
 /* Who this school supports: title and audiences beside one landscape photo. */
 .audience {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
@@ -813,7 +807,7 @@
 }
 .page .hero h1 {
   font-size: clamp(2.35rem, 4.65vw, 5rem);
-  line-height: 1.02;
+  line-height: var(--luminol-display-leading);
   text-wrap: balance;
 }
 .page .heroVisual {
@@ -845,7 +839,7 @@
 }
 .page section[aria-labelledby='school-programmes-title'] h2 {
   font-size: clamp(2.1rem, 4.5vw, 4rem);
-  line-height: 1.05;
+  line-height: var(--luminol-display-leading);
 }
 .programGrid {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
@@ -945,4 +939,97 @@
   min-height: 44px;
   color: var(--color-brand-cyan-light);
   text-underline-offset: 0.2em;
+}
+
+.page .note {
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.6rem clamp(0.8rem, 2vw, 1.4rem);
+  padding: clamp(0.85rem, 2vw, 1.35rem);
+}
+.note p {
+  max-width: 75ch;
+  line-height: 1.6;
+}
+.note span {
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--color-brand-line);
+  border-radius: 0.45rem;
+}
+.page .related {
+  padding-block: clamp(1.5rem, 4vw, 2.75rem);
+}
+.page .relatedHeading {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.45rem;
+  margin-block-end: 0.95rem;
+}
+.relatedGrid {
+  gap: 0.65rem;
+  border: 0;
+}
+.relatedGrid a,
+.relatedGrid a:nth-child(odd) {
+  min-height: 4.3rem;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-brand-line);
+  border-radius: 0.95rem;
+  background: var(--luminol-card, var(--color-brand-night));
+}
+.relatedGrid a h3 {
+  font-size: clamp(1.3rem, 2.7vw, 2.15rem);
+}
+.relatedGrid a b {
+  font-size: 1.25rem;
+}
+.relatedGrid a:focus-visible {
+  outline: 2px solid var(--school-accent);
+  outline-offset: 2px;
+}
+.page .finalCta {
+  width: min(calc(100% - 2 * var(--luminol-page-gutter)), 78rem);
+  margin: 0 auto clamp(1.4rem, 4vw, 2.75rem);
+  border-radius: var(--luminol-media-radius);
+  align-items: center;
+  padding: clamp(1rem, 3vw, 2rem);
+  gap: clamp(0.75rem, 2vw, 1.4rem);
+}
+.page .finalCta h2 {
+  font-size: clamp(1.5rem, 3.4vw, 2.7rem);
+}
+@media (max-width: 660px) {
+  .page .note,
+  .page .finalCta {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .note span {
+    justify-self: start;
+  }
+  .page .finalCta > a {
+    justify-self: start;
+  }
+}
+
+.programFacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.45rem 0;
+  padding: 0;
+  list-style: none;
+}
+.programFacts li {
+  padding: 0.28rem 0.45rem;
+  border: 1px solid var(--color-brand-line);
+  border-radius: 0.45rem;
+  color: var(--color-brand-ink-soft);
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+
+.hero [data-school-mark] {
+  margin-block: 0.4rem;
+  --school-mark-color: var(--color-brand-gold-strong);
 }

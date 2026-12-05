@@ -10,14 +10,14 @@ import type { Metadata } from 'next';
 import { buildPublicMetadata } from '../../lib/public-metadata';
 import { publicSearch } from '../../lib/public-seo';
 
-import { AcademyImage } from '../../components/academy-image';
+import { FounderGold } from '../../components/founder-gold';
+import { GlassIcon } from '../../components/glass-icon';
+import { EditorialFilm } from '../../components/cinematic-backdrop';
+import { editorialFilms } from '../../lib/editorial-films';
 import { FounderJsonLd } from '../../components/founder-json-ld';
 import { TeamSection } from '../../components/events-section';
-import {
-  founderEditorialPortrait,
-  founderPath,
-  founderCopy,
-} from '../../lib/founder';
+import { founderPath, founderCopy } from '../../lib/founder';
+import { founderPhotoCredit, founderPhotos } from '../../lib/founder-photos';
 import { PhotoMosaic } from '../../components/photo-mosaic';
 import { SiteFooter, SiteHeader } from '../../components/site-shell';
 import { getPublicCopy } from '../../lib/public-localization';
@@ -26,10 +26,19 @@ import styles from './page.module.css';
 import Image from 'next/image';
 import {
   aboutPhotos,
+  illustrativePhotoCredit,
+  momentPhotos,
   editorialPhotos,
   extraPhotos,
   peoplePhotos,
 } from '../../lib/people-photos';
+
+const valueIcons = [
+  'value-depth',
+  'value-warmth',
+  'value-progress',
+  'value-connected',
+] as const;
 
 const founderNameByLocale = {
   en: 'Kheddaoui Fettouma',
@@ -172,6 +181,11 @@ const galleryLabel = {
 export default async function AboutPage() {
   const locale = await getRequestLocale();
   const copy = getPublicCopy(locale).about;
+  const introduction = {
+    en: 'In Blida and online, Luminol brings together psychology, language learning and professional training.',
+    fr: 'À Blida et en ligne, Luminol réunit la psychologie, l’apprentissage des langues et la formation professionnelle.',
+    ar: 'تجمع لومينول في البليدة وعبر الإنترنت بين علم النفس وتعلّم اللغات والتكوين المهني.',
+  }[locale];
   const founderName = founderNameByLocale[locale];
   const founderAuthority = founderAuthorityByLocale[locale];
 
@@ -191,19 +205,17 @@ export default async function AboutPage() {
         >
           <div className={styles.heroCopy} data-reveal>
             <p className={styles.eyebrow}>{copy.heroEyebrow}</p>
-            <h1 id="about-hero-title">
+            <h1 id="about-hero-title" data-editorial-heading="hero">
               {publicSearch['/about'][locale].heading}
             </h1>
-            <p>{copy.heroBody}</p>
+            <p>{introduction}</p>
           </div>
-          <AcademyImage
+          <EditorialFilm
             className={styles.heroVisual}
-            school="psychology"
+            data-editorial-frame
             locale={locale}
-            priority
-            sizes="(max-width: 1000px) 100vw, 48vw"
-            scene={peoplePhotos.liveCommunity}
-            sceneKind="photo"
+            film={editorialFilms.about}
+            sizes="(max-width: 900px) 94vw, 57vw"
           />
         </section>
 
@@ -213,7 +225,9 @@ export default async function AboutPage() {
         >
           <div data-reveal>
             <p className={styles.eyebrow}>{copy.originEyebrow}</p>
-            <h2 id="about-origin-title">{copy.originTitle}</h2>
+            <h2 id="about-origin-title" data-editorial-heading="section">
+              {copy.originTitle}
+            </h2>
           </div>
           <div className={styles.originCopy} data-reveal>
             <p className={styles.originLede}>{copy.originLede}</p>
@@ -248,53 +262,59 @@ export default async function AboutPage() {
           data-founder-authority
         >
           <div className={styles.founderFeature} data-founder-theme>
-            <div className={styles.founderFeatureCopy} data-reveal>
-              <p className={styles.eyebrow}>{founderAuthority.eyebrow}</p>
+            <div className={styles.founderFeatureCopy}>
+              <div className={styles.founderHeading}>
+                <p className={styles.eyebrow}>{founderAuthority.eyebrow}</p>
+                <FounderGold className={styles.founderAccent} ornate />
+              </div>
               <h2 id="founder-authority-title">{founderCopy[locale].name}</h2>
               <p>{founderAuthority.body}</p>
-              <ButtonLink
-                href={localizeHref(locale, founderPath)}
-                variant="secondary"
-              >
-                {
+              <div className={styles.founderFacts}>
+                {founderAuthority.facts.slice(1).map((fact) => (
+                  <div key={fact.title}>
+                    <h3>{fact.title}</h3>
+                    <p>{fact.description}</p>
+                  </div>
+                ))}
+              </div>
+              <div className={styles.founderActions}>
+                <ButtonLink href={localizeHref(locale, founderPath)}>
                   {
-                    en: 'Meet the founder',
-                    fr: 'Découvrir la fondatrice',
-                    ar: 'تعرّف على المؤسسة',
-                  }[locale]
-                }
-                <span aria-hidden="true">{locale === 'ar' ? '←' : '→'}</span>
-              </ButtonLink>
+                    {
+                      en: 'Meet the founder',
+                      fr: 'Découvrir la fondatrice',
+                      ar: 'تعرّف على المؤسسة',
+                    }[locale]
+                  }
+                  <span aria-hidden="true">{locale === 'ar' ? '←' : '→'}</span>
+                </ButtonLink>
+                <ButtonLink
+                  href={localizeHref(locale, '/consultations')}
+                  variant="secondary"
+                >
+                  {founderAuthority.action}
+                </ButtonLink>
+              </div>
             </div>
-            <div
-              className={styles.founderFeaturePhoto}
-              data-media-source={founderEditorialPortrait.source}
-            >
-              <Image
-                src={founderEditorialPortrait.src}
-                alt={founderCopy[locale].name}
-                fill
-                sizes="(max-width: 720px) 90vw, 43vw"
-              />
-            </div>
-          </div>
-          <div className={styles.valueGrid}>
-            {founderAuthority.facts.map((fact) => (
-              <article
-                className={styles.valueCard}
-                key={`${fact.number}-${fact.title}`}
-                data-reveal
+            <div className={styles.founderPhotoPanel}>
+              <div
+                className={styles.founderFeaturePhoto}
+                data-media-source={founderPhotoCredit.source}
+                data-media-license={founderPhotoCredit.license}
+                data-media-crop="center-30"
               >
-                <span>{fact.number}</span>
-                <h3>{fact.title}</h3>
-                <p>{fact.description}</p>
-              </article>
-            ))}
-          </div>
-          <div style={{ marginTop: '2rem' }} data-reveal>
-            <ButtonLink href={localizeHref(locale, '/consultations')} size="lg">
-              {founderAuthority.action} <span aria-hidden="true">→</span>
-            </ButtonLink>
+                <Image
+                  src={founderPhotos.window.src}
+                  alt={founderPhotos.window.alt[locale]}
+                  fill
+                  sizes="(max-width: 720px) 64vw, 320px"
+                />
+              </div>
+              <div className={styles.founderExperience}>
+                <bdi>{founderAuthority.facts[0].number}</bdi>
+                <span>{founderAuthority.facts[0].title}</span>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -341,12 +361,14 @@ export default async function AboutPage() {
           <div className={styles.sectionHeading} data-reveal>
             <div>
               <p className={styles.eyebrow}>{copy.valuesEyebrow}</p>
-              <h2 id="values-title">{copy.valuesTitle}</h2>
+              <h2 id="values-title" data-editorial-heading="section">
+                {copy.valuesTitle}
+              </h2>
             </div>
             <p>{copy.valuesBody}</p>
           </div>
           <div className={styles.valueGrid}>
-            {copy.values.map((value) => {
+            {copy.values.map((value, index) => {
               const valueTitleId = `about-value-${value.number}-title`;
 
               return (
@@ -357,7 +379,7 @@ export default async function AboutPage() {
                   data-value-card
                   data-reveal
                 >
-                  <span>{value.number}</span>
+                  <GlassIcon name={valueIcons[index]!} size="sm" />
                   <h3 id={valueTitleId}>{value.title}</h3>
                   <p>{value.description}</p>
                 </article>
@@ -370,7 +392,7 @@ export default async function AboutPage() {
           className={styles.schoolGuide}
           aria-labelledby="school-guide-title"
         >
-          <h2 id="school-guide-title">
+          <h2 id="school-guide-title" data-no-split>
             {getPublicCopy(locale).site.nav.schools}
           </h2>
           <ButtonLink
@@ -388,21 +410,34 @@ export default async function AboutPage() {
           </ButtonLink>
         </aside>
 
-        <section
-          className={styles.cta}
-          aria-labelledby="about-cta-title"
-          data-reveal
-        >
+        <section className={styles.cta} aria-labelledby="about-cta-title">
           <div className={styles.ctaText}>
             <p className={`${styles.eyebrow} ${styles.eyebrowLight}`}>
               {copy.ctaEyebrow}
             </p>
-            <h2 id="about-cta-title">{copy.ctaTitle}</h2>
+            <h2 id="about-cta-title" data-no-split>
+              {copy.ctaTitle}
+            </h2>
             <p>{copy.ctaBody}</p>
+            <ButtonLink href={localizeHref(locale, '/contact')} size="lg">
+              {copy.ctaAction}{' '}
+              <span aria-hidden="true">{locale === 'ar' ? '←' : '→'}</span>
+            </ButtonLink>
           </div>
-          <ButtonLink href={localizeHref(locale, '/contact')} size="lg">
-            {copy.ctaAction} <span aria-hidden="true">→</span>
-          </ButtonLink>
+          <figure
+            className={styles.ctaMedia}
+            data-no-reveal
+            data-media-source={illustrativePhotoCredit.source}
+            data-media-license={illustrativePhotoCredit.license}
+            data-media-crop="center-center"
+          >
+            <Image
+              src={momentPhotos.onlineCourseFlatlay.src}
+              alt={momentPhotos.onlineCourseFlatlay.alt[locale]}
+              fill
+              sizes="(max-width: 720px) 94vw, 38vw"
+            />
+          </figure>
         </section>
       </main>
       <SiteFooter />

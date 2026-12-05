@@ -1,4 +1,3 @@
-import { GoldAccent } from '../../../components/gold-accent';
 import {
   buildLanguageAlternates,
   getOpenGraphLocale,
@@ -13,6 +12,12 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { ActHexaflex } from '../../../components/act-hexaflex';
+import { ArchiveGallery } from '../../../components/archive-gallery';
+import { academyArchive } from '../../../lib/academy-archive';
+import {
+  getProgrammeCover,
+  programmeCoverCredit,
+} from '../../../lib/programme-covers';
 import {
   newEditorialPhotos,
   illustrativePhotoCredit,
@@ -223,6 +228,7 @@ export default async function ProgrammeDetailPage({
   const school = schools[programme.school];
   const isWaitlist = isProgrammeWaitlist(programme.slug.current);
   const isAct = programme.slug.current === ACT_SLUG;
+  const actCover = isAct ? getProgrammeCover(ACT_SLUG) : null;
   const summary = isAct ? ACT_INTRO[locale] : publicCopy.summary;
   const enquiryCard = (
     <ProgrammeEnquiryCard
@@ -293,6 +299,7 @@ export default async function ProgrammeDetailPage({
         id="main-content"
         tabIndex={-1}
         className={styles.page}
+        data-editorial-surface
         data-act-programme={isAct || undefined}
       >
         <section
@@ -322,10 +329,13 @@ export default async function ProgrammeDetailPage({
           <div className={styles.heroGrid}>
             <div className={styles.heroCopy}>
               <p className="eyebrow">{waitlistLabel ?? copy.eyebrow}</p>
-              <h1 id="programme-detail-title" dir="auto">
+              <h1
+                id="programme-detail-title"
+                data-editorial-heading="hero"
+                dir="auto"
+              >
                 {publicCopy.title}
               </h1>
-              {isAct && <GoldAccent name="notebook" />}
               <p className={styles.summary} dir="auto">
                 {summary}
               </p>
@@ -341,7 +351,12 @@ export default async function ProgrammeDetailPage({
               </ul>
 
               <div className={styles.actions}>
-                <ButtonLink href={contactHref}>{primaryActionLabel}</ButtonLink>
+                <ButtonLink
+                  href={contactHref}
+                  data-public-action="Programme enquiry opened"
+                >
+                  {primaryActionLabel}
+                </ButtonLink>
                 <ButtonLink
                   href={localizeHref(
                     locale,
@@ -371,15 +386,26 @@ export default async function ProgrammeDetailPage({
                 ) ? (
                 <figure
                   className={`${styles.mediaFrame} ${styles.coverPhoto}`}
-                  data-media-source={illustrativePhotoCredit.source}
-                  data-media-license={illustrativePhotoCredit.license}
+                  data-editorial-frame
+                  data-media-source={
+                    actCover
+                      ? programmeCoverCredit.source
+                      : illustrativePhotoCredit.source
+                  }
+                  data-media-license={
+                    actCover
+                      ? programmeCoverCredit.license
+                      : illustrativePhotoCredit.license
+                  }
                   data-media-crop="center-center"
                 >
                   <Image
-                    src={newEditorialPhotos.actExercise.src}
-                    alt={newEditorialPhotos.actExercise.alt[locale]}
-                    width={newEditorialPhotos.actExercise.width}
-                    height={newEditorialPhotos.actExercise.height}
+                    src={(actCover ?? newEditorialPhotos.actExercise).src}
+                    alt={
+                      (actCover ?? newEditorialPhotos.actExercise).alt[locale]
+                    }
+                    width={(actCover ?? newEditorialPhotos.actExercise).width}
+                    height={(actCover ?? newEditorialPhotos.actExercise).height}
                     priority
                     sizes="(max-width: 900px) 100vw, 46vw"
                   />
@@ -396,6 +422,25 @@ export default async function ProgrammeDetailPage({
         {programme.slug.current.startsWith('acceptance-commitment-therapy') ? (
           <ActHexaflex locale={locale} />
         ) : null}
+        {programme.slug.current ===
+          'child-psychology-diagnosis-intervention' && (
+          <ArchiveGallery
+            id="child-psychology-gallery"
+            title={
+              {
+                en: 'Child psychology in practice',
+                fr: 'La psychologie de l’enfant en pratique',
+                ar: 'علم نفس الطفل في الممارسة',
+              }[locale]
+            }
+            locale={locale}
+            photos={[
+              academyArchive.founderTeaching,
+              academyArchive.patterns,
+              academyArchive.painting,
+            ]}
+          />
+        )}
 
         <section className={styles.content}>
           <div className={styles.contentInner}>
@@ -506,28 +551,35 @@ export default async function ProgrammeDetailPage({
           </div>
         </section>
 
-        <section
-          className={styles.footerCta}
-          aria-labelledby="programme-next-title"
-          data-programme-detail-region="next-step"
-        >
-          <p className={styles.sectionLabel}>
-            {isWaitlist ? copy.waitlistNextEyebrow : copy.nextEyebrow}
-          </p>
-          <h2 id="programme-next-title">
-            {isWaitlist ? copy.waitlistNextTitle : copy.nextTitle}
-          </h2>
-          <p>{isWaitlist ? copy.waitlistNextBody : copy.nextBody}</p>
-          <div className={styles.footerActions}>
-            <ButtonLink href={contactHref}>{primaryActionLabel}</ButtonLink>
-            <ButtonLink
-              href={localizeHref(locale, '/programmes')}
-              variant="secondary"
-            >
-              {copy.back}
-            </ButtonLink>
-          </div>
-        </section>
+        {!isAct && (
+          <section
+            className={styles.footerCta}
+            aria-labelledby="programme-next-title"
+            data-programme-detail-region="next-step"
+          >
+            <p className={styles.sectionLabel}>
+              {isWaitlist ? copy.waitlistNextEyebrow : copy.nextEyebrow}
+            </p>
+            <h2 id="programme-next-title">
+              {isWaitlist ? copy.waitlistNextTitle : copy.nextTitle}
+            </h2>
+            <p>{isWaitlist ? copy.waitlistNextBody : copy.nextBody}</p>
+            <div className={styles.footerActions}>
+              <ButtonLink
+                href={contactHref}
+                data-public-action="Programme enquiry opened"
+              >
+                {primaryActionLabel}
+              </ButtonLink>
+              <ButtonLink
+                href={localizeHref(locale, '/programmes')}
+                variant="secondary"
+              >
+                {copy.back}
+              </ButtonLink>
+            </div>
+          </section>
+        )}
       </main>
       <SiteFooter />
     </>

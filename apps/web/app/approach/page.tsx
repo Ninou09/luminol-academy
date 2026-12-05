@@ -55,7 +55,7 @@ export default async function ApproachPage() {
       <main id="main-content" tabIndex={-1} className={styles.page}>
         <section className={styles.hero} aria-labelledby="approach-title">
           <p className={styles.eyebrow}>{copy.eyebrow}</p>
-          <h1 id="approach-title">
+          <h1 id="approach-title" data-editorial-heading="hero">
             {publicSearch['/approach'][locale].heading}
           </h1>
           <p className={styles.lede}>{copy.heroBody}</p>
@@ -124,7 +124,6 @@ export default async function ApproachPage() {
             <ButtonLink
               href={localizeHref(locale, '/schools#school-quiz')}
               size="lg"
-              data-magnetic
             >
               {copy.ctaQuiz} <span aria-hidden="true">→</span>
             </ButtonLink>

@@ -9,6 +9,7 @@ export type EditorialMediaAsset = {
   alt: string;
   /** 'illustrative' marks commissioned photography. */
   source: 'sanity' | 'illustrative';
+  credit?: { source: string; license: string };
 };
 
 type EditorialMediaProps = {
@@ -39,10 +40,12 @@ export function EditorialMedia({
   return (
     <div
       className={classes(styles.frame, schoolClass[school], className)}
-      data-media-source={asset?.source ?? 'governed-fallback'}
+      data-media-source={
+        asset?.credit?.source ?? asset?.source ?? 'governed-fallback'
+      }
       data-media-license={
         asset?.source === 'illustrative'
-          ? illustrativePhotoCredit.license
+          ? (asset.credit?.license ?? illustrativePhotoCredit.license)
           : undefined
       }
       data-media-crop={

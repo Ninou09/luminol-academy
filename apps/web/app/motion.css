@@ -2,26 +2,39 @@ html {
   scroll-padding-block-start: 6.5rem;
 }
 
-/* Each route gets a quiet arrival; persistent navigation never leaves the frame. */
 @media (prefers-reduced-motion: no-preference) {
-  main h1:not([data-no-split]) {
-    animation: luminol-page-arrival 650ms var(--luminol-ease-out) both;
+  html[data-motion='full'] main [data-title-arrived] {
+    animation: luminol-title-arrival 850ms var(--luminol-ease-out);
+  }
+
+  html[data-motion='full'] .luminol-button:is(:hover, :focus-visible)::before {
+    translate: 120% 0;
+  }
+
+  html[data-motion='full'] .luminol-button:dir(rtl)::before {
+    translate: 120% 0;
+  }
+
+  html[data-motion='full']
+    .luminol-button:dir(rtl):is(:hover, :focus-visible)::before {
+    translate: -120% 0;
   }
 }
 
-@keyframes luminol-page-arrival {
+@keyframes luminol-title-arrival {
   from {
-    opacity: 0.75;
-    translate: 0 0.75rem;
+    opacity: 0.62;
+    transform: translateY(0.18em);
   }
+
   to {
     opacity: 1;
-    translate: 0 0;
+    transform: translateY(0);
   }
 }
 
 html[data-motion='full'][data-motion-ready='true']
-  [data-reveal][data-reveal-state='pending'] {
+  [data-reveal][data-reveal-state='pending']:not(:focus-within) {
   opacity: 0;
   translate: 0 2.25rem;
   scale: 0.985;
@@ -100,10 +113,7 @@ html[data-motion='full'] [data-motion-orbit='reverse'] {
 
 html:not([data-motion='full']) *,
 html:not([data-motion='full']) *::before,
-html:not([data-motion='full']) *::after,
-[data-quiet-page] *,
-[data-quiet-page] *::before,
-[data-quiet-page] *::after {
+html:not([data-motion='full']) *::after {
   animation: none !important;
   transition-duration: 0s !important;
 }

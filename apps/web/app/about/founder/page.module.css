@@ -51,7 +51,7 @@
   font-family: var(--font-display);
   font-size: clamp(2.4rem, 6vw, 5.5rem);
   font-weight: 500;
-  line-height: 1.03;
+  line-height: var(--luminol-display-leading);
   overflow-wrap: anywhere;
   text-wrap: balance;
 }
@@ -381,28 +381,19 @@
 }
 .contact address {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
 }
 .contact address a {
-  gap: 0.75rem;
-  padding: 0.75rem;
-  border: 1px solid var(--founder-line);
-  border-radius: 0.8rem;
   text-decoration: none;
 }
 .contact address a:hover {
-  border-color: var(--founder-gold);
   background: var(--founder-tint);
 }
 .contact address svg {
   width: 1.25rem;
-  flex: none;
   color: var(--founder-gold);
 }
 .contact address a > span {
-  display: grid;
   min-width: 0;
-  gap: 0.2rem;
   color: var(--founder-ink);
 }
 @media (max-width: 760px) {
@@ -701,5 +692,204 @@
 @media (max-width: 480px) {
   .hero .introActions .goldScene {
     display: none;
+  }
+}
+
+.details {
+  align-items: stretch;
+  gap: 0.85rem;
+  margin-block: clamp(0.9rem, 2vw, 1.55rem);
+}
+.page .details > section {
+  padding: clamp(0.85rem, 2.2vw, 1.6rem);
+}
+.studyPhoto {
+  aspect-ratio: 2 / 1;
+  margin-block-start: 0.85rem;
+}
+.timeline {
+  position: relative;
+  margin-block-start: 0.75rem;
+  padding-inline-start: 0.65rem;
+  border-inline-start: 1px solid var(--founder-gold);
+}
+
+.details > section {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.studyPhoto,
+.milestonePhoto {
+  position: relative;
+  flex: 1 0 auto;
+  overflow: hidden;
+  margin: 0.85rem 0 0;
+  border: 1px solid var(--founder-line);
+  border-radius: 0.85rem;
+  background: var(--founder-deep);
+}
+.milestonePhoto {
+  min-height: clamp(7rem, 12vw, 10rem);
+}
+.milestonePhoto img,
+.contactPhoto img,
+.editorialPhoto img {
+  object-fit: cover;
+}
+.milestonePhoto img {
+  object-position: center 62%;
+}
+.editorialPortrait {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+  width: min(calc(100% - 2 * var(--luminol-page-gutter)), 72rem);
+  margin: 0 auto clamp(0.85rem, 2.2vw, 1.6rem);
+  overflow: hidden;
+  border: 1px solid var(--founder-line);
+  border-radius: clamp(1rem, 2vw, 1.6rem);
+  background:
+    radial-gradient(ellipse at 0% 0%, var(--founder-tint), transparent 75%),
+    var(--founder-deep);
+}
+.editorialCopy {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: clamp(0.65rem, 1.4vw, 1rem);
+  padding: clamp(1rem, 3vw, 2.6rem);
+}
+.editorialCopy h2,
+.editorialCopy p,
+.contactIdentity p {
+  margin: 0;
+}
+.editorialCopy h2 {
+  max-width: 21ch;
+  font-size: clamp(1.6rem, 3.3vw, 3rem);
+  line-height: 1.11;
+  text-wrap: balance;
+}
+.editorialCopy p,
+.contactIdentity p {
+  color: var(--founder-muted);
+}
+.editorialLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55em;
+  min-height: 44px;
+  color: var(--founder-gold);
+  text-underline-offset: 0.23em;
+}
+.editorialLink:focus-visible {
+  outline: 2px solid var(--founder-gold);
+  outline-offset: 3px;
+}
+.signature {
+  border-block-end: 1px solid var(--founder-line);
+  padding-block-end: 0.55rem;
+}
+.editorialPhoto,
+.contactPhoto {
+  position: relative;
+  overflow: hidden;
+  margin: 0;
+  background: var(--founder-deep);
+}
+.editorialPhoto {
+  min-height: clamp(14rem, 26vw, 23rem);
+}
+.editorialPhoto img {
+  object-position: 97% 24%;
+}
+.contact {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  align-items: center;
+  gap: clamp(0.85rem, 2.5vw, 1.8rem);
+}
+.page .contact {
+  border-block-start-color: var(--founder-gold);
+  background:
+    radial-gradient(ellipse at 12% 0%, var(--founder-tint), transparent 80%),
+    var(--founder-panel);
+}
+.contactIdentity {
+  display: grid;
+  grid-template-columns: clamp(4.75rem, 11vw, 8rem) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(0.65rem, 1.65vw, 1.2rem);
+}
+.contactIdentity h2 {
+  font-size: clamp(1.2rem, 2.7vw, 2.25rem);
+  line-height: 1.13;
+  text-wrap: wrap;
+}
+.contactIdentity p {
+  font-size: clamp(0.84rem, 1.4vw, 1rem);
+}
+.contactPhoto {
+  aspect-ratio: 4 / 5;
+  border: 1px solid var(--founder-gold);
+  border-radius: 3rem 3rem 0.75rem 0.75rem;
+}
+.contactPhoto img {
+  object-position: 87% center;
+}
+.contact address {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.3rem;
+}
+.contact address a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.75rem;
+  min-height: 44px;
+  padding: 0.45rem 0.65rem;
+  border: 0;
+  border-block-end: 1px solid var(--founder-line);
+  border-radius: 0.4rem;
+}
+.contact address a > span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.2rem 0.65rem;
+}
+.contact address a:hover {
+  border-block-end-color: var(--founder-gold);
+}
+@media (max-width: 760px) {
+  .milestonePhoto {
+    aspect-ratio: 2.65 / 1;
+  }
+  .contact,
+  .editorialPortrait {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .editorialPhoto {
+    min-height: 0;
+    aspect-ratio: 16 / 10;
+  }
+}
+@media (max-width: 600px) {
+  .editorialPhoto {
+    aspect-ratio: 4 / 3;
+  }
+  .editorialPhoto img {
+    object-position: center 27%;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :global(html[data-motion='full']) .editorialPhoto img {
+    transition: scale 600ms var(--luminol-ease-out, ease);
+  }
+  :global(html[data-motion='full'])
+    .editorialPortrait:is(:hover, :focus-within)
+    .editorialPhoto
+    img {
+    scale: 1.035;
   }
 }

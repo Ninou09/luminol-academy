@@ -59,6 +59,21 @@ export default async function JournalArticlePage({ params }: Props) {
   const article = findArticle(slug);
   if (!article) notFound();
   const copy = journalCopy[locale];
+  const resourceSection =
+    article.slug === 'small-rituals-with-teenagers'
+      ? '#family-pathways'
+      : '#library-tools-title';
+  const resourceCopy = {
+    en: [
+      'Related resources',
+      'Explore learning resources in the Psychology Library',
+    ],
+    fr: [
+      'Ressources liées',
+      'Explorer les ressources de la Bibliothèque de psychologie',
+    ],
+    ar: ['موارد ذات صلة', 'استكشف مواد التعلّم في المكتبة النفسية'],
+  }[locale];
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Article',
@@ -85,7 +100,7 @@ export default async function JournalArticlePage({ params }: Props) {
             <span aria-hidden="true">{locale === 'ar' ? '→' : '←'}</span>{' '}
             {copy.back}
           </Link>
-          <p className={styles.meta}>
+          <p className={styles.meta} data-editorial-metadata>
             {article.draft ? (
               <span className={styles.draft}>{copy.draft}</span>
             ) : null}
@@ -97,9 +112,11 @@ export default async function JournalArticlePage({ params }: Props) {
               {article.minutes} {copy.minutes}
             </span>
           </p>
-          <h1 id="article-title">{article.title[locale]}</h1>
+          <h1 id="article-title" data-editorial-heading="index">
+            {article.title[locale]}
+          </h1>
           <p className={styles.lede}>{article.summary[locale]}</p>
-          <figure className={styles.articleCover}>
+          <figure className={styles.articleCover} data-editorial-frame>
             <Image
               src={article.articleImage.src}
               alt={article.articleImage.alt[locale]}
@@ -114,6 +131,17 @@ export default async function JournalArticlePage({ params }: Props) {
               <p>{section.body[locale]}</p>
             </section>
           ))}
+          {article.school === 'psychology' && (
+            <aside className={styles.related} aria-labelledby="article-related">
+              <h2 id="article-related">{resourceCopy[0]}</h2>
+              <Link
+                href={localizeHref(locale, `/psy-library${resourceSection}`)}
+              >
+                {resourceCopy[1]}{' '}
+                <span aria-hidden="true">{locale === 'ar' ? '←' : '→'}</span>
+              </Link>
+            </aside>
+          )}
           <p className={styles.disclaimer}>{copy.disclaimer}</p>
           <aside className={styles.cta}>
             <h2>{copy.ctaTitle}</h2>

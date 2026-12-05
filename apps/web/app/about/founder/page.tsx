@@ -2,10 +2,12 @@ import type { Metadata } from 'next';
 
 import { buildPublicMetadata } from '../../../lib/public-metadata';
 import { publicSearch } from '../../../lib/public-seo';
-import Image from 'next/image';
+import Image, { getImageProps } from 'next/image';
+import Link from 'next/link';
 
 import { localizePathname } from '@luminol/localization';
 
+import { AcademyLogo } from '../../../components/academy-logo';
 import { FounderGold } from '../../../components/founder-gold';
 import { FounderTraining } from '../../../components/founder-training';
 import { SiteFooter, SiteHeader } from '../../../components/site-shell';
@@ -18,10 +20,7 @@ import {
   founderEditorialPortrait,
   founderWebsite,
 } from '../../../lib/founder';
-import {
-  illustrativePhotoCredit,
-  newEditorialPhotos,
-} from '../../../lib/people-photos';
+import { founderPhotoCredit, founderPhotos } from '../../../lib/founder-photos';
 import { getRequestLocale } from '../../../lib/request-locale';
 import {
   buildFounderJsonLd,
@@ -33,6 +32,24 @@ const contactLabels = {
   en: { email: 'Email', phone: 'Phone' },
   fr: { email: 'E-mail', phone: 'Téléphone' },
   ar: { email: 'البريد الإلكتروني', phone: 'الهاتف' },
+} as const;
+
+const editorialCopy = {
+  en: {
+    title: 'Explore the subjects she teaches',
+    body: 'Find her published course outlines on clinical approaches, child development and family support in the Psychology Library.',
+    action: 'Explore the Psychology Library',
+  },
+  fr: {
+    title: 'Découvrir les sujets qu’elle enseigne',
+    body: 'La Bibliothèque de psychologie rassemble ses plans de cours publiés sur les approches cliniques, le développement de l’enfant et l’accompagnement des familles.',
+    action: 'Explorer la Bibliothèque de psychologie',
+  },
+  ar: {
+    title: 'تعرّف على الموضوعات التي تدرّسها',
+    body: 'تجد في المكتبة النفسية محاور دوراتها المنشورة حول المقاربات العيادية ونمو الطفل ودعم الأسرة.',
+    action: 'استكشف المكتبة النفسية',
+  },
 } as const;
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -49,6 +66,12 @@ export default async function FounderPage() {
   const locale = await getRequestLocale();
   const copy = founderCopy[locale];
   const journey = founderJourney[locale];
+  const editorial = editorialCopy[locale];
+  const { props: mobilePortrait } = getImageProps({
+    ...founderPhotos.vertical,
+    alt: founderPhotos.vertical.alt[locale],
+    sizes: '(max-width: 600px) 92vw, 560px',
+  });
   const { '@context': context, ...person } = buildFounderJsonLd({
     name: copy.name,
     description: copy.intro,
@@ -82,7 +105,9 @@ export default async function FounderPage() {
         <section className={styles.hero} aria-labelledby="founder-title">
           <div className={styles.intro}>
             <p className={styles.role}>{copy.role}</p>
-            <h1 id="founder-title">{copy.name}</h1>
+            <h1 id="founder-title" data-editorial-heading="hero">
+              {copy.name}
+            </h1>
             <p>{copy.intro}</p>
             <div className={styles.introActions}>
               <a className={styles.cta} href={founderWebsite}>
@@ -93,6 +118,7 @@ export default async function FounderPage() {
           </div>
           <figure
             className={styles.portrait}
+            data-editorial-frame
             data-media-source={founderEditorialPortrait.source}
             data-media-crop="desktop-full-mobile-right"
           >
@@ -120,19 +146,19 @@ export default async function FounderPage() {
           <section aria-labelledby="founder-career" data-reveal>
             <h2 id="founder-career">{copy.career}</h2>
             <p>{copy.careerBody}</p>
-            <div
+            <figure
               className={styles.studyPhoto}
-              data-media-source={illustrativePhotoCredit.source}
-              data-media-license={illustrativePhotoCredit.license}
+              data-media-source={founderPhotoCredit.source}
+              data-media-license={founderPhotoCredit.license}
               data-media-crop="center-center"
             >
               <Image
-                src={newEditorialPhotos.studyDetail.src}
-                alt={newEditorialPhotos.studyDetail.alt[locale]}
+                src={founderPhotos.notes.src}
+                alt={founderPhotos.notes.alt[locale]}
                 fill
                 sizes="(max-width: 760px) 90vw, (max-width: 1200px) 46vw, 560px"
               />
-            </div>
+            </figure>
           </section>
           <section aria-labelledby="founder-education" data-reveal>
             <h2 id="founder-education">{journey.title}</h2>
@@ -149,15 +175,81 @@ export default async function FounderPage() {
                 </li>
               ))}
             </ol>
+            <figure
+              className={styles.milestonePhoto}
+              data-media-source={founderPhotoCredit.source}
+              data-media-license={founderPhotoCredit.license}
+              data-media-crop="desk-and-books"
+            >
+              <Image
+                src={founderPhotos.milestones.src}
+                alt={founderPhotos.milestones.alt[locale]}
+                fill
+                sizes="(max-width: 760px) 90vw, (max-width: 1200px) 46vw, 560px"
+              />
+            </figure>
           </section>
         </div>
         <FounderTraining locale={locale} />
         <section
-          className={styles.contact}
-          aria-labelledby="founder-contact"
-          data-reveal
+          className={styles.editorialPortrait}
+          aria-labelledby="founder-editorial-title"
         >
-          <h2 id="founder-contact">{copy.contact}</h2>
+          <div className={styles.editorialCopy}>
+            <AcademyLogo className={styles.signature ?? ''} />
+            <h2 id="founder-editorial-title">{editorial.title}</h2>
+            <p>{editorial.body}</p>
+            <Link
+              className={styles.editorialLink}
+              href={localizePathname(locale, '/psy-library')}
+            >
+              {editorial.action}{' '}
+              <span aria-hidden="true">{locale === 'ar' ? '←' : '→'}</span>
+            </Link>
+          </div>
+          <figure
+            className={styles.editorialPhoto}
+            data-no-reveal
+            data-media-source={founderPhotoCredit.source}
+            data-media-license={founderPhotoCredit.license}
+            data-media-crop="wide-right-and-vertical"
+          >
+            <picture>
+              <source
+                media="(max-width: 600px)"
+                srcSet={mobilePortrait.srcSet}
+                sizes={mobilePortrait.sizes}
+              />
+              <Image
+                src={founderPhotos.wide.src}
+                alt={founderPhotos.wide.alt[locale]}
+                fill
+                sizes="(max-width: 760px) 90vw, (max-width: 1200px) 45vw, 560px"
+              />
+            </picture>
+          </figure>
+        </section>
+        <section className={styles.contact} aria-labelledby="founder-contact">
+          <div className={styles.contactIdentity}>
+            <figure
+              className={styles.contactPhoto}
+              data-no-reveal
+              data-media-source={founderPhotoCredit.source}
+              data-media-license={founderPhotoCredit.license}
+              data-media-crop="right-portrait"
+            >
+              <Image
+                src={founderPhotos.academy.src}
+                alt={founderPhotos.academy.alt[locale]}
+                fill
+                sizes="(max-width: 480px) 200px, 290px"
+              />
+            </figure>
+            <div>
+              <h2 id="founder-contact">{copy.contact}</h2>
+              <p>{copy.role}</p>
+            </div>
+          </div>
           <address>
             <a href={`mailto:${founderContact.email}`}>
               <svg
@@ -203,7 +295,6 @@ export default async function FounderPage() {
               </svg>
               <span>
                 <strong>WhatsApp</strong>
-                <span dir="ltr">{founderContact.phoneDisplay}</span>
               </span>
             </a>
           </address>

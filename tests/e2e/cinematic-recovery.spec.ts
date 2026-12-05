@@ -1,11 +1,15 @@
 import { expect, test } from '@playwright/test';
 
-for (const section of ['#about', 'section[aria-labelledby="pathway-title"]']) {
+for (const section of ['#about', '#next-chapter']) {
   test(`the film in ${section} follows visibility and remembers pause`, async ({
     page,
   }) => {
     await page.goto('/en');
-    const area = page.locator(section);
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-motion-ready',
+      'true',
+    );
+    const area = page.locator(`${section} [data-home-film]`);
     const video = area.locator('video');
     await expect(video).toHaveCount(0);
     await area.scrollIntoViewIfNeeded();

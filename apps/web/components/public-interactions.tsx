@@ -8,7 +8,6 @@ import { useEffect } from 'react';
 /**
  * Progressive pointer interactions declared with data attributes:
  * - [data-tilt]       3D tilt with a light glare (--tilt-x/y, --glare-x/y)
- * - [data-magnetic]   controls lean gently toward the pointer
  * - [data-spotlight]  dark sections reveal a soft cursor light (--spot-x/y)
  *
  * Only fine pointers with full motion get them; content never depends on them.
@@ -84,22 +83,6 @@ export function PublicInteractions() {
           for (const name of ['--tilt-x', '--tilt-y', '--glare-x', '--glare-y'])
             card.style.removeProperty(name);
           delete card.dataset.tiltActive;
-        },
-      );
-    }
-
-    for (const control of document.querySelectorAll<HTMLElement>(
-      '[data-magnetic], .luminol-button',
-    )) {
-      bind(
-        control,
-        (event, rect) => {
-          const x = event.clientX - (rect.left + rect.width / 2);
-          const y = event.clientY - (rect.top + rect.height / 2);
-          control.style.translate = `${x * 0.18}px ${y * 0.28}px`;
-        },
-        () => {
-          control.style.translate = '';
         },
       );
     }

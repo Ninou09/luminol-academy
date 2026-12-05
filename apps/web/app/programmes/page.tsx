@@ -17,6 +17,8 @@ import {
   localizeProgrammeViewAction,
   localizeProgrammeWaitlistAction,
   localizeProgrammeWaitlistLabel,
+  normalizeProgrammeDelivery,
+  programmeDeliveryModes,
 } from '../../lib/programme-presentation';
 import {
   filterPublicProgrammes,
@@ -29,14 +31,30 @@ import {
   buildSanityProgrammeImageUrl,
   getPublicProgrammes,
 } from '../../lib/sanity';
-import { schoolPhotos } from '../../lib/school-photos';
-import { getSchools } from '../../lib/schools';
+import { getSchools, type SchoolSlug } from '../../lib/schools';
+import { familyPathways } from '../../lib/psychology-library';
+import {
+  getProgrammeCover,
+  programmeCoverCredit,
+} from '../../lib/programme-covers';
 import {
   buildProgrammeListJsonLd,
   serializeJsonLd,
 } from '../../lib/structured-data';
 import styles from './page.module.css';
-import { illustrativePhotoCredit } from '../../lib/people-photos';
+import { CatalogueEvents } from './catalogue-events';
+import { getPublicEvents } from '../../lib/public-events';
+import {
+  CatalogueOutline,
+  CataloguePaidTraining,
+  getCatalogueOutlines,
+  getPaidTrainingRows,
+} from './catalogue-outlines';
+import {
+  editorialPhotos,
+  illustrativePhotoCredit,
+  peoplePhotos,
+} from '../../lib/people-photos';
 
 type ProgrammesPageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -60,6 +78,42 @@ export async function generateMetadata({
   );
 }
 
+const familySlugs = new Set([
+  ...familyPathways.map(({ slug }) => slug),
+  'learning-difficulties-course',
+  'child-psychology-diagnosis-intervention',
+]);
+
+const catalogueGroups = {
+  psychology: {
+    en: 'Therapy and counselling',
+    fr: 'Thérapies et accompagnement',
+    ar: 'العلاج والإرشاد النفسي',
+  },
+  family: {
+    en: 'Child development and families',
+    fr: 'Développement de l’enfant et familles',
+    ar: 'نمو الطفل والأسرة',
+  },
+  languages: {
+    en: 'Languages',
+    fr: 'Langues',
+    ar: 'اللغات',
+  },
+  training: {
+    en: 'Professional Training',
+    fr: 'Formation professionnelle',
+    ar: 'التكوين المهني',
+  },
+} as const;
+
+function catalogueGroup(
+  school: SchoolSlug,
+  slug: string,
+): keyof typeof catalogueGroups {
+  return school === 'psychology' && familySlugs.has(slug) ? 'family' : school;
+}
+
 export default async function ProgrammesPage({
   searchParams,
 }: ProgrammesPageProps) {
@@ -69,11 +123,50 @@ export default async function ProgrammesPage({
   const viewProgrammeLabel = localizeProgrammeViewAction(locale);
   const enquiryProgrammeLabel = localizeProgrammeEnquiryAction(locale);
   const filters = parseProgrammeDiscoveryParams(await searchParams);
-  const sourceProgrammes = await getPublicProgrammes();
+  const [sourceProgrammes, events] = await Promise.all([
+    getPublicProgrammes(),
+    getPublicEvents(),
+  ]);
+  const now = new Date();
+  const paidTraining = getPaidTrainingRows(
+    events,
+    filters,
+    now,
+    sourceProgrammes,
+  );
+  const formats = programmeDeliveryModes.filter(
+    (mode) =>
+      filters.format === mode ||
+      sourceProgrammes?.some(
+        (programme) => normalizeProgrammeDelivery(programme.delivery) === mode,
+      ),
+  );
+  const formatLabels = {
+    en: ['Format', 'All formats'],
+    fr: ['Modalité', 'Toutes les modalités'],
+    ar: ['صيغة التكوين', 'جميع الصيغ'],
+  }[locale];
   const programmes = sourceProgrammes
     ? filterPublicProgrammes(sourceProgrammes, filters)
     : null;
+  const outlines = getCatalogueOutlines(filters, sourceProgrammes);
+  const resultCount =
+    (programmes?.length ?? 0) + outlines.length + paidTraining.length;
+  const publishedRows = programmes
+    ? [
+        ...programmes.filter(
+          ({ slug }) => slug.current === 'acceptance-commitment-therapy-act',
+        ),
+        ...programmes.filter(
+          ({ slug }) => slug.current !== 'acceptance-commitment-therapy-act',
+        ),
+      ]
+    : [];
   const isUnfilteredCatalogue = !hasProgrammeDiscoveryFilters(filters);
+  const featuredProgramme =
+    isUnfilteredCatalogue && publishedRows.length <= 4
+      ? publishedRows[0]
+      : undefined;
   const programmeListJsonLd =
     programmes !== null && programmes.length > 0 && isUnfilteredCatalogue
       ? buildProgrammeListJsonLd(
@@ -87,153 +180,212 @@ export default async function ProgrammesPage({
   if (programmes !== null && filters.query.length >= 2) {
     await recordSearchTelemetry({
       surface: SearchSurface.PUBLIC_PROGRAMMES,
-      resultCount: programmes.length,
+      resultCount,
     });
   }
 
-  const single = programmes?.length === 1;
-  const results = programmes?.length ? (
-    <section aria-labelledby="programme-results-title">
-      <div className={styles.resultHeading} aria-live="polite">
-        <p className="eyebrow">{copy.published}</p>
-        <h2 id="programme-results-title">
-          {programmes.length}{' '}
-          {programmes.length === 1
-            ? copy.programmeSingular
-            : copy.programmePlural}
-        </h2>
-      </div>
+  const renderPublishedCard = (programme: (typeof publishedRows)[number]) => {
+    const publicCopy = localizeProgrammePublicCopy(locale, programme);
+    const isWaitlist = isProgrammeWaitlist(programme.slug.current);
+    const waitlistLabel = isWaitlist
+      ? localizeProgrammeWaitlistLabel(locale)
+      : null;
+    const contactLabel = isWaitlist
+      ? localizeProgrammeWaitlistAction(locale)
+      : enquiryProgrammeLabel;
+    const deliveryLabel = isWaitlist
+      ? null
+      : localizeProgrammeDelivery(locale, programme.delivery);
+    const programmeHref = localizeHref(
+      locale,
+      `/programmes/${programme.slug.current}`,
+    );
+    const contactHref = buildProgrammeContactHref(
+      locale,
+      programme.slug.current,
+    );
+    const schoolName = schools[programme.school].name;
+    const programmeActionLabel = `${viewProgrammeLabel}: ${publicCopy.title}`;
+    const schoolActionLabel = `${copy.viewSchool}: ${schoolName}`;
+    const contactActionLabel = `${contactLabel}: ${publicCopy.title}`;
+    const titleId = `programme-card-${programme.slug.current}-title`;
 
-      <div className={styles.grid}>
-        {programmes.map((programme, index) => {
-          const publicCopy = localizeProgrammePublicCopy(locale, programme);
-          const isWaitlist = isProgrammeWaitlist(programme.slug.current);
-          const waitlistLabel = isWaitlist
-            ? localizeProgrammeWaitlistLabel(locale)
-            : null;
-          const contactLabel = isWaitlist
-            ? localizeProgrammeWaitlistAction(locale)
-            : enquiryProgrammeLabel;
-          const deliveryLabel = isWaitlist
-            ? null
-            : localizeProgrammeDelivery(locale, programme.delivery);
-          const programmeHref = localizeHref(
-            locale,
-            `/programmes/${programme.slug.current}`,
-          );
-          const contactHref = buildProgrammeContactHref(
-            locale,
-            programme.slug.current,
-          );
-          const schoolName = schools[programme.school].name;
-          const programmeActionLabel = `${viewProgrammeLabel}: ${publicCopy.title}`;
-          const schoolActionLabel = `${copy.viewSchool}: ${schoolName}`;
-          const contactActionLabel = `${contactLabel}: ${publicCopy.title}`;
-          const titleId = `programme-card-${index + 1}-title`;
+    const dedicatedCover = getProgrammeCover(programme.slug.current);
+    const cover =
+      dedicatedCover ??
+      {
+        psychology: peoplePhotos.academySupervision,
+        languages: editorialPhotos.languageClass,
+        training: editorialPhotos.teamWorkshop,
+      }[programme.school];
+    const credit = dedicatedCover
+      ? programmeCoverCredit
+      : illustrativePhotoCredit;
+    return (
+      <article
+        className={styles.card}
+        key={programme._id}
+        aria-labelledby={titleId}
+        data-programme-card
+        data-catalogue-feature={
+          featuredProgramme?._id === programme._id || undefined
+        }
+      >
+        {!dedicatedCover && programme.image ? (
+          <Image
+            className={styles.image}
+            src={buildSanityProgrammeImageUrl(programme.image)}
+            alt={programme.image.alt}
+            width={1200}
+            height={675}
+            sizes="(max-width: 580px) 92vw, (max-width: 920px) 45vw, 370px"
+          />
+        ) : (
+          <Image
+            className={styles.image}
+            src={cover.src}
+            alt={cover.alt[locale]}
+            width={cover.width}
+            height={cover.height}
+            sizes="(max-width: 580px) 92vw, (max-width: 920px) 45vw, 370px"
+            data-media-source={credit.source}
+            data-media-license={credit.license}
+            data-media-crop="center-center"
+          />
+        )}
 
-          const cover =
-            programme.slug.current === 'acceptance-commitment-therapy-act'
-              ? schoolPhotos['psychology-act-workshop']
-              : null;
-          return (
-            <article
-              className={styles.card}
-              key={programme._id}
-              aria-labelledby={titleId}
-              data-programme-card
+        <div className={styles.cardBody}>
+          <div className={styles.meta}>
+            <span>{schoolName}</span>
+            {programme.featured ? <span>{copy.featured}</span> : null}
+            <span data-enrolment={isWaitlist ? 'waitlist' : 'enquire'}>
+              {waitlistLabel ??
+                {
+                  en: 'Enquire about availability',
+                  fr: 'Disponibilité sur demande',
+                  ar: 'استفسر عن توفر المقاعد',
+                }[locale]}
+            </span>
+          </div>
+          <h3 id={titleId} dir="auto">
+            <Link
+              className={styles.titleLink}
+              href={programmeHref}
+              data-public-action="Programme opened"
             >
-              {!isWaitlist && programme.image ? (
-                <Image
-                  className={styles.image}
-                  src={buildSanityProgrammeImageUrl(programme.image)}
-                  alt={programme.image.alt}
-                  width={1200}
-                  height={675}
-                  sizes="(max-width: 760px) 100vw, (max-width: 1100px) 50vw, 33vw"
-                />
-              ) : cover ? (
-                <Image
-                  className={styles.image}
-                  src={cover.src}
-                  alt={cover.alt[locale]}
-                  width={cover.width}
-                  height={cover.height}
-                  sizes="(max-width: 760px) 95vw, 35vw"
-                  data-media-source={illustrativePhotoCredit.source}
-                  data-media-license={illustrativePhotoCredit.license}
-                />
-              ) : null}
+              {publicCopy.title}
+            </Link>
+          </h3>
+          <p dir="auto">
+            {isWaitlist
+              ? {
+                  ar: 'لأخصائيي علم النفس والمهتمين بالعلاج بالتقبل والالتزام.',
+                  fr: 'Pour les professionnels de la psychologie et les personnes qui souhaitent découvrir l’ACT.',
+                  en: 'For psychology professionals and people interested in learning ACT.',
+                }[locale]
+              : publicCopy.summary}
+          </p>
+          {!isWaitlist ? (
+            <ul className={styles.tags} aria-label={copy.detailsAria}>
+              {programme.languages.map((language) => (
+                <li key={language}>{copy.languageNames[language]}</li>
+              ))}
+              {deliveryLabel ? <li>{deliveryLabel}</li> : null}
+            </ul>
+          ) : null}
+          <div className={styles.cardActions} data-programme-actions>
+            <Link
+              className={styles.primaryAction}
+              href={programmeHref}
+              aria-label={programmeActionLabel}
+              data-public-action="Programme opened"
+              data-programme-primary-action
+            >
+              {viewProgrammeLabel}
+            </Link>
+            <Link
+              className={styles.secondaryAction}
+              href={contactHref}
+              aria-label={contactActionLabel}
+              data-programme-enquiry-action
+            >
+              {contactLabel}
+            </Link>
+            <Link
+              className={styles.tertiaryAction}
+              href={localizeHref(
+                locale,
+                `/schools/${programme.school}#programs`,
+              )}
+              aria-label={schoolActionLabel}
+            >
+              {copy.viewSchool}
+            </Link>
+          </div>
+        </div>
+      </article>
+    );
+  };
 
-              <div className={styles.cardBody}>
-                <div className={styles.meta}>
-                  <span>{schoolName}</span>
-                  {programme.featured ? <span>{copy.featured}</span> : null}
-                  <span data-enrolment={isWaitlist ? 'waitlist' : 'enquire'}>
-                    {waitlistLabel ??
-                      {
-                        en: 'Enquire about availability',
-                        fr: 'Disponibilité sur demande',
-                        ar: 'استفسر عن توفر المقاعد',
-                      }[locale]}
-                  </span>
-                </div>
-                <h3 id={titleId} dir="auto">
-                  <Link className={styles.titleLink} href={programmeHref}>
-                    {publicCopy.title}
-                  </Link>
-                </h3>
-                <p dir="auto">
-                  {isWaitlist
-                    ? {
-                        ar: 'لأخصائيي علم النفس والمهتمين بالعلاج بالتقبل والالتزام.',
-                        fr: 'Pour les professionnels de la psychologie et les personnes qui souhaitent découvrir l’ACT.',
-                        en: 'For psychology professionals and people interested in learning ACT.',
-                      }[locale]
-                    : publicCopy.summary}
+  const results =
+    resultCount > 0 ? (
+      <section aria-labelledby="programme-results-title">
+        <div className={styles.resultHeading} aria-live="polite">
+          <h2 id="programme-results-title">
+            {new Intl.NumberFormat(locale).format(resultCount)}{' '}
+            {resultCount === 1 ? copy.programmeSingular : copy.programmePlural}
+          </h2>
+        </div>
+
+        {(Object.keys(catalogueGroups) as (keyof typeof catalogueGroups)[]).map(
+          (group) => {
+            const published = publishedRows.filter(
+              ({ school, slug }) =>
+                catalogueGroup(school, slug.current) === group,
+            );
+            const paid = paidTraining.filter(
+              ({ school, event }) => catalogueGroup(school, event.id) === group,
+            );
+            const reference = outlines.filter(
+              ({ slug }) => catalogueGroup('psychology', slug) === group,
+            );
+            if (!published.length && !paid.length && !reference.length)
+              return null;
+            const titleId = `programme-group-${group}`;
+            return (
+              <div
+                key={group}
+                className={styles.group}
+                role="group"
+                aria-labelledby={titleId}
+                data-programme-group={group}
+              >
+                <p className={styles.groupTitle} id={titleId}>
+                  {catalogueGroups[group][locale]}
                 </p>
-                {!isWaitlist ? (
-                  <ul className={styles.tags} aria-label={copy.detailsAria}>
-                    {programme.languages.map((language) => (
-                      <li key={language}>{copy.languageNames[language]}</li>
-                    ))}
-                    {deliveryLabel ? <li>{deliveryLabel}</li> : null}
-                  </ul>
-                ) : null}
-                <div className={styles.cardActions} data-programme-actions>
-                  <Link
-                    className={styles.primaryAction}
-                    href={programmeHref}
-                    aria-label={programmeActionLabel}
-                    data-programme-primary-action
-                  >
-                    {viewProgrammeLabel}
-                  </Link>
-                  <Link
-                    className={styles.secondaryAction}
-                    href={contactHref}
-                    aria-label={contactActionLabel}
-                    data-programme-enquiry-action
-                  >
-                    {contactLabel}
-                  </Link>
-                  <Link
-                    className={styles.tertiaryAction}
-                    href={localizeHref(
-                      locale,
-                      `/schools/${programme.school}#programs`,
-                    )}
-                    aria-label={schoolActionLabel}
-                  >
-                    {copy.viewSchool}
-                  </Link>
+                <div className={styles.grid}>
+                  {published.map(renderPublishedCard)}
+                  {paid.map((row) => (
+                    <CataloguePaidTraining
+                      key={row.event.id}
+                      row={row}
+                      locale={locale}
+                    />
+                  ))}
+                  {reference.map((entry) => (
+                    <CatalogueOutline
+                      key={entry.slug}
+                      entry={entry}
+                      locale={locale}
+                    />
+                  ))}
                 </div>
               </div>
-            </article>
-          );
-        })}
-      </div>
-    </section>
-  ) : null;
+            );
+          },
+        )}
+      </section>
+    ) : null;
 
   return (
     <>
@@ -247,13 +399,13 @@ export default async function ProgrammesPage({
         />
       ) : null}
       <SiteHeader />
-      <main id="main-content" tabIndex={-1}>
+      <main id="main-content" tabIndex={-1} data-editorial-surface>
         <section
           className={styles.hero}
           aria-labelledby="programmes-hero-title"
         >
           <div className={styles.heroCopy}>
-            <h1 id="programmes-hero-title">
+            <h1 id="programmes-hero-title" data-editorial-heading="hero">
               {
                 {
                   en: 'Programme catalogue',
@@ -264,9 +416,12 @@ export default async function ProgrammesPage({
             </h1>
             <p>{copy.heroBody}</p>
             <form
+              key={JSON.stringify(filters)}
               className={styles.filters}
+              data-format-filter={formats.length > 0 || undefined}
               action={localizeHref(locale, '/programmes')}
               method="get"
+              autoComplete="off"
               role="search"
               aria-label={copy.searchLabel}
             >
@@ -279,7 +434,13 @@ export default async function ProgrammesPage({
                   dir="auto"
                   defaultValue={filters.query}
                   maxLength={100}
-                  placeholder={copy.searchPlaceholder}
+                  placeholder={
+                    {
+                      en: 'Try ACT or parenting',
+                      fr: 'Ex. ACT ou parentalité',
+                      ar: 'مثال: ACT أو التربية',
+                    }[locale]
+                  }
                 />
               </label>
 
@@ -315,6 +476,23 @@ export default async function ProgrammesPage({
                 </select>
               </label>
 
+              {formats.length > 0 && (
+                <label htmlFor="programme-format">
+                  <span>{formatLabels[0]}</span>
+                  <select
+                    id="programme-format"
+                    name="format"
+                    defaultValue={filters.format ?? ''}
+                  >
+                    <option value="">{formatLabels[1]}</option>
+                    {formats.map((mode) => (
+                      <option key={mode} value={mode}>
+                        {localizeProgrammeDelivery(locale, mode)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
               <div className={styles.filterActions}>
                 <button type="submit">{copy.apply}</button>
                 <Link href={localizeHref(locale, '/programmes')}>
@@ -322,14 +500,24 @@ export default async function ProgrammesPage({
                 </Link>
               </div>
             </form>
+            {(filters.language || filters.format) && (
+              <p className={styles.filterHint}>
+                {
+                  {
+                    en: 'These filters match courses with a confirmed language or format.',
+                    fr: 'Ces filtres affichent les formations dont la langue ou la modalité est confirmée.',
+                    ar: 'تعرض هذه الفلاتر الدورات التي تأكّدت لغة تقديمها أو صيغتها.',
+                  }[locale]
+                }
+              </p>
+            )}
           </div>
         </section>
 
-        <section
-          className={styles.catalogueResults}
-          data-single={single || undefined}
-        >
-          {programmes === null ? (
+        <section className={styles.catalogueResults}>
+          {resultCount > 0 ? (
+            results
+          ) : programmes === null ? (
             <div
               className={`${styles.emptyState} ${styles.unavailable}`}
               role="status"
@@ -346,7 +534,7 @@ export default async function ProgrammesPage({
                 </Link>
               </div>
             </div>
-          ) : programmes.length === 0 ? (
+          ) : (
             <div className={styles.emptyState} aria-live="polite">
               <h2>{copy.emptyTitle}</h2>
               <p>{copy.emptyBody}</p>
@@ -354,21 +542,16 @@ export default async function ProgrammesPage({
                 {copy.reset}
               </Link>
             </div>
-          ) : (
-            results
           )}
         </section>
-        <aside className={styles.catalogueHelp}>
-          <Link href={localizeHref(locale, '/psy-library#clinical-pathways')}>
-            {
-              {
-                en: 'Read the founder’s psychology course outlines',
-                fr: 'Consulter les plans de cours de la fondatrice',
-                ar: 'اطّلع على محاور دورات علم النفس للمؤسسة',
-              }[locale]
-            }
-          </Link>
-        </aside>
+        {isUnfilteredCatalogue && (
+          <CatalogueEvents
+            locale={locale}
+            events={events}
+            exclude={paidTraining.map(({ event }) => event.id)}
+            now={now}
+          />
+        )}
       </main>
       <SiteFooter />
     </>

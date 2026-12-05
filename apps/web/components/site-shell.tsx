@@ -305,10 +305,9 @@ export async function SiteHeader({
                 <circle cx="12" cy="8.5" r="3.6" />
                 <path d="M4.8 20c1.2-3.6 4-5.4 7.2-5.4s6 1.8 7.2 5.4" />
               </svg>
-              <span className={styles.accountLabel}>{portalLabel[locale]}</span>
             </a>
             <CurrentPageLink
-              className={styles.contactLink}
+              className={`${styles.contactLink} luminol-button`}
               href={localizeHref(locale, '/contact')}
               activePathname="/contact"
               ariaLabel={copy.site.nav.contact}
@@ -316,7 +315,7 @@ export async function SiteHeader({
               <span className={styles.contactLabel}>
                 {copy.site.nav.contact}
               </span>{' '}
-              <span aria-hidden="true">↗</span>
+              <span aria-hidden="true">{locale === 'ar' ? '←' : '→'}</span>
             </CurrentPageLink>
           </div>
         </div>
@@ -429,7 +428,8 @@ export async function SiteFooter({
             className={styles.footerCta}
             href={localizeHref(locale, '/contact')}
           >
-            {copy.site.nav.contact} <span aria-hidden="true">↗</span>
+            {copy.site.nav.contact}{' '}
+            <span aria-hidden="true">{locale === 'ar' ? '←' : '→'}</span>
           </Link>
         </div>
       </div>

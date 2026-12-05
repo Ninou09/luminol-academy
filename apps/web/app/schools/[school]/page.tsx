@@ -1,4 +1,3 @@
-import { GoldAccent } from '../../../components/gold-accent';
 import { localizeHref, type Locale } from '@luminol/localization';
 import { ButtonLink } from '@luminol/ui';
 import type { Metadata } from 'next';
@@ -9,6 +8,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { AcademyImage } from '../../../components/academy-image';
+import { ArchiveGallery } from '../../../components/archive-gallery';
+import { academyArchive } from '../../../lib/academy-archive';
 import {
   EditorialMedia,
   type EditorialMediaAsset,
@@ -137,7 +138,8 @@ export default async function SchoolPage({ params }: SchoolPageProps) {
   if (!isSchoolSlug(slug)) notFound();
 
   const locale = await getRequestLocale();
-  const copy = getPublicCopy(locale).schoolPage;
+  const publicCopy = getPublicCopy(locale);
+  const copy = publicCopy.schoolPage;
   const localizedSchools = getSchools(locale);
   const school = localizedSchools[slug];
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
@@ -150,6 +152,12 @@ export default async function SchoolPage({ params }: SchoolPageProps) {
       href: localizeHref(locale, `/schools/${school.slug}`),
     },
   ]);
+  const browseProgrammes = {
+    en: 'Explore programmes',
+    fr: 'Voir les programmes',
+    ar: 'استعرض البرامج',
+  }[locale];
+
   const cmsProgrammes = await getProgrammesForSchool(slug);
   const programmes: Array<{
     id: string;
@@ -157,6 +165,7 @@ export default async function SchoolPage({ params }: SchoolPageProps) {
     description: string;
     slug?: string;
     delivery?: string | null;
+    languages?: string[];
     actionLabel?: string;
     image?: EditorialMediaAsset | null;
   }> = cmsProgrammes?.length
@@ -165,7 +174,7 @@ export default async function SchoolPage({ params }: SchoolPageProps) {
         const isWaitlist = programmeSlug
           ? isProgrammeWaitlist(programmeSlug)
           : false;
-        const publicCopy = programmeSlug
+        const programmeCopy = programmeSlug
           ? localizeProgrammePublicCopy(locale, {
               ...programme,
               slug: { current: programmeSlug },
@@ -174,12 +183,17 @@ export default async function SchoolPage({ params }: SchoolPageProps) {
 
         return {
           id: programme._id,
-          title: publicCopy.title,
-          description: publicCopy.summary,
+          title: programmeCopy.title,
+          description: programmeCopy.summary,
           slug: programmeSlug,
           delivery: isWaitlist
             ? localizeProgrammeWaitlistLabel(locale)
             : localizeProgrammeDelivery(locale, programme.delivery),
+          languages: isWaitlist
+            ? []
+            : (programme.languages ?? []).map(
+                (language) => publicCopy.programmes.languageNames[language],
+              ),
           actionLabel: isWaitlist
             ? localizeProgrammeWaitlistAction(locale)
             : copy.askProgram,
@@ -219,6 +233,7 @@ export default async function SchoolPage({ params }: SchoolPageProps) {
         id="main-content"
         tabIndex={-1}
         className={`${styles.page} ${schoolTone[school.slug]}`}
+        data-editorial-surface
       >
         <section
           className={styles.hero}
@@ -239,11 +254,10 @@ export default async function SchoolPage({ params }: SchoolPageProps) {
               </span>
             </nav>
             <p className={styles.eyebrow}>{school.eyebrow}</p>
-            <h1 id="school-hero-title">
+            <h1 id="school-hero-title" data-editorial-heading="hero">
               {publicSearch[`/schools/${slug}`][locale].heading}
             </h1>
-            {slug === 'languages' && <GoldAccent name="dialogue" />}
-            {slug === 'training' && <GoldAccent name="workshop" />}
+            <span aria-hidden="true" data-school-mark={school.slug} />
             <p className={styles.heroLede}>{school.introduction}</p>
             <div className={styles.heroActions}>
               <ButtonLink href="#programs" size="lg">
@@ -301,7 +315,9 @@ export default async function SchoolPage({ params }: SchoolPageProps) {
           <div className={styles.sectionHeading} data-reveal>
             <div>
               <p className={styles.eyebrow}>{copy.programsEyebrow}</p>
-              <h2 id="school-programmes-title">{copy.programsTitle}</h2>
+              <h2 id="school-programmes-title" data-editorial-heading="section">
+                {copy.programsTitle}
+              </h2>
             </div>
             <Link
               className={styles.catalogueLink}
@@ -356,27 +372,56 @@ export default async function SchoolPage({ params }: SchoolPageProps) {
                     program.title
                   )}
                 </h3>
-                {program.delivery ? (
-                  <small className={styles.programDelivery}>
-                    {program.delivery}
-                  </small>
+                {program.delivery || program.languages?.length ? (
+                  <ul className={styles.programFacts}>
+                    {program.delivery && <li>{program.delivery}</li>}
+                    {program.languages?.map((language) => (
+                      <li key={language}>{language}</li>
+                    ))}
+                  </ul>
                 ) : null}
                 <p dir="auto">{program.description}</p>
                 <Link
                   href={
                     program.slug
                       ? buildProgrammeContactHref(locale, program.slug)
-                      : localizeHref(locale, '/contact')
+                      : localizeHref(
+                          locale,
+                          `/programmes?school=${school.slug}`,
+                        )
                   }
-                  aria-label={`${program.actionLabel ?? copy.askProgram}: ${program.title}`}
+                  aria-label={`${program.slug ? (program.actionLabel ?? copy.askProgram) : browseProgrammes}: ${program.title}`}
                 >
-                  {program.actionLabel ?? copy.askProgram}{' '}
-                  <b aria-hidden="true">→</b>
+                  {program.slug
+                    ? (program.actionLabel ?? copy.askProgram)
+                    : browseProgrammes}{' '}
+                  <b aria-hidden="true">{locale === 'ar' ? '←' : '→'}</b>
                 </Link>
               </article>
             ))}
           </div>
         </section>
+
+        {slug === 'psychology' && (
+          <ArchiveGallery
+            locale={locale}
+            id="psychology-workshop-gallery"
+            title={
+              {
+                en: 'Practice in pictures',
+                fr: 'Les ateliers en images',
+                ar: 'أنشطة الورش بالصور',
+              }[locale]
+            }
+            photos={[
+              academyArchive.patterns,
+              academyArchive.shapes,
+              academyArchive.paints,
+              academyArchive.painting,
+              academyArchive.drawing,
+            ]}
+          />
+        )}
 
         <section
           className={styles.method}
@@ -460,9 +505,8 @@ export default async function SchoolPage({ params }: SchoolPageProps) {
                   data-related-school={related.slug}
                   data-reveal
                 >
-                  <span aria-hidden="true">{related.number}</span>
                   <h3 id={relatedTitleId}>{related.name}</h3>
-                  <b aria-hidden="true">↗</b>
+                  <b aria-hidden="true">{locale === 'ar' ? '←' : '→'}</b>
                 </Link>
               );
             })}
@@ -482,7 +526,8 @@ export default async function SchoolPage({ params }: SchoolPageProps) {
             <h2 id="school-cta-title">{copy.ctaTitle}</h2>
           </div>
           <ButtonLink href={localizeHref(locale, '/contact')} size="lg">
-            {copy.startJourney} <span aria-hidden="true">→</span>
+            {copy.startJourney}{' '}
+            <span aria-hidden="true">{locale === 'ar' ? '←' : '→'}</span>
           </ButtonLink>
         </section>
       </main>

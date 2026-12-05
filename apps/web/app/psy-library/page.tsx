@@ -1,5 +1,8 @@
+import { EditorialFilm } from '../../components/cinematic-backdrop';
+import { editorialFilms } from '../../lib/editorial-films';
 import { GoldAccent } from '../../components/gold-accent';
 import { PhotoCard } from '../../components/live-photo';
+import { NeuralBrain } from '../../components/neural-brain';
 import { localizeHref } from '@luminol/localization';
 import type { Metadata } from 'next';
 
@@ -26,6 +29,7 @@ import styles from './page.module.css';
 const copy = {
   en: {
     title: 'Psychology Library',
+    sections: 'Library sections',
     intro:
       'Explore clinical approaches and family support through reading, visual tools and the teaching topics of clinical psychologist Kheddaoui Fettouma.',
     founder: 'Years of clinical experience',
@@ -47,6 +51,7 @@ const copy = {
   },
   fr: {
     title: 'Bibliothèque de psychologie',
+    sections: 'Rubriques de la bibliothèque',
     intro:
       'Explorez les approches cliniques et l’accompagnement des familles à travers des lectures, des outils visuels et les thèmes enseignés par la psychologue clinicienne Kheddaoui Fettouma.',
     founder: 'Ans d’expérience clinique',
@@ -70,6 +75,7 @@ const copy = {
   },
   ar: {
     title: 'المكتبة النفسية',
+    sections: 'أقسام المكتبة',
     intro:
       'استكشف المقاربات السريرية ودعم الأسرة من خلال قراءات وأدوات بصرية وموضوعات التكوين التي تقدّمها الأخصائية النفسية خداوي فطومة.',
     founder: 'سنة من الخبرة السريرية',
@@ -105,7 +111,11 @@ export default async function PsychologyLibrary() {
   const text = copy[locale];
   const direction = locale === 'ar' ? '←' : '→';
   const resources = [
-    { title: text.maps, body: text.mapsBody, href: '/psy-library.html' },
+    {
+      title: text.maps,
+      body: text.mapsBody,
+      href: '/psy-library.html#library',
+    },
     {
       title: text.journal,
       body: text.journalBody,
@@ -143,7 +153,9 @@ export default async function PsychologyLibrary() {
       <main id="main-content" tabIndex={-1} className={styles.page}>
         <section className={styles.hero} aria-labelledby="library-title">
           <div>
-            <h1 id="library-title">{text.title}</h1>
+            <h1 id="library-title" data-editorial-heading="index">
+              {text.title}
+            </h1>
             <p>{text.intro}</p>
             <p className={styles.experience}>
               <strong>
@@ -158,28 +170,31 @@ export default async function PsychologyLibrary() {
               <a href={localizeHref(locale, founderPath)}>{text.profile}</a>
             </div>
           </div>
-          <figure
+          <EditorialFilm
             className={styles.photo}
-            data-media-source={illustrativePhotoCredit.source}
-            data-media-license={illustrativePhotoCredit.license}
-          >
-            <Image
-              src={editorialPhotos.library.src}
-              alt={editorialPhotos.library.alt[locale]}
-              width={editorialPhotos.library.width}
-              height={editorialPhotos.library.height}
-              sizes="(max-width: 740px) 92vw, 42vw"
-              preload
-            />
-          </figure>
+            locale={locale}
+            film={editorialFilms.library}
+            sizes="(max-width: 740px) 92vw, 42vw"
+          />
         </section>
+
+        <nav className={styles.sectionNav} aria-label={text.sections}>
+          <a href="#library-tools-title">{text.tools}</a>
+          {groups.map(({ id, title }) => (
+            <a href={`#${id}`} key={id}>
+              {title}
+            </a>
+          ))}
+        </nav>
 
         <section
           className={styles.section}
           aria-labelledby="library-tools-title"
         >
           <div className={styles.toolsHeading}>
-            <h2 id="library-tools-title">{text.tools}</h2>
+            <h2 id="library-tools-title" data-editorial-heading="index">
+              {text.tools}
+            </h2>
             <GoldAccent name="bookmark" />
           </div>
           <div className={styles.toolsLayout}>
@@ -211,6 +226,7 @@ export default async function PsychologyLibrary() {
                 data-media-source={illustrativePhotoCredit.source}
                 data-media-license={illustrativePhotoCredit.license}
                 data-media-crop="center-46"
+                data-brain-study={id === 'clinical-pathways' || undefined}
               >
                 <Image
                   src={photo.src}
@@ -219,6 +235,9 @@ export default async function PsychologyLibrary() {
                   height={photo.height}
                   sizes="(max-width: 900px) 94vw, (max-width: 1320px) 96vw, 1296px"
                 />
+                {id === 'clinical-pathways' && (
+                  <NeuralBrain className={styles.neuralCanvas} />
+                )}
                 <figcaption className="scene-caption">
                   {illustrativePhotoCredit.label[locale]}
                 </figcaption>
