@@ -23,53 +23,71 @@ test('public header uses the supplied logo without phone chrome', async ({
     .toBe(true);
 });
 
-test('cinematic depth responds to scroll without intercepting navigation', async ({
+test('hero photograph zooms inside its frame and reverses with native scroll', async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/en');
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
   const hero = page.locator('#top');
+  const photo = hero.locator('figure');
+  const image = photo.locator('img');
+  const zoom = () =>
+    image.evaluate((img) => Number(getComputedStyle(img).scale));
+  const progress = () =>
+    hero.evaluate((element) =>
+      element.style.getPropertyValue('--photo-progress'),
+    );
+  await expect.poll(progress).not.toBe('');
+  const before = (await photo.boundingBox())!.width;
+  const restingZoom = await zoom();
+  await page.evaluate(() => window.scrollTo({ top: 530, behavior: 'instant' }));
   await expect
-    .poll(() =>
-      hero.evaluate((el) => el.style.getPropertyValue('--scene-scale')),
-    )
-    .not.toBe('');
-  await page.mouse.wheel(0, 300);
+    .poll(async () => Number(await progress()), { timeout: 10000 })
+    .toBeGreaterThan(0.7);
+  await expect.poll(zoom).toBeGreaterThan(restingZoom + 0.06);
+  expect((await photo.boundingBox())!.width).toBeCloseTo(before);
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   await expect
-    .poll(() =>
-      hero.evaluate((el) => parseFloat(el.style.getPropertyValue('--scene-y'))),
-    )
-    .toBeGreaterThan(0);
+    .poll(async () => Number(await progress()), { timeout: 10000 })
+    .toBeLessThan(0.1);
+  await expect.poll(zoom).toBeLessThan(restingZoom + 0.01);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await expect
-    .poll(() => hero.evaluate((el) => el.style.getPropertyValue('--scene-y')))
-    .toBe('');
+  await expect.poll(progress).toBe('');
+  await expect(photo.locator('img')).toBeVisible();
 });
 
-test('hero and school artwork retain their source metadata', async ({
+test('hero and school photographs retain their source metadata', async ({
   page,
 }) => {
   await page.goto('/en');
-  const hero = page.locator('#top [data-media-source]').first();
-  await expect(hero).toHaveAttribute(
-    'data-media-source',
-    'luminol-commissioned-3d',
-  );
-  await expect(hero.locator('img')).toHaveAttribute(
-    'alt',
-    'A luminous brain inside a glass sphere',
-  );
+  const hero = page.locator('#top [data-media-source]');
+  await expect(hero).toHaveAttribute('data-media-source', /Downloads\.rar/);
+  await expect(hero.locator('img')).toHaveAttribute('alt', /round tables/);
+  await expect(page.locator('#top canvas')).toHaveCount(0);
   for (const school of ['psychology', 'languages', 'training']) {
-    const art = page.locator(`#${school} [data-academy-media="${school}"]`);
+    const art = page.locator(`#${school} [data-media-source]`);
     await expect(art).toHaveAttribute(
       'data-media-source',
-      'luminol-illustrative-photo',
+      school === 'psychology' ? /Downloads\.rar/ : 'luminol-illustrative-photo',
     );
     await expect(art.locator('img[alt]:not([alt=""])')).toHaveCount(1);
-    await expect(art.locator('img')).toHaveCount(1);
   }
-  // "Why Luminol exists" now plays the second academy film.
-  await expect(page.locator('#about video')).toHaveCount(0);
-  await page.locator('#about').scrollIntoViewIfNeeded();
-  await expect(page.locator('#about video')).toHaveCount(1);
+  await expect(page.locator('#home-founder [data-media-source]')).toHaveCount(
+    1,
+  );
+  await expect(
+    page.locator('#home-founder [data-media-source]'),
+  ).toHaveAttribute(
+    'data-media-source',
+    'luminol-owner-supplied-generated-founder-photos',
+  );
+  await expect(page.locator('#home-founder img')).toHaveAttribute(
+    'src',
+    /founder-portrait-vertical\.webp/,
+  );
+  await expect(
+    page.locator('[data-gallery-spread] img[src*="child-psychology-lesson"]'),
+  ).toHaveAttribute('alt', /Kheddaoui Fettouma teaches/);
 });

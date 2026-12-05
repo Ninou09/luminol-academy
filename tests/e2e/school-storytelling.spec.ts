@@ -59,7 +59,7 @@ test('premium school storytelling preserves landmarks and governed media', async
     await firstProgrammeCard.getByRole('heading', { level: 3 }).innerText()
   ).trim();
   const contactActionLabel = await firstProgrammeCard
-    .locator('a[href="/en/contact"]')
+    .locator('a[href^="/en/contact?programme="]')
     .getAttribute('aria-label');
   expect(contactActionLabel).toContain(firstProgrammeTitle);
 

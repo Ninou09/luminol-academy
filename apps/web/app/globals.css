@@ -7,8 +7,27 @@
   --color-brand-cyan-light: #8bdeef;
   --color-brand-cyan-deep: #087397;
   --color-brand-night: #071a2b;
-  /* The public site has one luminous accent. Legacy "gold" accents resolve to
-     the luminol cyan so every page matches the logo and the home page. */
+  --color-editorial-brass: #ad8b60;
+  --color-editorial-brass-light: #cbb28c;
+  --color-editorial-cream: #f9efdb;
+  --luminol-display-leading: 1.1;
+  --luminol-editorial-button: linear-gradient(
+    122deg,
+    var(--color-editorial-brass),
+    var(--color-editorial-brass-light) 68%,
+    color-mix(
+      in srgb,
+      var(--color-editorial-brass-light) 87%,
+      var(--color-editorial-cream)
+    )
+  );
+  --luminol-editorial-button-hover: var(--color-editorial-brass-light);
+  --luminol-editorial-shadow:
+    0 0.6rem 1.25rem -0.75rem
+      color-mix(in srgb, var(--color-brand-night) 85%, transparent),
+    inset 0 1px 0
+      color-mix(in srgb, var(--color-editorial-cream) 30%, transparent);
+  /* Legacy "gold" accents outside editorial sections use the brand cyan. */
   --color-brand-gold: var(--color-brand-cyan);
   --color-brand-gold-strong: var(--color-brand-cyan-deep);
   --luminol-glow: 0 0 2.5rem
@@ -64,7 +83,7 @@ a {
   max-width: 12ch;
   margin: 1.75rem 0 2rem;
   font-size: clamp(4.25rem, 7.4vw, 7.5rem);
-  line-height: 0.82;
+  line-height: var(--luminol-display-leading);
 }
 
 .hero h1 span {
@@ -78,7 +97,7 @@ a {
 .about h2 {
   margin: 1.25rem 0 0;
   font-size: clamp(3.25rem, 6vw, 5.8rem);
-  line-height: 0.94;
+  line-height: var(--luminol-display-leading);
 }
 
 .approach {
@@ -126,7 +145,7 @@ footer p:last-child {
   font-size: clamp(3rem, 5vw, 5rem);
   font-weight: 500;
   letter-spacing: -0.045em;
-  line-height: 0.95;
+  line-height: var(--luminol-display-leading);
 }
 
 .audience {
@@ -176,13 +195,13 @@ footer p:last-child {
   max-width: 12ch;
   margin: 1.25rem 0 0;
   font-size: clamp(3.2rem, 5.5vw, 5.5rem);
-  line-height: 0.95;
+  line-height: var(--luminol-display-leading);
 }
 
 .enquiry-context h2 {
   margin: 1.25rem 0 3rem;
   font-size: clamp(3rem, 5vw, 5rem);
-  line-height: 0.95;
+  line-height: var(--luminol-display-leading);
 }
 
 .enquiry-context ol {
@@ -217,7 +236,7 @@ footer p:last-child {
 .form-heading h2 {
   margin: 1.25rem 0;
   font-size: clamp(2.8rem, 4.5vw, 4.5rem);
-  line-height: 0.95;
+  line-height: var(--luminol-display-leading);
 }
 
 .form-heading > p:last-child {
@@ -421,16 +440,12 @@ html[dir='rtl'] body {
   background: linear-gradient(
     110deg,
     transparent 25%,
-    rgb(255 255 255 / 0.45) 50%,
+    color-mix(in srgb, var(--color-editorial-cream) 34%, transparent) 50%,
     transparent 75%
   );
   translate: -120% 0;
   transition: translate 800ms var(--luminol-ease-out);
   pointer-events: none;
-}
-
-.luminol-button:hover::before {
-  translate: 120% 0;
 }
 
 .luminol-button > span[aria-hidden='true'] {
@@ -672,8 +687,8 @@ body {
   --color-brand-line: rgb(255 255 255 / 0.16);
   --color-brand-canvas: #071a2b;
   --color-brand-cyan-deep: #35b9dd;
-  --color-brand-gold: #e8c37a;
-  --color-brand-gold-strong: #f0cf8e;
+  --color-brand-gold: var(--color-editorial-brass);
+  --color-brand-gold-strong: var(--color-editorial-brass-light);
   --color-school-psychology: #5fd0c0;
   --color-school-languages: #8fb6ec;
   --color-school-training: #e0b07a;
@@ -929,7 +944,7 @@ body:not(:has(main[data-cosmos])) .inner-universe canvas[data-live] {
   font-size: clamp(2rem, 3vw, 3rem);
   font-weight: 500;
   letter-spacing: -0.035em;
-  line-height: 0.98;
+  line-height: var(--luminol-display-leading);
 }
 .enquiry-form .form-heading > p:last-child {
   color: var(--color-brand-muted);
@@ -1101,14 +1116,11 @@ main#main-content .form-grid textarea {
 }
 .scene-caption {
   position: absolute;
-  z-index: 3;
-  inset-inline-start: 0.8rem;
-  inset-block-end: 0.8rem;
-  padding: 0.25rem 0.65rem;
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--color-brand-night) 85%, transparent);
-  color: var(--color-brand-surface);
-  font: 500 0.75rem/1.6 var(--font-sans);
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .enquiry-form textarea {
@@ -1155,4 +1167,65 @@ main#main-content .form-grid textarea {
 [data-founder-theme] {
   --founder-gold: #f5d49a;
   --founder-gold-glow: rgb(232 180 95 / 0.29);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion='full'] .enquiry-details[open] > :not(summary) {
+    animation: enquiry-details-arrive 180ms ease-out;
+  }
+}
+@keyframes enquiry-details-arrive {
+  from {
+    opacity: 0.65;
+    transform: translateY(-0.2rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Paper tone for the documentary home. */
+body:has(main[data-documentary-home]) {
+  --color-editorial-cream: #efe3d2;
+}
+
+main#main-content:is([data-documentary-home], [data-editorial-surface]) {
+  --color-brand-gold: var(--color-editorial-brass);
+  --color-brand-gold-strong: var(--color-editorial-brass-light);
+}
+main#main-content[data-documentary-home] {
+  --color-brand-ink: var(--color-brand-surface);
+  --color-brand-canvas: var(--color-brand-night);
+  --color-brand-muted: var(--home-muted);
+  --color-brand-ink-soft: var(--home-muted);
+  --color-brand-line: var(--home-rule);
+}
+main#main-content:is([data-documentary-home], [data-editorial-surface])
+  :is(h1, h2) {
+  text-shadow: none;
+}
+main#main-content:is([data-documentary-home], [data-editorial-surface])
+  .luminol-button.luminol-button--secondary {
+  border: 1px solid color-mix(in srgb, currentColor 50%, transparent);
+  background: transparent;
+  color: var(--color-brand-ink);
+  box-shadow: none;
+}
+main#main-content:is([data-documentary-home], [data-editorial-surface])
+  .luminol-button.luminol-button--secondary:hover {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+main#main-content:is([data-documentary-home], [data-editorial-surface])
+  :is(
+    a,
+    button,
+    summary,
+    input,
+    select,
+    textarea,
+    [tabindex='0']
+  ):focus-visible {
+  outline: 2px solid var(--color-brand-gold-strong);
+  outline-offset: 3px;
 }

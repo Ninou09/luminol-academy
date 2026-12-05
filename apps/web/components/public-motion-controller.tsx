@@ -11,7 +11,7 @@ type MotionMode = 'full' | 'reduced';
 
 const localizedContactPath = /^\/(?:ar|fr|en)\/contact\/?$/;
 
-function revealImmediately(elements: HTMLElement[]) {
+function revealImmediately(elements: Iterable<HTMLElement>) {
   for (const element of elements) {
     element.dataset.revealState = 'visible';
   }
@@ -77,9 +77,10 @@ export function PublicMotionController() {
 
     decorateProgrammeEnquiryLinks(pathname);
 
-    const elements = Array.from(
-      document.querySelectorAll<HTMLElement>('[data-reveal]'),
-    );
+    const elements = document.querySelectorAll<HTMLElement>('[data-reveal]');
+    // Animate the entire heading so ascenders, descenders and Arabic marks
+    // have their natural space at every line break.
+    const headings = document.querySelectorAll<HTMLElement>('main h1, main h2');
 
     const disconnectObserver = () => {
       observer?.disconnect();
@@ -110,7 +111,10 @@ export function PublicMotionController() {
           for (const entry of entries) {
             if (!entry.isIntersecting) continue;
             const target = entry.target as HTMLElement;
-            target.dataset.revealState = 'visible';
+            if (target.matches('[data-reveal]')) {
+              target.dataset.revealState = 'visible';
+            }
+            if (target.matches('h1, h2')) target.dataset.titleArrived = '';
             observer?.unobserve(target);
           }
         },
@@ -121,6 +125,7 @@ export function PublicMotionController() {
         if (element.dataset.revealState === 'pending')
           observer.observe(element);
       }
+      for (const heading of headings) observer.observe(heading);
     };
 
     applyMode(allowMotion ? 'full' : 'reduced');
@@ -130,6 +135,7 @@ export function PublicMotionController() {
       delete root.dataset.motion;
       delete root.dataset.motionReady;
       for (const element of elements) delete element.dataset.revealState;
+      for (const heading of headings) delete heading.dataset.titleArrived;
     };
   }, [allowMotion, pathname]);
 

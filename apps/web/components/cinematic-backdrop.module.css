@@ -1,4 +1,5 @@
 .backdrop,
+.loop,
 .poster,
 .video,
 .veil {
@@ -34,6 +35,7 @@
 
 .veil {
   z-index: 2;
+  opacity: var(--scene-veil-opacity, 1);
   background:
     linear-gradient(
       90deg,
@@ -89,4 +91,31 @@
         transparent 60%
       );
   }
+}
+
+.editorial {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin: 0;
+  background: var(--color-brand-night);
+}
+.editorialPoster,
+.editorialVideo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.editorialVideo {
+  z-index: 1;
+}
+.video:not([data-ready]),
+.editorialVideo:not([data-ready]) {
+  opacity: 0;
+}
+.editorial .control {
+  inset-inline-end: 0.75rem;
+  inset-block-end: 0.75rem;
 }

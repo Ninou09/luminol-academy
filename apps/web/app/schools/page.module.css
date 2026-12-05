@@ -22,7 +22,7 @@
   font-size: clamp(2.8rem, 6.5vw, 6rem);
   font-weight: 500;
   letter-spacing: -0.04em;
-  line-height: 0.98;
+  line-height: var(--luminol-display-leading);
   text-wrap: balance;
 }
 .lede {
@@ -86,10 +86,17 @@
 }
 .cardPhoto img {
   object-fit: cover;
-  transition: scale 1.4s var(--luminol-ease-out);
 }
-.card:hover .cardPhoto img {
-  scale: 1.06;
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :global(html[data-motion='full']) .cardPhoto img {
+    transition: scale 650ms var(--luminol-ease-out);
+  }
+  :global(html[data-motion='full'])
+    .card:is(:hover, :focus-within)
+    .cardPhoto
+    img {
+    scale: 1.04;
+  }
 }
 .card::after {
   content: '';
@@ -123,7 +130,7 @@
   font-family: var(--font-display);
   font-size: clamp(2rem, 3.2vw, 3rem);
   font-weight: 500;
-  line-height: 1.02;
+  line-height: var(--luminol-display-leading);
 }
 .promise {
   color: rgb(212 229 238 / 0.9);
@@ -176,7 +183,7 @@
   font-size: clamp(2.2rem, 4.4vw, 4rem);
   font-weight: 500;
   letter-spacing: -0.03em;
-  line-height: 1.02;
+  line-height: var(--luminol-display-leading);
 }
 .quizIntro > p:last-child {
   margin: 0;
@@ -198,4 +205,15 @@
   .quizSection {
     grid-template-columns: 1fr;
   }
+}
+
+.cardBody [data-school-mark] {
+  margin-block: 0.25rem 0.4rem;
+  color: inherit;
+}
+
+.card {
+  box-shadow:
+    inset 0 0 0 1px var(--editorial-inlay),
+    0 1.3rem 2rem -1.65rem var(--color-brand-night);
 }

@@ -53,13 +53,14 @@ export function VelocityMarquee({ words }: { words: string[] }) {
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
+      track.style.removeProperty('transform');
     };
   }, [allowMotion]);
 
   const sequence = [...words, ...words];
   return (
     <div className={styles.band} aria-hidden="true">
-      <div ref={trackRef} className={styles.track}>
+      <div ref={trackRef} className={styles.track} data-velocity-track>
         {[0, 1].map((copy) => (
           <div className={styles.group} key={copy}>
             {sequence.map((word, index) => (

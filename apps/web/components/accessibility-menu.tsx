@@ -24,14 +24,10 @@ export function AccessibilityMenu({
   calm,
   calmLabel,
   onCalmChange,
-  topLabel,
-  onTop,
 }: {
   calm: boolean;
   calmLabel: string;
   onCalmChange: () => void;
-  topLabel: string;
-  onTop: () => void;
   labels: {
     button: string;
     title: string;
@@ -151,16 +147,6 @@ export function AccessibilityMenu({
             <input type="checkbox" checked={calm} onChange={onCalmChange} />
             <span>{calmLabel}</span>
           </label>
-          <button
-            type="button"
-            className={styles.close}
-            onClick={() => {
-              close();
-              onTop();
-            }}
-          >
-            {topLabel} <span aria-hidden="true">↑</span>
-          </button>
           <button type="button" className={styles.close} onClick={close}>
             {labels.close}
           </button>

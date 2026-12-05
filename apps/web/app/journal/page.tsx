@@ -32,7 +32,9 @@ export default async function JournalPage() {
       <main id="main-content" tabIndex={-1} className={styles.page}>
         <section className={styles.hero} aria-labelledby="journal-title">
           <p className={styles.eyebrow}>{copy.eyebrow}</p>
-          <h1 id="journal-title">{publicSearch['/journal'][locale].heading}</h1>
+          <h1 id="journal-title" data-editorial-heading="index">
+            {publicSearch['/journal'][locale].heading}
+          </h1>
           <p className={styles.lede}>{copy.heroBody}</p>
         </section>
 
@@ -57,7 +59,7 @@ export default async function JournalPage() {
                   />
                 </span>
                 <div className={styles.storyBody}>
-                  <span className={styles.meta}>
+                  <span className={styles.meta} data-editorial-metadata>
                     {article.draft ? (
                       <span className={styles.draft}>{copy.draft}</span>
                     ) : null}

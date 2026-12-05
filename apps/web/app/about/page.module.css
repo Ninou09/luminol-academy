@@ -65,7 +65,7 @@
   font-size: clamp(4rem, 8vw, 8rem);
   font-weight: 500;
   letter-spacing: -0.055em;
-  line-height: 0.88;
+  line-height: var(--luminol-display-leading);
 }
 
 .heroCopy > p:last-child {
@@ -201,7 +201,7 @@
   font-size: clamp(2.8rem, 5vw, 5.4rem);
   font-weight: 500;
   letter-spacing: -0.035em;
-  line-height: 0.95;
+  line-height: var(--luminol-display-leading);
 }
 
 .originCopy {
@@ -275,7 +275,7 @@
   font-family: var(--font-display);
   font-size: clamp(2.6rem, 4.5vw, 4.8rem);
   font-weight: 500;
-  line-height: 0.98;
+  line-height: var(--luminol-display-leading);
 }
 
 .missionVision p {
@@ -573,7 +573,7 @@
 }
 .page .origin h2 {
   font-size: clamp(2.2rem, 5vw, 4rem);
-  line-height: 1.05;
+  line-height: var(--luminol-display-leading);
   text-wrap: balance;
 }
 .page .missionVision article {
@@ -746,4 +746,255 @@
 }
 .page .originCopy p + p {
   margin-block-start: 0.65rem;
+}
+
+.page .founderFeature {
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(0.7rem, 2.4vw, 1.8rem);
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 82% 12%, var(--founder-light), transparent 55%),
+    linear-gradient(125deg, var(--founder-panel), var(--founder-deep) 80%);
+}
+.page .founderFeatureCopy {
+  padding: clamp(1.25rem, 3vw, 2.6rem);
+}
+.page .founderFeatureCopy .eyebrow {
+  color: var(--founder-gold);
+}
+.founderFacts {
+  display: grid;
+  gap: 0.55rem;
+  margin-block: 1rem;
+}
+.founderFacts > div {
+  padding: 0.65rem 0.85rem;
+  border-inline-start: 2px solid var(--founder-gold);
+  border-radius: 0.55rem;
+  background: var(--founder-tint);
+}
+.founderFacts h3,
+.founderFacts p {
+  margin: 0;
+  color: var(--founder-ink);
+}
+.founderFacts p {
+  margin-block-start: 0.2rem;
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+.founderActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.founderActions a {
+  max-width: 100%;
+  text-align: center;
+}
+.page .founderFeature .founderActions a:first-child {
+  background: var(--founder-gold);
+  color: var(--founder-deep);
+  box-shadow: 0 0.75rem 1.5rem -0.9rem var(--founder-gold);
+}
+.founderPhotoPanel {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  justify-items: center;
+  align-items: end;
+  min-width: 0;
+  padding: clamp(0.9rem, 4vw, 2.6rem);
+}
+.page .founderFeaturePhoto {
+  grid-area: 1 / 1;
+  width: min(100%, 19rem);
+  min-height: 0;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  border: 1px solid var(--founder-gold-glow);
+  border-radius: 48% 48% 1.4rem 1.4rem / 35% 35% 1.4rem 1.4rem;
+  background: var(--founder-panel);
+}
+.founderFeaturePhoto img {
+  object-position: 50% 30%;
+}
+.founderHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.55rem;
+}
+.founderHeading .eyebrow {
+  margin: 0;
+}
+.founderAccent {
+  width: 3.15rem;
+  height: 2.45rem;
+  opacity: 0.9;
+}
+.founderExperience {
+  z-index: 1;
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  max-width: 100%;
+  margin-block-end: 0.75rem;
+  padding: 0.38rem 0.6rem;
+  border: 1px solid var(--founder-gold-glow);
+  border-radius: 0.75rem;
+  background: var(--founder-deep);
+  color: var(--founder-ink);
+  font-size: 0.8rem;
+}
+.founderExperience bdi {
+  color: var(--founder-gold);
+  font: 500 1.65rem/1 var(--font-display);
+}
+
+.valueGrid {
+  gap: 0.65rem;
+  border: 0;
+}
+.page .valueCard {
+  position: relative;
+  display: grid;
+  align-content: start;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.3rem 0.7rem;
+  padding: clamp(0.7rem, 2vw, 1.2rem);
+  border: 1px solid var(--color-brand-line);
+  border-radius: var(--luminol-media-radius);
+  background: linear-gradient(
+    125deg,
+    var(--color-school-languages-soft),
+    var(--color-brand-night)
+  );
+}
+.page .valueCard > [data-glass-icon] {
+  grid-row: span 2;
+  width: clamp(2.3rem, 5vw, 4rem);
+}
+.page .valueCard h3 {
+  margin: 0;
+  font-size: clamp(1.3rem, 2.4vw, 2.05rem);
+  line-height: 1.14;
+}
+.page .valueCard p {
+  grid-column: 2;
+  line-height: 1.5;
+}
+.page .cta {
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  align-items: center;
+  gap: clamp(0.75rem, 2.4vw, 1.75rem);
+  width: min(calc(100% - 2 * var(--luminol-page-gutter)), 82rem);
+  margin: 1rem auto clamp(1.5rem, 4vw, 3rem);
+  padding: clamp(1rem, 3vw, 2.2rem);
+  overflow: hidden;
+  border: 1px solid var(--color-brand-line);
+  border-radius: var(--luminol-media-radius);
+  background: linear-gradient(
+    135deg,
+    var(--color-school-languages-soft),
+    var(--color-brand-night)
+  );
+}
+.page .cta h2 {
+  margin-block: 0.35rem 0.6rem;
+  font-size: clamp(1.8rem, 3.6vw, 3.35rem);
+}
+.ctaText > a {
+  margin-block-start: 0.8rem;
+}
+.ctaMedia {
+  position: relative;
+  margin: 0;
+  min-width: 0;
+  aspect-ratio: 1.8;
+  overflow: hidden;
+  border: 1px solid var(--color-brand-line);
+  border-radius: 1rem;
+}
+.ctaMedia img {
+  object-fit: cover;
+}
+@media (max-width: 760px) {
+  .page .founderFeature,
+  .page .cta {
+    grid-template-columns: 1fr;
+  }
+  .page .founderFeaturePhoto {
+    width: min(72%, 13rem);
+    aspect-ratio: 4 / 5;
+  }
+  .founderPhotoPanel {
+    padding-block-start: 0;
+  }
+}
+
+.page .hero {
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  width: min(calc(100% - 2 * var(--luminol-page-gutter)), 94rem);
+  gap: clamp(1.05rem, 3.5vw, 3.35rem);
+  padding-block: clamp(1.15rem, 3.3vw, 3rem);
+}
+.page .heroCopy {
+  padding-inline-start: clamp(0.15rem, 2vw, 1.35rem);
+}
+.page .hero h1 {
+  font-size: clamp(2.15rem, 4.1vw, 4.55rem);
+  text-wrap: balance;
+}
+.page .heroVisual {
+  aspect-ratio: 1.48;
+  border-radius: clamp(1rem, 3vw, 2rem) clamp(2.5rem, 10vw, 9rem)
+    clamp(1rem, 3vw, 2rem) clamp(1rem, 3vw, 2rem);
+}
+.page .origin {
+  position: relative;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: clamp(1rem, 4vw, 4rem);
+  margin-block: 0.55rem clamp(1.2rem, 3vw, 2rem);
+  padding: clamp(1rem, 3.2vw, 2.5rem);
+  border-inline-start: 2px solid var(--color-brand-gold-strong);
+  background:
+    radial-gradient(
+      ellipse at 8% 0%,
+      color-mix(in srgb, var(--color-brand-gold-strong) 12%, transparent),
+      transparent 58%
+    ),
+    var(--color-brand-night);
+}
+.page .origin h2 {
+  font-size: clamp(1.95rem, 3.75vw, 3.35rem);
+}
+.page .originCopy {
+  border-inline-start: 1px solid var(--color-brand-line);
+  padding-inline-start: clamp(0.8rem, 2.5vw, 2rem);
+}
+.page .originCopy p:last-child {
+  margin-block-end: 0;
+}
+@media (max-width: 900px) {
+  .page .hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .page .heroCopy {
+    padding-inline-start: 0;
+  }
+}
+@media (max-width: 700px) {
+  .page .origin {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .page .originCopy {
+    padding: 0.75rem 0 0;
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--color-brand-line);
+  }
 }

@@ -1,126 +1,190 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 
+import type { addressCopy } from '../lib/contact-channels';
+import {
+  getVisitRoute,
+  searchVisitOrigins,
+  type MapPoint,
+  type VisitRoute,
+} from '../lib/visit-routing';
+import { VisitMap } from './visit-map';
 import styles from './address-card.module.css';
 
-type LiveMapCopy = {
-  mapTitle: string;
-  originLabel: string;
-  originPlaceholder: string;
-  showRoute: string;
-  useLocation: string;
-  locating: string;
-  locationUnavailable: string;
-  reset: string;
-};
+type LiveMapCopy = (typeof addressCopy)['en']['map'];
+type OriginChoice = Awaited<ReturnType<typeof searchVisitOrigins>>[number];
 
-/**
- * Interactive Google map of the academy. Visitors can pan and zoom, and draw
- * a route from a typed place or from their current location without leaving
- * the page. No API key is needed for this embed.
- */
 export function LiveMap({
   latitude,
   longitude,
   language,
   copy,
+  children,
 }: {
   latitude: number;
   longitude: number;
   language: string;
   copy: LiveMapCopy;
+  children: ReactNode;
 }) {
-  const destination = `${latitude},${longitude}`;
-  const placeSrc = `https://www.google.com/maps?q=${destination}&z=17&hl=${language}&output=embed`;
-  const [src, setSrc] = useState(placeSrc);
-  const [origin, setOrigin] = useState('');
-  const [status, setStatus] = useState<'idle' | 'locating' | 'error'>('idle');
+  const [route, setRoute] = useState<VisitRoute | null>(null);
+  const [origins, setOrigins] = useState<OriginChoice[]>([]);
+  const [status, setStatus] = useState<'idle' | 'locating' | 'routing'>('idle');
+  const [message, setMessage] = useState('');
+  const pending = useRef<AbortController | null>(null);
+  useEffect(() => () => pending.current?.abort(), []);
 
-  function routeFrom(start: string) {
-    const from = start.trim();
-    if (!from) return;
-    setSrc(
-      `https://www.google.com/maps?saddr=${encodeURIComponent(from)}&daddr=${destination}&hl=${language}&output=embed`,
-    );
+  function start(next: 'locating' | 'routing') {
+    pending.current?.abort();
+    const controller = new AbortController();
+    pending.current = controller;
+    setStatus(next);
+    setMessage('');
+    setOrigins([]);
+    return controller.signal;
+  }
+
+  async function draw(origin: MapPoint, signal: AbortSignal) {
+    setStatus('routing');
+    const result = await getVisitRoute(origin, [longitude, latitude], signal);
+    if (signal.aborted) return;
+    if (result) setRoute(result);
+    else setMessage(copy.noRoute);
+  }
+
+  async function plan(
+    resolve: (signal: AbortSignal) => Promise<void>,
+    signal: AbortSignal,
+  ) {
+    try {
+      await resolve(signal);
+    } catch {
+      if (!signal.aborted) setMessage(copy.unavailable);
+    } finally {
+      if (!signal.aborted) setStatus('idle');
+    }
+  }
+
+  function search(query: string) {
+    const signal = start('routing');
+    void plan(async () => {
+      const results = await searchVisitOrigins(query, signal);
+      if (signal.aborted) return;
+      const [first, second] = results;
+      if (!first) setMessage(copy.noOrigin);
+      else if (second) setOrigins(results);
+      else await draw(first.point, signal);
+    }, signal);
   }
 
   function useMyLocation() {
-    if (!('geolocation' in navigator)) {
-      setStatus('error');
+    if (!navigator.geolocation) {
+      setMessage(copy.locationUnavailable);
       return;
     }
-    setStatus('locating');
+    const signal = start('locating');
     navigator.geolocation.getCurrentPosition(
-      (position) => {
-        setStatus('idle');
-        routeFrom(
-          `${position.coords.latitude.toFixed(5)},${position.coords.longitude.toFixed(5)}`,
-        );
+      ({ coords }) => {
+        if (!signal.aborted)
+          void plan(
+            () => draw([coords.longitude, coords.latitude], signal),
+            signal,
+          );
       },
-      () => setStatus('error'),
-      { enableHighAccuracy: false, timeout: 10_000, maximumAge: 300_000 },
+      () => {
+        if (signal.aborted) return;
+        setStatus('idle');
+        setMessage(copy.locationUnavailable);
+      },
+      { timeout: 10_000, maximumAge: 300_000 },
     );
   }
 
+  const busy = status !== 'idle';
+  const metric = (unit: 'kilometer' | 'minute', value: number) =>
+    new Intl.NumberFormat(language, {
+      style: 'unit',
+      unit,
+      maximumFractionDigits: unit === 'kilometer' ? 1 : 0,
+    }).format(value);
+
   return (
-    <div className={styles.liveMap}>
-      <iframe
-        className={styles.mapFrame}
+    <div className={styles.card}>
+      <VisitMap
+        latitude={latitude}
+        longitude={longitude}
         title={copy.mapTitle}
-        src={src}
-        loading="lazy"
-        referrerPolicy="no-referrer-when-downgrade"
-        allowFullScreen
+        unavailable={copy.mapUnavailable}
+        route={route}
       />
-      <form
-        className={styles.routeForm}
-        onSubmit={(event) => {
-          event.preventDefault();
-          routeFrom(origin);
-        }}
-      >
-        <label htmlFor="route-origin">{copy.originLabel}</label>
-        <div className={styles.routeRow}>
-          <input
-            id="route-origin"
-            name="origin"
-            type="text"
-            autoComplete="street-address"
-            placeholder={copy.originPlaceholder}
-            value={origin}
-            onChange={(event) => setOrigin(event.target.value)}
-          />
-          <button type="submit">{copy.showRoute}</button>
-        </div>
-        <div className={styles.routeRow}>
+      <div className={styles.body}>
+        {children}
+        <form
+          className={styles.routeForm}
+          onSubmit={(event) => {
+            event.preventDefault();
+            const query = event.currentTarget
+              .querySelector('input')
+              ?.value.trim();
+            if (query && !busy) search(query);
+          }}
+        >
+          <label htmlFor="route-origin">{copy.originLabel}</label>
+          <div className={styles.routeRow}>
+            <input
+              id="route-origin"
+              type="text"
+              placeholder={copy.originPlaceholder}
+              required
+              minLength={2}
+              maxLength={120}
+            />
+            <button type="submit" disabled={busy}>
+              {copy.showRoute}
+            </button>
+          </div>
           <button
             type="button"
-            className={styles.ghost}
+            className={styles.location}
             onClick={useMyLocation}
-            disabled={status === 'locating'}
+            disabled={busy}
           >
-            {status === 'locating' ? copy.locating : copy.useLocation}
+            {copy.useLocation}
           </button>
-          {src !== placeSrc ? (
-            <button
-              type="button"
-              className={styles.ghost}
-              onClick={() => {
-                setSrc(placeSrc);
-                setStatus('idle');
-              }}
-            >
-              {copy.reset}
-            </button>
-          ) : null}
-        </div>
-        {status === 'error' ? (
-          <p role="status" className={styles.routeError}>
-            {copy.locationUnavailable}
-          </p>
-        ) : null}
-      </form>
+          <div className={styles.feedback} role="status">
+            {status === 'locating'
+              ? copy.locating
+              : status === 'routing'
+                ? copy.routing
+                : message}
+            {!busy && !message && route && origins.length === 0 && (
+              <p data-visit-route-summary>
+                {copy.driving} · {metric('kilometer', route.distance / 1000)} ·{' '}
+                {metric('minute', route.duration / 60)}
+              </p>
+            )}
+          </div>
+          {origins.length > 0 && (
+            <fieldset className={styles.choices}>
+              <legend>{copy.chooseOrigin}</legend>
+              {origins.map(({ label, point }) => (
+                <button
+                  key={`${label}-${point.join(',')}`}
+                  type="button"
+                  dir="auto"
+                  onClick={() => {
+                    const signal = start('routing');
+                    void plan(() => draw(point, signal), signal);
+                  }}
+                >
+                  {label}
+                </button>
+              ))}
+            </fieldset>
+          )}
+        </form>
+      </div>
     </div>
   );
 }

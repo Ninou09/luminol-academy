@@ -1,7 +1,4 @@
-import {
-  getAttendanceCertificateCopy,
-  type Locale,
-} from '@luminol/localization';
+import type { Locale } from '@luminol/localization';
 import Link from 'next/link';
 
 import { localizeProgrammeViewAction } from '../lib/programme-presentation';
@@ -13,6 +10,10 @@ import { getPublicCopy } from '../lib/public-localization';
 import { getPublicProgrammes, type PublicCmsProgramme } from '../lib/sanity';
 import { getSchools } from '../lib/schools';
 import { EditorialMedia } from './editorial-media';
+import {
+  getProgrammeCover,
+  programmeCoverCredit,
+} from '../lib/programme-covers';
 import styles from './published-programme-spotlight.module.css';
 
 export function ProgrammeSpotlight({
@@ -23,9 +24,16 @@ export function ProgrammeSpotlight({
   programme: PublicCmsProgramme;
 }) {
   const copy = getPublicCopy(locale).programmes;
-  const certificate = getAttendanceCertificateCopy(locale);
   const presentation = getProgrammeSpotlightPresentation(locale, programme);
   const { isWaitlist, asset, enquiryAction } = presentation;
+  const isAct = programme.slug.current === 'acceptance-commitment-therapy-act';
+  const cover =
+    isAct || !asset ? getProgrammeCover(programme.slug.current) : null;
+  const actSummary = {
+    en: 'Explore psychological flexibility and practise core ACT techniques in a course for psychology professionals and learners.',
+    fr: 'Explorez la flexibilité psychologique et pratiquez les techniques clés de l’ACT dans une formation destinée aux professionnels et aux apprenants en psychologie.',
+    ar: 'استكشف المرونة النفسية وتدرّب على تقنيات ACT الأساسية في تكوين موجّه إلى المهنيين والمتعلمين في علم النفس.',
+  }[locale];
 
   return (
     <section
@@ -39,11 +47,16 @@ export function ProgrammeSpotlight({
           <p className={styles.status}>{presentation.status}</p>
           <span>{getSchools(locale)[programme.school].name}</span>
         </div>
-        <h2 id="home-programme-title" className={styles.title} dir="auto">
+        <h2
+          id="home-programme-title"
+          className={styles.title}
+          dir="auto"
+          data-no-split
+        >
           {presentation.title}
         </h2>
         <p className={styles.summary} dir="auto">
-          {presentation.summary}
+          {isAct ? actSummary : presentation.summary}
         </p>
         {presentation.details.length > 0 ? (
           <ul className={styles.details} aria-label={copy.detailsAria}>
@@ -73,17 +86,22 @@ export function ProgrammeSpotlight({
             {enquiryAction}
           </Link>
         </div>
-        <p className={styles.certificate}>
-          <strong>{certificate.title}</strong>
-          <span>{certificate.scope}</span>
-        </p>
       </div>
       <div className={styles.visual} data-spotlight-visual>
         <EditorialMedia
           school={programme.school}
-          asset={asset}
+          asset={
+            cover
+              ? {
+                  src: cover.src,
+                  alt: cover.alt[locale],
+                  source: 'illustrative',
+                  credit: programmeCoverCredit,
+                }
+              : asset
+          }
           className={styles.media}
-          sizes="(max-width: 680px) calc(100vw - 2.5rem), 30vw"
+          sizes="(max-width: 760px) 94vw, (max-width: 1320px) 46vw, 610px"
         />
       </div>
     </section>

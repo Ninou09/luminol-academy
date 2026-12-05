@@ -27,6 +27,7 @@ type EnquiryFormProps = {
   copy: FormCopy;
   initialSchool?: PublicEnquirySchool | undefined;
   initialMessage?: string | undefined;
+  showInitialMessage?: boolean;
   /** The surrounding section already has its own heading. */
   embedded?: boolean;
   initialProgrammeSlug?: string | undefined;
@@ -45,6 +46,7 @@ export function EnquiryForm({
   copy,
   initialSchool = 'GENERAL',
   initialMessage = '',
+  showInitialMessage = true,
   embedded = false,
   initialProgrammeSlug,
   headingId = 'enquiry-form-title',
@@ -230,7 +232,7 @@ export function EnquiryForm({
         <p>{copy.intro}</p>
       </div>
 
-      {initialMessage ? (
+      {initialMessage && showInitialMessage ? (
         <p className="enquiry-context">{initialMessage}</p>
       ) : null}
 

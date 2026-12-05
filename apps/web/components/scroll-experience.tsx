@@ -4,13 +4,12 @@ import { useMotionAllowed } from '../lib/calm-mode';
 
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
 
-gsap.registerPlugin(ScrollTrigger, SplitText);
+gsap.registerPlugin(ScrollTrigger);
 
 declare global {
   interface Window {
@@ -22,7 +21,6 @@ declare global {
 /**
  * Scroll choreography declared with data attributes, so pages stay server
  * components:
- * - [data-split]        heading words rise out of masked lines
  * - [data-depth]        element drifts at a scroll speed (e.g. "0.15")
  * - [data-flip-in]      3D card swing into place as it enters
  * - [data-stagger]      children enter one after another in 3D
@@ -36,7 +34,8 @@ export function ScrollExperience() {
 
   // Smooth scrolling for wheel and trackpad only; touch keeps native physics.
   const allowMotion = useMotionAllowed();
-  const quietPage = /\/(consultations|contact)\/?$/.test(pathname);
+  const quietPage =
+    /^\/(?:ar|fr|en)?\/?$/.test(pathname) || /\/contact\/?$/.test(pathname);
   useEffect(() => {
     if (!allowMotion || quietPage) return;
     const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
@@ -67,59 +66,6 @@ export function ScrollExperience() {
 
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       const rtl = document.documentElement.dir === 'rtl';
-
-      // Explicit [data-split] plus every page heading, site-wide.
-      const headings = new Set(
-        document.querySelectorAll<HTMLElement>(
-          '[data-split], main h1:not([data-no-split]), main h2:not([data-no-split])',
-        ),
-      );
-      for (const heading of headings) {
-        if (heading.closest('[data-no-split]')) continue;
-        // Words, not characters: Arabic letters must stay joined.
-        const split = SplitText.create(heading, {
-          type: 'lines,words',
-          mask: 'lines',
-          aria: 'auto',
-          linesClass: 'split-line',
-        });
-        gsap.from(split.words, {
-          yPercent: 115,
-          rotateX: -40,
-          opacity: 0,
-          transformOrigin: '50% 100%',
-          duration: 1.15,
-          ease: 'expo.out',
-          stagger: 0.06,
-          scrollTrigger: { trigger: heading, start: 'top 86%', once: true },
-        });
-      }
-
-      // Key paragraphs light up word by word in step with the scroll.
-      for (const paragraph of document.querySelectorAll<HTMLElement>(
-        '[data-scrub-text]',
-      )) {
-        const split = SplitText.create(paragraph, {
-          type: 'words',
-          aria: 'auto',
-        });
-        gsap.fromTo(
-          split.words,
-          { opacity: 0.16, filter: 'blur(2px)' },
-          {
-            opacity: 1,
-            filter: 'blur(0px)',
-            ease: 'none',
-            stagger: 0.08,
-            scrollTrigger: {
-              trigger: paragraph,
-              start: 'top 85%',
-              end: 'bottom 45%',
-              scrub: true,
-            },
-          },
-        );
-      }
 
       // Editorial images open like a window and settle into focus.
       for (const figure of document.querySelectorAll<HTMLElement>(

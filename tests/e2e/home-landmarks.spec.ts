@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('homepage sections, pathway navigation and school articles have accessible names', async ({
+test('homepage sections and the three school articles have accessible names', async ({
   page,
 }) => {
   await page.goto('/en');
@@ -22,44 +22,49 @@ test('homepage sections, pathway navigation and school articles have accessible 
     'home-contact-title',
   );
 
-  const pathwayHeading = page.locator('#pathway-title');
-  const pathwayName = ((await pathwayHeading.textContent()) ?? '').trim();
-  expect(pathwayName).not.toBe('');
-  const pathwayNavigation = page.getByRole('navigation', {
-    name: pathwayName,
-    exact: true,
-  });
-  await expect(pathwayNavigation).toBeVisible();
+  const paths = page.locator('#schools a[href^="/en/schools/"]');
+  await expect(paths).toHaveCount(3);
+  await expect(paths.nth(0)).toHaveAttribute('href', '/en/schools/psychology');
+  await expect(paths.nth(1)).toHaveAttribute('href', '/en/schools/languages');
+  await expect(paths.nth(2)).toHaveAttribute('href', '/en/schools/training');
+  const sectionOrder = await page
+    .locator(
+      '#top, #schools, #about, [data-academy-reviews], #next-chapter, #contact',
+    )
+    .evaluateAll((elements) =>
+      elements.map((element) => element.id || 'reviews'),
+    );
+  expect(sectionOrder).toEqual([
+    'top',
+    'schools',
+    'about',
+    'reviews',
+    'next-chapter',
+    'contact',
+  ]);
 
-  const pathwayLinks = pathwayNavigation.getByRole('link');
-  await expect(pathwayLinks).toHaveCount(3);
-
-  const expectedPathways = [
-    '/en/consultations',
+  await expect(page.locator('#pathway-title')).toHaveText(
+    'Begin with the growth that matters now.',
+  );
+  const nextSteps = page.locator('#next-chapter a');
+  await expect(nextSteps).toHaveCount(3);
+  await expect(nextSteps.nth(0)).toHaveAttribute('href', '/en/consultations');
+  await expect(nextSteps.nth(1)).toHaveAttribute(
+    'href',
     '/en/schools/languages',
+  );
+  await expect(nextSteps.nth(2)).toHaveAttribute(
+    'href',
     '/en/schools/training',
-  ] as const;
-
-  for (let index = 0; index < (await pathwayLinks.count()); index += 1) {
-    const link = pathwayLinks.nth(index);
-    const href = await link.getAttribute('href');
-    expect(href).toBe(expectedPathways[index]);
-
-    const accessibleName = (
-      (await link.getAttribute('aria-label')) ?? ''
-    ).trim();
-    if (accessibleName) {
-      await expect(link).toHaveAccessibleName(accessibleName);
-      continue;
-    }
-
-    const visibleName = (await link.innerText())
-      .replace('↗', '')
-      .replace(/\s+/g, ' ')
-      .trim();
-    expect(visibleName).not.toBe('');
-    await expect(link).toHaveAccessibleName(visibleName);
-  }
+  );
+  await expect(page.locator('#contact a')).toHaveAttribute(
+    'href',
+    '/en/contact',
+  );
+  await expect(page.locator('#contact img')).toHaveAttribute(
+    'src',
+    /live-relief\.webp/,
+  );
 
   const schoolCards = page.locator('[data-school-card]');
   await expect(schoolCards).toHaveCount(3);

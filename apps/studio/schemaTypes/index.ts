@@ -420,8 +420,104 @@ const testimonial = defineType({
   ],
 });
 
+const academyEvent = defineType({
+  name: 'academyEvent',
+  title: 'Public event',
+  type: 'document',
+  fields: [
+    defineField({
+      name: 'title',
+      title: 'Event title',
+      type: 'object',
+      validation: (rule) => rule.required(),
+      fields: languageOptions.map(({ title, value }) =>
+        defineField({
+          name: value,
+          title,
+          type: 'string',
+          validation: (rule) => rule.required().min(3).max(160),
+        }),
+      ),
+    }),
+    defineField({
+      name: 'slug',
+      type: 'slug',
+      options: { source: 'title.en', maxLength: 96 },
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'date',
+      title: 'Scheduled date in Algeria',
+      type: 'date',
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'startsAt',
+      title: 'Confirmed start time',
+      type: 'datetime',
+    }),
+    defineField({
+      name: 'scheduleStatus',
+      title: 'Schedule status',
+      type: 'string',
+      initialValue: 'scheduled',
+      options: {
+        list: [
+          { title: 'Scheduled', value: 'scheduled' },
+          { title: 'Cancelled', value: 'cancelled' },
+          { title: 'Postponed', value: 'postponed' },
+        ],
+      },
+    }),
+    defineField({
+      name: 'billing',
+      title: 'Participation fee status',
+      description: 'Leave blank if payment is not confirmed.',
+      type: 'string',
+      options: {
+        list: [
+          { title: 'Paid', value: 'paid' },
+          { title: 'Free', value: 'free' },
+        ],
+      },
+    }),
+    defineField({
+      name: 'registerHref',
+      title: 'Registration link',
+      type: 'url',
+      validation: (rule) => rule.uri({ scheme: ['https'] }),
+    }),
+    defineField({
+      name: 'endsAt',
+      title: 'End time',
+      description:
+        'Optional. Without an end time, the event moves to the archive after its scheduled date in Algeria.',
+      type: 'datetime',
+    }),
+    defineField({
+      name: 'venue',
+      type: 'string',
+      options: {
+        list: [
+          { title: 'Blida', value: 'blida' },
+          { title: 'Online · Zoom', value: 'zoom' },
+        ],
+      },
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'active',
+      title: 'Visible on the public website',
+      type: 'boolean',
+      initialValue: false,
+    }),
+  ],
+  preview: { select: { title: 'title.en', subtitle: 'date' } },
+});
+
 export const schemaTypes: SchemaTypeDefinition[] = [
   programme,
+  academyEvent,
   siteSettings,
   teamMember,
   testimonial,

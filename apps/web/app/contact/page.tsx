@@ -74,6 +74,29 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
   const programme = programmeSlug
     ? await getPublicProgrammeBySlug(programmeSlug)
     : null;
+  const actContact =
+    programme?.slug.current === 'acceptance-commitment-therapy-act'
+      ? {
+          en: {
+            title: 'Join the ACT training waitlist',
+            intro:
+              'Leave your contact details so the academy can let you know when the next session is confirmed.',
+            action: 'Go to the form',
+          },
+          fr: {
+            title: 'Rejoindre la liste d’attente pour la formation ACT',
+            intro:
+              'Laissez vos coordonnées pour être informé lorsque la prochaine session sera confirmée.',
+            action: 'Accéder au formulaire',
+          },
+          ar: {
+            title: 'الانضمام إلى قائمة انتظار تكوين ACT',
+            intro:
+              'اترك بيانات التواصل لتخبرك الأكاديمية عند تأكيد موعد الدورة القادمة.',
+            action: 'انتقل إلى النموذج',
+          },
+        }[locale]
+      : null;
   const enquiryDefaults = programme
     ? getProgrammeEnquiryDefaults(locale, {
         ...programme,
@@ -82,21 +105,18 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
     : null;
   const contactPaths = [
     {
-      number: '01',
       school: schools.psychology,
       description: psychologyPathDescription,
       href: localizeHref(locale, '/consultations'),
       tone: styles.psychology ?? '',
     },
     {
-      number: '02',
       school: schools.languages,
       description: copy.pathDescriptions.languages,
       href: localizeHref(locale, `/schools/${schools.languages.slug}`),
       tone: styles.languages ?? '',
     },
     {
-      number: '03',
       school: schools.training,
       description: copy.pathDescriptions.training,
       href: localizeHref(locale, `/schools/${schools.training.slug}`),
@@ -115,7 +135,8 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
         id="main-content"
         tabIndex={-1}
         className={styles.page}
-        data-quiet-page
+        data-editorial-surface
+        data-act-contact={actContact ? true : undefined}
       >
         <section
           className={styles.hero}
@@ -127,35 +148,38 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
               <span className={styles.pulse} aria-hidden="true" />
               {copy.eyebrow}
             </p>
-            <h1 id="contact-hero-title">{copy.heroTitle}</h1>
-            <p className={styles.heroBody}>{copy.heroBody}</p>
+            <h1 id="contact-hero-title" data-editorial-heading="hero">
+              {actContact?.title ?? copy.heroTitle}
+            </h1>
+            <p className={styles.heroBody}>
+              {actContact?.intro ?? copy.heroBody}
+            </p>
             <div className={styles.heroActions}>
               <a
                 className={styles.primaryChip}
+                data-editorial-primary
                 href="#contact-form"
-                data-magnetic
               >
-                {channels.write} <span aria-hidden="true">↓</span>
+                {actContact?.action ?? channels.write}{' '}
+                <span aria-hidden="true">↓</span>
               </a>
-              {bookingHref ? (
+              {!actContact && bookingHref ? (
                 <a
                   className={styles.chip}
                   href={bookingHref}
                   target="_blank"
                   rel="noopener"
-                  data-magnetic
                 >
                   {channels.book} <span aria-hidden="true">↗</span>
                 </a>
               ) : null}
-              {whatsappHref ? (
+              {!actContact && whatsappHref ? (
                 <a
                   className={styles.chip}
                   href={whatsappHref}
                   target="_blank"
                   rel="noopener"
                   aria-label={channels.whatsappAria}
-                  data-magnetic
                 >
                   {channels.whatsapp} <span aria-hidden="true">↗</span>
                 </a>
@@ -176,6 +200,46 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
           className={styles.enquirySection}
           aria-labelledby="contact-next-title"
         >
+          <div
+            className={`${styles.formSurface} ${enquiryStyles.compact}`}
+            data-contact-form
+          >
+            {programme && (
+              <p className={styles.selectedProgramme}>
+                {
+                  {
+                    en: 'Selected programme',
+                    fr: 'Programme sélectionné',
+                    ar: 'البرنامج المختار',
+                  }[locale]
+                }
+                {' · '}
+                <strong dir="auto">
+                  {localizeProgrammePublicCopy(locale, programme).title}
+                </strong>
+              </p>
+            )}
+            {programmeSlug && !programme && (
+              <p role="status">
+                {
+                  {
+                    ar: 'سنتحقق من توفر البرنامج عند إرسال طلبك.',
+                    fr: 'La disponibilité de cette formation sera vérifiée à l’envoi.',
+                    en: 'We will check this programme’s availability when you submit.',
+                  }[locale]
+                }{' '}
+                <bdi>{programmeSlug}</bdi>
+              </p>
+            )}
+            <EnquiryForm
+              locale={locale}
+              copy={publicCopy.form}
+              initialSchool={enquiryDefaults?.school}
+              initialMessage={enquiryDefaults?.message}
+              showInitialMessage={!programme}
+              initialProgrammeSlug={programmeSlug ?? undefined}
+            />
+          </div>
           <div className={styles.enquiryContext} data-reveal>
             <p className={`${styles.eyebrow} ${styles.eyebrowLight}`}>
               {copy.nextEyebrow}
@@ -200,30 +264,6 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
               </Link>
             </p>
           </div>
-          <div
-            className={`${styles.formSurface} ${enquiryStyles.compact}`}
-            data-contact-form
-          >
-            {programmeSlug && !programme && (
-              <p role="status">
-                {
-                  {
-                    ar: 'سنتحقق من توفر البرنامج عند إرسال طلبك.',
-                    fr: 'La disponibilité de cette formation sera vérifiée à l’envoi.',
-                    en: 'We will check this programme’s availability when you submit.',
-                  }[locale]
-                }{' '}
-                <bdi>{programmeSlug}</bdi>
-              </p>
-            )}
-            <EnquiryForm
-              locale={locale}
-              copy={publicCopy.form}
-              initialSchool={enquiryDefaults?.school}
-              initialMessage={enquiryDefaults?.message}
-              initialProgrammeSlug={programmeSlug ?? undefined}
-            />
-          </div>
         </section>
 
         <section
@@ -232,9 +272,18 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
         >
           <div className={styles.exploreInner}>
             <div className={styles.pathsHeading} data-reveal>
-              <h2 className={styles.eyebrow} id="contact-paths-title">
+              <h2 id="contact-paths-title" data-editorial-heading="section">
                 {copy.exploreEyebrow}
               </h2>
+              <p>
+                {
+                  {
+                    en: 'See what each school offers before you choose a direction.',
+                    fr: 'Découvrez ce que propose chaque école pour choisir votre parcours.',
+                    ar: 'تعرّف على ما تقدّمه كل مدرسة لاختيار المسار الأنسب لك.',
+                  }[locale]
+                }
+              </p>
             </div>
             <div className={styles.pathGrid} data-stagger>
               {contactPaths.map((path) => (
@@ -254,12 +303,11 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
                     />
                   </span>
                   <span className={styles.pathBody}>
-                    <span className={styles.pathNumber}>{path.number}</span>
                     <h3 id={`contact-path-${path.school.slug}-title`}>
                       {path.school.name}
                     </h3>
                     <p>{path.description}</p>
-                    <b aria-hidden="true">→</b>
+                    <b aria-hidden="true">{locale === 'ar' ? '←' : '→'}</b>
                   </span>
                 </Link>
               ))}
@@ -272,7 +320,18 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
           aria-labelledby="contact-direct-title"
         >
           <div className={styles.directHeading} data-reveal>
-            <h2 id="contact-direct-title">{contactLabels[locale].title}</h2>
+            <h2 id="contact-direct-title" data-editorial-heading="section">
+              {contactLabels[locale].title}
+            </h2>
+            <p>
+              {
+                {
+                  en: 'Ask a question or plan your visit to the academy in Blida.',
+                  fr: 'Posez une question ou préparez votre visite à l’académie de Blida.',
+                  ar: 'اطرح سؤالًا أو خطّط لزيارة الأكاديمية في البليدة.',
+                }[locale]
+              }
+            </p>
           </div>
           <ContactCards locale={locale} />
           <AddressCard locale={locale} />

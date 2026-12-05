@@ -1,11 +1,19 @@
 import { expect, test } from '@playwright/test';
 
 for (const locale of ['ar', 'fr', 'en'] as const) {
-  for (const width of [320, 360, 390, 768, 1440]) {
-    test(`${locale} homepage stays readable at ${width}px`, async ({
+  for (const [width, height] of [
+    [320, 844],
+    [360, 844],
+    [390, 844],
+    [768, 844],
+    [1366, 650],
+    [1440, 844],
+    [1870, 865],
+  ] as const) {
+    test(`${locale} homepage stays readable at ${width}×${height}`, async ({
       page,
     }) => {
-      await page.setViewportSize({ width, height: 844 });
+      await page.setViewportSize({ width, height });
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto(`/${locale}`);
       const title = page.getByRole('heading', { level: 1 });
@@ -27,6 +35,12 @@ for (const locale of ['ar', 'fr', 'en'] as const) {
       if (locale === 'ar') {
         expect(metrics.lineRatio).toBeGreaterThanOrEqual(1.45);
         expect(metrics.font.toLowerCase()).toContain('arabic');
+      } else {
+        expect(metrics.lineRatio).toBeGreaterThanOrEqual(1.09);
+        await expect(title.locator('em')).not.toHaveCSS(
+          'background-clip',
+          'text',
+        );
       }
 
       const actions = page.locator(
@@ -37,19 +51,25 @@ for (const locale of ['ar', 'fr', 'en'] as const) {
         'href',
         `/${locale}/consultations`,
       );
-      if (width === 390) {
-        const primary = (await actions.first().boundingBox())!;
-        expect(primary.y + primary.height).toBeLessThanOrEqual(844);
-      }
       for (const action of await actions.all()) {
         const box = await action.boundingBox();
         expect(box).not.toBeNull();
         expect(box!.height).toBeGreaterThanOrEqual(48);
         expect(box!.x).toBeGreaterThanOrEqual(0);
         expect(box!.x + box!.width).toBeLessThanOrEqual(width + 1);
+        expect(box!.y + box!.height).toBeLessThanOrEqual(height);
       }
       const firstCard = page.locator('[data-school-card]').first();
-      await expect(firstCard).toHaveCSS('min-height', 'auto');
+      if (width < 1040 || height < 760) {
+        await expect(firstCard).toHaveCSS('min-height', 'auto');
+      } else {
+        const secondCard = page.locator('[data-school-card]').nth(1);
+        const [feature, companion] = await Promise.all([
+          firstCard.boundingBox(),
+          secondCard.boundingBox(),
+        ]);
+        expect(feature!.height).toBeGreaterThan(companion!.height * 1.7);
+      }
       await expect(firstCard.locator('a[href*="/schools/"]')).toHaveCSS(
         'min-height',
         '44px',
@@ -101,14 +121,16 @@ test('Arabic desktop hero preserves its poster under reduced motion', async ({
 
 test('mobile training and consultation links work without JavaScript', async ({
   browser,
+  baseURL,
 }) => {
   const context = await browser.newContext({
+    baseURL,
     javaScriptEnabled: false,
     viewport: { width: 390, height: 900 },
   });
   try {
     const page = await context.newPage();
-    await page.goto('http://127.0.0.1:3000/ar');
+    await page.goto('/ar');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await page.locator('#top a[href*="/programmes"]').click();
     await expect(page).toHaveURL(/\/ar\/programmes$/);

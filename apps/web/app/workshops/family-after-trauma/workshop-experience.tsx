@@ -207,7 +207,7 @@ export function WorkshopExperience({
             <p className={styles.eyebrow}>
               {registrationHref ? 'لقاء توعوي مجاني · أونلاين' : 'انتهى اللقاء'}
             </p>
-            <h1 id="workshop-title" data-no-split>
+            <h1 id="workshop-title" data-editorial-heading="hero" data-no-split>
               الأسرة بعد الصدمة النفسية <span>كيف نفهم ونساند؟</span>
             </h1>
             <p className={styles.heroLede}>
@@ -246,7 +246,7 @@ export function WorkshopExperience({
           </div>
 
           <aside className={styles.eventCard} aria-label="تفاصيل اللقاء">
-            <div className={styles.eventVisual}>
+            <div className={styles.eventVisual} data-editorial-frame>
               <Image
                 className={styles.eventImage}
                 src="/workshops/family-after-trauma/family-support.webp"
@@ -263,7 +263,9 @@ export function WorkshopExperience({
             <dl>
               <div>
                 <dt>التاريخ</dt>
-                <dd>الجمعة 25 سبتمبر 2026</dd>
+                <dd data-editorial-metadata>
+                  <time dateTime="2026-09-25">الجمعة 25 سبتمبر 2026</time>
+                </dd>
               </div>
               <div>
                 <dt>الوقت</dt>

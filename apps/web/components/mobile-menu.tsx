@@ -66,7 +66,7 @@ export function MobileMenu({
         buttonRef.current?.focus();
       }
     };
-    const wide = window.matchMedia('(min-width: 901px)');
+    const wide = window.matchMedia('(width > 1180px)');
     const closeWide = () => {
       if (wide.matches) setOpen(false);
     };

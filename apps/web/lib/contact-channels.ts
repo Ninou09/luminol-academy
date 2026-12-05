@@ -60,8 +60,14 @@ export const addressCopy: Record<
       showRoute: string;
       useLocation: string;
       locating: string;
+      routing: string;
+      driving: string;
+      noRoute: string;
+      noOrigin: string;
+      unavailable: string;
+      chooseOrigin: string;
+      mapUnavailable: string;
       locationUnavailable: string;
-      reset: string;
     };
   }
 > = {
@@ -73,13 +79,19 @@ export const addressCopy: Record<
     map: {
       mapTitle: 'Interactive map of Luminol Academy in Blida',
       originLabel: 'Plan your route',
-      originPlaceholder: 'Your starting point, e.g. Algiers or Boufarik',
+      originPlaceholder: 'e.g. Algiers, Boufarik',
       showRoute: 'Show route',
+      routing: 'Calculating your route…',
+      driving: 'By car',
+      noRoute: 'No driving route was found. Try a nearby street.',
+      noOrigin: 'No match in Algeria. Try adding your city.',
+      unavailable: 'The route service could not respond. Try again shortly.',
+      chooseOrigin: 'Choose your starting point',
+      mapUnavailable: 'The map could not load.',
       useLocation: 'Use my location',
       locating: 'Finding your location…',
       locationUnavailable:
         'Your location is not available. Type a starting point instead.',
-      reset: 'Show the academy only',
     },
   },
   fr: {
@@ -90,13 +102,20 @@ export const addressCopy: Record<
     map: {
       mapTitle: 'Carte interactive de Luminol Academy à Blida',
       originLabel: 'Préparer votre trajet',
-      originPlaceholder: 'Point de départ, par ex. Alger ou Boufarik',
-      showRoute: 'Afficher l’itinéraire',
+      originPlaceholder: 'Ex. Alger, Boufarik',
+      showRoute: 'Tracer le trajet',
+      routing: 'Calcul de l’itinéraire…',
+      driving: 'En voiture',
+      noRoute: 'Aucun trajet en voiture trouvé. Essayez une rue proche.',
+      noOrigin: 'Aucun résultat en Algérie. Ajoutez le nom de votre ville.',
+      unavailable:
+        'Le service d’itinéraire est indisponible. Réessayez dans un instant.',
+      chooseOrigin: 'Choisissez votre point de départ',
+      mapUnavailable: 'La carte n’a pas pu se charger.',
       useLocation: 'Utiliser ma position',
       locating: 'Recherche de votre position…',
       locationUnavailable:
         'Votre position n’est pas disponible. Saisissez un point de départ.',
-      reset: 'Afficher seulement l’académie',
     },
   },
   ar: {
@@ -107,12 +126,18 @@ export const addressCopy: Record<
     map: {
       mapTitle: 'خريطة تفاعلية لأكاديمية لومينول في البليدة',
       originLabel: 'خطّط لطريقك',
-      originPlaceholder: 'نقطة انطلاقك، مثل الجزائر العاصمة أو بوفاريك',
-      showRoute: 'اعرض الطريق',
+      originPlaceholder: 'مثل الجزائر أو بوفاريك',
+      showRoute: 'اعرض المسار',
+      routing: 'جارٍ حساب المسار…',
+      driving: 'بالسيارة',
+      noRoute: 'لم نجد مسارًا بالسيارة. جرّب شارعًا قريبًا.',
+      noOrigin: 'لا توجد نتيجة في الجزائر. جرّب إضافة اسم المدينة.',
+      unavailable: 'تعذّر الوصول إلى خدمة المسارات. حاول مرة أخرى بعد قليل.',
+      chooseOrigin: 'اختر نقطة الانطلاق',
+      mapUnavailable: 'تعذّر تحميل الخريطة.',
       useLocation: 'استخدم موقعي',
       locating: 'جارٍ تحديد موقعك…',
       locationUnavailable: 'تعذّر تحديد موقعك. اكتب نقطة انطلاق بدلًا من ذلك.',
-      reset: 'اعرض الأكاديمية فقط',
     },
   },
 };

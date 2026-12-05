@@ -87,3 +87,25 @@
 .close {
   min-height: 2.25rem;
 }
+
+.panel {
+  width: min(17rem, calc(100vw - 5rem));
+  gap: 0.25rem;
+  background: var(--color-brand-night);
+}
+.panel label {
+  min-height: 44px;
+  padding-inline: 0.4rem;
+  border-radius: 0.5rem;
+}
+.panel label:is(:hover, :focus-within) {
+  background: color-mix(
+    in srgb,
+    var(--color-brand-cyan-light) 11%,
+    transparent
+  );
+}
+.close {
+  min-height: 44px;
+  padding-inline: 0.4rem;
+}

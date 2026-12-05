@@ -57,17 +57,11 @@
 }
 .photo {
   position: relative;
+  aspect-ratio: 16 / 10;
   overflow: hidden;
   margin: 0;
   border: 1px solid var(--color-brand-line);
   border-radius: 1.2rem;
-}
-.photo img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 10;
-  object-fit: cover;
 }
 .hero .experience {
   width: fit-content;
@@ -217,4 +211,68 @@
   aspect-ratio: 3 / 1;
   object-fit: cover;
   object-position: center 46%;
+}
+
+.sectionNav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  width: min(calc(100% - 2 * var(--luminol-page-gutter)), 74rem);
+  margin: 0 auto;
+  padding-block: 0.3rem;
+  border-block: 1px solid var(--color-brand-line);
+}
+.sectionNav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-brand-cyan-light);
+}
+.page :is(h2[id], section[id]) {
+  scroll-margin-block-start: 7rem;
+}
+
+.photo {
+  border: 1px solid var(--editorial-rule);
+  box-shadow: 0 1.2rem 2.4rem -1.7rem var(--color-brand-night);
+}
+
+.neuralCanvas {
+  --neural-direction: 90deg;
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  inline-size: min(100%, max(58%, 19rem));
+  block-size: 100%;
+  opacity: 0;
+  background: linear-gradient(
+    var(--neural-direction),
+    transparent,
+    color-mix(in srgb, var(--color-brand-night) 96%, transparent) 38%,
+    var(--color-brand-night)
+  );
+  transition: opacity 400ms var(--luminol-ease-out);
+}
+
+.neuralCanvas:dir(rtl) {
+  --neural-direction: 270deg;
+}
+
+.neuralCanvas[data-live='true'] {
+  opacity: 1;
+}
+
+@media (max-width: 560px) {
+  .pathwayPhoto[data-brain-study] img {
+    min-block-size: 12.5rem;
+  }
+
+  .neuralCanvas {
+    inline-size: 100%;
+    background: linear-gradient(
+      transparent,
+      color-mix(in srgb, var(--color-brand-night) 92%, transparent) 45%,
+      var(--color-brand-night)
+    );
+  }
 }

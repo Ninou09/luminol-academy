@@ -44,7 +44,7 @@ test('premium About storytelling preserves public landmarks and school pathways'
   await expect(gallery.locator('[aria-live="polite"]')).toHaveText('12 / 12');
   const founder = page.locator('[data-founder-authority]');
   await expect(
-    founder.locator('img[src*="founder-fettouma-wide.webp"]'),
+    founder.locator('img[src*="founder-portrait-window.webp"]'),
   ).toBeVisible();
   await expect(
     founder.getByRole('link', { name: 'Meet the founder' }),
@@ -79,9 +79,29 @@ test('About reduced motion keeps the editorial image in place', async ({
 
   await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced');
   await expect(
-    page.locator('[data-about-hero] [data-academy-media="psychology"] img'),
+    page.locator('[data-about-hero] [data-editorial-film] img'),
   ).toBeVisible();
   await expect(page.locator('[data-founder-media]')).toHaveCount(0);
+});
+
+test('editorial films autoplay muted on phones and keep their source metadata', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const path of ['/en/about', '/fr/psy-library']) {
+    await page.goto(path);
+    const film = page.locator('[data-editorial-film]');
+    await film.scrollIntoViewIfNeeded();
+    const video = film.locator('video');
+    await expect(video).toHaveJSProperty('paused', false);
+    await expect(video).toHaveJSProperty('loop', true);
+    await expect(video).toHaveJSProperty('muted', true);
+    await expect(film).toHaveAttribute(
+      'data-media-source',
+      /^https:\/\/www\.pexels\.com/,
+    );
+    await expect(film.locator('figcaption')).toHaveCount(0);
+  }
 });
 
 test('premium Contact page preserves the enquiry form contract', async ({
@@ -200,4 +220,54 @@ test('Arabic About and Contact storytelling stay RTL and mobile-safe', async ({
     );
     expect(horizontalOverflow).toBeLessThanOrEqual(1);
   }
+});
+
+test('contact draws driving directions on the academy map', async ({
+  page,
+}) => {
+  await page.route('https://photon.komoot.io/api/**', (route) =>
+    route.fulfill({
+      json: {
+        features: [
+          {
+            geometry: { coordinates: [3.05, 36.75] },
+            properties: { name: 'Alger', countrycode: 'DZ' },
+          },
+        ],
+      },
+    }),
+  );
+  await page.route('https://routing.openstreetmap.de/routed-car/**', (route) =>
+    route.fulfill({
+      json: {
+        routes: [
+          {
+            distance: 40900,
+            duration: 2220,
+            geometry: {
+              coordinates: [
+                [3.05, 36.75],
+                [2.91, 36.58],
+                [2.8340435028076, 36.487462285152],
+              ],
+            },
+          },
+        ],
+      },
+    }),
+  );
+  await page.goto('/en/contact');
+
+  await page.getByLabel('Plan your route').fill('Alger');
+  await page.getByRole('button', { name: 'Show route' }).click();
+
+  await expect(page.locator('[data-visit-route-summary]')).toHaveText(
+    'By car · 40.9 km · 37 min',
+  );
+  await expect(
+    page.locator(
+      '[data-visit-map] .leaflet-overlay-pane path[stroke="#156bd5"]',
+    ),
+  ).toHaveCount(1);
+  await expect(page).toHaveURL(/\/en\/contact$/);
 });

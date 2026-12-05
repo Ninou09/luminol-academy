@@ -1272,3 +1272,12 @@
 .joining li [data-glass-icon] {
   margin-block-end: 1rem;
 }
+
+.eventCard dl {
+  border-block-start: 1px solid var(--editorial-rule);
+}
+
+.eventCard time {
+  color: var(--color-editorial-brass-light);
+  font-weight: 750;
+}
