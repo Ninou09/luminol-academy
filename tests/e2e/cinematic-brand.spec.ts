@@ -78,6 +78,16 @@ test('hero and school photographs retain their source metadata', async ({
     1,
   );
   await expect(
+    page.locator('#home-founder [data-media-source]'),
+  ).toHaveAttribute(
+    'data-media-source',
+    'luminol-owner-supplied-generated-founder-photos',
+  );
+  await expect(page.locator('#home-founder img')).toHaveAttribute(
+    'src',
+    /founder-portrait-vertical\.webp/,
+  );
+  await expect(
     page.locator('[data-gallery-spread] img[src*="child-psychology-lesson"]'),
   ).toHaveAttribute('alt', /Kheddaoui Fettouma teaches/);
 });

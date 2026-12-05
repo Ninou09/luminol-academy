@@ -24,7 +24,12 @@ import {
   founderNav,
   founderPath,
 } from '../lib/founder';
-import { homeSchoolPhotos, peoplePhotos } from '../lib/people-photos';
+import { founderPhotoCredit, founderPhotos } from '../lib/founder-photos';
+import {
+  homeSchoolPhotos,
+  illustrativePhotoCredit,
+  peoplePhotos,
+} from '../lib/people-photos';
 import { getPublicCopy } from '../lib/public-localization';
 import { buildPublicMetadata } from '../lib/public-metadata';
 import { publicSearch } from '../lib/public-seo';
@@ -74,6 +79,15 @@ const editorial = {
       'من حصة في علم نفس الطفل إلى تسليم الشهادات، لقطات من الحياة في الأكاديمية.',
   },
 } as const;
+
+const homeFounderPortrait = {
+  ...founderPhotos.vertical,
+  credit: {
+    ...founderPhotoCredit,
+    crop: 'centered-portrait',
+    label: illustrativePhotoCredit.label,
+  },
+};
 
 function HeadingText({ text, accent }: { text: string; accent: string }) {
   if (!text.endsWith(accent)) return text;
@@ -315,13 +329,16 @@ export default async function Page() {
               id="home-founder"
               className={styles.founder}
               aria-labelledby="home-founder-title"
+              data-spotlight
             >
-              <PhotoCard
-                photo={academyArchive.founder}
-                locale={locale}
-                className={styles.founderPortrait}
-                sizes="(max-width: 440px) 128px, 220px"
-              />
+              <div className={styles.founderFrame} data-tilt="5">
+                <PhotoCard
+                  photo={homeFounderPortrait}
+                  locale={locale}
+                  className={styles.founderPortrait}
+                  sizes="(max-width: 640px) 80vw, (max-width: 1200px) 37vw, 430px"
+                />
+              </div>
               <div className={styles.founderCopy}>
                 <p className={styles.eyebrow}>{founderNav[locale].label}</p>
                 <h2 id="home-founder-title" data-no-split>

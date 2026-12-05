@@ -382,12 +382,18 @@
 }
 .contactLink {
   border: 0;
-  background: linear-gradient(135deg, #f3d48f, #ffffff 55%, #8bdeef);
+  background: var(
+    --luminol-editorial-button,
+    linear-gradient(135deg, #f3d48f, #ffffff 55%, #8bdeef)
+  );
   color: var(--color-brand-night, #04101c);
   box-shadow: 0 0.6rem 1.5rem -0.6rem rgb(243 212 143 / 0.6);
 }
 .contactLink:hover {
-  background: linear-gradient(135deg, #8bdeef, #ffffff 45%, #f3d48f);
+  background: var(
+    --luminol-editorial-button-hover,
+    linear-gradient(135deg, #8bdeef, #ffffff 45%, #f3d48f)
+  );
   color: var(--color-brand-night, #04101c);
 }
 @media (max-width: 620px) {
@@ -520,7 +526,10 @@
   margin-top: 1rem;
   padding: 0.6rem 1.1rem;
   border-radius: 999px;
-  background: linear-gradient(135deg, #f3d48f, #ffffff 55%, #8bdeef);
+  background: var(
+    --luminol-editorial-button,
+    linear-gradient(135deg, #f3d48f, #ffffff 55%, #8bdeef)
+  );
   color: #061321;
   font-size: 0.8rem;
   font-weight: 800;

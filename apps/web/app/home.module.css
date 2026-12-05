@@ -17,7 +17,7 @@
   );
   --home-rule: color-mix(
     in srgb,
-    var(--color-editorial-brass) 26%,
+    var(--color-editorial-brass) 39%,
     transparent
   );
   --home-paper: color-mix(
@@ -56,6 +56,11 @@
       var(--color-editorial-brass) 60%,
       var(--color-brand-night)
     )
+  );
+  --home-light: color-mix(
+    in srgb,
+    var(--color-editorial-brass) 29%,
+    transparent
   );
   --home-round: clamp(1.05rem, 2.4vw, 2rem);
   background: var(--color-brand-night);
@@ -145,13 +150,13 @@
 .chapter {
   background:
     radial-gradient(
-      ellipse at 70% 8%,
-      color-mix(in srgb, var(--color-brand-cyan-deep) 35%, transparent),
+      ellipse at 83% 13%,
+      color-mix(in srgb, var(--color-editorial-brass) 24%, transparent),
       transparent 49%
     ),
     radial-gradient(
       ellipse at 9% 0%,
-      color-mix(in srgb, var(--color-editorial-brass) 14%, transparent),
+      color-mix(in srgb, var(--color-brand-cyan-deep) 25%, transparent),
       transparent 46%
     ),
     var(--color-brand-night);
@@ -219,6 +224,7 @@
   padding: clamp(0.35rem, 0.85vw, 0.75rem);
   border: 1px solid color-mix(in srgb, var(--home-accent) 57%, transparent);
   border-radius: calc(var(--home-round) + 0.4rem);
+  border-start-end-radius: clamp(2.4rem, 8vw, 8rem);
   background:
     linear-gradient(
       145deg,
@@ -229,9 +235,8 @@
     ),
     var(--home-panel);
   box-shadow:
-    0 1.8rem 4rem -2rem var(--color-brand-cyan-deep),
-    0 0 2.7rem -1.2rem
-      color-mix(in srgb, var(--color-editorial-brass) 63%, transparent);
+    0 2rem 5rem -2rem var(--color-brand-night),
+    0 0 5.5rem -1.2rem var(--home-light);
 }
 
 .heroPhoto:dir(rtl) {
@@ -267,6 +272,17 @@
   pointer-events: none;
 }
 
+.heroOrbit::before {
+  position: absolute;
+  inset: -0.75rem -0.45rem;
+  border: 1px solid transparent;
+  border-block-end-color: var(--home-light);
+  border-inline-end-color: var(--home-light);
+  border-radius: inherit;
+  rotate: 12deg;
+  content: '';
+}
+
 .heroOrbit::after {
   position: absolute;
   inset-block-start: 10%;
@@ -292,7 +308,27 @@
   overflow: clip;
   border: 0;
   border-radius: var(--home-round);
+  border-start-end-radius: clamp(2.15rem, 7.5vw, 7.5rem);
   box-shadow: none;
+}
+
+.heroBand::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse at var(--glare-x, 82%) var(--glare-y, 0%),
+      var(--home-light),
+      transparent 49%
+    ),
+    linear-gradient(
+      0deg,
+      color-mix(in srgb, var(--color-brand-night) 44%, transparent),
+      transparent 40%
+    );
+  pointer-events: none;
+  content: '';
 }
 
 .heroBand > div {
@@ -483,7 +519,8 @@ main:global(#main-content).page :is(.schools, .journal) h2 {
   flex-direction: column;
   align-items: start;
   padding: clamp(0.8rem, 2vw, 1.5rem);
-  border-block-start: 3px solid var(--school-tint);
+  border-block-start: 2px solid
+    color-mix(in srgb, var(--school-tint) 62%, var(--color-editorial-brass));
   background: linear-gradient(
     145deg,
     color-mix(in srgb, var(--school-tint) 13%, transparent),
@@ -590,11 +627,7 @@ main:global(#main-content).page :is(.schools, .journal) h2 {
   border: 1px solid var(--home-rule);
   border-radius: var(--home-round);
   background:
-    radial-gradient(
-      ellipse at 80% 6%,
-      color-mix(in srgb, var(--color-brand-cyan-deep) 36%, transparent),
-      transparent 65%
-    ),
+    radial-gradient(ellipse at 79% 0%, var(--home-light), transparent 65%),
     var(--home-panel);
   overflow: clip;
 }
@@ -683,7 +716,7 @@ main:global(#main-content).page :is(.schools, .journal) h2 {
 }
 
 .academy {
-  --home-accent: var(--founder-gold);
+  --home-accent: var(--color-editorial-brass-light);
   padding-block: var(--home-space);
   border-block: 1px solid var(--founder-line);
   background:
@@ -724,22 +757,52 @@ main:global(#main-content).page :is(.schools, .journal) h2 {
 }
 
 .founder {
+  position: relative;
+  isolation: isolate;
   display: grid;
-  grid-template-columns: minmax(5rem, clamp(8rem, 15vw, 13rem)) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
   align-items: center;
-  gap: 0.75rem clamp(1rem, 4vw, 3.5rem);
-  margin-block-start: clamp(1.2rem, 4.2vw, 3.4rem);
-  padding: clamp(0.65rem, 1.8vw, 1.35rem);
-  border: 1px solid color-mix(in srgb, var(--founder-gold) 36%, transparent);
+  gap: clamp(1.15rem, 5vw, 5.6rem);
+  margin-block-start: clamp(1.4rem, 4.2vw, 3.75rem);
+  padding: clamp(1.35rem, 5vw, 4rem);
+  overflow: clip;
+  border: 1px solid var(--home-rule);
   border-radius: var(--home-round);
-  background: color-mix(in srgb, var(--founder-panel) 57%, var(--founder-deep));
+  background:
+    radial-gradient(ellipse at 30% 0%, var(--home-light), transparent 60%),
+    linear-gradient(135deg, var(--founder-panel), var(--founder-deep) 78%);
+}
+
+.founderFrame {
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 27rem);
+  justify-self: center;
+  min-width: 0;
+}
+
+.founderFrame::before,
+.founderFrame::after {
+  position: absolute;
+  inset: 0.45rem -0.72rem -0.75rem 0.48rem;
+  z-index: -1;
+  border: 1px solid var(--home-accent);
+  border-radius: 48% 48% 0.75rem 0.75rem / 24% 24% 0.75rem 0.75rem;
+  opacity: 0.65;
+  content: '';
+  pointer-events: none;
+}
+
+.founderFrame::after {
+  inset-inline: -0.75rem 0.6rem;
+  inset-block: -0.6rem 0.55rem;
+  opacity: 0.42;
 }
 
 .founder .founderPortrait {
-  aspect-ratio: 1.17;
-  border: 0;
-  border-radius: calc(var(--home-round) / 1.4);
-  box-shadow: none;
+  aspect-ratio: 0.99;
+  border-radius: 48% 48% 0.75rem 0.75rem / 24% 24% 0.75rem 0.75rem;
+  box-shadow: 0 1rem 2.5rem -0.6rem var(--founder-deep);
 }
 
 .founderPortrait img {
@@ -747,12 +810,23 @@ main:global(#main-content).page :is(.schools, .journal) h2 {
 }
 
 .founderCopy h2 {
-  font-size: clamp(1.8rem, 3.25vw, 3.35rem);
+  font-size: clamp(2.35rem, 5.25vw, 5.5rem);
 }
 
 .founderCopy > p:not(.eyebrow) {
-  margin: 0.45rem 0 0.1rem;
+  max-width: 43ch;
+  margin: 0.75rem 0 1rem;
   line-height: 1.6;
+}
+
+.founderCopy .textLink {
+  padding: 0.35rem 1rem;
+  border: 1px solid var(--home-rule);
+  border-radius: var(--radius-pill);
+}
+
+.founderCopy .textLink:is(:hover, :focus-visible) {
+  background: var(--home-light);
 }
 
 .journal {
@@ -864,16 +938,19 @@ main:global(#main-content).page :is(.schools, .journal) h2 {
     padding-inline: 0.65rem;
   }
 
-  .founder {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .founder .founderPortrait {
-    width: min(100%, 9rem);
-  }
-
   .founderCopy .eyebrow {
     margin-block-end: 0.4rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .founder {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.55rem;
+  }
+
+  .founderFrame {
+    width: min(100%, 20rem);
   }
 }
 
@@ -882,13 +959,13 @@ main:global(#main-content).page :is(.schools, .journal) h2 {
     animation: orbit-float 10s ease-in-out infinite;
   }
 
-  .approach::before {
+  :is(.approach, .founder)::before {
     position: absolute;
     z-index: 0;
     inset: 0;
     background: radial-gradient(
       circle at var(--spot-x, 50%) var(--spot-y, 50%),
-      color-mix(in srgb, var(--color-brand-cyan-light) 14%, transparent),
+      var(--home-light),
       transparent 18rem
     );
     opacity: 0;
@@ -897,7 +974,8 @@ main:global(#main-content).page :is(.schools, .journal) h2 {
     pointer-events: none;
   }
 
-  :global(html[data-motion='full']) .approach[data-spotlight-active]::before {
+  :global(html[data-motion='full'])
+    :is(.approach, .founder)[data-spotlight-active]::before {
     opacity: 1;
   }
 
@@ -917,10 +995,17 @@ main:global(#main-content).page :is(.schools, .journal) h2 {
       animation-timeline: view();
       animation-range: entry 0% entry 90%;
     }
+
+    :global(html[data-motion='full']) .founderPortrait img {
+      animation: portrait-depth linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
   }
 
   @media (hover: hover) and (pointer: fine) {
-    :global(html[data-motion='full']) :is(.heroPhoto, .schoolCard) {
+    :global(html[data-motion='full'])
+      :is(.heroPhoto, .schoolCard, .founderFrame) {
       transform: perspective(1050px) rotateX(var(--tilt-x, 0deg))
         rotateY(var(--tilt-y, 0deg));
       transition:
@@ -959,6 +1044,15 @@ main:global(#main-content).page :is(.schools, .journal) h2 {
       span {
       translate: -0.18rem;
     }
+  }
+}
+
+@keyframes portrait-depth {
+  from {
+    transform: scale(1.08) translateY(-2%);
+  }
+  to {
+    transform: scale(1.08) translateY(2%);
   }
 }
 

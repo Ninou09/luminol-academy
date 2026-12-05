@@ -1174,6 +1174,19 @@ main#main-content .form-grid textarea {
 }
 
 /* Warm accents for the documentary home and the public enquiry paths. */
+body:has(main[data-documentary-home]) {
+  --color-editorial-brass: #bb9b76;
+  --color-editorial-brass-light: #dfc7a6;
+  --color-editorial-cream: #efe3d2;
+  --luminol-editorial-button: linear-gradient(
+    120deg,
+    var(--color-editorial-brass),
+    var(--color-editorial-brass-light) 52%,
+    var(--color-editorial-cream)
+  );
+  --luminol-editorial-button-hover: var(--color-editorial-brass-light);
+}
+
 main#main-content:is([data-documentary-home], [data-editorial-surface]) {
   --color-brand-gold: var(--color-editorial-brass);
   --color-brand-gold-strong: var(--color-editorial-brass-light);
@@ -1192,13 +1205,13 @@ main#main-content:is([data-documentary-home], [data-editorial-surface])
 main#main-content:is([data-documentary-home], [data-editorial-surface])
   .luminol-button.luminol-button--primary {
   border: 1px solid transparent;
-  background: var(--color-editorial-cream);
+  background: var(--luminol-editorial-button, var(--color-editorial-cream));
   color: var(--color-brand-night);
   box-shadow: none;
 }
 main#main-content:is([data-documentary-home], [data-editorial-surface])
   .luminol-button.luminol-button--primary:hover {
-  background: var(--color-brand-gold);
+  background: var(--luminol-editorial-button-hover, var(--color-brand-gold));
 }
 main#main-content:is([data-documentary-home], [data-editorial-surface])
   .luminol-button.luminol-button--secondary {

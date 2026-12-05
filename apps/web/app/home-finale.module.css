@@ -18,6 +18,28 @@
   scroll-margin-block-start: 6rem;
 }
 
+.pathway::before,
+.contact::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at calc(15% + var(--pathway-progress, 0.5) * 55%) 0%,
+    var(--home-light),
+    transparent 64%
+  );
+  pointer-events: none;
+  content: '';
+}
+
+.contact::before {
+  background: radial-gradient(
+    ellipse at top,
+    var(--home-light),
+    transparent 63%
+  );
+}
+
 .pathwayInner,
 .contactInner {
   position: relative;

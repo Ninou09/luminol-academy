@@ -167,7 +167,10 @@
 }
 .feature .status {
   border-color: transparent;
-  background: linear-gradient(135deg, #f3d48f, #fff4d6);
+  background: var(
+    --luminol-editorial-button,
+    linear-gradient(135deg, #f3d48f, #fff4d6)
+  );
   color: #061321;
 }
 .feature .meta span {
@@ -192,11 +195,17 @@
 .feature .primaryAction {
   border-color: transparent;
   border-radius: 999px;
-  background: linear-gradient(135deg, #f3d48f, #ffffff 55%, #8bdeef);
+  background: var(
+    --luminol-editorial-button,
+    linear-gradient(135deg, #f3d48f, #ffffff 55%, #8bdeef)
+  );
   color: #061321;
 }
 .feature .primaryAction:hover {
-  background: linear-gradient(135deg, #8bdeef, #ffffff 45%, #f3d48f);
+  background: var(
+    --luminol-editorial-button-hover,
+    linear-gradient(135deg, #8bdeef, #ffffff 45%, #f3d48f)
+  );
 }
 .feature .secondaryAction {
   border-color: rgb(255 255 255 / 0.3);
