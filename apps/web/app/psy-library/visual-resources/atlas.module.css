@@ -608,7 +608,11 @@ main:global(#main-content).page .paper h2:dir(rtl) {
 
 @media (max-width: 42rem) {
   .controls {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  main:global(#main-content).page .controls select {
+    padding-inline: 0.55rem 1.35rem;
   }
 
   .controls label:first-child {

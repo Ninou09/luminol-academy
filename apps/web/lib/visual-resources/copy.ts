@@ -10,7 +10,7 @@ export const visualResourcesCopy = {
     notice:
       'These resources are for education and awareness. They do not replace assessment, diagnosis or treatment by a qualified professional. Any professional use should suit the individual and the applicable ethical and legal context.',
     search: 'Search resources',
-    placeholder: 'Try anxiety, sleep or communication',
+    placeholder: 'Try anxiety, sleep or stress',
     type: 'Format',
     all: 'All formats',
     topics: 'Filter by topic',
@@ -54,7 +54,7 @@ export const visualResourcesCopy = {
     notice:
       'Ces ressources ont une visée éducative et de sensibilisation. Elles ne remplacent ni l’évaluation, ni le diagnostic, ni le traitement par un professionnel qualifié. Tout usage professionnel doit être adapté à la personne et au cadre éthique et légal applicable.',
     search: 'Rechercher des ressources',
-    placeholder: 'Par exemple : anxiété, sommeil ou communication',
+    placeholder: 'Ex. : anxiété, sommeil',
     type: 'Format',
     all: 'Tous les formats',
     topics: 'Filtrer par thème',
@@ -105,7 +105,7 @@ export const visualResourcesCopy = {
     notice:
       'هذه المواد تعليمية وتوعوية، وليست أداة تشخيص أو بديلاً عن التقييم أو العلاج لدى مختص مؤهل. يجب تكييف أي استخدام مهني مع حالة المستفيد والسياق الأخلاقي والقانوني المناسب.',
     search: 'ابحث في الموارد',
-    placeholder: 'مثال: القلق، النوم أو التواصل',
+    placeholder: 'مثال: القلق أو النوم',
     type: 'النوع',
     all: 'كل الأنواع',
     topics: 'تصفية حسب الموضوع',
