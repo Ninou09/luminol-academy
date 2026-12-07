@@ -14,9 +14,18 @@ export function DocumentaryScroll() {
     const home = document.querySelector<HTMLElement>('[data-documentary-home]');
     const chapter = home?.querySelector('[data-home-chapter]');
     const hero = home?.querySelector('[data-home-hero]');
+    const orbit = hero?.querySelector('[data-home-orbit]');
     const schools = home?.querySelector('#schools');
     const pathway = home?.querySelector('#next-chapter');
     if (!enabled || !home || !chapter || !hero || !schools) return;
+
+    const orbitVisibility = new IntersectionObserver(([entry]) => {
+      orbit?.toggleAttribute(
+        'data-orbit-visible',
+        entry?.isIntersecting ?? false,
+      );
+    });
+    orbitVisibility.observe(hero);
 
     const motion = gsap.matchMedia();
     motion.add(
@@ -130,7 +139,11 @@ export function DocumentaryScroll() {
       home,
     );
 
-    return () => motion.revert();
+    return () => {
+      orbitVisibility.disconnect();
+      orbit?.removeAttribute('data-orbit-visible');
+      motion.revert();
+    };
   }, [enabled]);
   return null;
 }

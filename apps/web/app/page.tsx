@@ -184,7 +184,9 @@ export default async function Page() {
               </div>
             </div>
             <div className={styles.heroPhoto} data-home-orbit>
-              <span className={styles.heroOrbit} aria-hidden="true" />
+              <span className={styles.heroOrbit} aria-hidden="true">
+                <span className={styles.orbitPoints} />
+              </span>
               <PhotoBand
                 photo={academyArchive.seminar}
                 locale={locale}

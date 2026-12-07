@@ -4,7 +4,10 @@ import type { Locale } from '@luminol/localization';
 import Image from 'next/image';
 import { useCallback, useRef, useState } from 'react';
 
-import { academyReviews } from '../lib/academy-reviews';
+import {
+  academyReviewImageWidth,
+  academyReviews,
+} from '../lib/academy-reviews';
 import { useMotionAllowed } from '../lib/calm-mode';
 import styles from './academy-review-carousel.module.css';
 
@@ -116,28 +119,37 @@ export function AcademyReviewCarousel({ locale }: { locale: Locale }) {
           );
         }}
       >
-        {academyReviews.map((review) => (
-          <figure key={review.id} className={styles.review}>
+        {academyReviews.map((review, index) => (
+          <figure
+            key={review.id}
+            className={styles.review}
+            data-active={index === active || undefined}
+          >
             <figcaption>
               <blockquote>{review.quote[locale]}</blockquote>
-              <p>{text.source}</p>
+              <p className={styles.attribution}>
+                <strong>
+                  <bdi>{review.author}</bdi>
+                </strong>
+                <span>{text.source}</span>
+              </p>
             </figcaption>
             <a
               className={styles.original}
               href={`/media/academy-archive/review-${review.id}.webp`}
-              aria-label={text.original}
+              aria-label={`${text.original} (${review.author})`}
               target="_blank"
               rel="noopener"
             >
               <Image
                 src={`/media/academy-archive/review-${review.id}.webp`}
-                width={review.width}
+                width={academyReviewImageWidth}
                 height={review.height}
                 alt={review.quote.ar}
                 unoptimized
                 lang="ar"
                 data-media-source={`Luminol Academy / Downloads.rar / Facebook screenshot ending ${review.file}`}
-                data-media-crop="comment-only"
+                data-media-crop="author-and-comment"
               />
             </a>
           </figure>

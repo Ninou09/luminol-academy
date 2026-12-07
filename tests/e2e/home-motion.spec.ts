@@ -224,12 +224,21 @@ for (const locale of ['en', 'ar']) {
     expect(Math.sign(await scrollPosition())).toBe(locale === 'ar' ? -1 : 1);
     await buttons.first().click();
     await expect(buttons.first()).toBeDisabled();
-    const original = rail.locator('figure').first().locator('a');
-    await expect(original.locator('img')).toBeVisible();
-    await expect(original.locator('img')).toHaveAttribute(
+    const original = rail.getByRole('link', { name: /Anfel Boutelis/ });
+    const screenshot = original.getByRole('img');
+    await expect(screenshot).toBeVisible();
+    await expect(screenshot).toHaveAttribute(
       'data-media-crop',
-      'comment-only',
+      'author-and-comment',
     );
+    await expect
+      .poll(() =>
+        screenshot.evaluate((element: HTMLImageElement) => [
+          element.naturalWidth,
+          element.naturalHeight,
+        ]),
+      )
+      .toEqual([520, 232]);
     await expect(original).toHaveAttribute('href', /review-learning\.webp$/);
   });
 }

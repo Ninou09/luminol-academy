@@ -262,41 +262,52 @@
   scale: calc(1.04 + 0.21 * var(--photo-progress, 0));
 }
 
-/* The artwork moves inside its frame, leaving the typeset column clear. */
 .heroOrbit {
+  --orbit-spin: 1;
   position: absolute;
   z-index: 2;
-  inset-block: clamp(0.7rem, 1.45vw, 1.5rem);
-  inset-inline: 32% clamp(0.8rem, 1.4vw, 1.5rem);
-  border: 1px solid color-mix(in srgb, var(--home-accent) 72%, transparent);
-  border-start-start-radius: clamp(3rem, 12vw, 11rem);
-  border-end-start-radius: clamp(2rem, 7vw, 6rem);
-  border-start-end-radius: 0.65rem;
-  border-end-end-radius: 0.65rem;
-  translate: 0 calc(-0.65rem * var(--photo-progress, 0));
+  inset-block-start: 50%;
+  inset-inline-end: -15%;
+  width: min(101%, 91rem);
+  aspect-ratio: 1;
+  border: 1px solid color-mix(in srgb, var(--home-accent) 46%, transparent);
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  transform: translateY(calc(-50% - 2.4rem * var(--photo-progress, 0)))
+    rotate(calc(var(--orbit-spin) * -19deg)) rotateY(29deg);
   pointer-events: none;
 }
 
 .heroOrbit::before,
-.heroOrbit::after {
+.heroOrbit::after,
+.orbitPoints {
   position: absolute;
-  border-radius: inherit;
-  pointer-events: none;
+  border-radius: 50%;
+}
+
+.heroOrbit::before,
+.heroOrbit::after {
   content: '';
 }
 
 .heroOrbit::before {
-  inset: clamp(0.3rem, 0.55vw, 0.6rem);
-  border: 1px solid color-mix(in srgb, var(--home-accent) 34%, transparent);
+  inset: 3.2%;
+  border: 1px solid color-mix(in srgb, var(--home-accent) 48%, transparent);
+  border-inline-start-color: transparent;
+  transform: scaleX(0.91) rotate(calc(var(--orbit-spin) * 32deg));
 }
 
 .heroOrbit::after {
-  inset: -1px;
-  padding: 1px;
-  background: radial-gradient(
-    ellipse at var(--frame-glint, 90%) 4%,
-    var(--color-editorial-cream),
-    transparent 47%
+  inset: -2px;
+  padding: clamp(2px, 0.3vw, 4px);
+  background: conic-gradient(
+    from 198deg,
+    transparent 3%,
+    var(--color-editorial-brass) 12%,
+    var(--color-editorial-cream) 18%,
+    transparent 29% 56%,
+    var(--color-editorial-brass-light) 73%,
+    transparent 85%
   );
   mask:
     linear-gradient(black 0 0) content-box,
@@ -305,7 +316,41 @@
 }
 
 .hero:dir(rtl) .heroOrbit {
-  --frame-glint: 10%;
+  --orbit-spin: -1;
+}
+
+.hero:dir(rtl) .heroOrbit::after,
+.hero:dir(rtl) .orbitPoints {
+  scale: -1 1;
+}
+
+.orbitPoints {
+  --orbit-start: 38deg;
+  inset: 0;
+  transform: rotate(var(--orbit-start));
+}
+
+.orbitPoints::before,
+.orbitPoints::after {
+  position: absolute;
+  left: 50%;
+  width: clamp(0.28rem, 0.54vw, 0.5rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-editorial-cream);
+  box-shadow: 0 0 0.8rem 0.14rem var(--color-editorial-brass-light);
+  content: '';
+}
+
+.orbitPoints::before {
+  inset-block-start: 0;
+  translate: -50% -50%;
+}
+
+.orbitPoints::after {
+  inset-block-end: 0;
+  translate: -50% 50%;
+  scale: 0.55;
 }
 
 .hero:dir(rtl) .heroBand img {
@@ -990,23 +1035,6 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
     linear-gradient(155deg, var(--home-panel), var(--color-brand-night) 72%);
 }
 
-.journal [data-academy-reviews] {
-  --home-rule: var(--home-paper-rule);
-  --home-muted: var(--home-paper-ink);
-  --color-brand-surface: var(--color-brand-night);
-  --color-brand-gold-strong: var(--color-editorial-brass-light);
-  color: var(--color-brand-night);
-  background: var(--home-paper);
-}
-
-.journal [data-academy-reviews] [role='region'] {
-  background: color-mix(in srgb, var(--color-editorial-cream) 70%, white);
-}
-
-.journal [data-academy-reviews] figure a {
-  background: white;
-}
-
 .marquee {
   --color-brand-ink: var(--color-editorial-cream);
   --color-brand-cyan-deep: var(--color-editorial-brass);
@@ -1064,9 +1092,8 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
   }
 
   .heroOrbit {
-    inset: 0.55rem max(0.55rem, calc(var(--luminol-page-gutter) * 0.6));
-    border-start-start-radius: clamp(1.2rem, 6vw, 4rem);
-    border-end-start-radius: clamp(0.75rem, 3vw, 2rem);
+    inset-inline-end: 1%;
+    width: clamp(14rem, 78vw, 38rem);
   }
 
   .hero:dir(rtl) .heroBand img {
@@ -1166,6 +1193,20 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
 
   :global(html[data-motion='full']) .heroPhoto {
     animation: photo-arrive 1150ms var(--luminol-ease-out);
+  }
+
+  :global(html[data-motion='full']) .heroOrbit::after,
+  :global(html[data-motion='full']) .orbitPoints {
+    animation: orbit-drift 23s linear infinite paused;
+  }
+
+  .heroPhoto[data-orbit-visible] .heroOrbit::after,
+  .heroPhoto[data-orbit-visible] .orbitPoints {
+    animation-play-state: running;
+  }
+
+  :global(html[data-motion='full']) .orbitPoints {
+    animation-delay: -2.5s;
   }
 
   @supports (animation-timeline: view()) {
@@ -1286,6 +1327,12 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
 @keyframes photo-arrive {
   from {
     opacity: 0.64;
+  }
+}
+
+@keyframes orbit-drift {
+  to {
+    transform: rotate(calc(var(--orbit-start, 0deg) + 1turn));
   }
 }
 
