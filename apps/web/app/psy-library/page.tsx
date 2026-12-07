@@ -24,6 +24,10 @@ import {
   founderProgrammeSource,
 } from '../../lib/psychology-library';
 import { getRequestLocale } from '../../lib/request-locale';
+import {
+  visualResourcesCopy,
+  visualResourcesPath,
+} from '../../lib/visual-resources/copy';
 import styles from './page.module.css';
 
 const copy = {
@@ -36,8 +40,6 @@ const copy = {
     profile: 'About the founder',
     catalogue: 'Browse Academy programmes',
     tools: 'Reading and visual tools',
-    maps: 'Visual maps and worksheets',
-    mapsBody: 'Explore the original interactive resource collection in Arabic.',
     journal: 'Luminol Journal',
     journalBody: 'Read short articles on psychology in daily life.',
     consultation: 'Psychology consultations',
@@ -58,9 +60,6 @@ const copy = {
     profile: 'Découvrir la fondatrice',
     catalogue: 'Voir les programmes de l’académie',
     tools: 'Lectures et outils visuels',
-    maps: 'Cartes et fiches pratiques',
-    mapsBody:
-      'Retrouvez la collection interactive d’origine, disponible en arabe.',
     journal: 'Journal Luminol',
     journalBody: 'Lisez des articles courts sur la psychologie au quotidien.',
     consultation: 'Consultations psychologiques',
@@ -82,8 +81,6 @@ const copy = {
     profile: 'تعرّف على المؤسسة',
     catalogue: 'استعرض برامج الأكاديمية',
     tools: 'قراءات وأدوات بصرية',
-    maps: 'خرائط وأوراق عمل',
-    mapsBody: 'استكشف مجموعة الموارد التفاعلية الأصلية باللغة العربية.',
     journal: 'مجلة لومينول',
     journalBody: 'اقرأ مقالات قصيرة عن علم النفس في الحياة اليومية.',
     consultation: 'الاستشارات النفسية',
@@ -112,9 +109,9 @@ export default async function PsychologyLibrary() {
   const direction = locale === 'ar' ? '←' : '→';
   const resources = [
     {
-      title: text.maps,
-      body: text.mapsBody,
-      href: '/psy-library.html#library',
+      title: visualResourcesCopy[locale].title,
+      body: visualResourcesCopy[locale].description,
+      href: localizeHref(locale, visualResourcesPath),
     },
     {
       title: text.journal,

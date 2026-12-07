@@ -87,7 +87,7 @@ export function ProgrammeSpotlight({
           </Link>
         </div>
       </div>
-      <div className={styles.visual} data-spotlight-visual>
+      <div className={styles.visual} data-spotlight-visual data-editorial-frame>
         <EditorialMedia
           school={programme.school}
           asset={

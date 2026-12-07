@@ -1,5 +1,10 @@
 import type { Locale } from '@luminol/localization';
 
+import {
+  visualResourcesCopy,
+  visualResourcesPath,
+} from './visual-resources/copy';
+
 export type SearchCopy = {
   title: string;
   description: string;
@@ -8,6 +13,7 @@ export type SearchCopy = {
 
 // Each route answers a distinct search intent in the language of its readers.
 export const publicSearch = {
+  [visualResourcesPath]: visualResourcesCopy,
   '/': {
     en: {
       title: 'Psychology, Languages and Training in Blida',

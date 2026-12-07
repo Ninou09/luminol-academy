@@ -1,0 +1,682 @@
+{
+  "m01": {
+    "title": "Quel lien entre mes pensées, mes émotions et mes comportements ?",
+    "center": "Une situation précise",
+    "subtitle": "Une introduction simple à la formulation cognitivo-comportementale, sans étiqueter la personne.",
+    "example": "Je ne reçois pas de réponse à mon message → « Cette personne ne veut peut-être pas me parler » → tristesse → retrait. Ce silence peut avoir d’autres explications.",
+    "nodes": [
+      {
+        "label": "Pensées",
+        "detail": "Le sens que je donne à la situation"
+      },
+      {
+        "label": "Émotions",
+        "detail": "Qu’est-ce que je ressens maintenant ?"
+      },
+      {
+        "label": "Corps",
+        "detail": "Tension, palpitations, fatigue ou autres sensations"
+      },
+      {
+        "label": "Comportement",
+        "detail": "Qu’ai-je fait ou évité ?"
+      }
+    ]
+  },
+  "m02": {
+    "title": "Flexibilité psychologique : avancer vers ce qui compte",
+    "center": "Flexibilité psychologique",
+    "subtitle": "Six processus liés entre eux dans la thérapie d’acceptation et d’engagement. Ils peuvent être mobilisés dans n’importe quel ordre.",
+    "example": "Si apprendre compte pour moi, je peux lire une page utile malgré l’anxiété, sans attendre qu’elle disparaisse.",
+    "nodes": [
+      {
+        "label": "Présence",
+        "detail": "Revenir à ce qui se passe ici et maintenant"
+      },
+      {
+        "label": "Acceptation",
+        "detail": "Faire une place à ce que je ressens"
+      },
+      {
+        "label": "Défusion",
+        "detail": "Une pensée est un événement mental, pas un ordre"
+      },
+      {
+        "label": "Soi observateur",
+        "detail": "Observer l’expérience sans me réduire à elle"
+      },
+      {
+        "label": "Valeurs",
+        "detail": "Comment est-ce que je veux agir ?"
+      },
+      {
+        "label": "Action engagée",
+        "detail": "Un pas que je peux faire"
+      }
+    ]
+  },
+  "m03": {
+    "title": "Anxiété : qu’est-ce qui entretient le cercle ?",
+    "center": "Le cercle de l’anxiété",
+    "subtitle": "L’évitement peut apaiser la détresse sur le moment tout en entretenant la peur à plus long terme.",
+    "example": "Je reporte un appel par peur de l’embarras. Je ressens un soulagement temporaire, puis l’appel suivant devient plus difficile.",
+    "nodes": [
+      {
+        "label": "Situation",
+        "detail": "Une réunion, une nouvelle ou une éventualité"
+      },
+      {
+        "label": "Anticipation d’une menace",
+        "detail": "« Le pire pourrait arriver »"
+      },
+      {
+        "label": "Activation",
+        "detail": "Tension et symptômes physiques"
+      },
+      {
+        "label": "Évitement ou réassurance",
+        "detail": "Retrait ou vérifications répétées"
+      },
+      {
+        "label": "Soulagement temporaire",
+        "detail": "L’inconfort diminue vite"
+      },
+      {
+        "label": "Persistance de la peur",
+        "detail": "Les occasions de vérifier la prédiction diminuent"
+      }
+    ]
+  },
+  "m04": {
+    "title": "Panique : la sensation et son interprétation",
+    "center": "Une vague de peur",
+    "subtitle": "L’interprétation d’une sensation physique peut alimenter la peur, tout comme la sensation elle-même.",
+    "example": "Après une évaluation médicale appropriée, on peut apprendre à distinguer les palpitations de la crainte d’une catastrophe, au lieu de les surveiller sans cesse.",
+    "nodes": [
+      {
+        "label": "Sensation physique",
+        "detail": "Palpitations ou vertige, par exemple"
+      },
+      {
+        "label": "Interprétation inquiétante",
+        "detail": "« C’est le signe d’une catastrophe »"
+      },
+      {
+        "label": "Peur croissante",
+        "detail": "L’attention portée aux symptômes augmente"
+      },
+      {
+        "label": "Activation accrue",
+        "detail": "Les symptômes semblent apporter une preuve supplémentaire"
+      }
+    ]
+  },
+  "m05": {
+    "title": "Baisse de moral : commencer par un petit pas",
+    "center": "Une action à ma portée",
+    "subtitle": "Perdre sa motivation peut faire partie de la difficulté. Cela ne dit rien de la valeur morale d’une personne.",
+    "example": "Au lieu de « ranger toute la maison », je choisis un petit espace puis j’observe l’effort et son effet sans me blâmer.",
+    "nodes": [
+      {
+        "label": "Choisir une activité",
+        "detail": "Utile, agréable ou qui me rapproche de quelqu’un"
+      },
+      {
+        "label": "Réduire son ampleur",
+        "detail": "Un effort adapté à mon énergie actuelle"
+      },
+      {
+        "label": "Fixer un moment",
+        "detail": "Un horaire réaliste et modifiable"
+      },
+      {
+        "label": "Examiner l’effet",
+        "detail": "Qu’est-ce qui a aidé ? Que puis-je changer ?"
+      }
+    ]
+  },
+  "m06": {
+    "title": "Estime de soi : du jugement aux faits",
+    "center": "Une image plus complète",
+    "subtitle": "Un jugement sévère sur soi ne résume pas toute son identité.",
+    "example": "« J’ai oublié un rendez-vous » décrit un fait. « Je suis incapable » est un jugement général. On peut réparer le premier sans adopter le second.",
+    "nodes": [
+      {
+        "label": "Jugement global",
+        "detail": "« Je suis incompétent »"
+      },
+      {
+        "label": "Fait précis",
+        "detail": "J’ai rencontré une difficulté sur une tâche"
+      },
+      {
+        "label": "Éléments plus larges",
+        "detail": "Réussites, difficultés et contexte"
+      },
+      {
+        "label": "Formulation équilibrée",
+        "detail": "J’ai des points forts et des choses à apprendre"
+      }
+    ]
+  },
+  "m07": {
+    "title": "Attachement : comprendre l’anxiété et la proximité sans étiquette",
+    "center": "Deux dimensions pour comprendre l’attachement",
+    "subtitle": "Les recherches sur l’attachement adulte décrivent souvent les différences selon deux dimensions continues : l’anxiété et l’évitement.",
+    "example": "Je peux avoir souvent besoin d’être rassuré dans une relation et me sentir plus en sécurité dans une autre. Le contexte compte.",
+    "nodes": [
+      {
+        "label": "Anxiété plus faible",
+        "detail": "Plus de confiance dans la disponibilité de l’autre"
+      },
+      {
+        "label": "Anxiété plus élevée",
+        "detail": "Plus de préoccupations liées au risque de rejet"
+      },
+      {
+        "label": "Évitement plus faible",
+        "detail": "Plus d’aisance avec la proximité et le soutien"
+      },
+      {
+        "label": "Évitement plus élevé",
+        "detail": "Une plus forte tendance à garder ses distances"
+      }
+    ]
+  },
+  "m08": {
+    "title": "Limites : qu’est-ce qui relève de mes choix ?",
+    "center": "Ma responsabilité",
+    "subtitle": "Une limite clarifie ma participation et mon comportement. L’autre garde le choix de sa réaction.",
+    "example": "« Je peux parler après le travail. Si les cris commencent, j’interromprai la discussion et j’y reviendrai quand ce sera possible en sécurité. »",
+    "nodes": [
+      {
+        "label": "Mes choix",
+        "detail": "Mon temps, mon consentement, mon implication et ma réponse"
+      },
+      {
+        "label": "Marge de négociation",
+        "detail": "Des demandes claires et des accords communs"
+      },
+      {
+        "label": "Hors de mon contrôle",
+        "detail": "Les émotions des autres et leurs décisions finales"
+      }
+    ]
+  },
+  "m09": {
+    "title": "Procrastination : du répit maintenant, de la pression ensuite",
+    "center": "Le cercle du report",
+    "subtitle": "Comprendre à quoi sert le report est plus utile que de se traiter de paresseux.",
+    "example": "Je reporte la rédaction d’un rapport parce que je ne sais pas comment commencer. Je remplace « terminer le rapport » par « rédiger trois titres provisoires ».",
+    "nodes": [
+      {
+        "label": "Tâche importante",
+        "detail": "Quelque chose que j’ai l’intention de faire"
+      },
+      {
+        "label": "Inconfort",
+        "detail": "Ennui, incertitude ou peur"
+      },
+      {
+        "label": "Raison de reporter",
+        "detail": "« Je commencerai quand j’en aurai envie »"
+      },
+      {
+        "label": "Distraction",
+        "detail": "Une tâche plus facile ou la navigation sur Internet"
+      },
+      {
+        "label": "Soulagement rapide",
+        "detail": "Je m’éloigne de l’inconfort"
+      },
+      {
+        "label": "Coût ultérieur",
+        "detail": "Le temps manque et la pression monte"
+      }
+    ]
+  },
+  "m10": {
+    "title": "Réguler les émotions : de l’observation au choix",
+    "center": "Un espace pour répondre",
+    "subtitle": "Réguler une émotion, c’est lui faire une place et choisir comment répondre aux impulsions qui l’accompagnent.",
+    "example": "Je ressens de la colère et de la déception après l’annulation d’un rendez-vous. Je me laisse du temps avant d’envoyer un message accusateur.",
+    "nodes": [
+      {
+        "label": "J’observe",
+        "detail": "Que se passe-t-il dans mon corps et dans la situation ?"
+      },
+      {
+        "label": "Je nomme",
+        "detail": "Tristesse, colère, peur ou un mélange"
+      },
+      {
+        "label": "Je comprends",
+        "detail": "Qu’est-ce qui compte pour moi ici ?"
+      },
+      {
+        "label": "Je choisis",
+        "detail": "Une réponse adaptée et sûre"
+      }
+    ]
+  },
+  "m11": {
+    "title": "Relations : qu’est-ce qui nourrit le lien ?",
+    "center": "Un lien qui soutient",
+    "subtitle": "Ces thèmes invitent à réfléchir à la relation, sans attribuer de notes aux personnes.",
+    "example": "Au lieu d’attendre que l’autre devine mon besoin, je dis : « J’ai surtout besoin que tu m’écoutes maintenant. Nous pourrons parler des solutions ensuite. »",
+    "nodes": [
+      {
+        "label": "Écoute",
+        "detail": "Je cherche à comprendre avant de répondre"
+      },
+      {
+        "label": "Clarté",
+        "detail": "Je précise ce dont j’ai besoin"
+      },
+      {
+        "label": "Respect",
+        "detail": "J’accepte le désaccord et le refus"
+      },
+      {
+        "label": "Prendre des nouvelles",
+        "detail": "Nous nous demandons comment va l’autre"
+      },
+      {
+        "label": "Espace",
+        "detail": "Nous respectons le temps et la vie privée de chacun"
+      },
+      {
+        "label": "Soutien",
+        "detail": "Nous demandons de l’aide si nécessaire"
+      }
+    ]
+  },
+  "m12": {
+    "title": "Schémas comportementaux : à quoi me sert ce comportement ?",
+    "center": "La fonction du comportement",
+    "subtitle": "Décrire la séquence aide à formuler une hypothèse sur la fonction d’un comportement, sans jugement moral.",
+    "example": "Une critique au travail → je me retire de la discussion → un soulagement temporaire, tandis que le problème reste sans réponse.",
+    "nodes": [
+      {
+        "label": "Avant le comportement",
+        "detail": "Une situation, une pensée, une émotion ou un besoin"
+      },
+      {
+        "label": "Comportement observable",
+        "detail": "Qu’ai-je fait précisément ?"
+      },
+      {
+        "label": "Après le comportement",
+        "detail": "L’effet immédiat et l’effet à plus long terme"
+      }
+    ]
+  },
+  "m13": {
+    "title": "Deuil et perte : un rythme qui évolue",
+    "center": "Un rythme personnel",
+    "subtitle": "L’intensité du deuil peut varier et parfois revenir avec force. Il n’y a pas d’ordre unique à suivre.",
+    "example": "Je peux rire avec un ami puis ressentir vivement le manque le soir. Ces deux expériences peuvent coexister.",
+    "nodes": [
+      {
+        "label": "Se tourner vers la perte",
+        "detail": "Manque, souvenirs et sens"
+      },
+      {
+        "label": "Revenir à la vie quotidienne",
+        "detail": "Routines, relations et besoins quotidiens"
+      }
+    ]
+  },
+  "m14": {
+    "title": "En famille, le dialogue commence par l’écoute",
+    "center": "Un espace de dialogue",
+    "subtitle": "Un modèle de dialogue bienveillant avec les enfants, à adapter à leur âge, à leur langage et à leur capacité à s’exprimer.",
+    "example": "« Tu as l’air découragé par les devoirs. Je vais d’abord t’écouter, puis nous trouverons un petit point de départ. »",
+    "nodes": [
+      {
+        "label": "Je donne mon attention",
+        "detail": "Je limite les interruptions et choisis le bon moment"
+      },
+      {
+        "label": "Je reformule ce que j’ai compris",
+        "detail": "« Je comprends que tu as ressenti… »"
+      },
+      {
+        "label": "Je vérifie",
+        "detail": "« Ai-je bien compris ce que tu voulais dire ? »"
+      },
+      {
+        "label": "Nous convenons d’un pas",
+        "detail": "Une demande claire, adaptée à l’âge et aux capacités"
+      }
+    ]
+  },
+  "m15": {
+    "title": "Désaccord dans le couple : formuler une demande",
+    "center": "Une entrée en matière plus calme",
+    "subtitle": "On peut ouvrir un dialogue difficile en décrivant la situation et en exprimant une demande sans attaquer la personnalité de l’autre.",
+    "example": "« Quand l’horaire change sans que tu me préviennes, je m’inquiète. J’ai besoin d’y voir clair. Pourrait-on convenir de s’envoyer un message en cas de retard ? »",
+    "nodes": [
+      {
+        "label": "Un fait précis",
+        "detail": "Que s’est-il passé, sans « toujours » ni « jamais » ?"
+      },
+      {
+        "label": "Effet et émotion",
+        "detail": "Quel effet la situation a-t-elle eu sur moi ?"
+      },
+      {
+        "label": "Un besoin clair",
+        "detail": "De quoi ai-je besoin dans cette relation ?"
+      },
+      {
+        "label": "Une demande négociable",
+        "detail": "De quelle action précise pouvons-nous discuter ?"
+      }
+    ]
+  },
+  "m16": {
+    "title": "Épuisement professionnel : trois dimensions",
+    "center": "Le contexte du travail",
+    "subtitle": "L’Organisation mondiale de la santé décrit l’épuisement professionnel comme un phénomène lié à un stress chronique au travail qui n’a pas été géré avec succès.",
+    "example": "Quand les exigences dépassent durablement les ressources, une courte pause peut ne pas suffire si les conditions de travail restent les mêmes.",
+    "nodes": [
+      {
+        "label": "Épuisement",
+        "detail": "Manque d’énergie ou épuisement"
+      },
+      {
+        "label": "Distance mentale",
+        "detail": "Détachement ou attitudes négatives envers le travail"
+      },
+      {
+        "label": "Efficacité réduite",
+        "detail": "Sentiment d’une baisse d’efficacité professionnelle"
+      }
+    ]
+  },
+  "m17": {
+    "title": "Stress au travail : exigences et ressources",
+    "center": "Que pouvons-nous ajuster ?",
+    "subtitle": "La gestion du stress est une responsabilité partagée. L’organisation du travail et le soutien de l’institution en font partie.",
+    "example": "Avec trois tâches urgentes en même temps, je demande lesquelles sont prioritaires et laquelle peut attendre, au lieu de me taire.",
+    "nodes": [
+      {
+        "label": "Exigences",
+        "detail": "Charge de travail, délais, rôle mal défini"
+      },
+      {
+        "label": "Ressources",
+        "detail": "Temps, compétences, soutien, marge de décision"
+      },
+      {
+        "label": "Ajustement réaliste",
+        "detail": "Prioriser, répartir les tâches ou prévoir des protections"
+      }
+    ]
+  },
+  "m18": {
+    "title": "Après un traumatisme, la sécurité d’abord",
+    "center": "Soutien et évaluation",
+    "subtitle": "Les réactions après un événement traumatique sont variées. Certaines, prises isolément, ne permettent pas de conclure à un trouble de stress post-traumatique.",
+    "example": "Un son qui me rappelle l’événement peut déclencher une alerte. Décrire ce déclencheur peut m’aider à demander un soutien adapté sans me blâmer.",
+    "nodes": [
+      {
+        "label": "Revivre l’événement",
+        "detail": "Souvenirs pénibles ou cauchemars"
+      },
+      {
+        "label": "Évitement",
+        "detail": "S’éloigner de ce qui rappelle l’événement"
+      },
+      {
+        "label": "Activation",
+        "detail": "Hypervigilance, irritabilité ou difficultés de sommeil"
+      },
+      {
+        "label": "Pensées et humeur",
+        "detail": "Changements dans la confiance ou les émotions"
+      }
+    ]
+  },
+  "m19": {
+    "title": "Sommeil : une routine qui aide sans forcer",
+    "center": "Au fil de la journée",
+    "subtitle": "Les habitudes et l’environnement peuvent favoriser le sommeil. Chercher à se forcer à dormir peut renforcer la préoccupation.",
+    "example": "Si je reste éveillé, je prévois une activité calme hors du lit au lieu de regarder l’heure toutes les quelques minutes.",
+    "nodes": [
+      {
+        "label": "Au réveil",
+        "detail": "Une heure de lever aussi régulière que possible"
+      },
+      {
+        "label": "Dans la journée",
+        "detail": "Bouger selon ses possibilités et rester attentif aux stimulants"
+      },
+      {
+        "label": "Avant le coucher",
+        "detail": "Un rythme plus calme et un environnement confortable"
+      },
+      {
+        "label": "Lors d’un éveil prolongé",
+        "detail": "Une activité calme, puis un retour au lit lorsque la somnolence revient"
+      }
+    ]
+  },
+  "m20": {
+    "title": "Communiquer : comprendre puis s’exprimer",
+    "center": "Un dialogue réciproque",
+    "subtitle": "L’écoute active va au-delà du silence. L’affirmation de soi peut se pratiquer dans le respect.",
+    "example": "« Je comprends que tu as besoin de temps pour décider. J’ai aussi besoin de savoir quand j’aurai une réponse. Quand pouvons-nous en reparler ? »",
+    "nodes": [
+      {
+        "label": "J’écoute",
+        "detail": "Je laisse l’autre terminer sa pensée"
+      },
+      {
+        "label": "Je résume",
+        "detail": "Je reformule le sens, au-delà des mots"
+      },
+      {
+        "label": "Je vérifie",
+        "detail": "Je demande si j’ai bien compris"
+      },
+      {
+        "label": "Je m’exprime",
+        "detail": "Je formule ma position et ma demande avec respect"
+      }
+    ]
+  },
+  "m21": {
+    "title": "Colère : repérer les premiers signes avant l’escalade",
+    "center": "Une pause sûre",
+    "subtitle": "La colère est une émotion. Les menaces ou agressions sont des comportements qui doivent cesser et dont on assume la responsabilité.",
+    "example": "Je sens ma mâchoire se serrer et ma voix monter. Je demande une pause et fixe un moment pour reprendre si le dialogue peut continuer en sécurité.",
+    "nodes": [
+      {
+        "label": "Premiers signes",
+        "detail": "Tension corporelle ou voix qui monte"
+      },
+      {
+        "label": "Escalade",
+        "detail": "Difficulté à écouter et envie de réagir immédiatement"
+      },
+      {
+        "label": "Risque de perdre le contrôle",
+        "detail": "Possibilité de menace ou de faire du mal"
+      }
+    ]
+  },
+  "m22": {
+    "title": "Anxiété sociale : avancer par étapes",
+    "center": "Des essais progressifs",
+    "subtitle": "Un exemple de progression personnalisée, construite ensemble et adaptée à la personne.",
+    "example": "Je prédis que tout le monde se moquera de ma question. Je choisis une situation simple pour tester cette prédiction et j’observe ce qui se passe réellement.",
+    "nodes": [
+      {
+        "label": "Un premier pas accessible",
+        "detail": "Saluer quelqu’un dans un cadre familier"
+      },
+      {
+        "label": "Le pas suivant",
+        "detail": "Poser une question courte et précise"
+      },
+      {
+        "label": "Un défi plus grand",
+        "detail": "Donner son avis dans un petit groupe"
+      },
+      {
+        "label": "Examiner et ajuster",
+        "detail": "Qu’avais-je prévu ? Que s’est-il passé ?"
+      }
+    ]
+  },
+  "c01": {
+    "title": "Peur et anxiété : sur quoi se porte l’attention ?",
+    "subtitle": "Elles peuvent se chevaucher et partager des symptômes physiques. Cette comparaison est à visée éducative et non diagnostique.",
+    "takeaway": "Un mot ne suffit pas. Tenez compte de la situation, de la durée, de l’impact et du contexte physique.",
+    "headers": ["Point de comparaison", "Peur", "Anxiété"],
+    "rows": [
+      [
+        "Objet habituel",
+        "Une menace présente ou imminente",
+        "Une menace anticipée ou une éventualité future"
+      ],
+      [
+        "Exemple",
+        "Réaction face à un danger immédiat",
+        "Préoccupation pour ce qui pourrait arriver demain"
+      ],
+      [
+        "Réponse utile",
+        "Vérifier sa sécurité et agir en conséquence",
+        "Distinguer le danger réel de la prédiction"
+      ],
+      [
+        "Chercher du soutien",
+        "Si la peur devient invalidante ou si la réponse est inadaptée",
+        "Si la détresse ou l’évitement persiste et perturbe la vie quotidienne"
+      ]
+    ]
+  },
+  "c02": {
+    "title": "Affirmation de soi et agressivité : deux réponses différentes",
+    "subtitle": "Exemples pour refuser une demande supplémentaire. Le contexte et la sécurité influencent la réponse.",
+    "takeaway": "On peut dire « non » avec respect sans longue explication. Une réponse affirmée ne garantit pas la satisfaction de l’autre.",
+    "headers": ["Style", "Exemple", "Ce qu’il montre"],
+    "rows": [
+      [
+        "Réponse passive",
+        "« D’accord », malgré l’impossibilité de le faire et sans discussion",
+        "Le besoin de la personne n’est pas exprimé"
+      ],
+      [
+        "Réponse agressive",
+        "« Tes demandes sont ridicules, arrête ! »",
+        "Une insulte ou une atteinte aux droits de l’autre"
+      ],
+      [
+        "Réponse affirmée",
+        "« Je ne peux pas aujourd’hui. On peut discuter d’un autre moment. »",
+        "Des limites claires et un respect réciproque"
+      ]
+    ]
+  },
+  "c03": {
+    "title": "Résoudre un problème ou tourner en rond ?",
+    "subtitle": "Penser de façon répétitive ne signifie pas toujours planifier. Regardons ce que cela produit.",
+    "takeaway": "Y a-t-il une nouvelle décision ou une action possible ? Sinon, c’est peut-être le moment de changer mon rapport à ces pensées.",
+    "headers": ["Question", "Résolution de problème", "Inquiétude répétitive"],
+    "rows": [
+      [
+        "Objet de la pensée",
+        "Un problème précis sur lequel agir maintenant",
+        "Une suite de « Et si… ? » sans fin claire"
+      ],
+      [
+        "Étape suivante",
+        "Des options, un choix et un moment pour agir",
+        "Recherche répétée d’une certitude totale"
+      ],
+      [
+        "Résultat attendu",
+        "Un plan à tester et à adapter",
+        "Une inquiétude qui continue sans nouvelle action"
+      ],
+      [
+        "Ajustement possible",
+        "Commencer à agir et examiner le résultat",
+        "Nommer l’inquiétude puis revenir au présent ou à une action possible"
+      ]
+    ]
+  },
+  "c04": {
+    "title": "Bienveillance envers soi et responsabilité",
+    "subtitle": "Accueillir une erreur avec bienveillance peut aller de pair avec le fait de la réparer.",
+    "takeaway": "Je peux me respecter, reconnaître les effets de mon comportement et le modifier en même temps.",
+    "headers": ["Situation", "Critique sévère", "Bienveillance responsable"],
+    "rows": [
+      [
+        "Décrire l’erreur",
+        "« Je suis mauvais et je ne change jamais »",
+        "« Ce comportement n’était pas adapté »"
+      ],
+      [
+        "Réagir à la souffrance",
+        "Reproches ou insultes envers soi-même",
+        "Reconnaître la difficulté sans minimiser les effets"
+      ],
+      [
+        "Étape suivante",
+        "Rumination ou retrait",
+        "S’excuser ou réparer et prévoir un apprentissage"
+      ],
+      [
+        "Ce que cela ne signifie pas",
+        "La dureté n’est pas nécessaire pour apprendre",
+        "La bienveillance ne justifie pas le tort causé"
+      ]
+    ]
+  },
+  "w01": {
+    "title": "Fiche situation, pensée et réponse",
+    "subtitle": "Pour réfléchir ou échanger avec un professionnel. Utilisez un code plutôt qu’un nom et évitez les détails identifiants.",
+    "fields": [
+      "La situation telle qu’elle s’est passée, sans supposer les intentions",
+      "La pensée automatique ou le sens donné à la situation",
+      "Les émotions et les signaux corporels",
+      "Mon comportement et ce qui s’est passé ensuite",
+      "Une autre interprétation équilibrée ou une question à vérifier",
+      "Une petite réponse à essayer, puis le résultat observé"
+    ]
+  },
+  "w02": {
+    "title": "Fiche valeur et action engagée",
+    "subtitle": "Choisissez une direction qui compte pour vous, puis une action adaptée à votre situation et à vos ressources.",
+    "fields": [
+      "La valeur que je choisis, dans mes mots",
+      "La petite action qui la met en pratique",
+      "Quand et où vais-je commencer ?",
+      "L’obstacle attendu ou l’émotion qui pourrait apparaître",
+      "Comment faire face à l’obstacle tout en gardant la direction choisie ?",
+      "Après l’essai : qu’ai-je appris ? Qu’est-ce que j’ajuste ensuite ?"
+    ]
+  },
+  "w03": {
+    "title": "Suivi hebdomadaire : humeur, sommeil et activité",
+    "subtitle": "Un relevé descriptif sans visée diagnostique. N’additionnez pas les scores et ne les comparez pas entre personnes.",
+    "fields": []
+  },
+  "w04": {
+    "title": "Fiche pour poser une limite et dialoguer en sécurité",
+    "subtitle": "À utiliser lorsque la négociation est possible en sécurité. Cette fiche n’est pas un plan de sécurité face à la violence.",
+    "fields": [
+      "La situation et le comportement qui nécessitent une limite",
+      "Ce dont j’ai besoin et ce que je peux réellement supporter",
+      "Une phrase claire : je peux… et je ne peux pas…",
+      "Ce que je ferai si la limite est dépassée, sans menace ni représailles",
+      "Un moment sûr pour en parler et le soutien dont je pourrais avoir besoin",
+      "Après le dialogue : la limite était-elle claire ? Qu’est-ce que j’ajuste ?"
+    ]
+  }
+}

@@ -18,16 +18,6 @@ export function DocumentaryScroll() {
     const pathway = home?.querySelector('#next-chapter');
     if (!enabled || !home || !chapter || !hero || !schools) return;
 
-    const orbit = hero.querySelector<HTMLElement>('[data-home-orbit]');
-    const visibility = new IntersectionObserver(([entry]) => {
-      if (orbit)
-        orbit.toggleAttribute(
-          'data-orbit-visible',
-          Boolean(entry?.isIntersecting),
-        );
-    });
-    if (orbit) visibility.observe(orbit);
-
     const motion = gsap.matchMedia();
     motion.add(
       '(min-width: 881px) and (hover: hover) and (pointer: fine)',
@@ -105,7 +95,7 @@ export function DocumentaryScroll() {
       home,
     );
     motion.add(
-      '(min-width: 1px)',
+      '(min-width: 881px) and (hover: hover) and (pointer: fine)',
       () => {
         gsap.fromTo(
           chapter,
@@ -140,11 +130,7 @@ export function DocumentaryScroll() {
       home,
     );
 
-    return () => {
-      visibility.disconnect();
-      orbit?.removeAttribute('data-orbit-visible');
-      motion.revert();
-    };
+    return () => motion.revert();
   }, [enabled]);
   return null;
 }

@@ -144,7 +144,12 @@ export async function HomeEvents({ locale }: { locale: Locale }) {
             </div>
           )}
           <div className={styles.nextCopy}>
-            <p className={styles.eyebrow}>
+            <p
+              className={styles.eyebrow}
+              data-event-status={
+                next ? (next.id ? 'confirmed' : 'proposed') : undefined
+              }
+            >
               {next
                 ? next.id
                   ? text.confirmed
@@ -165,7 +170,7 @@ export async function HomeEvents({ locale }: { locale: Locale }) {
                   <time dateTime={next.date}>
                     {formatDate(next.date, locale)}
                   </time>{' '}
-                  · {text[next.venue]}
+                  {text[next.venue]}
                   {next.startsAt && (
                     <>
                       {' '}

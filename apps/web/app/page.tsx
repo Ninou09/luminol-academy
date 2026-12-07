@@ -103,6 +103,27 @@ function HeadingText({ text, accent }: { text: string; accent: string }) {
   );
 }
 
+const archiveCaptions = {
+  en: [
+    'Certificate ceremony',
+    'A child psychology session',
+    'Learners receive their certificates',
+    'Presenting a certificate',
+  ],
+  fr: [
+    'Remise de certificats',
+    'Séance de psychologie de l’enfant',
+    'Les participants reçoivent leurs certificats',
+    'Présentation d’un certificat',
+  ],
+  ar: [
+    'حفل تسليم الشهادات',
+    'حصة في علم نفس الطفل',
+    'المشاركون يتسلّمون شهاداتهم',
+    'تقديم شهادة',
+  ],
+} as const;
+
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getRequestLocale();
   return buildPublicMetadata(locale, '/', publicSearch['/'][locale]);
@@ -420,6 +441,7 @@ export default async function Page() {
             id="home-archive-title"
             title={text.archive}
             introduction={text.archiveIntro}
+            captions={archiveCaptions[locale]}
             locale={locale}
             photos={[
               academyArchive.ceremony,

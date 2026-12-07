@@ -152,7 +152,6 @@
 .hero {
   --hero-ink: color-mix(in srgb, var(--color-brand-night) 89%, black);
   --hero-direction: 90deg;
-  --hero-orbit-rotation: -19deg;
   position: relative;
   isolation: isolate;
   display: grid;
@@ -164,7 +163,6 @@
 
 .hero:dir(rtl) {
   --hero-direction: 270deg;
-  --hero-orbit-rotation: 19deg;
 }
 
 .heroCopy {
@@ -264,56 +262,73 @@
   scale: calc(1.04 + 0.21 * var(--photo-progress, 0));
 }
 
+/* The artwork moves inside its frame, leaving the typeset column clear. */
 .heroOrbit {
-  --orbit-rise: calc(-2.2rem * var(--photo-progress, 0));
   position: absolute;
   z-index: 2;
-  inset-block-start: 50%;
-  inset-inline-end: -12%;
-  width: 102%;
-  aspect-ratio: 1.08;
-  border: 1px solid color-mix(in srgb, var(--home-accent) 70%, transparent);
-  border-inline-end-color: transparent;
-  border-radius: 50%;
-  transform: translateY(calc(-50% + var(--orbit-rise)))
-    rotateZ(var(--hero-orbit-rotation)) rotateY(29deg);
-  transform-style: preserve-3d;
+  inset-block: clamp(0.7rem, 1.45vw, 1.5rem);
+  inset-inline: 32% clamp(0.8rem, 1.4vw, 1.5rem);
+  border: 1px solid color-mix(in srgb, var(--home-accent) 72%, transparent);
+  border-start-start-radius: clamp(3rem, 12vw, 11rem);
+  border-end-start-radius: clamp(2rem, 7vw, 6rem);
+  border-start-end-radius: 0.65rem;
+  border-end-end-radius: 0.65rem;
+  translate: 0 calc(-0.65rem * var(--photo-progress, 0));
   pointer-events: none;
 }
 
 .heroOrbit::before,
 .heroOrbit::after {
   position: absolute;
-  inset: 3.2%;
   border-radius: inherit;
   pointer-events: none;
   content: '';
 }
 
 .heroOrbit::before {
-  border: 1px solid color-mix(in srgb, var(--home-accent) 54%, transparent);
-  border-inline-start-color: transparent;
-  rotate: -13deg;
+  inset: clamp(0.3rem, 0.55vw, 0.6rem);
+  border: 1px solid color-mix(in srgb, var(--home-accent) 34%, transparent);
 }
 
 .heroOrbit::after {
-  inset: -0.5%;
-  padding: clamp(0.09rem, 0.28vw, 0.32rem);
-  background: conic-gradient(
-    from 25deg,
-    transparent 6%,
-    var(--color-editorial-brass) 15%,
-    var(--color-editorial-brass-light) 19%,
-    transparent 28%,
-    transparent 48%,
-    var(--color-editorial-brass) 67%,
-    var(--color-editorial-brass-light) 72%,
-    transparent 80%
+  inset: -1px;
+  padding: 1px;
+  background: radial-gradient(
+    ellipse at var(--frame-glint, 90%) 4%,
+    var(--color-editorial-cream),
+    transparent 47%
   );
   mask:
     linear-gradient(black 0 0) content-box,
     linear-gradient(black 0 0);
   mask-composite: exclude;
+}
+
+.hero:dir(rtl) .heroOrbit {
+  --frame-glint: 10%;
+}
+
+.hero:dir(rtl) .heroBand img {
+  transform: scaleX(-1);
+  object-position: 94% 45%;
+  filter: saturate(0.91) contrast(1.02);
+}
+
+.hero:dir(rtl) .heroBand::after {
+  background:
+    linear-gradient(
+      var(--hero-direction),
+      var(--hero-ink),
+      color-mix(in srgb, var(--hero-ink) 98%, transparent) 14%,
+      color-mix(in srgb, var(--hero-ink) 64%, transparent) 34%,
+      transparent 72%
+    ),
+    linear-gradient(0deg, var(--hero-ink), transparent 25%),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--hero-ink) 46%, transparent),
+      transparent 26%
+    );
 }
 
 .heroCaption {
@@ -323,7 +338,7 @@
     var(--luminol-page-gutter),
     (100vw - var(--home-feature-max)) / 2
   );
-  inset-block-end: 1rem;
+  inset-block-end: clamp(1.25rem, 2.8vw, 2.35rem);
   padding-block-start: 0.4rem;
   border-block-start: 1px solid var(--home-rule);
   color: var(--color-editorial-cream);
@@ -1049,8 +1064,23 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
   }
 
   .heroOrbit {
-    width: 92%;
-    inset-inline-end: -7%;
+    inset: 0.55rem max(0.55rem, calc(var(--luminol-page-gutter) * 0.6));
+    border-start-start-radius: clamp(1.2rem, 6vw, 4rem);
+    border-end-start-radius: clamp(0.75rem, 3vw, 2rem);
+  }
+
+  .hero:dir(rtl) .heroBand img {
+    object-position: 88% 40%;
+  }
+
+  .hero:dir(rtl) .heroBand::after {
+    background:
+      linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--hero-ink) 63%, transparent),
+        transparent 27%
+      ),
+      linear-gradient(0deg, var(--hero-ink), transparent 30%);
   }
 }
 
@@ -1095,16 +1125,6 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :global(html[data-motion='full']) .heroPhoto[data-orbit-visible] .heroOrbit {
-    animation: orbit-float 11s ease-in-out infinite;
-  }
-
-  :global(html[data-motion='full'])
-    .heroPhoto[data-orbit-visible]
-    .heroOrbit::after {
-    animation: orbit-reflection 11s ease-in-out infinite alternate;
-  }
-
   :is(.hero, .approach, .founder)::before {
     position: absolute;
     z-index: 0;
@@ -1241,29 +1261,6 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
   }
 }
 
-@keyframes orbit-float {
-  from,
-  to {
-    transform: translateY(calc(-50% + var(--orbit-rise)))
-      rotateZ(var(--hero-orbit-rotation)) rotateY(29deg);
-  }
-  50% {
-    transform: translateY(calc(-54% + var(--orbit-rise)))
-      rotateZ(calc(var(--hero-orbit-rotation) + 15deg)) rotateY(-12deg);
-  }
-}
-
-@keyframes orbit-reflection {
-  from {
-    opacity: 0.72;
-    rotate: -13deg;
-  }
-  to {
-    opacity: 1;
-    rotate: 13deg;
-  }
-}
-
 @keyframes chapter-arrive {
   from {
     opacity: 0.8;
@@ -1302,9 +1299,17 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
 }
 
 .schools {
-  --school-paper-edge: #a98450;
-  --school-paper-mid: #bc9a65;
-  --school-paper-light: #d0b382;
+  --school-paper-edge: color-mix(
+    in srgb,
+    var(--color-editorial-brass) 83%,
+    var(--color-brand-night)
+  );
+  --school-paper-mid: var(--color-editorial-brass);
+  --school-paper-light: color-mix(
+    in srgb,
+    var(--color-editorial-brass-light) 82%,
+    var(--color-editorial-cream)
+  );
   --home-paper-ink: color-mix(
     in srgb,
     var(--color-brand-night) 89%,
@@ -1315,9 +1320,9 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
   isolation: isolate;
   background:
     radial-gradient(
-      ellipse at 42% 0%,
+      ellipse at 51% 38%,
       var(--school-paper-light),
-      transparent 68%
+      transparent 63%
     ),
     linear-gradient(
       110deg,
@@ -1330,16 +1335,16 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
 .schools::before {
   position: absolute;
   z-index: -1;
-  inset-block: 0;
-  inset-inline-end: 0;
-  width: min(13vw, 9rem);
+  inset: 0;
   background: repeating-linear-gradient(
-    130deg,
-    transparent 0 8px,
-    var(--color-brand-night) 8px 9px
+    135deg,
+    transparent 0 7px,
+    var(--color-brand-night) 7px 8px
   );
-  mask-image: linear-gradient(to left, #000, transparent);
-  opacity: 0.07;
+  mask-image:
+    radial-gradient(ellipse at 0 0, black, transparent 10rem),
+    radial-gradient(ellipse at 100% 100%, black, transparent 10rem);
+  opacity: 0.2;
   pointer-events: none;
   content: '';
 }
@@ -1360,25 +1365,6 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
   .schoolGrid .schoolCard[data-school-tone='psychology'] {
     background-color: var(--color-brand-night);
   }
-}
-
-.heroOrbit {
-  inset-inline-end: -19%;
-  width: 97%;
-  --orbit-rise: calc(-1.3rem * var(--photo-progress, 0));
-}
-
-.heroBand img {
-  translate: 0 calc(-2rem * var(--photo-progress, 0));
-}
-
-.heroOrbit::before {
-  box-shadow: inset 0 0 1.15rem -0.5rem
-    color-mix(in srgb, var(--home-accent) 43%, transparent);
-}
-
-.heroOrbit::after {
-  filter: drop-shadow(0 0 0.3rem var(--home-accent));
 }
 
 .calendar,
@@ -1438,7 +1424,7 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
 }
 
 .schools .lightThread {
-  --thread-ink: color-mix(in srgb, var(--color-brand-night) 40%, transparent);
+  --thread-ink: color-mix(in srgb, var(--color-brand-night) 59%, transparent);
   inset-inline-start: max(
     0.45rem,
     calc((100% - var(--home-feature-max)) / 2 - 1rem)
@@ -1464,8 +1450,8 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
   position: absolute;
   inset-block-start: var(--thread-position, 0%);
   inset-inline-start: -0.25rem;
-  inline-size: 0.42rem;
-  block-size: 1.75rem;
+  inline-size: 0.48rem;
+  block-size: 2.25rem;
   border-radius: 50%;
   background: radial-gradient(
     ellipse,
@@ -1485,11 +1471,6 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
 }
 
 @media (max-width: 860px) {
-  .heroOrbit {
-    width: 87%;
-    inset-inline-end: -9%;
-  }
-
   .heroBand img {
     object-position: 76% 48%;
   }

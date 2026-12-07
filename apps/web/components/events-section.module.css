@@ -327,6 +327,30 @@
   font-weight: 720;
 }
 
+.nextCopy [data-event-timing] > time:first-child {
+  display: block;
+  font: 600 clamp(1.35rem, 3vw, 2.25rem) / 1.25 var(--font-display);
+  text-decoration: none;
+}
+
+.nextCopy [data-event-timing] > time:first-child:dir(rtl) {
+  font-family: var(--font-arabic);
+  line-height: 1.5;
+}
+
+.nextCopy [data-event-status] {
+  display: inline-block;
+  padding: 0.24rem 0.6rem;
+  border: 1px solid var(--editorial-rule);
+  border-radius: 0.3rem;
+  background: var(--color-brand-night);
+}
+
+.nextCopy [data-event-status='confirmed'] {
+  background: var(--color-editorial-brass-light);
+  color: var(--color-brand-night);
+}
+
 .nextCopy .eyebrow {
   color: var(--color-editorial-brass-light);
 }

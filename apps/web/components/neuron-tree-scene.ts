@@ -43,10 +43,12 @@ const branches: readonly (readonly Coordinate[])[] = [
     [1.83, 0.67, -0.06],
   ],
 ];
-const turns = [-0.26, 0.12, 0.34] as const;
-const blue = new Color('#204663');
-const bronze = new Color('#a48458');
-const litBronze = new Color('#e1c398');
+const turns = [-0.32, 0.04, 0.36] as const;
+const pitches = [0.12, -0.02, 0.19] as const;
+const blue = new Color('#214666');
+const litBlue = new Color('#416581');
+const bronze = new Color('#97754e');
+const litBronze = new Color('#e5c597');
 
 export function createNeuronTreeScene(canvas: HTMLCanvasElement) {
   let renderer: WebGLRenderer;
@@ -64,10 +66,10 @@ export function createNeuronTreeScene(canvas: HTMLCanvasElement) {
   const scene = new Scene();
   const camera = new PerspectiveCamera(35, 1, 0.1, 30);
   const sculpture = new Group();
-  scene.add(sculpture, new AmbientLight('#c3d6e0', 2.25));
-  const key = new DirectionalLight('#ffe3b6', 3.5);
-  key.position.set(-4, 3, 5);
-  const rim = new DirectionalLight('#81b4d7', 2.2);
+  scene.add(sculpture, new AmbientLight('#c3d6e0', 1.65));
+  const key = new DirectionalLight('#ffe3b6', 3.15);
+  key.position.set(-4, 2.25, 3.6);
+  const rim = new DirectionalLight('#81b4d7', 2.4);
   rim.position.set(3, 0, -2);
   scene.add(key, rim);
   camera.position.set(0, 0.04, 6.65);
@@ -215,7 +217,8 @@ export function createNeuronTreeScene(canvas: HTMLCanvasElement) {
     if ((!needsPaint && settled) || time - previous < 30) return;
     previous = time;
     const yaw = (turns[active] ?? 0) + pointerX * 0.24 - sculpture.rotation.y;
-    const pitch = 0.08 + pointerY * 0.12 - sculpture.rotation.x;
+    const pitch =
+      (pitches[active] ?? 0.08) + pointerY * 0.12 - sculpture.rotation.x;
     sculpture.rotation.y += yaw * 0.12;
     sculpture.rotation.x += pitch * 0.12;
     settled = Math.max(Math.abs(yaw), Math.abs(pitch)) < 0.001;
@@ -224,9 +227,9 @@ export function createNeuronTreeScene(canvas: HTMLCanvasElement) {
       const strength = value + ((index === active ? 1 : 0) - value) * 0.13;
       strengths[index] = strength;
       settled &&= Math.abs((index === active ? 1 : 0) - strength) < 0.003;
-      fibreMaterial.color.copy(blue).lerp(bronze, strength * 0.32);
+      fibreMaterial.color.copy(blue).lerp(litBlue, strength);
       nodeMaterial.color.copy(bronze).lerp(litBronze, strength);
-      nodeMaterial.emissive.copy(bronze).multiplyScalar(strength * 0.24);
+      nodeMaterial.emissive.copy(litBronze).multiplyScalar(strength * 0.32);
     });
     renderer.render(scene, camera);
     needsPaint = false;

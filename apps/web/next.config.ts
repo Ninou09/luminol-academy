@@ -21,6 +21,15 @@ const nextConfig: NextConfig = {
   },
   poweredByHeader: false,
   productionBrowserSourceMaps: false,
+  async redirects() {
+    return [
+      {
+        source: '/psy-library.html',
+        destination: '/ar/psy-library/visual-resources#library',
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [{ source: '/(.*)', headers: publicWebsiteSecurityHeaders }];
   },

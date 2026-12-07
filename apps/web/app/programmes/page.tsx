@@ -298,6 +298,7 @@ export default async function ProgrammesPage({
               className={styles.primaryAction}
               href={programmeHref}
               aria-label={programmeActionLabel}
+              data-editorial-primary
               data-public-action="Programme opened"
               data-programme-primary-action
             >

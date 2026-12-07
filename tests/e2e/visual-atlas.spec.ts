@@ -1,0 +1,122 @@
+import { expect, test } from '@playwright/test';
+
+const atlas = '/psy-library/visual-resources';
+
+test('the legacy Arabic atlas link still lands on the library', async ({
+  page,
+}) => {
+  const response = await page.goto('/psy-library.html#library');
+  expect(response?.ok()).toBe(true);
+  await expect(page).toHaveURL(new RegExp(`/ar${atlas}#library$`));
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await expect(page.locator('[data-resource-card]')).toHaveCount(30);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'خرائط بصرية وأوراق عمل',
+  );
+});
+
+test('one resource opens in each language and keeps its bookmark', async ({
+  page,
+}) => {
+  await page.goto(`/en${atlas}`);
+  const item = page.locator('[data-resource-card="m03"]');
+  const title = 'Anxiety: what keeps the cycle going?';
+  await item.getByRole('button', { name: `Favourite · ${title}` }).click();
+  await item.getByRole('link', { name: `Open · ${title}` }).click();
+  await expect(page).toHaveURL(/\?resource=m03$/);
+  let reader = page.getByRole('dialog');
+  await expect(reader.getByRole('heading')).toHaveText(title);
+  await expect(reader.getByRole('heading')).toBeFocused();
+  await reader
+    .getByRole('navigation', { name: 'Resource language' })
+    .getByRole('link', { name: 'Français' })
+    .click();
+  await expect(page).toHaveURL(new RegExp(`/fr${atlas}\\?resource=m03$`));
+  reader = page.getByRole('dialog');
+  await expect(reader.getByRole('heading')).toContainText(
+    'qu’est-ce qui entretient le cercle',
+  );
+  await reader
+    .getByRole('navigation')
+    .getByRole('link', { name: 'العربية' })
+    .click();
+  await expect(page).toHaveURL(new RegExp(`/ar${atlas}\\?resource=m03$`));
+  await expect(page.getByRole('dialog').getByRole('heading')).toHaveText(
+    'القلق: كيف تستمر الدائرة؟',
+  );
+  await page.keyboard.press('ArrowLeft');
+  await expect(page).toHaveURL(/\?resource=m04$/);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(page).toHaveURL(new RegExp(`/ar${atlas}$`));
+  await page.getByRole('button', { name: 'المفضلة فقط' }).click();
+  await expect(page.locator('[data-resource-card]')).toHaveCount(1);
+  await expect(item.locator('button')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('mobile atlas filters and the print view display the selected worksheet', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`/fr${atlas}`);
+  await page.getByLabel('Rechercher des ressources').fill('humeur, sommeil');
+  await page
+    .getByRole('combobox', { name: 'Format', exact: true })
+    .selectOption('worksheet');
+  await expect(page.locator('[data-resource-card]')).toHaveCount(1);
+  await page.getByText('Filtrer par thème', { exact: true }).click();
+  await page
+    .getByRole('combobox', { name: 'Thème', exact: true })
+    .selectOption({ label: 'Auto-observation' });
+  await page.locator('[data-resource-card="w03"]').getByRole('link').click();
+  await expect(
+    page.getByRole('columnheader', { name: 'Activité de soutien' }),
+  ).toBeVisible();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(390);
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('[data-resource-paper="w03"]')).toHaveCSS(
+    'background-color',
+    'rgb(255, 255, 255)',
+  );
+  await expect(
+    page.getByRole('button', { name: 'Imprimer la ressource' }),
+  ).toBeHidden();
+  await expect(page.locator('[data-resource-card]').first()).toBeHidden();
+  await expect(page.getByRole('rowheader', { name: 'Samedi' })).toBeVisible();
+});
+
+test('only the Arabic seminar photograph is mirrored', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const width of [390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 930 });
+    await page.goto('/ar');
+    const hero = page.locator('[data-home-hero]');
+    await expect(hero.getByRole('heading')).toBeVisible();
+    await expect(hero.locator('img')).toHaveCSS(
+      'transform',
+      'matrix(-1, 0, 0, 1, 0, 0)',
+    );
+    const photoBounds = await hero.locator('[data-home-orbit]').boundingBox();
+    const textBounds = await hero.getByRole('heading').boundingBox();
+    expect(photoBounds).not.toBeNull();
+    expect(textBounds).not.toBeNull();
+    if (width === 1440) {
+      expect(photoBounds!.x).toBeLessThan(textBounds!.x);
+    } else {
+      expect(photoBounds!.y).toBeGreaterThan(
+        textBounds!.y + textBounds!.height,
+      );
+    }
+    await expect(hero.getByRole('link')).toHaveCount(2);
+  }
+
+  for (const locale of ['en', 'fr']) {
+    await page.goto(`/${locale}`);
+    await expect(page.locator('[data-home-hero] img')).toHaveCSS(
+      'transform',
+      'none',
+    );
+  }
+});
