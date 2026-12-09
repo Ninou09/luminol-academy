@@ -29,6 +29,26 @@ export function DocumentaryScroll() {
 
     const motion = gsap.matchMedia();
     motion.add(
+      '(prefers-reduced-motion: no-preference)',
+      () => {
+        gsap.fromTo(
+          schools,
+          { '--threshold-offset': '1px' },
+          {
+            '--threshold-offset': '0px',
+            ease: 'none',
+            scrollTrigger: {
+              trigger: schools,
+              start: 'top 96%',
+              end: 'top 53%',
+              scrub: true,
+            },
+          },
+        );
+      },
+      home,
+    );
+    motion.add(
       '(min-width: 881px) and (hover: hover) and (pointer: fine)',
       () => {
         gsap.fromTo(

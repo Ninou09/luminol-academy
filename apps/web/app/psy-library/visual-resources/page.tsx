@@ -37,6 +37,13 @@ export default async function VisualResourcesPage() {
             <h1 data-editorial-heading="index">{copy.title}</h1>
             <p>{copy.description}</p>
             <p className={styles.review}>{copy.review}</p>
+            <div className={styles.plate} aria-hidden="true">
+              <span />
+              <span />
+              <span className={styles.plateFace}>
+                <i />
+              </span>
+            </div>
           </header>
           <Atlas locale={locale} resources={getVisualResources(locale)} />
         </div>

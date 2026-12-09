@@ -31,6 +31,10 @@ test('motion controller honors reduced motion without hiding content', async ({
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await expect(page.locator('#top img')).toBeVisible();
   await expect(page.locator('#top canvas')).toHaveCount(0);
+  await expect(page.locator('[data-school-trace]')).toHaveCSS(
+    'stroke-dashoffset',
+    '0px',
+  );
   await expect(page.locator('#top')).not.toHaveAttribute(
     'style',
     /--photo-progress/,
@@ -52,6 +56,24 @@ test('scroll effects are bound after client navigation to home', async ({
     /--river-progress/,
   );
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  const schools = page.locator('#schools');
+  await expect
+    .poll(() =>
+      schools.evaluate((el) =>
+        Number.parseFloat(el.style.getPropertyValue('--threshold-offset')),
+      ),
+    )
+    .toBeGreaterThan(0);
+  await schools.evaluate((el) =>
+    window.scrollBy({
+      top: el.getBoundingClientRect().top - window.innerHeight * 0.25,
+      behavior: 'instant',
+    }),
+  );
+  await expect(schools.locator('[data-school-trace]')).toHaveCSS(
+    'stroke-dashoffset',
+    '0px',
+  );
 });
 
 test('public headings animate without clipping and reflow at phone widths', async ({

@@ -129,6 +129,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return buildPublicMetadata(locale, '/', publicSearch['/'][locale]);
 }
 
+const schoolTrace =
+  'M1160 -16C1125 34 1076 82 1003 82C904 82 862 28 776 28C648 28 570 144 415 144C331 144 269 108 197 108C142 108 95 125 46 165';
+
 export default async function Page() {
   const locale = await getRequestLocale();
   const copy = getPublicCopy(locale).home;
@@ -221,6 +224,21 @@ export default async function Page() {
             className={styles.schools}
             aria-labelledby="home-schools-title"
           >
+            <svg
+              className={styles.schoolTrace}
+              viewBox="0 0 1200 170"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <path d={schoolTrace} />
+              <path d="M1200 23C1140 90 1074 109 1003 109C898 109 858 54 780 54C662 54 580 166 415 166C323 166 261 129 197 129C153 129 112 142 84 164" />
+              <path
+                data-school-trace
+                className={styles.schoolTraceLight}
+                pathLength="1"
+                d={schoolTrace}
+              />
+            </svg>
             <span
               className={styles.lightThread}
               data-home-thread

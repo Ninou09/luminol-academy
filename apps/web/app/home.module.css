@@ -450,6 +450,8 @@
 
 .schools {
   --home-accent: var(--home-paper-brass);
+  position: relative;
+  isolation: isolate;
   color: var(--color-brand-night);
   background:
     radial-gradient(
@@ -458,14 +460,40 @@
       transparent 65%
     ),
     var(--home-paper);
+  padding-block: clamp(1.8rem, 5svh, 3.65rem);
 }
 
 main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
   color: var(--color-brand-night);
 }
 
-.schools {
-  padding-block: clamp(1.8rem, 5svh, 3.65rem);
+.schoolTrace {
+  position: absolute;
+  z-index: -1;
+  inset-block-start: 0;
+  inset-inline: 0;
+  width: 100%;
+  height: clamp(5.5rem, 10vw, 9.5rem);
+  color: var(--home-paper-brass);
+  pointer-events: none;
+}
+
+.schoolTrace:dir(rtl) {
+  transform: scaleX(-1);
+}
+
+.schoolTrace path {
+  fill: none;
+  stroke: currentColor;
+  stroke-opacity: 0.16;
+  vector-effect: non-scaling-stroke;
+}
+
+.schoolTrace .schoolTraceLight {
+  stroke-width: 1.5;
+  stroke-opacity: 0.42;
+  stroke-dasharray: 1;
+  stroke-dashoffset: var(--threshold-offset, 0px);
 }
 
 .schoolHeading {
@@ -575,7 +603,11 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
 }
 
 .schoolCard .schoolMedia::after {
-  display: none;
+  inset: clamp(0.35rem, 0.7vw, 0.75rem);
+  border: 1px solid
+    color-mix(in srgb, var(--color-editorial-cream) 40%, transparent);
+  border-radius: calc(var(--home-round) * 0.3);
+  background: none;
 }
 
 .schoolBody {
@@ -1152,6 +1184,11 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  :global(html[data-motion='full']) .heroActions a:active,
+  :global(html[data-motion='full']) .schoolCardLink:active .schoolLink span {
+    scale: 0.94;
+  }
+
   :is(.hero, .approach, .founder)::before {
     position: absolute;
     z-index: 0;
@@ -1274,7 +1311,8 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
     :global(html[data-motion='full']) .schoolLink span {
       transition:
         translate 300ms var(--luminol-ease-out),
-        background-color 200ms ease;
+        background-color 200ms ease,
+        scale 180ms var(--luminol-ease-out);
     }
 
     :global(html[data-motion='full'])
@@ -1529,7 +1567,7 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
 
 .schoolBody [data-school-mark] {
   --school-mark-color: var(--school-text);
-  margin-block-end: 0.35rem;
+  margin-block-end: 0.62rem;
 }
 
 .schools [data-editorial-heading] {
