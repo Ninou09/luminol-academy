@@ -35,6 +35,10 @@ test('motion controller honors reduced motion without hiding content', async ({
     'stroke-dashoffset',
     '0px',
   );
+  await expect(page.locator('[data-school-trace-spark]')).toHaveCSS(
+    'opacity',
+    '0',
+  );
   await expect(page.locator('#top')).not.toHaveAttribute(
     'style',
     /--photo-progress/,
@@ -64,6 +68,16 @@ test('scroll effects are bound after client navigation to home', async ({
       ),
     )
     .toBeGreaterThan(0);
+  await schools.evaluate((el) =>
+    window.scrollBy({
+      top: el.getBoundingClientRect().top - window.innerHeight * 0.72,
+      behavior: 'instant',
+    }),
+  );
+  await expect(schools.locator('[data-school-trace-spark]')).toHaveCSS(
+    'opacity',
+    '1',
+  );
   await schools.evaluate((el) =>
     window.scrollBy({
       top: el.getBoundingClientRect().top - window.innerHeight * 0.25,
@@ -273,6 +287,8 @@ test('the compact breathing exercise is idle until requested', async ({
   await expect(exercise).toHaveAttribute('data-breathing', 'idle');
   await exercise.getByRole('button', { name: 'Start breathing' }).click();
   await expect(exercise).not.toHaveAttribute('data-breathing', 'idle');
+  await expect(exercise.locator('canvas')).toBeVisible();
   await exercise.getByRole('button', { name: /pause/i }).click();
   await expect(exercise).toHaveAttribute('data-breathing', 'idle');
+  await expect(exercise.locator('canvas')).toHaveCount(0);
 });

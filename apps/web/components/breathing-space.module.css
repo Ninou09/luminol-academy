@@ -119,6 +119,24 @@
   border-radius: 50%;
 }
 
+.orb > .condensation {
+  inset: 12%;
+  overflow: clip;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 50% 40%,
+    transparent 42%,
+    color-mix(in srgb, var(--color-brand-cyan-light) 15%, transparent) 69%,
+    transparent 73%
+  );
+}
+
+.condensation canvas {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
 /* Every layer scales with --breath (0 rest → 1 full). */
 .aura {
   width: 100%;

@@ -460,7 +460,7 @@
       transparent 65%
     ),
     var(--home-paper);
-  padding-block: clamp(1.8rem, 5svh, 3.65rem);
+  padding-block: clamp(3.9rem, 7vw, 6.7rem) clamp(1.8rem, 5svh, 3.65rem);
 }
 
 main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
@@ -473,8 +473,8 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
   inset-block-start: 0;
   inset-inline: 0;
   width: 100%;
-  height: clamp(5.5rem, 10vw, 9.5rem);
-  color: var(--home-paper-brass);
+  height: clamp(3.35rem, 6.2vw, 5.85rem);
+  overflow: visible;
   pointer-events: none;
 }
 
@@ -484,16 +484,47 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
 
 .schoolTrace path {
   fill: none;
-  stroke: currentColor;
-  stroke-opacity: 0.16;
+  stroke-linecap: round;
   vector-effect: non-scaling-stroke;
 }
 
-.schoolTrace .schoolTraceLight {
-  stroke-width: 1.5;
-  stroke-opacity: 0.42;
+.schoolTraceEtch {
+  stroke: var(--home-paper-brass);
+  stroke-width: 1;
+  opacity: 0.36;
+}
+
+.traceBronze {
+  stop-color: var(--color-editorial-brass);
+}
+
+.traceGold {
+  stop-color: var(--color-editorial-cream);
+}
+
+.schoolTraceEdge,
+.schoolTraceLight {
   stroke-dasharray: 1;
   stroke-dashoffset: var(--threshold-offset, 0px);
+}
+
+.schoolTraceEdge {
+  stroke: var(--home-paper-brass);
+  stroke-width: clamp(4px, 0.48vw, 7px);
+}
+
+.schoolTraceLight {
+  stroke: url('#luminol-school-gold');
+  stroke-width: clamp(2px, 0.3vw, 4px);
+}
+
+.schoolTraceSpark {
+  stroke: var(--color-editorial-cream);
+  stroke-width: clamp(3px, 0.39vw, 5px);
+  stroke-dasharray: 0.075 1;
+  stroke-dashoffset: calc(var(--threshold-offset, 0px) - 0.925px);
+  filter: drop-shadow(0 0 4px var(--color-editorial-cream));
+  opacity: var(--threshold-glint, 0);
 }
 
 .schoolHeading {
@@ -513,6 +544,27 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
 
 .schoolHeading h2 {
   max-width: 21ch;
+}
+
+.schoolWord {
+  display: inline-block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(html[data-motion='full'])
+    .schoolHeading
+    [data-title-arrived]
+    .schoolWord {
+    animation: school-word-arrive 470ms var(--luminol-ease-out)
+      var(--word-delay) both;
+  }
+}
+
+@keyframes school-word-arrive {
+  from {
+    opacity: 0.46;
+    translate: 0 0.22em;
+  }
 }
 
 .page .schoolHeading h2:dir(ltr) {

@@ -2,6 +2,7 @@ import { localizeHref } from '@luminol/localization';
 import { ButtonLink } from '@luminol/ui';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { Fragment, type CSSProperties } from 'react';
 
 import { AcademyReviewCarousel } from '../components/academy-review-carousel';
 import { ArchiveGallery } from '../components/archive-gallery';
@@ -130,7 +131,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const schoolTrace =
-  'M1160 -16C1125 34 1076 82 1003 82C904 82 862 28 776 28C648 28 570 144 415 144C331 144 269 108 197 108C142 108 95 125 46 165';
+  'M1176 7C1106 68 1035 76 965 56S836 12 758 25C666 40 583 91 487 89S341 39 252 42S128 70 32 102';
 
 export default async function Page() {
   const locale = await getRequestLocale();
@@ -226,15 +227,34 @@ export default async function Page() {
           >
             <svg
               className={styles.schoolTrace}
-              viewBox="0 0 1200 170"
+              viewBox="0 0 1200 110"
               preserveAspectRatio="none"
               aria-hidden="true"
             >
-              <path d={schoolTrace} />
-              <path d="M1200 23C1140 90 1074 109 1003 109C898 109 858 54 780 54C662 54 580 166 415 166C323 166 261 129 197 129C153 129 112 142 84 164" />
+              <defs>
+                <linearGradient id="luminol-school-gold" x1="0%" x2="100%">
+                  <stop offset="0%" className={styles.traceBronze} />
+                  <stop offset="22%" className={styles.traceGold} />
+                  <stop offset="45%" className={styles.traceBronze} />
+                  <stop offset="73%" className={styles.traceGold} />
+                  <stop offset="100%" className={styles.traceBronze} />
+                </linearGradient>
+              </defs>
+              <path className={styles.schoolTraceEtch} d={schoolTrace} />
+              <path
+                className={styles.schoolTraceEdge}
+                pathLength="1"
+                d={schoolTrace}
+              />
               <path
                 data-school-trace
                 className={styles.schoolTraceLight}
+                pathLength="1"
+                d={schoolTrace}
+              />
+              <path
+                className={styles.schoolTraceSpark}
+                data-school-trace-spark
                 pathLength="1"
                 d={schoolTrace}
               />
@@ -252,8 +272,23 @@ export default async function Page() {
                     id="home-schools-title"
                     data-editorial-heading="section"
                     data-no-split
+                    data-word-reveal
                   >
-                    {copy.schoolsTitle}
+                    {copy.schoolsTitle.split(' ').map((word, index) => (
+                      <Fragment key={`${index}-${word}`}>
+                        {index > 0 && ' '}
+                        <span
+                          className={styles.schoolWord}
+                          style={
+                            {
+                              '--word-delay': `${index * 45}ms`,
+                            } as CSSProperties
+                          }
+                        >
+                          {word}
+                        </span>
+                      </Fragment>
+                    ))}
                   </h2>
                 </div>
                 <p>{text.schoolIntro}</p>

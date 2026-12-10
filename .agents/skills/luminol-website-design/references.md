@@ -2,6 +2,14 @@
 
 Adapted for Luminol Academy from Joanna Stoffregen’s _9 Claude skills for websites that don’t look AI-made_. These are references to consult as needed.
 
+The repository's `skills-lock.json` pins 13 upstream `SKILL.md` files from eight sets. To restore them into the project’s Codex skills directory:
+
+```sh
+pnpm dlx skills@1.10.1 install --agent codex --frozen-lockfile
+```
+
+Use the linked upstream repositories for companion references, scripts, and demos. The ninth resource, ThreeUI Community, is installed via the workspace lockfile. Luminol loads its `CondensationBackground` on demand in the breathing exercise. The school threshold follows the drawing approach from Paint Ink on Scroll, and the founder page uses a sticky reading panel and photo parallax.
+
 | Resource                                                                                           | Codex availability                                                                                     | How to use it for Luminol                                                                                                                                              |
 | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [Anthropic Frontend Design](https://github.com/anthropics/skills/tree/main/skills/frontend-design) | Read the standalone `SKILL.md` in Codex                                                                | Plan the typography, hierarchy and page’s signature moment around actual Academy content.                                                                              |

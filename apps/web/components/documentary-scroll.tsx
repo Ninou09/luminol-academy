@@ -31,20 +31,32 @@ export function DocumentaryScroll() {
     motion.add(
       '(prefers-reduced-motion: no-preference)',
       () => {
-        gsap.fromTo(
-          schools,
-          { '--threshold-offset': '1px' },
-          {
-            '--threshold-offset': '0px',
-            ease: 'none',
-            scrollTrigger: {
-              trigger: schools,
-              start: 'top 96%',
-              end: 'top 53%',
-              scrub: true,
-            },
+        const trace = gsap.timeline({
+          defaults: { ease: 'none' },
+          scrollTrigger: {
+            trigger: schools,
+            start: 'top 96%',
+            end: 'top 50%',
+            scrub: true,
           },
-        );
+        });
+        trace
+          .fromTo(
+            schools,
+            { '--threshold-offset': '1px' },
+            {
+              '--threshold-offset': '0px',
+              duration: 1,
+            },
+            0,
+          )
+          .fromTo(
+            schools,
+            { '--threshold-glint': 0 },
+            { '--threshold-glint': 1, duration: 0.13 },
+            0.04,
+          )
+          .to(schools, { '--threshold-glint': 0, duration: 0.16 }, 0.84);
       },
       home,
     );

@@ -184,7 +184,16 @@ export function createNeuronTreeScene(canvas: HTMLCanvasElement) {
   base.position.y = -1.41;
   sculpture.add(base);
 
-  let needsPaint = true;
+  let active = 0;
+  let pointerX = 0;
+  let pointerY = 0;
+  let playing = false;
+  let frame = 0;
+  let previous = 0;
+  const strengths = [1, 0, 0];
+  const requestPaint = () => {
+    if (playing && !frame) frame = requestAnimationFrame(render);
+  };
   const resize = () => {
     const { width, height } = canvas.getBoundingClientRect();
     if (!width || !height) return;
@@ -199,29 +208,25 @@ export function createNeuronTreeScene(canvas: HTMLCanvasElement) {
     camera.aspect = width / height;
     camera.position.z = Math.max(6.25, 7.6 / camera.aspect);
     camera.updateProjectionMatrix();
-    needsPaint = true;
+    requestPaint();
   };
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
   resize();
 
-  let active = 0;
-  let pointerX = 0;
-  let pointerY = 0;
-  let frame = 0;
-  let previous = 0;
-  const strengths = [1, 0, 0];
-  let settled = false;
-  const render = (time: number) => {
-    frame = requestAnimationFrame(render);
-    if ((!needsPaint && settled) || time - previous < 30) return;
+  function render(time: number) {
+    frame = 0;
+    if (time - previous < 30) {
+      requestPaint();
+      return;
+    }
     previous = time;
     const yaw = (turns[active] ?? 0) + pointerX * 0.24 - sculpture.rotation.y;
     const pitch =
       (pitches[active] ?? 0.08) + pointerY * 0.12 - sculpture.rotation.x;
     sculpture.rotation.y += yaw * 0.12;
     sculpture.rotation.x += pitch * 0.12;
-    settled = Math.max(Math.abs(yaw), Math.abs(pitch)) < 0.001;
+    let settled = Math.max(Math.abs(yaw), Math.abs(pitch)) < 0.001;
     limbs.forEach(({ fibreMaterial, nodeMaterial }, index) => {
       const value = strengths[index] ?? 0;
       const strength = value + ((index === active ? 1 : 0) - value) * 0.13;
@@ -232,9 +237,11 @@ export function createNeuronTreeScene(canvas: HTMLCanvasElement) {
       nodeMaterial.emissive.copy(litBronze).multiplyScalar(strength * 0.32);
     });
     renderer.render(scene, camera);
-    needsPaint = false;
-  };
+    if (!settled) requestPaint();
+  }
+
   const stop = () => {
+    playing = false;
     cancelAnimationFrame(frame);
     frame = 0;
   };
@@ -242,15 +249,16 @@ export function createNeuronTreeScene(canvas: HTMLCanvasElement) {
   return {
     select(index: number) {
       active = index;
-      settled = false;
+      requestPaint();
     },
     setPointer(x: number, y: number) {
       pointerX = x;
       pointerY = y;
-      settled = false;
+      requestPaint();
     },
     start() {
-      if (!frame) frame = requestAnimationFrame(render);
+      playing = true;
+      requestPaint();
     },
     stop,
     destroy() {

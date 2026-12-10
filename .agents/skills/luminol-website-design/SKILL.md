@@ -10,4 +10,4 @@ description: Design, implement, and review public Luminol Academy pages, includi
 3. Reuse shared components and existing CSS transitions for feedback. For motion tied to scrolling, use the existing GSAP context and revert it on route exit. Keep motion short and leave the layout and navigation usable with OS reduced motion, Calm Mode, touch, and keyboard input. Keep Three.js scenes local to pages that benefit from them. Use a static illustration if WebGL or motion is unavailable.
 4. Review the rendered result on a phone and desktop. Inspect text wrapping, focus, contrast, crops, the main action, and transitions in both directions. Use browser tests for changed interactions and capture screenshots of the rendered design.
 
-See [source references](references.md) for the nine design and animation resources.
+See [source references](references.md) for the nine design and animation resources and their project setup. The project keeps executable site code separate from agent instructions.

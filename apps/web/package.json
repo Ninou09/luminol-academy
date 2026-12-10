@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.10.0",
+    "@designcodeio/threeui": "1.2.0",
     "@luminol/auth": "workspace:*",
     "@luminol/config": "workspace:*",
     "@luminol/database": "workspace:*",
