@@ -1,7 +1,6 @@
 import 'server-only';
 
-import { db } from '@luminol/database';
-import type { Prisma } from '@luminol/database';
+import { db, Prisma, type OrganizationMembershipRole } from '@luminol/database';
 import { z } from 'zod';
 
 import { ORGANIZATION_ADMIN_COLLECTION_LIMIT } from './organization-admin';
@@ -235,44 +234,56 @@ export async function getOrganizationAdminDashboard(
   const candidateUserIds = users.map((user) => user.id);
   const candidateCourseIds = publishedCourses.map((course) => course.id);
 
+  const userPattern = `%${query.userQuery}%`;
+  const seatUserSearch = query.userQuery
+    ? Prisma.sql`AND (person.email ILIKE ${userPattern}
+        OR person."firstName" ILIKE ${userPattern}
+        OR person."lastName" ILIKE ${userPattern})`
+    : Prisma.empty;
+  const organizationList = organizationIds.length
+    ? Prisma.join(organizationIds)
+    : Prisma.empty;
   const [
-    seatEligibilityPages,
+    seatEligibility,
     candidateActiveMemberships,
     candidateActiveCourses,
     candidateTeamMemberships,
     progress,
   ] = await Promise.all([
-    Promise.all(
-      organizations.map((organization) =>
-        db.organizationMembership.findMany({
-          where: {
-            organizationId: organization.id,
-            active: true,
-            user: {
-              ...userWhere,
-              organizationSeats: {
-                none: { organizationId: organization.id },
-              },
-            },
-          },
-          take: ORGANIZATION_ADMIN_COLLECTION_LIMIT,
-          orderBy: [{ joinedAt: 'desc' }, { id: 'desc' }],
-          select: {
-            id: true,
-            organizationId: true,
-            role: true,
-            user: {
-              select: {
-                id: true,
-                firstName: true,
-                lastName: true,
-                email: true,
-              },
-            },
-          },
-        }),
-      ),
-    ),
+    organizationIds.length
+      ? db.$queryRaw<
+          {
+            id: string;
+            organizationId: string;
+            role: OrganizationMembershipRole;
+            userId: string;
+            firstName: string | null;
+            lastName: string | null;
+            email: string;
+          }[]
+        >`
+          SELECT eligible.*
+          FROM "Organization" AS organization
+          CROSS JOIN LATERAL (
+            SELECT membership.id, membership."organizationId", membership.role,
+              person.id AS "userId", person."firstName", person."lastName", person.email,
+              membership."joinedAt"
+            FROM "OrganizationMembership" AS membership
+            JOIN "User" AS person ON person.id = membership."userId"
+            WHERE membership."organizationId" = organization.id
+              AND membership.active AND person."deletedAt" IS NULL
+              ${seatUserSearch}
+              AND NOT EXISTS (
+                SELECT 1 FROM "OrganizationSeat" AS seat
+                WHERE seat."organizationId" = organization.id AND seat."userId" = person.id
+              )
+            ORDER BY membership."joinedAt" DESC, membership.id DESC
+            LIMIT ${ORGANIZATION_ADMIN_COLLECTION_LIMIT}
+          ) AS eligible
+          WHERE organization.id IN (${organizationList})
+          ORDER BY eligible."organizationId", eligible."joinedAt" DESC, eligible.id DESC
+        `
+      : Promise.resolve([]),
     organizationIds.length > 0 && candidateUserIds.length > 0
       ? db.organizationMembership.findMany({
           where: {
@@ -302,43 +313,58 @@ export async function getOrganizationAdminDashboard(
           select: { teamId: true, organizationMembershipId: true },
         })
       : Promise.resolve([]),
-    Promise.all(
-      organizations.map(async (organization) => {
-        const [assignmentCount, completedAssignments] = await Promise.all([
-          db.organizationEnrollmentSponsorship.count({
-            where: {
-              active: true,
-              organizationCourse: { organizationId: organization.id },
-            },
-          }),
-          db.organizationEnrollmentSponsorship.count({
-            where: {
-              active: true,
-              organizationCourse: { organizationId: organization.id },
-              enrollment: { status: 'COMPLETED' },
-            },
-          }),
-        ]);
-
-        return {
-          organizationId: organization.id,
-          assignmentCount,
-          completedAssignments,
-          completionPercent:
-            assignmentCount === 0
-              ? 0
-              : Math.round((completedAssignments / assignmentCount) * 100),
-        };
-      }),
-    ),
+    organizationIds.length
+      ? db.$queryRaw<
+          {
+            organizationId: string;
+            assignmentCount: bigint;
+            completedAssignments: bigint;
+          }[]
+        >`
+          SELECT assignment."organizationId", COUNT(*) AS "assignmentCount",
+            COUNT(*) FILTER (WHERE enrollment.status = 'COMPLETED') AS "completedAssignments"
+          FROM "OrganizationCourse" AS assignment
+          JOIN "OrganizationEnrollmentSponsorship" AS sponsorship
+            ON sponsorship."organizationCourseId" = assignment.id AND sponsorship.active
+          JOIN "Enrollment" AS enrollment ON enrollment.id = sponsorship."enrollmentId"
+          WHERE assignment."organizationId" IN (${organizationList})
+          GROUP BY assignment."organizationId"
+        `
+      : Promise.resolve([]),
   ]);
 
-  const seatEligibleByOrganization = new Map(
-    seatEligibilityPages.map((memberships, index) => [
-      organizations[index]!.id,
-      memberships,
-    ]),
-  );
+  const seatEligibleByOrganization = new Map<
+    string,
+    {
+      id: string;
+      organizationId: string;
+      role: OrganizationMembershipRole;
+      user: {
+        id: string;
+        firstName: string | null;
+        lastName: string | null;
+        email: string;
+      };
+    }[]
+  >();
+  for (const {
+    id,
+    organizationId,
+    role,
+    userId,
+    firstName,
+    lastName,
+    email,
+  } of seatEligibility) {
+    const members = seatEligibleByOrganization.get(organizationId) ?? [];
+    members.push({
+      id,
+      organizationId,
+      role,
+      user: { id: userId, firstName, lastName, email },
+    });
+    seatEligibleByOrganization.set(organizationId, members);
+  }
   const activeMembershipKeys = new Set(
     candidateActiveMemberships.map(
       (membership) => `${membership.organizationId}:${membership.userId}`,
@@ -356,7 +382,21 @@ export async function getOrganizationAdminDashboard(
     ),
   );
   const progressByOrganization = new Map(
-    progress.map((summary) => [summary.organizationId, summary]),
+    progress.map((row) => {
+      const completedAssignments = Number(row.completedAssignments);
+      const assignmentCount = Number(row.assignmentCount);
+      return [
+        row.organizationId,
+        {
+          organizationId: row.organizationId,
+          assignmentCount,
+          completedAssignments,
+          completionPercent: Math.round(
+            (completedAssignments / assignmentCount) * 100,
+          ),
+        },
+      ];
+    }),
   );
 
   return {

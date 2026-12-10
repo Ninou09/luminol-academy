@@ -13,10 +13,7 @@ import {
 } from '../../../lib/catalogue-entries';
 import { discoverCopy } from '../../../lib/discover-copy';
 import { eventsCopy } from '../../../lib/events';
-import {
-  getPublicProgrammeBySlug,
-  isPublicProgrammeSlug,
-} from '../../../lib/programme-detail';
+import { isPublicProgrammeSlug } from '../../../lib/programme-detail';
 import {
   isProgrammeWaitlist,
   localizeProgrammeDelivery,
@@ -114,34 +111,34 @@ export default async function ComparePage({
   });
   const numberFormat = new Intl.NumberFormat(locale);
   const languages = new Intl.DisplayNames(locale, { type: 'language' });
-  const columns = await Promise.all(
-    selected.map(async (entry) => {
-      const row = 'programme' in entry ? entry.programme : null;
-      const waitlist = row && isProgrammeWaitlist(entry.slug);
-      const detail = row ? await getPublicProgrammeBySlug(entry.slug) : null;
-      return {
-        ...entry,
-        values: [
-          schools[entry.school].name,
-          entry.status,
-          row?.languages.map((language) => languages.of(language)).join(' · '),
-          row && !waitlist
-            ? localizeProgrammeDelivery(locale, row.delivery)
+  const columns = selected.map((entry) => {
+    const row = 'programme' in entry ? entry.programme : null;
+    const waitlist = row && isProgrammeWaitlist(entry.slug);
+    return {
+      ...entry,
+      values: [
+        schools[entry.school].name,
+        entry.status,
+        row?.languages.map((language) => languages.of(language)).join(' · '),
+        row && !waitlist
+          ? localizeProgrammeDelivery(locale, row.delivery)
+          : null,
+        row?.durationHours && !waitlist
+          ? hourFormat.format(row.durationHours)
+          : null,
+        row
+          ? localizeProgrammeDetailContent(locale, {
+              ...row,
+              audience: row.audience ?? [],
+              bodyText: '',
+              outcomes: [],
+            }).audience.join(' · ')
+          : 'event' in entry
+            ? entry.event.audience?.[locale]
             : null,
-          row?.durationHours && !waitlist
-            ? hourFormat.format(row.durationHours)
-            : null,
-          detail
-            ? localizeProgrammeDetailContent(locale, detail).audience.join(
-                ' · ',
-              )
-            : 'event' in entry
-              ? entry.event.audience?.[locale]
-              : null,
-        ],
-      };
-    }),
-  );
+      ],
+    };
+  });
   const labels = [
     copy.school,
     text.status,

@@ -283,7 +283,7 @@ export function WorkshopExperience({
           </aside>
         </section>
 
-        <PhotoBand photo={peoplePhotos.workshopParents} locale="ar" priority />
+        <PhotoBand photo={peoplePhotos.workshopParents} locale="ar" />
 
         <section
           id="about"
@@ -417,7 +417,7 @@ export function WorkshopExperience({
               width={1122}
               height={1402}
               sizes="(max-width: 1088px) 100vw, 42vw"
-              loading="eager"
+              loading="lazy"
             />
             <div className={styles.presenterExperience}>
               <span>خبرة ميدانية</span>

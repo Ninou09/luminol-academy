@@ -1,4 +1,5 @@
 'use server';
+import { randomUUID } from 'node:crypto';
 import { AuthorizationError, requireUser } from '@luminol/auth';
 import { db } from '@luminol/database';
 import { revalidatePath } from 'next/cache';
@@ -35,31 +36,17 @@ export async function updateMarketingPreference(formData: FormData) {
     timeZone: formData.get('timeZone'),
   });
   new Intl.DateTimeFormat('en', { timeZone: input.timeZone }).format();
-  await db.$transaction(async (transaction) => {
-    const update = await transaction.notificationPreference.updateMany({
-      where: {
-        userId: user.id,
-        organizationId: null,
-        channel: 'EMAIL',
-        category: 'MARKETING',
-      },
-      data: {
-        enabled: input.enabled === 'on',
-        timeZone: input.timeZone,
-        consentedAt: input.enabled === 'on' ? new Date() : null,
-      },
-    });
-    if (update.count === 0)
-      await transaction.notificationPreference.create({
-        data: {
-          userId: user.id,
-          channel: 'EMAIL',
-          category: 'MARKETING',
-          enabled: input.enabled === 'on',
-          timeZone: input.timeZone,
-          consentedAt: input.enabled === 'on' ? new Date() : null,
-        },
-      });
-  });
+  const enabled = input.enabled === 'on';
+  const now = new Date();
+  await db.$executeRaw`
+    INSERT INTO "NotificationPreference"
+      (id, "userId", channel, category, enabled, "timeZone", "consentedAt", "updatedAt")
+    VALUES
+      (${randomUUID()}, ${user.id}, 'EMAIL', 'MARKETING', ${enabled},
+        ${input.timeZone}, ${enabled ? now : null}, ${now})
+    ON CONFLICT ("userId", COALESCE("organizationId", ''), "channel", "category")
+    DO UPDATE SET enabled = EXCLUDED.enabled, "timeZone" = EXCLUDED."timeZone",
+      "consentedAt" = EXCLUDED."consentedAt", "updatedAt" = EXCLUDED."updatedAt"
+  `;
   revalidatePath('/notifications');
 }

@@ -856,6 +856,8 @@ model Organization {
 
   auditEvents OrganizationAuditEvent[]
 
+  @@index([name, id])
+  @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "Organization_name_trgm_idx")
   @@index([status, name])
   @@index([archivedAt])
 }
@@ -876,6 +878,7 @@ model OrganizationMembership {
 
   @@unique([organizationId, userId])
   @@index([userId, active])
+  @@index([organizationId, active, joinedAt, id], map: "OrgMembership_active_joined_idx")
   @@index([organizationId, role, active])
 }
 
@@ -1031,6 +1034,7 @@ model Course {
   organizationCourses  OrganizationCourse[]
   cohorts              Cohort[]
 
+  @@index([published, title, id])
   @@index([title(ops: raw("gin_trgm_ops"))], type: Gin, map: "Course_title_trgm_idx")
   @@index([slug(ops: raw("gin_trgm_ops"))], type: Gin, map: "Course_slug_trgm_idx")
 }
@@ -1282,6 +1286,7 @@ model LearningRecord {
   course         Course               @relation(fields: [courseId], references: [id], onDelete: Restrict)
 
   @@unique([userId, courseId, lessonId])
+  @@index([courseId, lastActivityAt])
   @@index([courseId, lessonId])
   @@index([userId, status])
 }
@@ -1312,6 +1317,7 @@ model Certificate {
   course                Course                  @relation(fields: [courseId], references: [id], onDelete: Restrict)
 
   @@index([userId, courseId, status])
+  @@index([courseId, status])
   @@index([courseId, issuedAt])
 }
 
@@ -1381,6 +1387,7 @@ model Notification {
 
   @@unique([eventId, channel])
   @@unique([provider, providerReference])
+  @@index([recipientId, channel, createdAt])
   @@index([recipientId, readAt, createdAt])
   @@index([status, scheduledAt])
   @@index([organizationId, status, scheduledAt])
@@ -1485,6 +1492,8 @@ model Enquiry {
   activities CrmActivity[]
   deals      CrmDeal[]
 
+  @@index([createdAt])
+  @@index([school, createdAt])
   @@index([status, createdAt])
   @@index([ownerUserId, status, createdAt])
   @@index([nextFollowUpAt, status])

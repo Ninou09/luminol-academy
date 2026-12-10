@@ -6,7 +6,7 @@ import {
   luminolEvents,
   type LuminolEvent,
 } from './events';
-import { getSanityConfig } from './sanity';
+import { getSanityConfig, SANITY_PUBLIC_CONTENT_TAG } from './sanity';
 import { getUpcomingWorkshops } from './workshop-plan';
 
 const title = z.string().trim().min(3).max(160);
@@ -54,7 +54,9 @@ async function getPublishedEvents(): Promise<PublishedEvent[]> {
   );
   url.searchParams.set('query', query);
   try {
-    const response = await fetch(url, { next: { revalidate: 60 } });
+    const response = await fetch(url, {
+      next: { revalidate: 60, tags: [SANITY_PUBLIC_CONTENT_TAG] },
+    });
     if (!response.ok) return [];
     const payload = z
       .object({ result: z.array(z.unknown()) })

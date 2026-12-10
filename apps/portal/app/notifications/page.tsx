@@ -11,7 +11,10 @@ import {
   getProfessionalNotificationHref,
 } from '../../lib/professional-notification-localization';
 import { getPortalRequestLocale } from '../../lib/request-locale';
-import { setNotificationRead, updateMarketingPreference } from './actions';
+import {
+  MarketingPreferenceForm,
+  NotificationReadToggle,
+} from './notification-controls';
 
 export default async function NotificationsPage() {
   const user = await requireUser();
@@ -78,21 +81,11 @@ export default async function NotificationsPage() {
                         </p>
                       ) : null}
                     </div>
-                    <form action={setNotificationRead}>
-                      <input
-                        type="hidden"
-                        name="notificationId"
-                        value={item.id}
-                      />
-                      <input
-                        type="hidden"
-                        name="read"
-                        value={item.readAt ? 'false' : 'true'}
-                      />
-                      <button type="submit">
-                        {item.readAt ? copy.markUnread : copy.markRead}
-                      </button>
-                    </form>
+                    <NotificationReadToggle
+                      id={item.id}
+                      read={item.readAt !== null}
+                      copy={copy}
+                    />
                   </article>
                 );
               })}
@@ -104,26 +97,11 @@ export default async function NotificationsPage() {
         <section className="dashboard-section">
           <h2>{copy.emailPreferences}</h2>
           <p>{copy.preferencesBody}</p>
-          <form action={updateMarketingPreference}>
-            <label>
-              <input
-                type="checkbox"
-                name="enabled"
-                defaultChecked={preference?.enabled ?? false}
-              />{' '}
-              {copy.marketing}
-            </label>
-            <label>
-              {copy.timeZone}{' '}
-              <input
-                name="timeZone"
-                dir="ltr"
-                defaultValue={preference?.timeZone ?? 'UTC'}
-                required
-              />
-            </label>
-            <button type="submit">{copy.save}</button>
-          </form>
+          <MarketingPreferenceForm
+            enabled={preference?.enabled ?? false}
+            timeZone={preference?.timeZone ?? 'UTC'}
+            copy={copy}
+          />
         </section>
       </div>
     </main>
