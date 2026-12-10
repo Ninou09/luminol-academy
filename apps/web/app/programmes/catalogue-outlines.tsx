@@ -1,12 +1,9 @@
 import type { Locale } from '@luminol/localization';
-import { eventsCopy, hasEventEnded } from '../../lib/events';
-import { isEventScheduled, type PublishedEvent } from '../../lib/public-events';
+import { eventsCopy } from '../../lib/events';
 import Image from 'next/image';
 
 import {
-  editorialPhotos,
   illustrativePhotoCredit,
-  newEditorialPhotos,
   peoplePhotos,
   type PeoplePhoto,
 } from '../../lib/people-photos';
@@ -15,14 +12,10 @@ import {
   programmeCoverCredit,
 } from '../../lib/programme-covers';
 import {
-  clinicalPathways,
-  familyPathways,
-  founderProgrammeSource,
-} from '../../lib/psychology-library';
-import {
-  foldProgrammeSearch,
-  type ProgrammeDiscoveryFilters,
-} from '../../lib/programme-discovery';
+  catalogueOutlineHref,
+  type getCatalogueOutlines,
+  type getPaidTrainingRows,
+} from '../../lib/catalogue-entries';
 import { getSchools, type SchoolSlug } from '../../lib/schools';
 import styles from './page.module.css';
 
@@ -43,87 +36,6 @@ const copy = {
     language: 'المحاور الأصلية بالعربية',
   },
 } as const;
-
-export function getCatalogueOutlines(
-  filters: ProgrammeDiscoveryFilters,
-  published: readonly { slug: { current: string } }[] | null,
-) {
-  if (
-    (filters.school && filters.school !== 'psychology') ||
-    filters.language ||
-    filters.format
-  )
-    return [];
-  const slugs = new Set(published?.map(({ slug }) => slug.current) ?? []);
-  if (slugs.has('acceptance-commitment-therapy-act')) {
-    slugs.add('act-therapy-techniques-course');
-  }
-  return [...clinicalPathways, ...familyPathways].filter(
-    ({ slug, title, summary }) =>
-      !slugs.has(slug) &&
-      matchesCatalogueText(filters.query, 'psychology', [
-        slug,
-        ...Object.values(title),
-        ...Object.values(summary),
-      ]),
-  );
-}
-
-function matchesCatalogueText(
-  query: string,
-  school: SchoolSlug,
-  values: readonly string[],
-) {
-  const schoolNames = (['en', 'fr', 'ar'] as const).map(
-    (locale) => getSchools(locale)[school].name,
-  );
-  const text = foldProgrammeSearch([...values, ...schoolNames].join(' '));
-  return foldProgrammeSearch(query)
-    .split(' ')
-    .every((word) => text.includes(word));
-}
-
-const paidTrainingCovers = {
-  'self-hypnosis': {
-    school: 'psychology',
-    image: newEditorialPhotos.quietRoom,
-  },
-  'short-term-therapies': {
-    school: 'training',
-    image: editorialPhotos.teamWorkshop,
-  },
-} as const satisfies Record<string, { school: SchoolSlug; image: PeoplePhoto }>;
-
-export function getPaidTrainingRows(
-  events: readonly PublishedEvent[],
-  filters: ProgrammeDiscoveryFilters,
-  now: Date,
-  published: readonly { slug: { current: string } }[] | null,
-) {
-  if (filters.language || filters.format) return [];
-  const slugs = new Set(published?.map(({ slug }) => slug.current));
-  return events.flatMap((event) => {
-    const cover = Object.hasOwn(paidTrainingCovers, event.id)
-      ? paidTrainingCovers[event.id as keyof typeof paidTrainingCovers]
-      : undefined;
-
-    if (
-      !cover ||
-      slugs.has(event.id) ||
-      event.free !== false ||
-      !isEventScheduled(event) ||
-      hasEventEnded(event, now) ||
-      (filters.school && filters.school !== cover.school) ||
-      !matchesCatalogueText(filters.query, cover.school, [
-        event.id,
-        ...Object.values(event.title),
-        ...Object.values(event.audience ?? {}),
-      ])
-    )
-      return [];
-    return [{ event, ...cover }];
-  });
-}
 
 function ReferenceCard({
   id,
@@ -229,7 +141,7 @@ export function CatalogueOutline({
       detail={text.language}
       fallbackImage={peoplePhotos.academyLecture}
       action={{
-        href: new URL('/' + entry.slug, founderProgrammeSource).href,
+        href: catalogueOutlineHref(entry.slug),
         label: text.action,
       }}
       outline

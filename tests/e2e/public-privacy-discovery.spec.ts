@@ -58,3 +58,60 @@ test('public search links to an Arabic atlas entry and compare is accessible', a
     /^mailto:/,
   );
 });
+
+test('compare uses published course outlines and keeps the selected order', async ({
+  page,
+}) => {
+  await page.goto('/en/programmes/compare');
+  const main = page.getByRole('main');
+  const first = main.getByRole('combobox').nth(0);
+  await expect(
+    first.locator('optgroup[label="Course outlines"] option').first(),
+  ).toBeAttached();
+  await first.selectOption('schema-therapy-course');
+  await main.getByRole('combobox').nth(1).selectOption('cbt-techniques-course');
+  await main.getByRole('button', { name: 'Show comparison' }).click();
+
+  const cards = main.locator('[data-comparison-programme]');
+  await expect(cards).toHaveCount(2);
+  await expect(cards.nth(0).getByRole('heading')).toHaveText('Schema therapy');
+  await expect(cards.nth(1).getByRole('heading')).toHaveText(
+    'Cognitive behavioural therapy techniques',
+  );
+  await expect(cards.nth(0).getByRole('link')).toHaveAttribute(
+    'href',
+    'https://luminolacademy.nl/schema-therapy-course',
+  );
+
+  await main
+    .getByRole('link', { name: /Add to comparison · Couples counselling/ })
+    .click();
+  await expect(cards).toHaveCount(3);
+  await expect(
+    main.getByRole('link', { name: /Add to comparison/ }),
+  ).toHaveCount(0);
+  await main.getByRole('link', { name: 'Clear selection' }).click();
+  await expect(cards).toHaveCount(0);
+});
+
+test('Arabic footer groups policies and data links at narrow widths', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/ar/programmes/compare');
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  const footer = page.getByRole('contentinfo');
+  await expect(
+    footer.getByRole('navigation', { name: 'السياسات' }).getByRole('link'),
+  ).toHaveCount(4);
+  await expect(
+    footer
+      .getByRole('navigation', { name: 'بياناتك واشتراكاتك' })
+      .getByRole('link'),
+  ).toHaveCount(2);
+  const dimensions = await page.locator('html').evaluate((element) => ({
+    viewport: element.clientWidth,
+    rendered: element.scrollWidth,
+  }));
+  expect(dimensions.rendered).toBeLessThanOrEqual(dimensions.viewport);
+});

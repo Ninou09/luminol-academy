@@ -1,0 +1,335 @@
+.main {
+  --compare-night: var(--color-brand-night);
+  --compare-paper: var(--color-editorial-cream);
+  --compare-rule: color-mix(
+    in srgb,
+    var(--color-editorial-brass) 42%,
+    transparent
+  );
+  max-inline-size: 80rem;
+  margin-inline: auto;
+  padding: clamp(1.5rem, 3.8vw, 3.5rem) var(--luminol-page-gutter)
+    clamp(3rem, 7vw, 6rem);
+  color: var(--color-brand-ink);
+}
+
+.main :is(h1, h2, h3, p, figure) {
+  margin: 0;
+}
+
+.main :is(a, select, button):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.94fr);
+  gap: clamp(1.25rem, 4vw, 3.5rem);
+  align-items: center;
+  padding: clamp(1.25rem, 4.5vw, 4rem);
+  border: 1px solid var(--compare-rule);
+  border-radius: 1.5rem;
+  background:
+    radial-gradient(
+      ellipse at 80% 0%,
+      var(--color-brand-deep, var(--color-brand-night)),
+      transparent 75%
+    ),
+    var(--compare-night);
+  color: var(--compare-paper);
+}
+
+.heroCopy {
+  display: grid;
+  gap: clamp(0.65rem, 1.8vw, 1.25rem);
+}
+
+.hero h1 {
+  font-size: clamp(2.6rem, 6.2vw, 5.6rem);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+:global([dir='rtl']) .hero h1 {
+  letter-spacing: normal;
+  line-height: 1.23;
+}
+
+.hero p {
+  max-inline-size: 37ch;
+  font-size: clamp(1rem, 1.5vw, 1.2rem);
+  line-height: 1.65;
+}
+
+.catalogueLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  justify-self: start;
+  min-block-size: 44px;
+  color: var(--color-editorial-brass-light);
+  text-decoration: underline;
+  text-underline-offset: 0.23em;
+}
+
+.photo {
+  position: relative;
+  min-block-size: clamp(12rem, 24vw, 22rem);
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid var(--compare-rule);
+  border-radius: 42% 42% 0.75rem 0.75rem / 22% 22% 0.75rem 0.75rem;
+  background: var(--compare-night);
+}
+
+.photo img {
+  object-fit: cover;
+  object-position: 72% 45%;
+}
+
+.photo figcaption {
+  position: absolute;
+  inset-block-end: 0.65rem;
+  inset-inline-end: 0.65rem;
+  max-inline-size: calc(100% - 1.3rem);
+  padding: 0.35rem 0.55rem;
+  border-radius: 0.3rem;
+  background: var(--compare-night);
+  color: var(--compare-paper);
+  font-size: 0.75rem;
+}
+
+.picker,
+.results,
+.library {
+  margin-block-start: clamp(1.4rem, 3.8vw, 3rem);
+}
+
+.picker {
+  padding: clamp(1.15rem, 3.25vw, 2.5rem);
+  border: 1px solid var(--compare-rule);
+  border-radius: 1.25rem;
+  background: var(--compare-paper);
+  color: var(--compare-night);
+}
+
+.main h2 {
+  margin-block-end: 1rem;
+  font-size: clamp(1.65rem, 3vw, 2.65rem);
+  line-height: 1.17;
+}
+
+.picker p {
+  margin-block-end: 1rem;
+}
+
+.form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.form label {
+  display: grid;
+  gap: 0.35rem;
+  min-inline-size: 0;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.form select {
+  inline-size: 100%;
+  min-block-size: 3.15rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--color-editorial-brass);
+  border-radius: 0.6rem;
+  background: var(--color-brand-canvas);
+  color: var(--color-brand-ink);
+  font: inherit;
+  font-weight: 500;
+  text-overflow: ellipsis;
+}
+
+.actions {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 1rem;
+}
+
+.actions button,
+.cards article > a {
+  display: inline-flex;
+  min-block-size: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.55rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 1.5rem;
+  background: var(--compare-night);
+  color: var(--compare-paper);
+  font: inherit;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.actions button:focus-visible,
+.cards article > a:focus-visible {
+  outline-color: var(--compare-night);
+}
+
+.actions a {
+  display: inline-grid;
+  place-items: center;
+  min-block-size: 44px;
+  text-underline-offset: 0.25em;
+}
+
+.results {
+  scroll-margin-block-start: 7rem;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 0.85rem;
+}
+
+.cards[data-count='1'] {
+  grid-template-columns: minmax(0, 40rem);
+}
+
+.cards[data-count='2'] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.cards article {
+  display: grid;
+  grid-row: span 8;
+  grid-template-rows: subgrid;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  padding: clamp(0.95rem, 2.1vw, 1.5rem);
+  border: 1px solid var(--compare-rule);
+  border-block-start: 3px solid var(--color-editorial-brass);
+  border-radius: 1rem;
+  background: var(--compare-paper);
+  color: var(--compare-night);
+}
+
+.cardIntro {
+  padding-block-end: 1rem;
+}
+
+.cardIntro h3 {
+  font-size: clamp(1.3rem, 2.4vw, 2rem);
+  line-height: 1.2;
+}
+
+.cardIntro p {
+  margin-block-start: 0.5rem;
+  line-height: 1.55;
+}
+
+.cards dl {
+  display: grid;
+  grid-row: span 6;
+  grid-template-rows: subgrid;
+  margin: 0;
+}
+
+.cards dl div {
+  padding-block: 0.6rem;
+  border-block-start: 1px solid var(--compare-rule);
+}
+
+.cards dt {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.cards dd {
+  margin: 0;
+  line-height: 1.55;
+}
+
+.cards dd span {
+  color: var(--color-brand-ink-soft);
+}
+
+.cards article > a {
+  align-self: end;
+  justify-self: start;
+  margin-block-start: 0.85rem;
+}
+
+.library h3 {
+  margin-block-end: 0.45rem;
+  font-size: clamp(1.2rem, 2vw, 1.55rem);
+}
+
+.libraryGroup {
+  margin-block-start: 1.15rem;
+}
+
+.libraryGroup ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.libraryItem {
+  display: flex;
+  block-size: 100%;
+  min-block-size: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--compare-rule);
+  border-radius: 0.55rem;
+  text-decoration: none;
+  line-height: 1.45;
+}
+
+.libraryItem bdi {
+  overflow-wrap: anywhere;
+}
+
+a.libraryItem:hover {
+  background: var(--compare-paper);
+  color: var(--compare-night);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+@media (width <= 720px) {
+  .hero,
+  .form,
+  .cards,
+  .cards[data-count] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cards {
+    gap: 0.9rem;
+  }
+
+  .cards article,
+  .cards dl {
+    grid-row: auto;
+    grid-template-rows: none;
+  }
+
+  .photo {
+    min-block-size: clamp(9rem, 36vw, 16rem);
+  }
+}

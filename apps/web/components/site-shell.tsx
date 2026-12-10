@@ -39,6 +39,12 @@ const footerNavigationLabel = {
   en: 'Footer navigation',
 } as const satisfies Record<Locale, string>;
 
+const footerLegalLabels = {
+  en: { policies: 'Policies', data: 'Your data and subscriptions' },
+  fr: { policies: 'Politiques', data: 'Vos données et abonnements' },
+  ar: { policies: 'السياسات', data: 'بياناتك واشتراكاتك' },
+} as const;
+
 const menuLabels = {
   ar: { open: 'القائمة', close: 'إغلاق القائمة', home: 'الرئيسية' },
   fr: { open: 'Menu', close: 'Fermer le menu', home: 'Accueil' },
@@ -444,38 +450,54 @@ export async function SiteFooter({
         <span>Luminol</span>
       </div>
       <div className={styles.footerBottom}>
-        <p>© {new Date().getFullYear()} Luminol Academy</p>
-        <nav
-          className={styles.legalLinks}
-          aria-label={privacyPolicy[locale].linkLabel}
-        >
-          <Link href={localizeHref(locale, '/privacy')}>
-            {privacyPolicy[locale].linkLabel}
-          </Link>
-          {legalDocuments.map((document) => (
-            <Link
-              key={document}
-              href={localizeHref(locale, `/legal/${document}`)}
-            >
-              {publicLegal[locale].documents[document].title}
-            </Link>
-          ))}
-          <a
-            href={dataMailto(
-              officialContacts.email,
-              publicLegal[locale].deletionSubject,
-            )}
-          >
-            {publicLegal[locale].dataRequest}
-          </a>
-          <Link href={localizeHref(locale, '/newsletter/unsubscribe')}>
-            {publicLegal[locale].unsubscribe}
-          </Link>
+        <div className={styles.footerUtility}>
+          <nav className={styles.legalLinks} aria-labelledby="footer-policies">
+            <h2 id="footer-policies">{footerLegalLabels[locale].policies}</h2>
+            <ul>
+              <li>
+                <Link href={localizeHref(locale, '/privacy')}>
+                  {privacyPolicy[locale].linkLabel}
+                </Link>
+              </li>
+              {legalDocuments.map((document) => (
+                <li key={document}>
+                  <Link href={localizeHref(locale, `/legal/${document}`)}>
+                    {publicLegal[locale].documents[document].title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <nav className={styles.legalLinks} aria-labelledby="footer-data">
+            <h2 id="footer-data">{footerLegalLabels[locale].data}</h2>
+            <ul>
+              <li>
+                <a
+                  href={dataMailto(
+                    officialContacts.email,
+                    publicLegal[locale].deletionSubject,
+                  )}
+                >
+                  {publicLegal[locale].dataRequest}
+                </a>
+              </li>
+              <li>
+                <Link href={localizeHref(locale, '/newsletter/unsubscribe')}>
+                  {publicLegal[locale].unsubscribe}
+                </Link>
+              </li>
+            </ul>
+          </nav>
+        </div>
+        <div className={styles.footerColophon}>
+          <p>
+            <bdi dir="ltr">© {new Date().getFullYear()} Luminol Academy</bdi>
+          </p>
+          <p>{copy.site.footerDisciplines}</p>
           <Link href={localizeHref(locale, '/search')}>
             {discoverCopy[locale].search}
           </Link>
-        </nav>
-        <p>{copy.site.footerDisciplines}</p>
+        </div>
       </div>
     </footer>
   );
