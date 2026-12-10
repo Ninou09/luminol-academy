@@ -45,12 +45,11 @@ import styles from './page.module.css';
 import { discoverCopy } from '../../lib/discover-copy';
 import { CatalogueEvents } from './catalogue-events';
 import { getPublicEvents } from '../../lib/public-events';
+import { CatalogueOutline, CataloguePaidTraining } from './catalogue-outlines';
 import {
-  CatalogueOutline,
-  CataloguePaidTraining,
   getCatalogueOutlines,
   getPaidTrainingRows,
-} from './catalogue-outlines';
+} from '../../lib/catalogue-entries';
 import {
   editorialPhotos,
   illustrativePhotoCredit,

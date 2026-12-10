@@ -1,17 +1,35 @@
 import { localizeHref } from '@luminol/localization';
+import Image from 'next/image';
 import Link from 'next/link';
 import { SiteFooter, SiteHeader } from '../../../components/site-shell';
+import {
+  academyArchive,
+  academyArchiveLabel,
+} from '../../../lib/academy-archive';
+import {
+  catalogueOutlineHref,
+  getCatalogueOutlines,
+  getPaidTrainingRows,
+} from '../../../lib/catalogue-entries';
 import { discoverCopy } from '../../../lib/discover-copy';
-import { getPublicProgrammeBySlug } from '../../../lib/programme-detail';
+import { eventsCopy } from '../../../lib/events';
+import {
+  getPublicProgrammeBySlug,
+  isPublicProgrammeSlug,
+} from '../../../lib/programme-detail';
 import {
   isProgrammeWaitlist,
   localizeProgrammeDelivery,
+  localizeProgrammeDetailContent,
   localizeProgrammePublicCopy,
+  localizeProgrammeWaitlistLabel,
 } from '../../../lib/programme-presentation';
+import { getPublicEvents } from '../../../lib/public-events';
 import { getRequestLocale } from '../../../lib/request-locale';
 import { getPublicProgrammes } from '../../../lib/sanity';
 import { getSchools } from '../../../lib/schools';
-import styles from '../../search/search.module.css';
+import { comparisonCopy } from './copy';
+import styles from './page.module.css';
 
 export const metadata = { robots: { index: false, follow: true } };
 
@@ -20,108 +38,263 @@ export default async function ComparePage({
 }: {
   searchParams: Promise<{ programme?: string | string[] }>;
 }) {
-  const [locale, params, programmes] = await Promise.all([
+  const [locale, params, programmes, events] = await Promise.all([
     getRequestLocale(),
     searchParams,
     getPublicProgrammes(),
+    getPublicEvents(),
   ]);
   const copy = discoverCopy[locale];
+  const text = comparisonCopy[locale];
   const schools = getSchools(locale);
-  const requested = (
-    Array.isArray(params.programme) ? params.programme : [params.programme]
-  ).slice(0, 3);
-  const selected = (programmes ?? []).filter(({ slug }) =>
-    requested.includes(slug.current),
+  const route = localizeHref(locale, '/programmes/compare');
+  const catalogue = localizeHref(locale, '/programmes');
+  const published = (programmes ?? []).map((programme) => ({
+    ...localizeProgrammePublicCopy(locale, programme),
+    slug: programme.slug.current,
+    school: programme.school,
+    href: localizeHref(locale, `/programmes/${programme.slug.current}`),
+    action: copy.open,
+    status: isProgrammeWaitlist(programme.slug.current)
+      ? localizeProgrammeWaitlistLabel(locale)
+      : text.available,
+    programme,
+  }));
+  const outlines = getCatalogueOutlines({ query: '' }, programmes).map(
+    (entry) => ({
+      slug: entry.slug,
+      title: entry.title[locale],
+      summary: entry.summary[locale],
+      school: 'psychology' as const,
+      href: catalogueOutlineHref(entry.slug),
+      action: copy.practice,
+      status: text.outline,
+    }),
   );
-  const details = await Promise.all(
-    selected.map(({ slug }) => getPublicProgrammeBySlug(slug.current)),
+  const training = getPaidTrainingRows(
+    events,
+    { query: '' },
+    new Date(),
+    programmes,
+  ).map(({ event, school }) => ({
+    slug: event.id,
+    title: event.title[locale],
+    summary: event.audience?.[locale],
+    school,
+    href: event.pageHref
+      ? localizeHref(locale, event.pageHref)
+      : (event.registerHref ?? localizeHref(locale, '/events')),
+    action: eventsCopy[locale].details,
+    status:
+      event.status === 'waitlist' ? eventsCopy[locale].waitlist : text.training,
+    event,
+  }));
+  const groups = [
+    { label: text.available, entries: published },
+    { label: text.outlines, entries: outlines },
+    { label: text.training, entries: training },
+  ].filter(({ entries }) => entries.length > 0);
+  const entries = new Map(
+    groups.flatMap(({ entries }) =>
+      entries.map((entry) => [entry.slug, entry] as const),
+    ),
   );
-  const hours = new Intl.NumberFormat(locale, {
+  const rawSelection = Array.isArray(params.programme)
+    ? params.programme.slice(0, 3)
+    : [params.programme];
+  const selected = [...new Set(rawSelection)].flatMap((slug) => {
+    const entry =
+      slug && isPublicProgrammeSlug(slug) ? entries.get(slug) : undefined;
+    return entry ? [entry] : [];
+  });
+  const hourFormat = new Intl.NumberFormat(locale, {
     style: 'unit',
     unit: 'hour',
     unitDisplay: 'long',
   });
+  const numberFormat = new Intl.NumberFormat(locale);
   const languages = new Intl.DisplayNames(locale, { type: 'language' });
+  const columns = await Promise.all(
+    selected.map(async (entry) => {
+      const row = 'programme' in entry ? entry.programme : null;
+      const waitlist = row && isProgrammeWaitlist(entry.slug);
+      const detail = row ? await getPublicProgrammeBySlug(entry.slug) : null;
+      return {
+        ...entry,
+        values: [
+          schools[entry.school].name,
+          entry.status,
+          row?.languages.map((language) => languages.of(language)).join(' · '),
+          row && !waitlist
+            ? localizeProgrammeDelivery(locale, row.delivery)
+            : null,
+          row?.durationHours && !waitlist
+            ? hourFormat.format(row.durationHours)
+            : null,
+          detail
+            ? localizeProgrammeDetailContent(locale, detail).audience.join(
+                ' · ',
+              )
+            : 'event' in entry
+              ? entry.event.audience?.[locale]
+              : null,
+        ],
+      };
+    }),
+  );
+  const labels = [
+    copy.school,
+    text.status,
+    copy.language,
+    copy.format,
+    copy.duration,
+    copy.audience,
+  ];
+  const photo = academyArchive.classroom;
+  const selectedSlugs = new Set(selected.map(({ slug }) => slug));
+  const maximumSelected = selected.length === 3;
+  const arrow = locale === 'ar' ? '←' : '→';
   return (
     <>
       <SiteHeader />
       <main id="main-content" tabIndex={-1} className={styles.main}>
-        <h1>{copy.compare}</h1>
-        <form
-          className={styles.form}
-          action={localizeHref(locale, '/programmes/compare')}
-        >
-          {[0, 1, 2].map((index) => (
-            <label key={index}>
-              {copy.selection} {new Intl.NumberFormat(locale).format(index + 1)}
-              <select name="programme" defaultValue={requested[index] ?? ''}>
-                <option value="">{copy.choose}</option>
-                {(programmes ?? []).map((row) => (
-                  <option key={row.slug.current} value={row.slug.current}>
-                    {localizeProgrammePublicCopy(locale, row).title}
-                  </option>
-                ))}
-              </select>
-            </label>
-          ))}
-          <button type="submit">{copy.compare}</button>
-        </form>
-        {programmes === null && (
-          <p>
-            <Link href={localizeHref(locale, '/contact')}>
-              {copy.unavailable}
+        <section className={styles.hero} aria-labelledby="compare-title">
+          <div className={styles.heroCopy}>
+            <Link href={catalogue} className={styles.catalogueLink}>
+              <span aria-hidden="true">{locale === 'ar' ? '→' : '←'}</span>{' '}
+              {text.browse}
             </Link>
-          </p>
-        )}
-        <div className={styles.cards}>
-          {selected.map((row, index) => {
-            const detail = details[index];
-            const info = localizeProgrammePublicCopy(locale, row);
-            const audience =
-              locale === 'ar'
-                ? detail?.audience
-                : detail?.localizedCopy?.[locale]?.audience;
-            const fields = [
-              [copy.school, schools[row.school].name],
-              [
-                copy.language,
-                row.languages.map((lang) => languages.of(lang)).join(' · '),
-              ],
-              [
-                copy.format,
-                isProgrammeWaitlist(row.slug.current)
-                  ? null
-                  : localizeProgrammeDelivery(locale, row.delivery),
-              ],
-              [
-                copy.duration,
-                row.durationHours && !isProgrammeWaitlist(row.slug.current)
-                  ? hours.format(row.durationHours)
-                  : null,
-              ],
-              [copy.audience, audience?.join(' · ')],
-            ];
-            return (
-              <article key={row.slug.current}>
-                <h2>{info.title}</h2>
-                <p>{info.summary}</p>
-                <dl>
-                  {fields.map(([label, value]) => (
-                    <div key={label}>
-                      <dt>{label}</dt>
-                      <dd>{value || copy.unavailable}</dd>
-                    </div>
-                  ))}
-                </dl>
-                <Link
-                  href={localizeHref(locale, `/programmes/${row.slug.current}`)}
+            <h1 id="compare-title">{copy.compare}</h1>
+            <p>{text.intro}</p>
+          </div>
+          <figure className={styles.photo}>
+            <Image
+              src={photo.src}
+              alt={photo.alt[locale]}
+              fill
+              preload
+              sizes="(max-width: 720px) calc(100vw - 2rem), (max-width: 1300px) 42vw, 36rem"
+              data-media-source={photo.credit?.source}
+              data-media-license={photo.credit?.license}
+              data-media-crop={photo.credit?.crop}
+            />
+            <figcaption>{academyArchiveLabel[locale]}</figcaption>
+          </figure>
+        </section>
+
+        <section className={styles.picker} aria-labelledby="picker-title">
+          <h2 id="picker-title">{text.picker}</h2>
+          {programmes === null && (
+            <p className={styles.notice}>{text.unavailable}</p>
+          )}
+          <form action={route + '#comparison-results'} className={styles.form}>
+            {[0, 1, 2].map((index) => (
+              <label key={index}>
+                <span>
+                  {copy.selection} {numberFormat.format(index + 1)}
+                </span>
+                <select
+                  name="programme"
+                  defaultValue={selected[index]?.slug ?? ''}
                 >
-                  {copy.open}
-                </Link>
-              </article>
-            );
-          })}
-        </div>
+                  <option value="">{copy.choose}</option>
+                  {groups.map(({ label, entries }) => (
+                    <optgroup key={label} label={label}>
+                      {entries.map((entry) => (
+                        <option key={entry.slug} value={entry.slug}>
+                          {entry.title}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ))}
+                </select>
+              </label>
+            ))}
+            <div className={styles.actions}>
+              <button type="submit">
+                {text.update} <span aria-hidden="true">{arrow}</span>
+              </button>
+              {selected.length > 0 && <Link href={route}>{text.clear}</Link>}
+            </div>
+          </form>
+        </section>
+
+        {columns.length > 0 && (
+          <section
+            id="comparison-results"
+            className={styles.results}
+            aria-labelledby="comparison-results-title"
+          >
+            <h2 id="comparison-results-title">{text.results}</h2>
+            <div className={styles.cards} data-count={columns.length}>
+              {columns.map((column) => (
+                <article
+                  key={column.slug}
+                  data-comparison-programme={column.slug}
+                >
+                  <div className={styles.cardIntro}>
+                    <h3 dir="auto">{column.title}</h3>
+                    {column.summary && <p dir="auto">{column.summary}</p>}
+                  </div>
+                  <dl aria-label={text.fields}>
+                    {labels.map((label, index) => (
+                      <div key={label}>
+                        <dt>{label}</dt>
+                        <dd dir="auto">
+                          {column.values[index] || <span>{text.missing}</span>}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <Link href={column.href}>
+                    {column.action} <span aria-hidden="true">{arrow}</span>
+                  </Link>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
+        <section
+          className={styles.library}
+          aria-labelledby="comparison-library"
+        >
+          <h2 id="comparison-library">{text.library}</h2>
+          {maximumSelected && <p>{text.limit}</p>}
+          {groups.map(({ label, entries }) => (
+            <div key={label} className={styles.libraryGroup}>
+              <h3>{label}</h3>
+              <ul>
+                {entries.map((entry) => {
+                  const picked = selectedSlugs.has(entry.slug);
+                  const query = new URLSearchParams();
+                  for (const slug of selectedSlugs)
+                    query.append('programme', slug);
+                  query.append('programme', entry.slug);
+                  return (
+                    <li key={entry.slug}>
+                      {picked || maximumSelected ? (
+                        <span className={styles.libraryItem}>
+                          <bdi>{entry.title}</bdi>
+                          {picked && <small>{text.selected}</small>}
+                        </span>
+                      ) : (
+                        <Link
+                          className={styles.libraryItem}
+                          href={`${route}?${query}#comparison-results`}
+                          aria-label={`${text.add} · ${entry.title}`}
+                          prefetch={false}
+                        >
+                          <bdi>{entry.title}</bdi>
+                          <span aria-hidden="true">+</span>
+                        </Link>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+        </section>
       </main>
       <SiteFooter />
     </>

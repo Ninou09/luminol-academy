@@ -977,26 +977,96 @@ header .contactLink:focus-visible,
 }
 
 .footer .footerBottom {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 1.15rem;
+  padding-block-start: 1.25rem;
   border-block-start: 1px solid var(--editorial-rule);
 }
 
+.footerUtility {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 0.9rem clamp(1.25rem, 3.5vw, 3rem);
+}
+
 .legalLinks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1rem;
+  min-inline-size: 0;
   color: var(--color-editorial-cream);
 }
 
-.legalLinks a {
+.legalLinks h2 {
+  margin: 0 0 0.25rem;
+  color: var(--color-editorial-brass-light);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.legalLinks ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.15rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legalLinks li {
+  max-inline-size: 100%;
+}
+
+.legalLinks a,
+.footerColophon a {
   display: inline-flex;
   align-items: center;
   min-block-size: 44px;
   max-inline-size: 100%;
+  font-size: 0.88rem;
+  line-height: 1.45;
   text-decoration: underline;
-  text-underline-offset: 0.2em;
+  text-decoration-color: var(--editorial-rule);
+  text-underline-offset: 0.22em;
 }
 
-.legalLinks a:focus-visible {
+.legalLinks a:hover,
+.footerColophon a:hover {
+  text-decoration-color: currentColor;
+}
+
+.legalLinks a:focus-visible,
+.footerColophon a:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 3px;
+}
+
+.footerColophon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1rem;
+  padding-block-start: 0.2rem;
+  border-block-start: 1px solid var(--editorial-rule);
+  color: var(--color-editorial-cream);
+}
+
+.footer .footerColophon p {
+  margin-block: 0.45rem;
+  color: color-mix(in srgb, var(--color-editorial-cream) 78%, transparent);
+  font-size: 0.75rem;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+@media (width <= 760px) {
+  .footerUtility {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .footerColophon {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
 }
