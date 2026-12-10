@@ -4,6 +4,7 @@ import type { Locale } from '@luminol/localization';
 import { useState, type FormEvent } from 'react';
 
 import styles from './newsletter-signup.module.css';
+import { TurnstileField } from './turnstile-field';
 
 const copy: Record<
   Locale,
@@ -11,13 +12,7 @@ const copy: Record<
     eyebrow: string;
     title: string;
     body: string;
-    name: string;
     email: string;
-    interest: string;
-    interests: Record<
-      'GENERAL' | 'PSYCHOLOGY' | 'LANGUAGES' | 'TRAINING',
-      string
-    >;
     consent: string;
     privacy: string;
     submit: string;
@@ -30,15 +25,7 @@ const copy: Record<
     eyebrow: 'Newsletter',
     title: 'New sessions, straight to your inbox.',
     body: 'Free awareness sessions, programme openings and academy news. Unsubscribe any time.',
-    name: 'Your name',
     email: 'Email address',
-    interest: 'Most interested in',
-    interests: {
-      GENERAL: 'Everything',
-      PSYCHOLOGY: 'Psychology',
-      LANGUAGES: 'Languages',
-      TRAINING: 'Professional training',
-    },
     consent: 'I agree to receive Luminol news by email.',
     privacy: 'Privacy policy',
     submit: 'Subscribe',
@@ -50,15 +37,7 @@ const copy: Record<
     eyebrow: 'Newsletter',
     title: 'Les nouvelles séances, directement dans votre boîte.',
     body: 'Séances de sensibilisation gratuites, ouvertures de programmes et actualités de l’académie. Désinscription à tout moment.',
-    name: 'Votre nom',
     email: 'Adresse e-mail',
-    interest: 'Vous intéresse surtout',
-    interests: {
-      GENERAL: 'Tout',
-      PSYCHOLOGY: 'Psychologie',
-      LANGUAGES: 'Langues',
-      TRAINING: 'Formation professionnelle',
-    },
     consent: 'J’accepte de recevoir les actualités de Luminol par e-mail.',
     privacy: 'Politique de confidentialité',
     submit: 'S’abonner',
@@ -70,15 +49,7 @@ const copy: Record<
     eyebrow: 'النشرة البريدية',
     title: 'اللقاءات الجديدة تصلك مباشرة.',
     body: 'لقاءات توعوية مجانية، وافتتاح البرامج، وأخبار الأكاديمية. يمكنك إلغاء الاشتراك في أي وقت.',
-    name: 'اسمك',
     email: 'البريد الإلكتروني',
-    interest: 'أكثر ما يهمك',
-    interests: {
-      GENERAL: 'كل شيء',
-      PSYCHOLOGY: 'علم النفس',
-      LANGUAGES: 'اللغات',
-      TRAINING: 'التدريب المهني',
-    },
     consent: 'أوافق على تلقي أخبار لومينول عبر البريد الإلكتروني.',
     privacy: 'سياسة الخصوصية',
     submit: 'اشترك',
@@ -101,6 +72,8 @@ export function NewsletterSignup({
     'idle',
   );
 
+  const [challenge, setChallenge] = useState(0);
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (state === 'sending') return;
@@ -118,9 +91,7 @@ export function NewsletterSignup({
             : {}),
         },
         body: JSON.stringify({
-          name: data.get('name'),
           email: data.get('email'),
-          interest: data.get('interest'),
           locale,
           consent: data.get('consent') === 'on',
           website: data.get('website') ?? '',
@@ -131,6 +102,8 @@ export function NewsletterSignup({
       setState('success');
     } catch {
       setState('error');
+    } finally {
+      setChallenge((value) => value + 1);
     }
   }
 
@@ -149,16 +122,6 @@ export function NewsletterSignup({
         aria-busy={state === 'sending'}
       >
         <label>
-          <span>{text.name}</span>
-          <input
-            name="name"
-            required
-            minLength={2}
-            maxLength={100}
-            autoComplete="name"
-          />
-        </label>
-        <label>
           <span>{text.email}</span>
           <input
             name="email"
@@ -169,16 +132,6 @@ export function NewsletterSignup({
             inputMode="email"
             dir="ltr"
           />
-        </label>
-        <label>
-          <span>{text.interest}</span>
-          <select name="interest" defaultValue="GENERAL">
-            {Object.entries(text.interests).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
         </label>
         <label className={styles.honeypot} aria-hidden="true">
           Website
@@ -193,6 +146,7 @@ export function NewsletterSignup({
             </a>
           </span>
         </label>
+        <TurnstileField key={challenge} locale={locale} />
         <button type="submit" disabled={state === 'sending'}>
           {state === 'sending' ? text.sending : text.submit}
         </button>

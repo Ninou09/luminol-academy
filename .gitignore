@@ -19,3 +19,4 @@ packages/database/generated
 # Project skills restored from skills-lock.json.
 .agents/skills/*
 !.agents/skills/luminol-website-design/
+.lighthouseci/

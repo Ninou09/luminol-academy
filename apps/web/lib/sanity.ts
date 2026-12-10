@@ -128,6 +128,7 @@ const cmsProgrammeSchema = z.object({
   school: schoolSlugSchema.nullish(),
   languages: z.array(programmeLanguageSchema).max(3).optional(),
   delivery: z.string().trim().max(80).nullish(),
+  durationHours: z.number().positive().max(10000).nullish(),
   featured: z.boolean().default(false),
   image: cmsProgrammeImageSchema.nullish(),
 });
@@ -314,6 +315,7 @@ export async function getProgrammesForSchool(
     school,
     "languages": coalesce(languages, []),
     delivery,
+    durationHours,
     "featured": coalesce(featured, false),
     "image": select(
       defined(image.asset) &&
@@ -373,6 +375,7 @@ export async function getPublicProgrammes(): Promise<
     school,
     "languages": coalesce(languages, []),
     delivery,
+    durationHours,
     "featured": coalesce(featured, false),
     "image": select(
       defined(image.asset) &&

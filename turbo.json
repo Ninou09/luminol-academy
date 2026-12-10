@@ -16,6 +16,14 @@
       "dependsOn": ["^build"],
       "outputs": [".next/**", "!.next/cache/**", "dist/**"]
     },
+    "@luminol/web#build": {
+      "dependsOn": ["^build"],
+      "outputs": [".next/**", "!.next/cache/**", "dist/**"],
+      "env": [
+        "NEXT_PUBLIC_ENABLE_VERCEL_ANALYTICS",
+        "NEXT_PUBLIC_TURNSTILE_SITE_KEY"
+      ]
+    },
     "@luminol/analytics#build": {
       "dependsOn": ["^build"],
       "outputs": []

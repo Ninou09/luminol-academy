@@ -21,6 +21,8 @@ import { LanguageSwitcher } from './language-switcher';
 import { getPortalHref, portalLabel } from '../lib/portal-link';
 import { MobileMenu } from './mobile-menu';
 import { ResourcesMenu } from './resources-menu';
+import { legalDocuments, publicLegal, dataMailto } from '../lib/public-legal';
+import { discoverCopy } from '../lib/discover-copy';
 import { NewsletterSignup } from './newsletter-signup';
 import { AcademyLogo as Wordmark } from './academy-logo';
 import styles from './site-shell.module.css';
@@ -192,6 +194,11 @@ export async function SiteHeader({
                   label: eventsLabel[locale],
                   description: resourcesCopy[locale].events,
                   match: '/events',
+                },
+                {
+                  href: localizeHref(locale, '/search'),
+                  label: discoverCopy[locale].search,
+                  match: '/search',
                 },
                 {
                   href: localizeHref(locale, '/psy-library'),
@@ -437,12 +444,37 @@ export async function SiteFooter({
         <span>Luminol</span>
       </div>
       <div className={styles.footerBottom}>
-        <p>
-          © {new Date().getFullYear()} Luminol Academy ·{' '}
+        <p>© {new Date().getFullYear()} Luminol Academy</p>
+        <nav
+          className={styles.legalLinks}
+          aria-label={privacyPolicy[locale].linkLabel}
+        >
           <Link href={localizeHref(locale, '/privacy')}>
             {privacyPolicy[locale].linkLabel}
           </Link>
-        </p>
+          {legalDocuments.map((document) => (
+            <Link
+              key={document}
+              href={localizeHref(locale, `/legal/${document}`)}
+            >
+              {publicLegal[locale].documents[document].title}
+            </Link>
+          ))}
+          <a
+            href={dataMailto(
+              officialContacts.email,
+              publicLegal[locale].deletionSubject,
+            )}
+          >
+            {publicLegal[locale].dataRequest}
+          </a>
+          <Link href={localizeHref(locale, '/newsletter/unsubscribe')}>
+            {publicLegal[locale].unsubscribe}
+          </Link>
+          <Link href={localizeHref(locale, '/search')}>
+            {discoverCopy[locale].search}
+          </Link>
+        </nav>
         <p>{copy.site.footerDisciplines}</p>
       </div>
     </footer>

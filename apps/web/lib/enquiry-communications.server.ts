@@ -109,6 +109,16 @@ export function buildVisitorAcknowledgement(
   enquiry: EnquiryCommunicationRecord,
 ): VisitorEmail {
   const copy = visitorCopy[enquiry.locale];
+  const programmeNext = {
+    en: 'The team will confirm the programme details and any fees in writing before registration.',
+    fr: 'L’équipe vous confirme par écrit les détails de la formation et les éventuels frais avant l’inscription.',
+    ar: 'يؤكد الفريق تفاصيل البرنامج وأي رسوم كتابيًا قبل التسجيل.',
+  }[enquiry.locale];
+  const consultationNext = {
+    en: 'If you requested a consultation, the team will confirm the agreed time, format and fee before booking.',
+    fr: 'Si vous avez demandé une consultation, l’équipe confirme l’horaire, la modalité et le tarif avant la réservation.',
+    ar: 'إذا طلبت استشارة، يؤكد الفريق الوقت والصيغة والتكلفة قبل الحجز.',
+  }[enquiry.locale];
   return {
     to: enquiry.email,
     subject: copy.subject,
@@ -117,6 +127,7 @@ export function buildVisitorAcknowledgement(
       '',
       copy.received,
       copy.next,
+      enquiry.programmeTitleSnapshot ? programmeNext : consultationNext,
       '',
       `${copy.reference}: ${enquiry.id}`,
       '',

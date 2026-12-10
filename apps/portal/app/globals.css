@@ -974,3 +974,18 @@ main.auth-page {
     margin: 0 0 0.25rem;
   }
 }
+
+.portal-privacy {
+  margin-block: 0.75rem;
+  font-size: 0.9rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.portal-privacy a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.portal-privacy a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}

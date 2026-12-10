@@ -12,7 +12,7 @@ const alert = {
   preferredContact: 'WHATSAPP',
   phone: '+213 555 00 00 00',
   email: '',
-  school: 'PSYCHOLOGY',
+  school: 'PSYCHOLOGY <script>',
   programmeTitle: null,
   locale: 'ar',
 };
@@ -24,7 +24,9 @@ afterEach(() => {
 describe('Telegram enquiry alert', () => {
   it('escapes HTML and leaves out empty fields', () => {
     const text = buildTelegramEnquiryText(alert);
-    expect(text).toContain('Learner &lt;script&gt;');
+    expect(text).toContain('PSYCHOLOGY &lt;script&gt;');
+    expect(text).not.toContain(alert.name);
+    expect(text).not.toContain(alert.phone);
     expect(text).not.toContain('Email:');
     expect(text).not.toContain('Programme:');
   });

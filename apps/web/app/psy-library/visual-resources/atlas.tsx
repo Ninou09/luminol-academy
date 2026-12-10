@@ -19,6 +19,7 @@ import {
   foldSearch,
   resourceSearchScore,
 } from '../../../lib/visual-resources/search';
+import { discoverCopy } from '../../../lib/discover-copy';
 import { ResourceFigure } from './resource-figure';
 import styles from './atlas.module.css';
 
@@ -68,6 +69,12 @@ export function Atlas({
   const id = search.get('resource');
   const index = resources.findIndex((resource) => resource.id === id);
   const current = resources[index];
+  const related =
+    current &&
+    resources.find(
+      (item) => item.topicId === current.topicId && item.id !== current.id,
+    );
+  const relatedCopy = discoverCopy[locale];
   const dialog = useRef<HTMLDialogElement>(null);
   const scrollArea = useRef<HTMLDivElement>(null);
   const openedFromCatalogue = useRef(false);
@@ -402,6 +409,16 @@ export function Atlas({
                 <p className={styles.paperNotice}>
                   {copy.review} · {copy.notice}
                 </p>
+                <div className={styles.resourceLinks}>
+                  {related && (
+                    <button type="button" onClick={() => open(related.id)}>
+                      {relatedCopy.next} · {related.title}
+                    </button>
+                  )}
+                  <a href={localizeHref(locale, '/schools/psychology')}>
+                    {relatedCopy.courses}
+                  </a>
+                </div>
               </article>
             </div>
             <div className={styles.readerNav}>

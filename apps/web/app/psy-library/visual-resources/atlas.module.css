@@ -816,3 +816,24 @@ main:global(#main-content).page .paper h2:dir(rtl) {
     background: none;
   }
 }
+
+.resourceLinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+.resourceLinks :is(a, button) {
+  color: var(--color-brand-night);
+  min-block-size: 44px;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.resourceLinks a {
+  display: inline-flex;
+  align-items: center;
+}
+.resourceLinks :is(a, button):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
