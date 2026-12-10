@@ -1,9 +1,11 @@
 'use client';
 
 import type { Locale } from '@luminol/localization';
+import dynamic from 'next/dynamic';
 import Image from 'next/image';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
+import { useMotionAllowed } from '../lib/calm-mode';
 import { peoplePhotos } from '../lib/people-photos';
 
 import styles from './breathing-space.module.css';
@@ -17,6 +19,22 @@ const rhythm: Array<{ phase: Phase; seconds: number }> = [
   { phase: 'exhale', seconds: 6 },
 ];
 const cycleSeconds = rhythm.reduce((sum, step) => sum + step.seconds, 0);
+
+const Condensation = dynamic(
+  () =>
+    import('@designcodeio/threeui/components/CondensationBackground').then(
+      ({ CondensationBackground }) => CondensationBackground,
+    ),
+  { ssr: false },
+);
+
+function subscribeToPageVisibility(onChange: () => void) {
+  document.addEventListener('visibilitychange', onChange);
+  return () => document.removeEventListener('visibilitychange', onChange);
+}
+
+const pageIsVisible = () => document.visibilityState === 'visible';
+const pageIsHidden = () => false;
 
 const copy = {
   en: {
@@ -59,6 +77,12 @@ export function BreathingSpace({ locale }: { locale: Locale }) {
   const [running, setRunning] = useState(false);
   const [phase, setPhase] = useState<Phase | null>(null);
   const [cycles, setCycles] = useState(0);
+  const motion = useMotionAllowed();
+  const pageVisible = useSyncExternalStore(
+    subscribeToPageVisibility,
+    pageIsVisible,
+    pageIsHidden,
+  );
   const orbRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<SVGCircleElement>(null);
   const countRef = useRef<HTMLSpanElement>(null);
@@ -155,6 +179,14 @@ export function BreathingSpace({ locale }: { locale: Locale }) {
           <span className={styles.ripple} />
           <span className={styles.ripple} />
           <span className={styles.core} />
+          {running && motion && pageVisible && (
+            <Condensation
+              className={styles.condensation ?? ''}
+              dropAmount={0.65}
+              opacity={0.78}
+              speed={0.62}
+            />
+          )}
           <svg className={styles.ring} viewBox="0 0 120 120">
             <circle cx="60" cy="60" r="56" pathLength={1} />
             <circle ref={ringRef} cx="60" cy="60" r="56" pathLength={1} />

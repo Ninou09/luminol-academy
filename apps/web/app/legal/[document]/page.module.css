@@ -1,0 +1,14 @@
+.document {
+  inline-size: min(45rem, calc(100% - 2 * var(--luminol-page-gutter)));
+  margin-inline: auto;
+  padding-block: 3rem 4rem;
+}
+.document :is(p, address) {
+  margin-block: 1.15rem;
+  line-height: 1.7;
+}
+.document a {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  overflow-wrap: anywhere;
+}

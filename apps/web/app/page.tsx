@@ -2,6 +2,7 @@ import { localizeHref } from '@luminol/localization';
 import { ButtonLink } from '@luminol/ui';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { Fragment, type CSSProperties } from 'react';
 
 import { AcademyReviewCarousel } from '../components/academy-review-carousel';
 import { ArchiveGallery } from '../components/archive-gallery';
@@ -103,10 +104,34 @@ function HeadingText({ text, accent }: { text: string; accent: string }) {
   );
 }
 
+const archiveCaptions = {
+  en: [
+    'Certificate ceremony',
+    'A child psychology session',
+    'Learners receive their certificates',
+    'Presenting a certificate',
+  ],
+  fr: [
+    'Remise de certificats',
+    'Séance de psychologie de l’enfant',
+    'Les participants reçoivent leurs certificats',
+    'Présentation d’un certificat',
+  ],
+  ar: [
+    'حفل تسليم الشهادات',
+    'حصة في علم نفس الطفل',
+    'المشاركون يتسلّمون شهاداتهم',
+    'تقديم شهادة',
+  ],
+} as const;
+
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getRequestLocale();
   return buildPublicMetadata(locale, '/', publicSearch['/'][locale]);
 }
+
+const schoolTrace =
+  'M1176 7C1106 68 1035 76 965 56S836 12 758 25C666 40 583 91 487 89S341 39 252 42S128 70 32 102';
 
 export default async function Page() {
   const locale = await getRequestLocale();
@@ -163,7 +188,9 @@ export default async function Page() {
               </div>
             </div>
             <div className={styles.heroPhoto} data-home-orbit>
-              <span className={styles.heroOrbit} aria-hidden="true" />
+              <span className={styles.heroOrbit} aria-hidden="true">
+                <span className={styles.orbitPoints} />
+              </span>
               <PhotoBand
                 photo={academyArchive.seminar}
                 locale={locale}
@@ -198,6 +225,40 @@ export default async function Page() {
             className={styles.schools}
             aria-labelledby="home-schools-title"
           >
+            <svg
+              className={styles.schoolTrace}
+              viewBox="0 0 1200 110"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <defs>
+                <linearGradient id="luminol-school-gold" x1="0%" x2="100%">
+                  <stop offset="0%" className={styles.traceBronze} />
+                  <stop offset="22%" className={styles.traceGold} />
+                  <stop offset="45%" className={styles.traceBronze} />
+                  <stop offset="73%" className={styles.traceGold} />
+                  <stop offset="100%" className={styles.traceBronze} />
+                </linearGradient>
+              </defs>
+              <path className={styles.schoolTraceEtch} d={schoolTrace} />
+              <path
+                className={styles.schoolTraceEdge}
+                pathLength="1"
+                d={schoolTrace}
+              />
+              <path
+                data-school-trace
+                className={styles.schoolTraceLight}
+                pathLength="1"
+                d={schoolTrace}
+              />
+              <path
+                className={styles.schoolTraceSpark}
+                data-school-trace-spark
+                pathLength="1"
+                d={schoolTrace}
+              />
+            </svg>
             <span
               className={styles.lightThread}
               data-home-thread
@@ -211,8 +272,23 @@ export default async function Page() {
                     id="home-schools-title"
                     data-editorial-heading="section"
                     data-no-split
+                    data-word-reveal
                   >
-                    {copy.schoolsTitle}
+                    {copy.schoolsTitle.split(' ').map((word, index) => (
+                      <Fragment key={`${index}-${word}`}>
+                        {index > 0 && ' '}
+                        <span
+                          className={styles.schoolWord}
+                          style={
+                            {
+                              '--word-delay': `${index * 45}ms`,
+                            } as CSSProperties
+                          }
+                        >
+                          {word}
+                        </span>
+                      </Fragment>
+                    ))}
                   </h2>
                 </div>
                 <p>{text.schoolIntro}</p>
@@ -420,6 +496,7 @@ export default async function Page() {
             id="home-archive-title"
             title={text.archive}
             introduction={text.archiveIntro}
+            captions={archiveCaptions[locale]}
             locale={locale}
             photos={[
               academyArchive.ceremony,

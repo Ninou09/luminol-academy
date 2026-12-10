@@ -38,6 +38,14 @@ const programme = defineType({
       validation: (rule) => rule.required(),
     }),
     defineField({
+      name: 'durationHours',
+      title: 'Confirmed duration (hours)',
+      description:
+        'Set only when the total teaching hours are approved for publication.',
+      type: 'number',
+      validation: (rule) => rule.positive().max(10000),
+    }),
+    defineField({
       name: 'summary',
       title: 'Summary',
       description: 'A concise public description used on programme cards.',

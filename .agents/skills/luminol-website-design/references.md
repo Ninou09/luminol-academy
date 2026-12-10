@@ -1,0 +1,25 @@
+# Sources
+
+Adapted for Luminol Academy from Joanna Stoffregen’s _9 Claude skills for websites that don’t look AI-made_. These are references to consult as needed.
+
+The repository's `skills-lock.json` pins 13 upstream `SKILL.md` files from eight sets. To restore them into the project’s Codex skills directory:
+
+```sh
+pnpm dlx skills@1.10.1 install --agent codex --frozen-lockfile
+```
+
+Use the linked upstream repositories for companion references, scripts, and demos. The ninth resource, ThreeUI Community, is installed via the workspace lockfile. Luminol loads its `CondensationBackground` on demand in the breathing exercise. The school threshold follows the drawing approach from Paint Ink on Scroll, and the founder page uses a sticky reading panel and photo parallax.
+
+| Resource                                                                                           | Codex availability                                                                                     | How to use it for Luminol                                                                                                                                              |
+| -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Anthropic Frontend Design](https://github.com/anthropics/skills/tree/main/skills/frontend-design) | Read the standalone `SKILL.md` in Codex                                                                | Plan the typography, hierarchy and page’s signature moment around actual Academy content.                                                                              |
+| [Taste](https://github.com/Leonxlnx/taste-skill)                                                   | The README offers a Codex plugin and a standalone skill                                                | Use real photography and verify the composition in a browser.                                                                                                          |
+| [Impeccable](https://github.com/pbakaus/impeccable)                                                | Native Codex installation and `$impeccable` invocation are documented                                  | Review visual hierarchy, text contrast, responsiveness and competing decoration.                                                                                       |
+| [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)                           | The upstream CLI documents `uipro init --ai codex`                                                     | Use its heuristics to assess navigation, text contrast and touch targets against the existing design tokens.                                                           |
+| [GSAP Skills](https://github.com/greensock/gsap-skills)                                            | The README explicitly documents Codex                                                                  | Use ScrollTrigger for scroll-linked light choreography and clean up route-scoped animations.                                                                           |
+| [Emil Kowalski’s skills](https://github.com/emilkowalski/skills)                                   | Standalone skill folders such as `animation-performance` and `improve-animations` can be read in Codex | Animate feedback and dialog entry with short, transform-based transitions.                                                                                             |
+| [Three.js Skills](https://github.com/cloudai-x/threejs-skills)                                     | Standalone `SKILL.md` folders can be read in Codex                                                     | Review existing WebGL lifecycles, mobile costs and static fallbacks before adding a scene.                                                                             |
+| [ThreeUI Community](https://github.com/MengTo/threeui)                                             | A React component library usable in a Codex project                                                    | Draw inspiration from layered compositions. When a specific component fits, check its licence and integration first.                                                   |
+| [Meng To’s Skills](https://github.com/MengTo/Skills)                                               | Explicitly supports Codex reading individual skills                                                    | The [Paint Ink on Scroll](https://github.com/MengTo/Skills/tree/main/agent-skills/web-design/paint-ink-on-scroll) reference inspired the line into the school section. |
+
+[OpenAI Codex skills documentation](https://developers.openai.com/codex/skills/)

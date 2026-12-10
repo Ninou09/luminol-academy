@@ -42,6 +42,7 @@ import {
   serializeJsonLd,
 } from '../../lib/structured-data';
 import styles from './page.module.css';
+import { discoverCopy } from '../../lib/discover-copy';
 import { CatalogueEvents } from './catalogue-events';
 import { getPublicEvents } from '../../lib/public-events';
 import {
@@ -298,6 +299,7 @@ export default async function ProgrammesPage({
               className={styles.primaryAction}
               href={programmeHref}
               aria-label={programmeActionLabel}
+              data-editorial-primary
               data-public-action="Programme opened"
               data-programme-primary-action
             >
@@ -415,6 +417,11 @@ export default async function ProgrammesPage({
               }
             </h1>
             <p>{copy.heroBody}</p>
+            <p>
+              <Link href={localizeHref(locale, '/programmes/compare')}>
+                {discoverCopy[locale].compare}
+              </Link>
+            </p>
             <form
               key={JSON.stringify(filters)}
               className={styles.filters}

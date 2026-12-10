@@ -15,6 +15,12 @@
 .visual {
   min-width: 0;
 }
+.visual {
+  padding: clamp(0.3rem, 0.8vw, 0.58rem);
+  border: 1px solid var(--editorial-rule);
+  border-radius: var(--luminol-media-radius);
+  background: var(--color-brand-night);
+}
 .meta {
   display: flex;
   flex-wrap: wrap;

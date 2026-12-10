@@ -200,6 +200,7 @@ function ReferenceCard({
               className={styles.primaryAction}
               href={action.href}
               aria-label={`${action.label} · ${title}`}
+              data-editorial-primary
             >
               {action.label} <span aria-hidden="true">↗</span>
             </a>

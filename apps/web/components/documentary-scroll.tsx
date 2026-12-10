@@ -14,21 +14,52 @@ export function DocumentaryScroll() {
     const home = document.querySelector<HTMLElement>('[data-documentary-home]');
     const chapter = home?.querySelector('[data-home-chapter]');
     const hero = home?.querySelector('[data-home-hero]');
+    const orbit = hero?.querySelector('[data-home-orbit]');
     const schools = home?.querySelector('#schools');
     const pathway = home?.querySelector('#next-chapter');
     if (!enabled || !home || !chapter || !hero || !schools) return;
 
-    const orbit = hero.querySelector<HTMLElement>('[data-home-orbit]');
-    const visibility = new IntersectionObserver(([entry]) => {
-      if (orbit)
-        orbit.toggleAttribute(
-          'data-orbit-visible',
-          Boolean(entry?.isIntersecting),
-        );
+    const orbitVisibility = new IntersectionObserver(([entry]) => {
+      orbit?.toggleAttribute(
+        'data-orbit-visible',
+        entry?.isIntersecting ?? false,
+      );
     });
-    if (orbit) visibility.observe(orbit);
+    orbitVisibility.observe(hero);
 
     const motion = gsap.matchMedia();
+    motion.add(
+      '(prefers-reduced-motion: no-preference)',
+      () => {
+        const trace = gsap.timeline({
+          defaults: { ease: 'none' },
+          scrollTrigger: {
+            trigger: schools,
+            start: 'top 96%',
+            end: 'top 50%',
+            scrub: true,
+          },
+        });
+        trace
+          .fromTo(
+            schools,
+            { '--threshold-offset': '1px' },
+            {
+              '--threshold-offset': '0px',
+              duration: 1,
+            },
+            0,
+          )
+          .fromTo(
+            schools,
+            { '--threshold-glint': 0 },
+            { '--threshold-glint': 1, duration: 0.13 },
+            0.04,
+          )
+          .to(schools, { '--threshold-glint': 0, duration: 0.16 }, 0.84);
+      },
+      home,
+    );
     motion.add(
       '(min-width: 881px) and (hover: hover) and (pointer: fine)',
       () => {
@@ -105,7 +136,7 @@ export function DocumentaryScroll() {
       home,
     );
     motion.add(
-      '(min-width: 1px)',
+      '(min-width: 881px) and (hover: hover) and (pointer: fine)',
       () => {
         gsap.fromTo(
           chapter,
@@ -141,7 +172,7 @@ export function DocumentaryScroll() {
     );
 
     return () => {
-      visibility.disconnect();
+      orbitVisibility.disconnect();
       orbit?.removeAttribute('data-orbit-visible');
       motion.revert();
     };

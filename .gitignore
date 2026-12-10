@@ -15,3 +15,8 @@ packages/database/generated
 .DS_Store
 
 *.tsbuildinfo
+
+# Project skills restored from skills-lock.json.
+.agents/skills/*
+!.agents/skills/luminol-website-design/
+.lighthouseci/

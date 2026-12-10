@@ -1,8 +1,9 @@
 'use client';
 
+import { TurnstileField } from './turnstile-field';
 import { localizeHref, type Locale } from '@luminol/localization';
 import { Button } from '@luminol/ui';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 
 import {
   getCurrentEnquiryAttribution,
@@ -10,6 +11,7 @@ import {
 } from '../lib/enquiry-attribution';
 import { getEnquiryQualificationCopy } from '../lib/enquiry-qualification-localization';
 import { type PublicEnquirySchool } from '../lib/programme-enquiry';
+import { publicLegal } from '../lib/public-legal';
 import { privacyPolicy } from '../lib/privacy-policy';
 import type { getPublicCopy } from '../lib/public-localization';
 
@@ -36,10 +38,7 @@ type EnquiryFormProps = {
 
 type WindowWithExtras = Window & {
   va?: (event: 'event', payload: { name: string }) => void;
-  turnstile?: { reset: () => void };
 };
-
-const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim();
 
 export function EnquiryForm({
   locale,
@@ -83,17 +82,7 @@ export function EnquiryForm({
   }
   const submissionLock = useRef(false);
 
-  // Load the Cloudflare bot check only when Luminol has configured it.
-  useEffect(() => {
-    if (!turnstileSiteKey) return;
-    if (document.querySelector('script[data-turnstile]')) return;
-    const script = document.createElement('script');
-    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
-    script.async = true;
-    script.defer = true;
-    script.dataset.turnstile = 'true';
-    document.head.append(script);
-  }, []);
+  const [challenge, setChallenge] = useState(0);
   const isSubmitting = submission.status === 'submitting';
   const requiresEmail = preferredContact === 'EMAIL';
 
@@ -190,12 +179,24 @@ export function EnquiryForm({
             WHATSAPP: qualification.contactWhatsapp,
           }[preferredContact] +
           ' · ' +
-          destination,
+          destination +
+          ' ' +
+          (initialProgrammeSlug
+            ? {
+                en: 'Your place is confirmed after the academy confirms your registration in writing.',
+                fr: 'Votre place est confirmée après validation écrite de votre inscription par l’académie.',
+                ar: 'يتأكد مقعدك بعد أن تؤكد الأكاديمية تسجيلك كتابيًا.',
+              }
+            : {
+                en: 'If you requested a consultation, your appointment is confirmed when the team confirms the agreed time.',
+                fr: 'Si vous avez demandé une consultation, le rendez-vous est confirmé quand l’équipe valide l’horaire convenu.',
+                ar: 'إذا طلبت استشارة، يتأكد الموعد بعد أن يؤكد الفريق الوقت المتفق عليه.',
+              })[locale],
       });
     } catch {
       setSubmission({ status: 'error', message: copy.error });
     } finally {
-      (window as WindowWithExtras).turnstile?.reset();
+      setChallenge((value) => value + 1);
       submissionLock.current = false;
     }
   }
@@ -389,15 +390,17 @@ export function EnquiryForm({
         <input autoComplete="off" name="website" tabIndex={-1} type="text" />
       </label>
 
-      {turnstileSiteKey ? (
-        <div
-          className="cf-turnstile"
-          data-sitekey={turnstileSiteKey}
-          data-theme="dark"
-          data-language={locale}
-        />
-      ) : null}
+      <TurnstileField key={challenge} locale={locale} />
 
+      <p className="form-note">
+        {
+          {
+            en: 'For a child, a parent or legal guardian should submit this form using their own contact details. Leave out diagnoses, documents and the child’s identifying information.',
+            fr: 'Pour un enfant, le parent ou représentant légal remplit le formulaire avec ses propres coordonnées. Omettez les diagnostics, documents et informations identifiant l’enfant.',
+            ar: 'للطلبات الخاصة بالأطفال، يستخدم الوالد أو الولي القانوني بيانات اتصاله الشخصية. لا تذكر التشخيص أو المستندات أو معلومات تكشف هوية الطفل.',
+          }[locale]
+        }
+      </p>
       <label className="consent-field">
         <input
           aria-invalid={Boolean(errors.consent)}
@@ -419,6 +422,11 @@ export function EnquiryForm({
         </span>
       </label>
 
+      <p className="form-note">
+        <a href={localizeHref(locale, '/legal/refunds')}>
+          {publicLegal[locale].documents.refunds.title}
+        </a>
+      </p>
       <div className="form-actions">
         <Button disabled={isSubmitting} size="lg" type="submit">
           {isSubmitting ? copy.sending : copy.submit}

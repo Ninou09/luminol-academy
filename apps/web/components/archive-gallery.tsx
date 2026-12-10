@@ -8,12 +8,14 @@ export function ArchiveGallery({
   id,
   title,
   introduction,
+  captions,
   locale,
   photos,
 }: {
   id: string;
   title: string;
   introduction?: string;
+  captions?: readonly string[];
   locale: Locale;
   photos: readonly PeoplePhoto[];
 }) {
@@ -38,6 +40,7 @@ export function ArchiveGallery({
             className={styles.photo}
             photo={photo}
             locale={locale}
+            caption={captions?.[index] ?? false}
             sizes={
               isFourPhotoSpread
                 ? index === 0

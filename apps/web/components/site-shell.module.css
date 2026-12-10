@@ -111,7 +111,7 @@
 }
 .brand:focus-visible,
 .nav a:focus-visible,
-.contactLink:focus-visible,
+header .contactLink:focus-visible,
 .footerBrand a:focus-visible,
 .footerNav a:focus-visible {
   outline: 2px solid var(--color-brand-gold-strong);
@@ -978,4 +978,25 @@
 
 .footer .footerBottom {
   border-block-start: 1px solid var(--editorial-rule);
+}
+
+.legalLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  color: var(--color-editorial-cream);
+}
+
+.legalLinks a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  max-inline-size: 100%;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.legalLinks a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
 }

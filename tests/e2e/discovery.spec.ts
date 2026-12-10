@@ -11,11 +11,15 @@ const routePaths = [
   '/schools/languages',
   '/schools/training',
   '/privacy',
+  '/legal/terms',
+  '/legal/refunds',
+  '/legal/cookies',
   '/schools',
   '/approach',
   '/journal',
   '/events',
   '/psy-library',
+  '/psy-library/visual-resources',
 ] as const;
 
 const locales = ['ar', 'fr', 'en'] as const;
@@ -92,6 +96,10 @@ test('robots and sitemap preserve governed public discovery', async ({
     },
     { routePath: '/events', defaultPath: '/en/events' },
     { routePath: '/psy-library', defaultPath: '/en/psy-library' },
+    {
+      routePath: '/psy-library/visual-resources',
+      defaultPath: '/en/psy-library/visual-resources',
+    },
   ]) {
     for (const entryLocale of locales) {
       const entryLoc = `${governedPublicOrigin}/${entryLocale}${routePath}`;

@@ -93,3 +93,47 @@
   border-radius: inherit;
   background: none;
 }
+
+@media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    :global(html[data-motion='full'])
+      .gallery[data-gallery-spread]
+      .photo:first-child
+      img {
+      animation: archive-image-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+
+    :global(html[data-motion='full'])
+      .gallery[data-gallery-spread]
+      .photo:first-child
+      figcaption {
+      animation: archive-caption-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 5% entry 100%;
+    }
+  }
+}
+
+@keyframes archive-image-reveal {
+  from {
+    clip-path: inset(8% 12% round 1rem);
+    scale: 1.05;
+  }
+  to {
+    clip-path: inset(0 round 0);
+    scale: 1;
+  }
+}
+
+@keyframes archive-caption-reveal {
+  from {
+    opacity: 0.7;
+    translate: 0 0.45rem;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}

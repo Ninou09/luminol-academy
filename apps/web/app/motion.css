@@ -3,12 +3,16 @@ html {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  html[data-motion='full'] main [data-title-arrived] {
+  html[data-motion='full'] main [data-title-arrived]:not([data-word-reveal]) {
     animation: luminol-title-arrival 850ms var(--luminol-ease-out);
   }
 
   html[data-motion='full'] .luminol-button:is(:hover, :focus-visible)::before {
     translate: 120% 0;
+  }
+
+  html[data-motion='full'] .luminol-button:active {
+    scale: 0.97;
   }
 
   html[data-motion='full'] .luminol-button:dir(rtl)::before {

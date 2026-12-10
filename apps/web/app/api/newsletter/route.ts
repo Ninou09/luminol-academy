@@ -2,6 +2,7 @@ import { db } from '@luminol/database';
 import { after } from 'next/server';
 import { z } from 'zod';
 
+import { sendNewsletterReceipt } from '../../../lib/newsletter.server';
 import { sendTelegramEnquiryAlert } from '../../../lib/telegram-notify.server';
 import { verifyTurnstileToken } from '../../../lib/turnstile.server';
 
@@ -17,9 +18,7 @@ const limits = new Map<string, { count: number; resetAt: number }>();
 const NO_STORE = { 'Cache-Control': 'no-store' } as const;
 
 const newsletterSchema = z.object({
-  name: z.string().trim().min(2).max(100),
   email: z.string().trim().toLowerCase().email().max(200),
-  interest: z.enum(['PSYCHOLOGY', 'LANGUAGES', 'TRAINING', 'GENERAL']),
   locale: z.enum(['en', 'fr', 'ar']).default('en'),
   consent: z.literal(true),
   website: z.string().max(0).optional(),
@@ -73,7 +72,7 @@ export async function POST(request: Request): Promise<Response> {
   }
   const result = newsletterSchema.safeParse(body);
   if (!result.success) {
-    return json({ error: 'Please check your name and email.' }, 400);
+    return json({ error: 'Please check your email and consent.' }, 400);
   }
   const data = result.data;
 
@@ -81,10 +80,10 @@ export async function POST(request: Request): Promise<Response> {
   try {
     saved = await db.enquiry.create({
       data: {
-        name: data.name,
+        name: 'Newsletter subscriber',
         email: data.email,
         preferredContact: 'EMAIL',
-        school: data.interest,
+        school: 'GENERAL',
         message: 'Newsletter subscription: news, events and programmes.',
         locale: data.locale,
         consent: true,
@@ -98,16 +97,15 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   after(async () => {
-    await sendTelegramEnquiryAlert({
-      id: saved.id,
-      name: `${data.name} (newsletter)`,
-      preferredContact: 'EMAIL',
-      phone: null,
-      email: data.email,
-      school: data.interest,
-      programmeTitle: null,
-      locale: data.locale,
-    });
+    await Promise.allSettled([
+      sendTelegramEnquiryAlert({
+        id: saved.id,
+        school: 'newsletter',
+        programmeTitle: null,
+        locale: data.locale,
+      }),
+      sendNewsletterReceipt(saved.id, data.email, data.locale),
+    ]);
   });
 
   return json({ subscribed: true }, 201);

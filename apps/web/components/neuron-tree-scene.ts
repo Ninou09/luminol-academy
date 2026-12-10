@@ -43,10 +43,12 @@ const branches: readonly (readonly Coordinate[])[] = [
     [1.83, 0.67, -0.06],
   ],
 ];
-const turns = [-0.26, 0.12, 0.34] as const;
-const blue = new Color('#204663');
-const bronze = new Color('#a48458');
-const litBronze = new Color('#e1c398');
+const turns = [-0.32, 0.04, 0.36] as const;
+const pitches = [0.12, -0.02, 0.19] as const;
+const blue = new Color('#214666');
+const litBlue = new Color('#416581');
+const bronze = new Color('#97754e');
+const litBronze = new Color('#e5c597');
 
 export function createNeuronTreeScene(canvas: HTMLCanvasElement) {
   let renderer: WebGLRenderer;
@@ -64,10 +66,10 @@ export function createNeuronTreeScene(canvas: HTMLCanvasElement) {
   const scene = new Scene();
   const camera = new PerspectiveCamera(35, 1, 0.1, 30);
   const sculpture = new Group();
-  scene.add(sculpture, new AmbientLight('#c3d6e0', 2.25));
-  const key = new DirectionalLight('#ffe3b6', 3.5);
-  key.position.set(-4, 3, 5);
-  const rim = new DirectionalLight('#81b4d7', 2.2);
+  scene.add(sculpture, new AmbientLight('#c3d6e0', 1.65));
+  const key = new DirectionalLight('#ffe3b6', 3.15);
+  key.position.set(-4, 2.25, 3.6);
+  const rim = new DirectionalLight('#81b4d7', 2.4);
   rim.position.set(3, 0, -2);
   scene.add(key, rim);
   camera.position.set(0, 0.04, 6.65);
@@ -182,7 +184,16 @@ export function createNeuronTreeScene(canvas: HTMLCanvasElement) {
   base.position.y = -1.41;
   sculpture.add(base);
 
-  let needsPaint = true;
+  let active = 0;
+  let pointerX = 0;
+  let pointerY = 0;
+  let playing = false;
+  let frame = 0;
+  let previous = 0;
+  const strengths = [1, 0, 0];
+  const requestPaint = () => {
+    if (playing && !frame) frame = requestAnimationFrame(render);
+  };
   const resize = () => {
     const { width, height } = canvas.getBoundingClientRect();
     if (!width || !height) return;
@@ -197,41 +208,40 @@ export function createNeuronTreeScene(canvas: HTMLCanvasElement) {
     camera.aspect = width / height;
     camera.position.z = Math.max(6.25, 7.6 / camera.aspect);
     camera.updateProjectionMatrix();
-    needsPaint = true;
+    requestPaint();
   };
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
   resize();
 
-  let active = 0;
-  let pointerX = 0;
-  let pointerY = 0;
-  let frame = 0;
-  let previous = 0;
-  const strengths = [1, 0, 0];
-  let settled = false;
-  const render = (time: number) => {
-    frame = requestAnimationFrame(render);
-    if ((!needsPaint && settled) || time - previous < 30) return;
+  function render(time: number) {
+    frame = 0;
+    if (time - previous < 30) {
+      requestPaint();
+      return;
+    }
     previous = time;
     const yaw = (turns[active] ?? 0) + pointerX * 0.24 - sculpture.rotation.y;
-    const pitch = 0.08 + pointerY * 0.12 - sculpture.rotation.x;
+    const pitch =
+      (pitches[active] ?? 0.08) + pointerY * 0.12 - sculpture.rotation.x;
     sculpture.rotation.y += yaw * 0.12;
     sculpture.rotation.x += pitch * 0.12;
-    settled = Math.max(Math.abs(yaw), Math.abs(pitch)) < 0.001;
+    let settled = Math.max(Math.abs(yaw), Math.abs(pitch)) < 0.001;
     limbs.forEach(({ fibreMaterial, nodeMaterial }, index) => {
       const value = strengths[index] ?? 0;
       const strength = value + ((index === active ? 1 : 0) - value) * 0.13;
       strengths[index] = strength;
       settled &&= Math.abs((index === active ? 1 : 0) - strength) < 0.003;
-      fibreMaterial.color.copy(blue).lerp(bronze, strength * 0.32);
+      fibreMaterial.color.copy(blue).lerp(litBlue, strength);
       nodeMaterial.color.copy(bronze).lerp(litBronze, strength);
-      nodeMaterial.emissive.copy(bronze).multiplyScalar(strength * 0.24);
+      nodeMaterial.emissive.copy(litBronze).multiplyScalar(strength * 0.32);
     });
     renderer.render(scene, camera);
-    needsPaint = false;
-  };
+    if (!settled) requestPaint();
+  }
+
   const stop = () => {
+    playing = false;
     cancelAnimationFrame(frame);
     frame = 0;
   };
@@ -239,15 +249,16 @@ export function createNeuronTreeScene(canvas: HTMLCanvasElement) {
   return {
     select(index: number) {
       active = index;
-      settled = false;
+      requestPaint();
     },
     setPointer(x: number, y: number) {
       pointerX = x;
       pointerY = y;
-      settled = false;
+      requestPaint();
     },
     start() {
-      if (!frame) frame = requestAnimationFrame(render);
+      playing = true;
+      requestPaint();
     },
     stop,
     destroy() {

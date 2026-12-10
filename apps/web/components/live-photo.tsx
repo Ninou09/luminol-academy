@@ -82,7 +82,7 @@ export function PhotoCard({
   className?: string | undefined;
   sizes?: string;
   priority?: boolean;
-  caption?: boolean;
+  caption?: boolean | string;
 }) {
   const credit = photo.credit ?? illustrativePhotoCredit;
   return (
@@ -107,8 +107,12 @@ export function PhotoCard({
         priority={priority}
       />
       {caption && (
-        <figcaption className="scene-caption">
-          {credit.label[locale]}
+        <figcaption
+          className={
+            typeof caption === 'string' ? styles.frameCaption : 'scene-caption'
+          }
+        >
+          {typeof caption === 'string' ? caption : credit.label[locale]}
         </figcaption>
       )}
       <span className={styles.cardGlare} aria-hidden="true" />

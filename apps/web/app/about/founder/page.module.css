@@ -719,6 +719,36 @@
   flex-direction: column;
   min-width: 0;
 }
+
+@media (min-width: 1050px) and (min-height: 800px) {
+  :global(html[data-motion='full']) .details > section:first-child {
+    position: sticky;
+    inset-block-start: 6.5rem;
+    align-self: start;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    :global(html[data-motion='full']) .studyPhoto img {
+      animation: founder-photo-depth linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+  }
+}
+
+@keyframes founder-photo-depth {
+  from {
+    scale: 1.12;
+    translate: 0 -3%;
+  }
+  to {
+    scale: 1.12;
+    translate: 0 3%;
+  }
+}
+
 .studyPhoto,
 .milestonePhoto {
   position: relative;

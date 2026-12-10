@@ -31,6 +31,14 @@ test('motion controller honors reduced motion without hiding content', async ({
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await expect(page.locator('#top img')).toBeVisible();
   await expect(page.locator('#top canvas')).toHaveCount(0);
+  await expect(page.locator('[data-school-trace]')).toHaveCSS(
+    'stroke-dashoffset',
+    '0px',
+  );
+  await expect(page.locator('[data-school-trace-spark]')).toHaveCSS(
+    'opacity',
+    '0',
+  );
   await expect(page.locator('#top')).not.toHaveAttribute(
     'style',
     /--photo-progress/,
@@ -52,6 +60,34 @@ test('scroll effects are bound after client navigation to home', async ({
     /--river-progress/,
   );
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  const schools = page.locator('#schools');
+  await expect
+    .poll(() =>
+      schools.evaluate((el) =>
+        Number.parseFloat(el.style.getPropertyValue('--threshold-offset')),
+      ),
+    )
+    .toBeGreaterThan(0);
+  await schools.evaluate((el) =>
+    window.scrollBy({
+      top: el.getBoundingClientRect().top - window.innerHeight * 0.72,
+      behavior: 'instant',
+    }),
+  );
+  await expect(schools.locator('[data-school-trace-spark]')).toHaveCSS(
+    'opacity',
+    '1',
+  );
+  await schools.evaluate((el) =>
+    window.scrollBy({
+      top: el.getBoundingClientRect().top - window.innerHeight * 0.25,
+      behavior: 'instant',
+    }),
+  );
+  await expect(schools.locator('[data-school-trace]')).toHaveCSS(
+    'stroke-dashoffset',
+    '0px',
+  );
 });
 
 test('public headings animate without clipping and reflow at phone widths', async ({
@@ -224,12 +260,21 @@ for (const locale of ['en', 'ar']) {
     expect(Math.sign(await scrollPosition())).toBe(locale === 'ar' ? -1 : 1);
     await buttons.first().click();
     await expect(buttons.first()).toBeDisabled();
-    const original = rail.locator('figure').first().locator('a');
-    await expect(original.locator('img')).toBeVisible();
-    await expect(original.locator('img')).toHaveAttribute(
+    const original = rail.getByRole('link', { name: /Anfel Boutelis/ });
+    const screenshot = original.getByRole('img');
+    await expect(screenshot).toBeVisible();
+    await expect(screenshot).toHaveAttribute(
       'data-media-crop',
-      'comment-only',
+      'author-and-comment',
     );
+    await expect
+      .poll(() =>
+        screenshot.evaluate((element: HTMLImageElement) => [
+          element.naturalWidth,
+          element.naturalHeight,
+        ]),
+      )
+      .toEqual([520, 232]);
     await expect(original).toHaveAttribute('href', /review-learning\.webp$/);
   });
 }
@@ -242,6 +287,8 @@ test('the compact breathing exercise is idle until requested', async ({
   await expect(exercise).toHaveAttribute('data-breathing', 'idle');
   await exercise.getByRole('button', { name: 'Start breathing' }).click();
   await expect(exercise).not.toHaveAttribute('data-breathing', 'idle');
+  await expect(exercise.locator('canvas')).toBeVisible();
   await exercise.getByRole('button', { name: /pause/i }).click();
   await expect(exercise).toHaveAttribute('data-breathing', 'idle');
+  await expect(exercise.locator('canvas')).toHaveCount(0);
 });

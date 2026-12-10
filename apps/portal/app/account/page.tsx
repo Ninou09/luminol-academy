@@ -6,6 +6,7 @@ import {
 } from '@luminol/localization';
 import Link from 'next/link';
 
+import { PortalPrivacyLinks } from '../../components/portal-privacy-links';
 import { PortalHeader } from '../../components/portal-header';
 import {
   getPortalCopy,
@@ -155,6 +156,7 @@ export default async function AccountPage() {
             </dl>
           </article>
         </section>
+        <PortalPrivacyLinks locale={locale} />
       </div>
 
       <footer>

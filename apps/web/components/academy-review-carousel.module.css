@@ -1,16 +1,34 @@
 .section {
+  --review-brass: var(--color-editorial-brass);
+  --review-paper: color-mix(in srgb, var(--color-editorial-cream) 88%, white);
+  --review-rule: color-mix(
+    in srgb,
+    var(--review-brass) 72%,
+    var(--color-brand-night)
+  );
+  --review-ink: var(--color-brand-night);
   width: min(calc(100% - var(--luminol-page-gutter) * 2), 79rem);
   margin: clamp(2rem, 5vw, 4rem) auto;
   padding: clamp(0.9rem, 3.8vw, 2.45rem);
-  border: 1px solid var(--home-rule);
+  border: 1px solid var(--review-rule);
   border-radius: var(--luminol-media-radius);
   background:
-    radial-gradient(
-      ellipse at 87% 2%,
-      color-mix(in srgb, var(--color-brand-cyan-deep) 36%, transparent),
-      transparent 68%
+    repeating-linear-gradient(
+      120deg,
+      transparent 0 3px,
+      color-mix(in srgb, var(--review-ink) 4%, transparent) 3px 4px
     ),
-    var(--color-brand-night);
+    radial-gradient(ellipse at 34% 0%, var(--review-paper), transparent 68%),
+    linear-gradient(
+      136deg,
+      color-mix(in srgb, var(--review-ink) 24%, var(--review-brass)),
+      var(--color-editorial-brass-light) 48%,
+      var(--review-brass)
+    );
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--review-paper) 46%, transparent),
+    0 1.4rem 3rem color-mix(in srgb, var(--review-ink) 72%, transparent);
+  color: var(--review-ink);
 }
 .header {
   display: flex;
@@ -21,10 +39,10 @@
 }
 .header h2 {
   font-size: clamp(1.7rem, 3.2vw, 2.75rem);
+  text-shadow: 0 1px color-mix(in srgb, var(--review-paper) 80%, transparent);
 }
 .header p {
   margin: 0.4rem 0 0;
-  color: var(--home-muted);
   line-height: 1.55;
 }
 .controls {
@@ -36,16 +54,18 @@
 .controls button {
   min-width: 44px;
   min-height: 44px;
-  border: 1px solid color-mix(in srgb, currentColor 55%, transparent);
+  border: 1px solid var(--review-rule);
   border-radius: 50%;
-  color: var(--color-brand-surface);
-  background: transparent;
+  color: var(--review-ink);
+  background: color-mix(in srgb, var(--review-paper) 68%, transparent);
+  box-shadow: inset 0 0 0 2px
+    color-mix(in srgb, var(--review-paper) 56%, transparent);
   cursor: pointer;
   font-size: 1.15rem;
 }
 .controls button:hover:not(:disabled) {
-  background: var(--color-brand-gold-strong);
-  color: var(--color-brand-night);
+  background: var(--review-ink);
+  color: var(--review-paper);
 }
 .controls button:disabled {
   opacity: 0.38;
@@ -57,15 +77,20 @@
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   margin-top: 1.1rem;
-  border: 1px solid var(--home-rule);
+  border: 1px solid var(--review-rule);
   border-radius: var(--luminol-media-radius);
-  background: color-mix(
-    in srgb,
-    var(--color-editorial-cream) 88%,
-    var(--color-brand-surface)
+  background: linear-gradient(
+    148deg,
+    var(--review-paper) 16%,
+    color-mix(
+      in srgb,
+      var(--review-paper) 64%,
+      var(--color-editorial-brass-light)
+    )
   );
-  color: var(--color-brand-night);
-  scrollbar-color: var(--color-editorial-brass) var(--color-brand-night);
+  scrollbar-color: var(--review-rule) var(--review-paper);
+  scrollbar-width: thin;
+  overscroll-behavior-inline: contain;
 }
 .review {
   display: grid;
@@ -82,13 +107,19 @@
 .review blockquote {
   max-width: 48ch;
   margin: 0;
+  padding-inline-start: clamp(0.68rem, 1.9vw, 1.4rem);
+  border-inline-start: 1px solid var(--review-brass);
   font: 600 clamp(1.18rem, 2.45vw, 2rem) / 1.35 var(--font-display);
 }
 .review blockquote:dir(rtl) {
   font-family: var(--font-arabic);
   line-height: 1.58;
 }
-.review figcaption p {
+.attribution {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.65rem;
   margin: 0.65rem 0 0;
   font-size: 0.85rem;
 }
@@ -97,10 +128,12 @@
   place-items: center;
   min-width: 0;
   padding: clamp(0.35rem, 1vw, 0.75rem);
-  border: 1px solid
-    color-mix(in srgb, var(--color-brand-night) 20%, transparent);
+  border: 1px solid var(--review-brass);
   border-radius: var(--radius-card);
-  background: var(--color-brand-surface);
+  background: white;
+  box-shadow:
+    inset 0 0 0 2px var(--review-paper),
+    0 0.75rem 1.5rem color-mix(in srgb, var(--review-ink) 12%, transparent);
 }
 .original:hover {
   border-color: var(--color-brand-cyan-deep);
@@ -108,9 +141,10 @@
 .review img {
   display: block;
   width: 100%;
-  max-width: 29rem;
+  max-width: 36rem;
   height: auto;
   margin-inline: auto;
+  object-fit: contain;
 }
 @media (max-width: 720px) {
   .review {
@@ -141,7 +175,39 @@
   content: '”' / '';
 }
 
-.controls button:focus-visible {
+.controls button:focus-visible,
+.original:focus-visible {
   outline: 2px solid var(--color-brand-cyan-deep);
   outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(html[data-motion='full']) .controls button {
+    transition:
+      background-color 200ms ease,
+      color 200ms ease;
+  }
+
+  :global(html[data-motion='full']) .review[data-active] > * {
+    animation: review-arrive 420ms var(--luminol-ease-out) both;
+  }
+
+  :global(html[data-motion='full']) .review[data-active] .original {
+    animation-delay: 65ms;
+  }
+
+  @supports (animation-timeline: view()) {
+    :global(html[data-motion='full']) .section {
+      animation: review-arrive linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 75%;
+    }
+  }
+}
+
+@keyframes review-arrive {
+  from {
+    opacity: 0.65;
+    transform: translateY(0.65rem);
+  }
 }

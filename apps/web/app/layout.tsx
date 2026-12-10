@@ -155,11 +155,10 @@ export default async function RootLayout({
           locale={locale}
           assistantEnabled={process.env.LUMINOL_ASSISTANT_DISABLED !== '1'}
         />
-        {/* Load only once Web Analytics is enabled in the Vercel project;
-            otherwise the script path does not exist and returns 404. */}
-        {process.env.NEXT_PUBLIC_ENABLE_VERCEL_ANALYTICS === '1' ? (
-          <PublicAnalytics />
-        ) : null}
+        <PublicAnalytics
+          locale={locale}
+          enabled={process.env.NEXT_PUBLIC_ENABLE_VERCEL_ANALYTICS === '1'}
+        />
       </body>
     </html>
   );

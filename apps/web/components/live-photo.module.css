@@ -103,6 +103,22 @@
   transform: none;
 }
 
+.frameCaption {
+  position: absolute;
+  z-index: 1;
+  inset-inline: 0.56rem;
+  inset-block-end: 0.56rem;
+  inline-size: fit-content;
+  max-inline-size: calc(100% - 1.12rem);
+  padding: 0.23rem 0.6rem;
+  border: 1px solid var(--editorial-inlay);
+  border-radius: 0.3rem;
+  background: color-mix(in srgb, var(--color-brand-night) 94%, transparent);
+  color: var(--color-brand-surface);
+  font-size: clamp(0.65rem, 0.9vw, 0.8rem);
+  line-height: 1.4;
+}
+
 .archive::after,
 .archive .cardGlare {
   display: none;

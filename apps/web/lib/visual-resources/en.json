@@ -1,0 +1,682 @@
+{
+  "m01": {
+    "title": "How are my thoughts, feelings and behaviour connected?",
+    "center": "A specific situation",
+    "subtitle": "A simple introduction to cognitive behavioural formulation, without labelling the person.",
+    "example": "I get no reply to my message → “Maybe they don’t want to talk to me” → sadness → withdrawal. There may be other reasons for the silence.",
+    "nodes": [
+      {
+        "label": "Thoughts",
+        "detail": "The meaning I give the situation"
+      },
+      {
+        "label": "Feelings",
+        "detail": "What am I feeling right now?"
+      },
+      {
+        "label": "Body",
+        "detail": "Tension, a racing heart, tiredness or other sensations"
+      },
+      {
+        "label": "Behaviour",
+        "detail": "What did I do or avoid?"
+      }
+    ]
+  },
+  "m02": {
+    "title": "Psychological flexibility: moving towards what matters",
+    "center": "Psychological flexibility",
+    "subtitle": "Six interconnected processes in Acceptance and Commitment Therapy. They can be used in any order.",
+    "example": "If learning matters to me, I can read one useful page while feeling anxious, without waiting for the anxiety to disappear.",
+    "nodes": [
+      {
+        "label": "Present-moment awareness",
+        "detail": "Connecting with what is happening now"
+      },
+      {
+        "label": "Acceptance",
+        "detail": "Making room for a feeling"
+      },
+      {
+        "label": "Defusion",
+        "detail": "A thought is a mental event, not an instruction"
+      },
+      {
+        "label": "Observing self",
+        "detail": "Noticing an experience without letting it define me"
+      },
+      {
+        "label": "Values",
+        "detail": "How do I want to act?"
+      },
+      {
+        "label": "Committed action",
+        "detail": "A step I can take"
+      }
+    ]
+  },
+  "m03": {
+    "title": "Anxiety: what keeps the cycle going?",
+    "center": "The anxiety cycle",
+    "subtitle": "Avoidance can ease distress now while keeping fear going over time.",
+    "example": "I put off a call because I fear embarrassment. I feel brief relief, and then the next call becomes harder.",
+    "nodes": [
+      {
+        "label": "Situation",
+        "detail": "A meeting, a piece of news or a possibility"
+      },
+      {
+        "label": "Anticipating threat",
+        "detail": "“The worst could happen”"
+      },
+      {
+        "label": "Arousal",
+        "detail": "Tension and physical symptoms"
+      },
+      {
+        "label": "Avoidance or reassurance",
+        "detail": "Withdrawal or repeated checking"
+      },
+      {
+        "label": "Temporary relief",
+        "detail": "Distress drops quickly"
+      },
+      {
+        "label": "Fear persists",
+        "detail": "Fewer chances to test the prediction"
+      }
+    ]
+  },
+  "m04": {
+    "title": "Panic: a sensation and its interpretation",
+    "center": "A wave of fear",
+    "subtitle": "The way we interpret a physical sensation can feed fear, alongside the sensation itself.",
+    "example": "After an appropriate medical assessment, someone might learn to distinguish a racing heart from a prediction of disaster, instead of monitoring it constantly.",
+    "nodes": [
+      {
+        "label": "Physical sensation",
+        "detail": "A racing heart or dizziness, for instance"
+      },
+      {
+        "label": "Frightening interpretation",
+        "detail": "“This means something terrible is happening”"
+      },
+      {
+        "label": "Growing fear",
+        "detail": "Attention to symptoms increases"
+      },
+      {
+        "label": "Increased arousal",
+        "detail": "Symptoms are read as further evidence"
+      }
+    ]
+  },
+  "m05": {
+    "title": "Low mood: start with a small step",
+    "center": "An action within reach",
+    "subtitle": "Loss of motivation can be part of the struggle. It says nothing about a person’s character.",
+    "example": "Instead of “tidy the whole home”, I choose one small area, then reflect on the effort and its effect without blame.",
+    "nodes": [
+      {
+        "label": "Choose an activity",
+        "detail": "Useful, enjoyable or connecting me with someone else"
+      },
+      {
+        "label": "Make it smaller",
+        "detail": "Choose an amount that fits my current energy"
+      },
+      {
+        "label": "Set a time",
+        "detail": "Pick a realistic time I can adjust"
+      },
+      {
+        "label": "Review the effect",
+        "detail": "What helped? What would I change?"
+      }
+    ]
+  },
+  "m06": {
+    "title": "Self-esteem: from judgement to evidence",
+    "center": "A fuller picture",
+    "subtitle": "One harsh opinion about myself cannot tell the whole story of who I am.",
+    "example": "“I forgot an appointment” describes an event. “I’m a failure” makes a sweeping judgement. I can put the first right without adopting the second.",
+    "nodes": [
+      {
+        "label": "Sweeping judgement",
+        "detail": "“I’m incompetent”"
+      },
+      {
+        "label": "Specific event",
+        "detail": "I struggled with one task"
+      },
+      {
+        "label": "Broader evidence",
+        "detail": "Successes, difficulties and context"
+      },
+      {
+        "label": "Balanced view",
+        "detail": "I have strengths and things I am learning"
+      }
+    ]
+  },
+  "m07": {
+    "title": "Attachment: understanding anxiety and closeness without labels",
+    "center": "Two dimensions for understanding attachment",
+    "subtitle": "Research on adult attachment often describes differences along two continua: anxiety and avoidance.",
+    "example": "I might often seek reassurance in one relationship and feel more secure in another. Context matters.",
+    "nodes": [
+      {
+        "label": "Lower anxiety",
+        "detail": "More confidence that the other person will be available"
+      },
+      {
+        "label": "Higher anxiety",
+        "detail": "More concern about possible rejection"
+      },
+      {
+        "label": "Lower avoidance",
+        "detail": "Greater comfort with closeness and support"
+      },
+      {
+        "label": "Higher avoidance",
+        "detail": "A stronger tendency to keep distance"
+      }
+    ]
+  },
+  "m08": {
+    "title": "Boundaries: what can I choose?",
+    "center": "My responsibility",
+    "subtitle": "A boundary clarifies how I take part and behave. The other person still decides how to respond.",
+    "example": "“I can talk after work. If the shouting starts, I’ll pause the conversation and come back when it’s safe.”",
+    "nodes": [
+      {
+        "label": "My choices",
+        "detail": "My time, consent, involvement and response"
+      },
+      {
+        "label": "Room for negotiation",
+        "detail": "Clear requests and shared agreements"
+      },
+      {
+        "label": "Outside my control",
+        "detail": "Other people’s feelings and final decisions"
+      }
+    ]
+  },
+  "m09": {
+    "title": "Procrastination: relief now, pressure later",
+    "center": "The delay loop",
+    "subtitle": "It is more useful to explore what postponing does for me than to call myself lazy.",
+    "example": "I delay writing a report because the starting point is unclear. I replace “finish the report” with “write three rough headings”.",
+    "nodes": [
+      {
+        "label": "An important task",
+        "detail": "Something I intend to do"
+      },
+      {
+        "label": "Discomfort",
+        "detail": "Boredom, uncertainty or fear"
+      },
+      {
+        "label": "A reason to delay",
+        "detail": "“I’ll start when I feel motivated”"
+      },
+      {
+        "label": "A diversion",
+        "detail": "An easier task or browsing"
+      },
+      {
+        "label": "Quick relief",
+        "detail": "I move away from the discomfort"
+      },
+      {
+        "label": "A later cost",
+        "detail": "Time pressure and stress build"
+      }
+    ]
+  },
+  "m10": {
+    "title": "Emotion regulation: from noticing to choosing",
+    "center": "Space to respond",
+    "subtitle": "Regulating feelings means making room for them and choosing how to respond to the impulses that follow.",
+    "example": "I feel angry and disappointed when an appointment is cancelled. I give myself time before sending an accusatory message.",
+    "nodes": [
+      {
+        "label": "I notice",
+        "detail": "What is happening in my body and in the situation?"
+      },
+      {
+        "label": "I name it",
+        "detail": "Sadness, anger, fear or a mix"
+      },
+      {
+        "label": "I understand",
+        "detail": "What matters to me here?"
+      },
+      {
+        "label": "I choose",
+        "detail": "An appropriate and safe response"
+      }
+    ]
+  },
+  "m11": {
+    "title": "Relationships: what supports connection?",
+    "center": "Supportive connection",
+    "subtitle": "These themes are prompts for reflection about a relationship. They are not a scorecard for judging people.",
+    "example": "Instead of expecting someone to know what I need, I say, “I need you to listen right now. We can talk about solutions later.”",
+    "nodes": [
+      {
+        "label": "Listening",
+        "detail": "I understand before I reply"
+      },
+      {
+        "label": "Clarity",
+        "detail": "I say exactly what I need"
+      },
+      {
+        "label": "Respect",
+        "detail": "I accept disagreement and refusal"
+      },
+      {
+        "label": "Checking in",
+        "detail": "We ask how the other person is doing"
+      },
+      {
+        "label": "Space",
+        "detail": "We respect time and privacy"
+      },
+      {
+        "label": "Support",
+        "detail": "We ask for help when needed"
+      }
+    ]
+  },
+  "m12": {
+    "title": "Behaviour patterns: what does this behaviour do for me?",
+    "center": "The function of behaviour",
+    "subtitle": "Describing the sequence helps form a hypothesis about the role of a behaviour without passing moral judgement.",
+    "example": "Criticism at work → withdrawing from the discussion → temporary relief, while the problem stays unresolved.",
+    "nodes": [
+      {
+        "label": "Before the behaviour",
+        "detail": "A situation, thought, feeling or need"
+      },
+      {
+        "label": "Observable behaviour",
+        "detail": "What exactly did I do?"
+      },
+      {
+        "label": "After the behaviour",
+        "detail": "The immediate and longer-term effects"
+      }
+    ]
+  },
+  "m13": {
+    "title": "Grief and loss: a changing rhythm",
+    "center": "A personal rhythm",
+    "subtitle": "Grief can vary in intensity and sometimes surge again. There is no single order it has to follow.",
+    "example": "I might laugh with a friend and miss someone deeply later that night. Both experiences can be true.",
+    "nodes": [
+      {
+        "label": "Turning towards the loss",
+        "detail": "Longing, memories and meaning"
+      },
+      {
+        "label": "Returning to everyday life",
+        "detail": "Routines, relationships and daily needs"
+      }
+    ]
+  },
+  "m14": {
+    "title": "Family: a conversation begins with listening",
+    "center": "Room for dialogue",
+    "subtitle": "A model for supportive conversations with children, adapted to their age, language and ability to express themselves.",
+    "example": "“You seem frustrated with the homework. I’ll listen first, then we can find a small place to start.”",
+    "nodes": [
+      {
+        "label": "Give my attention",
+        "detail": "Reduce interruptions and choose a suitable time"
+      },
+      {
+        "label": "Reflect what I understood",
+        "detail": "“I understand that you felt …”"
+      },
+      {
+        "label": "Check in",
+        "detail": "“Did I understand what you meant?”"
+      },
+      {
+        "label": "Agree on a step",
+        "detail": "A clear request suited to the child’s age and abilities"
+      }
+    ]
+  },
+  "m15": {
+    "title": "Disagreement between partners: making a request",
+    "center": "A calmer opening",
+    "subtitle": "You can begin a difficult conversation by describing the situation and making a request without attacking the other person’s character.",
+    "example": "“When the time changes without you telling me, I worry. I need clarity. Could we agree to send a message if either of us is running late?”",
+    "nodes": [
+      {
+        "label": "A specific event",
+        "detail": "What happened, without “always” or “never”?"
+      },
+      {
+        "label": "Impact and feeling",
+        "detail": "How did the situation affect me?"
+      },
+      {
+        "label": "A clear need",
+        "detail": "What do I need in this relationship?"
+      },
+      {
+        "label": "A negotiable request",
+        "detail": "What specific action can we discuss?"
+      }
+    ]
+  },
+  "m16": {
+    "title": "Occupational burnout: three dimensions",
+    "center": "The workplace context",
+    "subtitle": "The World Health Organization describes burnout as an occupational phenomenon resulting from chronic workplace stress that has not been successfully managed.",
+    "example": "When demands keep exceeding resources, a short break may not help enough unless working conditions also change.",
+    "nodes": [
+      {
+        "label": "Exhaustion",
+        "detail": "Depleted energy or exhaustion"
+      },
+      {
+        "label": "Mental distance",
+        "detail": "Detachment or negativity about work"
+      },
+      {
+        "label": "Reduced efficacy",
+        "detail": "A sense of lower professional effectiveness"
+      }
+    ]
+  },
+  "m17": {
+    "title": "Work stress: demands and resources",
+    "center": "What can we adjust?",
+    "subtitle": "Managing stress is a shared responsibility. Work design and organisational support are part of the picture.",
+    "example": "With three urgent tasks at once, I ask how to prioritise them and which can wait, instead of staying silent.",
+    "nodes": [
+      {
+        "label": "Demands",
+        "detail": "Workload, deadlines, unclear roles"
+      },
+      {
+        "label": "Resources",
+        "detail": "Time, skills, support, authority"
+      },
+      {
+        "label": "A realistic adjustment",
+        "detail": "Prioritisation, redistribution or protections"
+      }
+    ]
+  },
+  "m18": {
+    "title": "After trauma: safety first",
+    "center": "Support and assessment",
+    "subtitle": "People respond to traumatic events in many ways. Some of these responses, on their own, do not establish post-traumatic stress disorder.",
+    "example": "A sound that reminds me of the event can set off an alarm response. Naming the trigger can help me ask for suitable support without self-blame.",
+    "nodes": [
+      {
+        "label": "Reliving the event",
+        "detail": "Distressing memories or nightmares"
+      },
+      {
+        "label": "Avoidance",
+        "detail": "Staying away from reminders"
+      },
+      {
+        "label": "Arousal",
+        "detail": "Alertness, irritability or sleep difficulties"
+      },
+      {
+        "label": "Thoughts and mood",
+        "detail": "Changes in trust or feelings"
+      }
+    ]
+  },
+  "m19": {
+    "title": "Sleep: a supportive routine without forcing it",
+    "center": "Across the day",
+    "subtitle": "Routine and environment can support sleep. Trying to force sleep can make us think about it even more.",
+    "example": "If I stay awake, I prepare a quiet activity away from the bed instead of checking the clock every few minutes.",
+    "nodes": [
+      {
+        "label": "On waking",
+        "detail": "Keep a regular wake-up time where possible"
+      },
+      {
+        "label": "During the day",
+        "detail": "Suitable movement and attention to stimulants"
+      },
+      {
+        "label": "Before bed",
+        "detail": "A calmer pace and a comfortable setting"
+      },
+      {
+        "label": "When awake for a long time",
+        "detail": "Do something quiet and return when sleepy"
+      }
+    ]
+  },
+  "m20": {
+    "title": "Communication: understand, then express yourself",
+    "center": "Two-way dialogue",
+    "subtitle": "Active listening involves more than silence, and assertiveness can be practised with respect.",
+    "example": "“I understand you need time before you decide. I also need to know when to expect a reply. When could we come back to this?”",
+    "nodes": [
+      {
+        "label": "I listen",
+        "detail": "I let the other person finish their thought"
+      },
+      {
+        "label": "I summarise",
+        "detail": "I reflect the meaning, beyond the words"
+      },
+      {
+        "label": "I check",
+        "detail": "I ask whether I understood correctly"
+      },
+      {
+        "label": "I express myself",
+        "detail": "I express my position and request respectfully"
+      }
+    ]
+  },
+  "m21": {
+    "title": "Anger: notice the warning signs before escalation",
+    "center": "A safe pause",
+    "subtitle": "Anger is a feeling. Threats and aggression are behaviours that must stop and be taken responsibility for.",
+    "example": "I notice my jaw tightening and my voice rising. I ask for a safe pause and agree on a time to return if it is safe to continue.",
+    "nodes": [
+      {
+        "label": "Early signs",
+        "detail": "Physical tension or a rising voice"
+      },
+      {
+        "label": "Escalation",
+        "detail": "Difficulty listening and an urge to react"
+      },
+      {
+        "label": "Risk of losing control",
+        "detail": "Possible threats or harm"
+      }
+    ]
+  },
+  "m22": {
+    "title": "Social anxiety: take gradual steps",
+    "center": "Gradual experiments",
+    "subtitle": "An example of a personal ladder built together and adapted to the individual.",
+    "example": "I predict everyone will laugh at my question. I choose a simple situation to test the prediction and notice what actually happens.",
+    "nodes": [
+      {
+        "label": "An easier step",
+        "detail": "Greet someone in a familiar setting"
+      },
+      {
+        "label": "The next step",
+        "detail": "Ask a short, specific question"
+      },
+      {
+        "label": "A bigger challenge",
+        "detail": "Share an opinion in a small group"
+      },
+      {
+        "label": "Review and adjust",
+        "detail": "What did I expect? What happened?"
+      }
+    ]
+  },
+  "c01": {
+    "title": "Fear and anxiety: where does attention go?",
+    "subtitle": "They can overlap and share physical symptoms. This comparison is for education, not diagnosis.",
+    "takeaway": "A label alone is insufficient. Consider the situation, duration, impact and physical context.",
+    "headers": ["Point of comparison", "Fear", "Anxiety"],
+    "rows": [
+      [
+        "Typical focus",
+        "An actual or imminent threat",
+        "An anticipated threat or future possibility"
+      ],
+      [
+        "Example",
+        "A response to immediate danger",
+        "Worry about what might happen tomorrow"
+      ],
+      [
+        "Helpful response",
+        "Check for safety and act as needed",
+        "Distinguish a real danger from a prediction"
+      ],
+      [
+        "Seeking support",
+        "When fear is overwhelming or the response does not fit the situation",
+        "When distress or avoidance persists and disrupts everyday life"
+      ]
+    ]
+  },
+  "c02": {
+    "title": "Assertiveness and aggression: how they differ",
+    "subtitle": "Examples of declining an additional request. The context and safety affect how to respond.",
+    "takeaway": "It is possible to say “no” respectfully without a long explanation. Assertiveness does not guarantee that others will be pleased.",
+    "headers": ["Style", "Example", "What it shows"],
+    "rows": [
+      [
+        "Passive response",
+        "“Okay”, despite being unable to do it and without discussing it",
+        "The person doesn’t express their need"
+      ],
+      [
+        "Aggressive response",
+        "“Your requests are ridiculous. Stop!”",
+        "An insult or disregard for the other person’s rights"
+      ],
+      [
+        "Assertive response",
+        "“I can’t today. I can discuss another time.”",
+        "Clear limits and mutual respect"
+      ]
+    ]
+  },
+  "c03": {
+    "title": "Solving the problem or going round in circles?",
+    "subtitle": "Repeated thinking is sometimes mistaken for planning. Look at what it produces.",
+    "takeaway": "Ask whether there is a new decision or action. If there isn’t, it may be time to change how I relate to the thoughts.",
+    "headers": ["Question", "Problem-solving", "Repeated worry"],
+    "rows": [
+      [
+        "Focus of the thoughts",
+        "A specific problem I can work on now",
+        "An open-ended chain of “what ifs”"
+      ],
+      [
+        "Next step",
+        "Options, a choice and a time to act",
+        "Repeated attempts to find complete certainty"
+      ],
+      [
+        "Expected result",
+        "A testable, adjustable plan",
+        "Continued worry with no new action"
+      ],
+      [
+        "Possible shift",
+        "Start acting and review the result",
+        "Name the worry, then return to the present or a possible action"
+      ]
+    ]
+  },
+  "c04": {
+    "title": "Self-compassion and responsibility",
+    "subtitle": "Responding to a mistake with care can go hand in hand with putting it right.",
+    "takeaway": "I can respect myself, acknowledge the impact of what I did and change my behaviour at the same time.",
+    "headers": ["Situation", "Harsh criticism", "Responsible self-compassion"],
+    "rows": [
+      [
+        "Describing a mistake",
+        "“I’m bad and I never change”",
+        "“That behaviour was not appropriate”"
+      ],
+      [
+        "Responding to distress",
+        "Blame or internal insults",
+        "Acknowledging difficulty without minimising the impact"
+      ],
+      [
+        "Next step",
+        "Rumination or withdrawal",
+        "Apologise or make amends and plan what to learn"
+      ],
+      [
+        "What it does not mean",
+        "Harshness is not a requirement for learning",
+        "Compassion does not excuse harm"
+      ]
+    ]
+  },
+  "w01": {
+    "title": "Situation, thought and response worksheet",
+    "subtitle": "For reflection or discussion with a professional. Use a code instead of a name and avoid identifying details.",
+    "fields": [
+      "The situation as it happened, without assuming anyone’s intentions",
+      "The automatic thought or meaning I gave the situation",
+      "Feelings and physical signals",
+      "What I did and what happened next",
+      "A balanced alternative interpretation or a question to check",
+      "One small response I can try, then what actually happened"
+    ]
+  },
+  "w02": {
+    "title": "Value and committed action worksheet",
+    "subtitle": "Choose a direction that matters to you, then an action that fits your circumstances and resources.",
+    "fields": [
+      "The value I choose, in my own words",
+      "A small action that puts it into practice",
+      "When and where will I start?",
+      "An expected obstacle or a feeling that may appear",
+      "How could I respond to that obstacle while keeping to my chosen direction?",
+      "After trying: what did I learn? What will I adjust next?"
+    ]
+  },
+  "w03": {
+    "title": "Weekly tracker: mood, sleep and activity",
+    "subtitle": "A descriptive, non-diagnostic record. Do not add scores together or compare them between people.",
+    "fields": []
+  },
+  "w04": {
+    "title": "Clear boundary and safe conversation worksheet",
+    "subtitle": "Use this in situations where it is safe to negotiate. It is not a safety plan for violence.",
+    "fields": [
+      "The situation and behaviour that need a boundary",
+      "What I need and what I can realistically tolerate",
+      "A clear sentence: I can … and I can’t …",
+      "What I will do if the boundary is crossed, without threats or retaliation",
+      "A safe time to discuss it and any support I need",
+      "Afterwards: was the boundary clear? What would I adjust?"
+    ]
+  }
+}

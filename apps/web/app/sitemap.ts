@@ -7,6 +7,7 @@ import type { MetadataRoute } from 'next';
 
 import { journalArticles } from '../lib/journal';
 import { isPublicProgrammeSlug } from '../lib/programme-detail';
+import { legalDocuments } from '../lib/public-legal';
 import { publicSearch } from '../lib/public-seo';
 import { getPublicProgrammes } from '../lib/sanity';
 import { resolvePublicSiteOrigin } from '../lib/site-url';
@@ -18,6 +19,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const entries = new Map<string, string | undefined>(
     Object.keys(publicSearch).map((path) => [path, undefined]),
   );
+  for (const document of legalDocuments)
+    entries.set(`/legal/${document}`, undefined);
   for (const article of journalArticles) {
     if (!article.draft) {
       entries.set(

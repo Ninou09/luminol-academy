@@ -70,7 +70,7 @@ export const privacyPolicy: Record<Locale, PrivacyCopy> = {
         title: 'Cookies and analytics',
         body: [
           'The site uses one functional cookie to remember your language (Arabic, French or English). It does not use advertising or tracking cookies.',
-          'Visits are measured with privacy-friendly analytics that work without cookies and give the team aggregated figures only, such as the number of visits to a page.',
+          'Where optional Vercel Web Analytics is enabled, it starts only after you allow it in the privacy choices. You can withdraw permission in the cookie policy.',
         ],
       },
       {
@@ -85,8 +85,8 @@ export const privacyPolicy: Record<Locale, PrivacyCopy> = {
         id: 'newsletter',
         title: 'Newsletter',
         body: [
-          'If you subscribe to the newsletter we keep your name, email address and main interest, together with your consent, to send you news about sessions, programmes and the academy.',
-          'Every email lets you unsubscribe, and you can also ask the team to remove you at any time.',
+          'If you subscribe to the newsletter we keep your email address, language and consent, to send you news about sessions, programmes and the academy.',
+          'The subscription confirmation includes a withdrawal link when email delivery is configured. You can also ask the team to remove you using the unsubscribe link in the footer.',
         ],
       },
       {
@@ -102,6 +102,13 @@ export const privacyPolicy: Record<Locale, PrivacyCopy> = {
         body: [
           'In line with Algerian Law No. 18-07 on the protection of natural persons in the processing of personal data, you can ask to access, correct or delete your data and you can withdraw your consent at any time.',
           'To do so, write to luminolacademy09@gmail.com or send a request through the contact form. The team will confirm your identity before acting on the request.',
+        ],
+      },
+      {
+        id: 'children',
+        title: 'Children’s information',
+        body: [
+          'Under Article 8 of Algerian Law No. 18-07, processing a child’s personal data generally requires the legal representative’s consent or, where applicable, judicial authorisation. An adult should use their own contact details for an initial enquiry.',
         ],
       },
       {
@@ -157,7 +164,7 @@ export const privacyPolicy: Record<Locale, PrivacyCopy> = {
         title: 'Cookies et mesure d’audience',
         body: [
           'Le site utilise un seul cookie fonctionnel pour mémoriser votre langue (arabe, français ou anglais). Il n’utilise aucun cookie publicitaire ou de suivi.',
-          'Les visites sont mesurées par un outil respectueux de la vie privée, sans cookies, qui ne fournit que des chiffres agrégés, comme le nombre de visites d’une page.',
+          'Lorsque Vercel Web Analytics est activé, il démarre uniquement avec votre accord. Vous pouvez retirer cet accord dans la politique de cookies.',
         ],
       },
       {
@@ -172,8 +179,8 @@ export const privacyPolicy: Record<Locale, PrivacyCopy> = {
         id: 'newsletter',
         title: 'Newsletter',
         body: [
-          'Si vous vous abonnez à la newsletter, nous conservons votre nom, votre adresse e-mail et votre centre d’intérêt principal, avec votre consentement, pour vous envoyer des nouvelles sur les séances, les programmes et l’académie.',
-          'Chaque e-mail permet de se désabonner, et vous pouvez aussi demander à l’équipe de vous retirer à tout moment.',
+          'Si vous vous abonnez à la newsletter, nous conservons votre adresse e-mail, votre langue et votre consentement, pour vous envoyer des nouvelles sur les séances, les programmes et l’académie.',
+          'La confirmation contient un lien de désinscription lorsque l’envoi d’e-mails est configuré. Le pied de page contient aussi un lien de désinscription.',
         ],
       },
       {
@@ -189,6 +196,13 @@ export const privacyPolicy: Record<Locale, PrivacyCopy> = {
         body: [
           'Conformément à la loi algérienne n° 18-07 relative à la protection des personnes physiques dans le traitement des données à caractère personnel, vous pouvez demander l’accès, la rectification ou la suppression de vos données et retirer votre consentement à tout moment.',
           'Pour cela, écrivez à luminolacademy09@gmail.com ou envoyez une demande via le formulaire de contact. L’équipe vérifiera votre identité avant d’y donner suite.',
+        ],
+      },
+      {
+        id: 'children',
+        title: 'Données des enfants',
+        body: [
+          'L’article 8 de la loi algérienne n° 18-07 prévoit le consentement du représentant légal ou, le cas échéant, l’autorisation du juge compétent. L’adulte utilise ses propres coordonnées pour une première demande.',
         ],
       },
       {
@@ -244,7 +258,7 @@ export const privacyPolicy: Record<Locale, PrivacyCopy> = {
         title: 'ملفات تعريف الارتباط والإحصاءات',
         body: [
           'يستخدم الموقع ملف تعريف ارتباط وظيفيًا واحدًا لتذكّر لغتك (العربية أو الفرنسية أو الإنجليزية)، ولا يستخدم ملفات إعلانية أو تتبعية.',
-          'تُقاس الزيارات بأداة تحترم الخصوصية تعمل دون ملفات تعريف الارتباط ولا تقدّم للفريق إلا أرقامًا إجمالية، مثل عدد زيارات صفحة ما.',
+          'عند تفعيل خدمة إحصاءات Vercel، لا تبدأ إلا بعد موافقتك. يمكنك سحب موافقتك في سياسة ملفات تعريف الارتباط.',
         ],
       },
       {
@@ -259,8 +273,8 @@ export const privacyPolicy: Record<Locale, PrivacyCopy> = {
         id: 'newsletter',
         title: 'النشرة البريدية',
         body: [
-          'إذا اشتركت في النشرة البريدية نحتفظ باسمك وبريدك الإلكتروني ومجال اهتمامك الرئيسي مع موافقتك، لنرسل إليك أخبار اللقاءات والبرامج والأكاديمية.',
-          'يتيح لك كل بريد إلغاء الاشتراك، ويمكنك أيضًا أن تطلب من الفريق حذفك في أي وقت.',
+          'إذا اشتركت في النشرة البريدية نحتفظ ببريدك الإلكتروني ولغة الموقع الرئيسي مع موافقتك، لنرسل إليك أخبار اللقاءات والبرامج والأكاديمية.',
+          'يتضمن تأكيد الاشتراك رابطًا للإلغاء عند تفعيل إرسال البريد الإلكتروني. يمكنك أيضًا استخدام رابط إلغاء الاشتراك في تذييل الموقع.',
         ],
       },
       {
@@ -276,6 +290,13 @@ export const privacyPolicy: Record<Locale, PrivacyCopy> = {
         body: [
           'وفقًا للقانون الجزائري رقم 18-07 المتعلق بحماية الأشخاص الطبيعيين في مجال معالجة المعطيات ذات الطابع الشخصي، يمكنك طلب الاطلاع على بياناتك أو تصحيحها أو حذفها، وسحب موافقتك في أي وقت.',
           'لذلك راسلنا على luminolacademy09@gmail.com أو أرسل طلبًا عبر استمارة التواصل، وسيتحقق الفريق من هويتك قبل تنفيذ الطلب.',
+        ],
+      },
+      {
+        id: 'children',
+        title: 'بيانات الأطفال',
+        body: [
+          'وفقًا للمادة 8 من القانون الجزائري رقم 18-07، تتطلب معالجة بيانات الطفل موافقة ممثله القانوني أو إذن القاضي المختص عند الاقتضاء. استخدم بيانات اتصال البالغ عند إرسال الطلب الأول.',
         ],
       },
       {

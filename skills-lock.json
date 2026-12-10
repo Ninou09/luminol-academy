@@ -1,0 +1,96 @@
+{
+  "skills": {
+    "animation-performance": {
+      "computedHash": "1ff92f577fc2b7781ed622fd4eb5e514c252cf5cb95c3661743cd127ee01290a",
+      "skillPath": "SKILL.md",
+      "source": "https://raw.githubusercontent.com/emilkowalski/skills/fba220cc17cf5699e925e6b7eac006c36eed0d00/skills/animation-performance/SKILL.md",
+      "sourceType": "download",
+      "sourceUrl": "https://raw.githubusercontent.com/emilkowalski/skills/fba220cc17cf5699e925e6b7eac006c36eed0d00/skills/animation-performance/SKILL.md"
+    },
+    "design-taste-frontend": {
+      "computedHash": "4811fa09363daa1109a0b25451525c593eeb8eb8aa598e0e4a505502d72ab285",
+      "skillPath": "SKILL.md",
+      "source": "https://raw.githubusercontent.com/Leonxlnx/taste-skill/952435f63acece7d2fcb4b4d3c1786c1c43603e0/skills/taste-skill/SKILL.md",
+      "sourceType": "download",
+      "sourceUrl": "https://raw.githubusercontent.com/Leonxlnx/taste-skill/952435f63acece7d2fcb4b4d3c1786c1c43603e0/skills/taste-skill/SKILL.md"
+    },
+    "frontend-design": {
+      "computedHash": "c29111f98c954f90792f11eb96b1518ab667e0be7ebaa51be1eded9361c3a93b",
+      "skillPath": "SKILL.md",
+      "source": "https://raw.githubusercontent.com/anthropics/skills/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/frontend-design/SKILL.md",
+      "sourceType": "download",
+      "sourceUrl": "https://raw.githubusercontent.com/anthropics/skills/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/frontend-design/SKILL.md"
+    },
+    "gsap-performance": {
+      "computedHash": "4dd4382cad329927a248fbe55c426901f2bf4f5c598db6ef5ec38c19861b829f",
+      "skillPath": "SKILL.md",
+      "source": "https://raw.githubusercontent.com/greensock/gsap-skills/aed9cfd3277740755f6bfc1155c7aa645403b760/skills/gsap-performance/SKILL.md",
+      "sourceType": "download",
+      "sourceUrl": "https://raw.githubusercontent.com/greensock/gsap-skills/aed9cfd3277740755f6bfc1155c7aa645403b760/skills/gsap-performance/SKILL.md"
+    },
+    "gsap-scrolltrigger": {
+      "computedHash": "c29c5a0fb1506a7f577fe68282eafc6df14b8d2b8ecd24f1f05836f5a0957b67",
+      "skillPath": "SKILL.md",
+      "source": "https://raw.githubusercontent.com/greensock/gsap-skills/aed9cfd3277740755f6bfc1155c7aa645403b760/skills/gsap-scrolltrigger/SKILL.md",
+      "sourceType": "download",
+      "sourceUrl": "https://raw.githubusercontent.com/greensock/gsap-skills/aed9cfd3277740755f6bfc1155c7aa645403b760/skills/gsap-scrolltrigger/SKILL.md"
+    },
+    "impeccable": {
+      "computedHash": "a71da2ae1c5af62779cc058245fc4d27cc8c0553e9990d8af73a75b1235d6ac2",
+      "skillPath": "SKILL.md",
+      "source": "https://raw.githubusercontent.com/pbakaus/impeccable/446a8aa66ce04ca9cfc5290c8b6352507cb57942/.agents/skills/impeccable/SKILL.md",
+      "sourceType": "download",
+      "sourceUrl": "https://raw.githubusercontent.com/pbakaus/impeccable/446a8aa66ce04ca9cfc5290c8b6352507cb57942/.agents/skills/impeccable/SKILL.md"
+    },
+    "improve-animations": {
+      "computedHash": "ea3eb688908947d9a7299a76c1246972358d37a8091f317cf1b8b4f79b3699b0",
+      "skillPath": "SKILL.md",
+      "source": "https://raw.githubusercontent.com/emilkowalski/skills/fba220cc17cf5699e925e6b7eac006c36eed0d00/skills/improve-animations/SKILL.md",
+      "sourceType": "download",
+      "sourceUrl": "https://raw.githubusercontent.com/emilkowalski/skills/fba220cc17cf5699e925e6b7eac006c36eed0d00/skills/improve-animations/SKILL.md"
+    },
+    "no-ai-design-slop": {
+      "computedHash": "3e2c1f43b5ce1bfc57507429186fde62e181bd0390f5c09784fffa5ac75f08bc",
+      "skillPath": "SKILL.md",
+      "source": "https://raw.githubusercontent.com/MengTo/Skills/6f5ed48224e2ae56f5f9b18cbbd804dbfc233076/agent-skills/ui/no-ai-design-slop/SKILL.md",
+      "sourceType": "download",
+      "sourceUrl": "https://raw.githubusercontent.com/MengTo/Skills/6f5ed48224e2ae56f5f9b18cbbd804dbfc233076/agent-skills/ui/no-ai-design-slop/SKILL.md"
+    },
+    "paint-ink-on-scroll": {
+      "computedHash": "27f7aba26adb219afaa1171b3634350442484002dc2543fdbddd934a4cfe67d5",
+      "skillPath": "SKILL.md",
+      "source": "https://raw.githubusercontent.com/MengTo/Skills/6f5ed48224e2ae56f5f9b18cbbd804dbfc233076/agent-skills/web-design/paint-ink-on-scroll/SKILL.md",
+      "sourceType": "download",
+      "sourceUrl": "https://raw.githubusercontent.com/MengTo/Skills/6f5ed48224e2ae56f5f9b18cbbd804dbfc233076/agent-skills/web-design/paint-ink-on-scroll/SKILL.md"
+    },
+    "rain-on-controls": {
+      "computedHash": "bbeaf198c3f9fac39c0bb917bf441145140ccdc5dcd01d3fec2f5662edecb49b",
+      "skillPath": "SKILL.md",
+      "source": "https://raw.githubusercontent.com/MengTo/Skills/6f5ed48224e2ae56f5f9b18cbbd804dbfc233076/agent-skills/web-design/rain-on-controls/SKILL.md",
+      "sourceType": "download",
+      "sourceUrl": "https://raw.githubusercontent.com/MengTo/Skills/6f5ed48224e2ae56f5f9b18cbbd804dbfc233076/agent-skills/web-design/rain-on-controls/SKILL.md"
+    },
+    "threejs-fundamentals": {
+      "computedHash": "268a79c9d3f35bd7deffc65293f4bd1bcc141b496c69b0f67e9886fc28def4b2",
+      "skillPath": "SKILL.md",
+      "source": "https://raw.githubusercontent.com/cloudai-x/threejs-skills/0e181866f095b5f06d005133876e926515390d95/skills/threejs-fundamentals/SKILL.md",
+      "sourceType": "download",
+      "sourceUrl": "https://raw.githubusercontent.com/cloudai-x/threejs-skills/0e181866f095b5f06d005133876e926515390d95/skills/threejs-fundamentals/SKILL.md"
+    },
+    "threejs-performance": {
+      "computedHash": "edc078cf2cb729eb4a808ee3c202f4bdbda40a0beb6e34f2cf7b1f5003f11783",
+      "skillPath": "SKILL.md",
+      "source": "https://raw.githubusercontent.com/cloudai-x/threejs-skills/0e181866f095b5f06d005133876e926515390d95/skills/threejs-performance/SKILL.md",
+      "sourceType": "download",
+      "sourceUrl": "https://raw.githubusercontent.com/cloudai-x/threejs-skills/0e181866f095b5f06d005133876e926515390d95/skills/threejs-performance/SKILL.md"
+    },
+    "ui-ux-pro-max": {
+      "computedHash": "7e0131806fb75e9d9e2317a7bf02b90f72cacc6593758ff388fa5f019f05d971",
+      "skillPath": "SKILL.md",
+      "source": "https://raw.githubusercontent.com/nextlevelbuilder/ui-ux-pro-max-skill/9ea32acb021f2a8cc1389cc941f9219c75d16e8e/.claude/skills/ui-ux-pro-max/SKILL.md",
+      "sourceType": "download",
+      "sourceUrl": "https://raw.githubusercontent.com/nextlevelbuilder/ui-ux-pro-max-skill/9ea32acb021f2a8cc1389cc941f9219c75d16e8e/.claude/skills/ui-ux-pro-max/SKILL.md"
+    }
+  },
+  "version": 2
+}

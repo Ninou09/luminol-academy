@@ -207,10 +207,6 @@ export async function POST(request: Request): Promise<Response> {
       });
       const telegram = await sendTelegramEnquiryAlert({
         id: enquiry.id,
-        name: result.data.name,
-        preferredContact: result.data.preferredContact,
-        phone: result.data.phone || null,
-        email: result.data.email,
         school,
         programmeTitle: programme?.title ?? null,
         locale: result.data.locale,

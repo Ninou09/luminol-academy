@@ -1,3 +1,4 @@
+import { discoverCopy } from '../../../lib/discover-copy';
 import {
   buildLanguageAlternates,
   getOpenGraphLocale,
@@ -442,7 +443,16 @@ export default async function ProgrammeDetailPage({
           />
         )}
 
-        <section className={styles.content}>
+        {!isWaitlist &&
+          (bodyParagraphs.length > 0 ||
+            localizedDetail.outcomes.length > 0) && (
+            <p className={styles.contentInner}>
+              <Link href="#programme-outline">
+                {discoverCopy[locale].practice}
+              </Link>
+            </p>
+          )}
+        <section id="programme-outline" className={styles.content}>
           <div className={styles.contentInner}>
             {bodyParagraphs.length > 0 ? (
               <section
