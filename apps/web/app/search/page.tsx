@@ -1,6 +1,13 @@
 import { localizeHref } from '@luminol/localization';
 import Link from 'next/link';
 import { SiteHeader, SiteFooter } from '../../components/site-shell';
+import {
+  catalogueOutlineHref,
+  getCatalogueOutlines,
+  getPaidTrainingRows,
+} from '../../lib/catalogue-entries';
+import { comparisonHref, shortlistCopy } from '../../lib/comparison-selection';
+import { getPublicEvents } from '../../lib/public-events';
 import { discoverCopy } from '../../lib/discover-copy';
 import { journalArticles } from '../../lib/journal';
 import { localizeProgrammePublicCopy } from '../../lib/programme-presentation';
@@ -20,6 +27,7 @@ type Result = {
   description: string;
   path: string;
   text?: string;
+  programmeSlug?: string;
 };
 
 export default async function SearchPage({
@@ -34,21 +42,56 @@ export default async function SearchPage({
   const copy = discoverCopy[locale];
   const query =
     typeof params.q === 'string' ? params.q.trim().slice(0, 100) : '';
-  const publications = query.length >= 2 ? await getPublicProgrammes() : null;
+  const [publications, events] =
+    query.length >= 2
+      ? await Promise.all([getPublicProgrammes(), getPublicEvents()])
+      : ([null, []] as const);
   const groups: { title: string; results: Result[] }[] = [
     {
       title: copy.courses,
-      results: (publications ?? []).map((programme) => {
-        const { title, summary } = localizeProgrammePublicCopy(
-          locale,
-          programme,
-        );
-        return {
-          title,
-          description: summary,
-          path: `/programmes/${programme.slug.current}`,
-        };
-      }),
+      results: [
+        ...(publications ?? []).map((programme) => {
+          const { title, summary } = localizeProgrammePublicCopy(
+            locale,
+            programme,
+          );
+          return {
+            title,
+            description: summary,
+            path: `/programmes/${programme.slug.current}`,
+            programmeSlug: programme.slug.current,
+          };
+        }),
+        ...getCatalogueOutlines({ query: '' }, publications).map((entry) => ({
+          title: entry.title[locale],
+          description: entry.summary[locale],
+          path: catalogueOutlineHref(entry.slug),
+          text: foldSearch(
+            [
+              ...Object.values(entry.title),
+              ...Object.values(entry.summary),
+            ].join(' '),
+          ),
+          programmeSlug: entry.slug,
+        })),
+        ...getPaidTrainingRows(
+          events,
+          { query: '' },
+          new Date(),
+          publications,
+        ).map(({ event }) => ({
+          title: event.title[locale],
+          description: event.audience?.[locale] ?? '',
+          path: `/programmes?${new URLSearchParams({ q: event.title[locale] })}`,
+          text: foldSearch(
+            [
+              ...Object.values(event.title),
+              ...Object.values(event.audience ?? {}),
+            ].join(' '),
+          ),
+          programmeSlug: event.id,
+        })),
+      ],
     },
     {
       title: copy.journal,
@@ -129,7 +172,16 @@ export default async function SearchPage({
                   <Link href={localizeHref(locale, item.path)}>
                     {item.title}
                   </Link>
-                  <p>{item.description}</p>
+                  {item.description && <p>{item.description}</p>}
+                  {item.programmeSlug && (
+                    <Link
+                      href={comparisonHref(locale, [item.programmeSlug])}
+                      prefetch={false}
+                      aria-label={`${shortlistCopy[locale].compare} · ${item.title}`}
+                    >
+                      {shortlistCopy[locale].compare}
+                    </Link>
+                  )}
                 </li>
               ))}
             </ul>

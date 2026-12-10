@@ -1,3 +1,4 @@
+import { getOutlineVariants, trainingFormat } from './catalogue-facts';
 import { hasEventEnded } from './events';
 import {
   editorialPhotos,
@@ -24,11 +25,7 @@ export function getCatalogueOutlines(
   filters: ProgrammeDiscoveryFilters,
   published: readonly { slug: { current: string } }[] | null,
 ) {
-  if (
-    (filters.school && filters.school !== 'psychology') ||
-    filters.language ||
-    filters.format
-  )
+  if ((filters.school && filters.school !== 'psychology') || filters.language)
     return [];
   const slugs = new Set(published?.map(({ slug }) => slug.current) ?? []);
   if (slugs.has('acceptance-commitment-therapy-act')) {
@@ -37,6 +34,10 @@ export function getCatalogueOutlines(
   return [...clinicalPathways, ...familyPathways].filter(
     ({ slug, title, summary }) =>
       !slugs.has(slug) &&
+      (!filters.format ||
+        getOutlineVariants(slug, 'en').some(
+          ({ mode }) => mode === filters.format,
+        )) &&
       matchesCatalogueText(filters.query, 'psychology', [
         slug,
         ...Object.values(title),
@@ -76,7 +77,7 @@ export function getPaidTrainingRows(
   now: Date,
   published: readonly { slug: { current: string } }[] | null,
 ) {
-  if (filters.language || filters.format) return [];
+  if (filters.language) return [];
   const slugs = new Set(published?.map(({ slug }) => slug.current));
   return events.flatMap((event) => {
     const cover = Object.hasOwn(paidTrainingCovers, event.id)
@@ -88,6 +89,7 @@ export function getPaidTrainingRows(
       slugs.has(event.id) ||
       event.free !== false ||
       !isEventScheduled(event) ||
+      (filters.format && trainingFormat(event) !== filters.format) ||
       hasEventEnded(event, now) ||
       (filters.school && filters.school !== cover.school) ||
       !matchesCatalogueText(filters.query, cover.school, [

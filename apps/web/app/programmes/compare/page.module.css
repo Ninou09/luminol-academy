@@ -225,7 +225,7 @@
 
 .cards article {
   display: grid;
-  grid-row: span 8;
+  grid-row: span 9;
   grid-template-rows: subgrid;
   min-inline-size: 0;
   overflow-wrap: anywhere;
@@ -253,7 +253,7 @@
 
 .cards dl {
   display: grid;
-  grid-row: span 6;
+  grid-row: span 7;
   grid-template-rows: subgrid;
   margin: 0;
 }

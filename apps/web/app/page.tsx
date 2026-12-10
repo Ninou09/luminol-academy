@@ -2,7 +2,7 @@ import { localizeHref } from '@luminol/localization';
 import { ButtonLink } from '@luminol/ui';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Fragment, type CSSProperties } from 'react';
+import { Fragment, Suspense, type CSSProperties } from 'react';
 
 import { AcademyReviewCarousel } from '../components/academy-review-carousel';
 import { ArchiveGallery } from '../components/archive-gallery';
@@ -344,14 +344,22 @@ export default async function Page() {
           </section>
         </div>
 
-        <div className={styles.calendar}>
+        <div className={styles.calendar} data-streamed-calendar>
           <span
             className={styles.lightThread}
             data-home-thread
             aria-hidden="true"
           />
-          <PublishedProgrammeSpotlight locale={locale} />
-          <HomeEvents locale={locale} />
+          <Suspense fallback={null}>
+            <PublishedProgrammeSpotlight locale={locale} />
+          </Suspense>
+          <Suspense
+            fallback={
+              <div className={styles.calendarPlaceholder} aria-hidden="true" />
+            }
+          >
+            <HomeEvents locale={locale} />
+          </Suspense>
         </div>
 
         <div className={styles.practice}>

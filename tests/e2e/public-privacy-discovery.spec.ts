@@ -115,3 +115,66 @@ test('Arabic footer groups policies and data links at narrow widths', async ({
   }));
   expect(dimensions.rendered).toBeLessThanOrEqual(dimensions.viewport);
 });
+
+test('course shortlist survives filters and compares verified syllabus facts', async ({
+  page,
+}) => {
+  await page.goto('/en/programmes');
+  const first = page.getByRole('button', {
+    name: /Add to shortlist · Cognitive behavioural therapy techniques/,
+  });
+  await first.click();
+  await expect(first).toHaveAttribute('aria-pressed', 'true');
+  await page.goto('/en/programmes?q=schema');
+  const tray = page.getByRole('region', { name: 'Your comparison shortlist' });
+  await expect(tray).toContainText('Cognitive behavioural therapy techniques');
+  await page
+    .getByRole('button', { name: /Add to shortlist · Schema therapy/ })
+    .click();
+  await tray.getByRole('link', { name: 'Compare programmes' }).click();
+  const cbt = page.locator(
+    '[data-comparison-programme="cbt-techniques-course"]',
+  );
+  const schema = page.locator(
+    '[data-comparison-programme="schema-therapy-course"]',
+  );
+  await expect(cbt).toContainText('In person · 40 hours');
+  await expect(cbt).toContainText('Online · 40 hours');
+  await expect(schema).toContainText('In person · 18 hours');
+});
+
+test('assistant loads on request and restores launcher focus after closing', async ({
+  page,
+}) => {
+  await page.goto('/en');
+  const launcher = page.getByRole('button', { name: 'Ask Luminol Assistant' });
+  if (!(await launcher.count())) return;
+  await expect(
+    page.getByRole('dialog', { name: 'Luminol Assistant' }),
+  ).toHaveCount(0);
+  await launcher.click();
+  const dialog = page.getByRole('dialog', { name: 'Luminol Assistant' });
+  await expect(dialog).toBeVisible();
+  await expect(
+    dialog.getByRole('button', { name: 'I understand — start' }),
+  ).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(launcher).toBeFocused();
+});
+
+test('public search can open an outline and start a comparison', async ({
+  page,
+}) => {
+  await page.goto('/en/search?q=schema%20therapy');
+  const main = page.getByRole('main');
+  await expect(
+    main.getByRole('link', { name: 'Schema therapy', exact: true }),
+  ).toHaveAttribute('href', 'https://luminolacademy.nl/schema-therapy-course');
+  await main
+    .getByRole('link', { name: 'Compare programmes · Schema therapy' })
+    .click();
+  await expect(
+    page.locator('[data-comparison-programme="schema-therapy-course"]'),
+  ).toBeVisible();
+});

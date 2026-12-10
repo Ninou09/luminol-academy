@@ -171,8 +171,15 @@ export function DocumentaryScroll() {
       home,
     );
 
+    const calendar = home.querySelector('[data-streamed-calendar]');
+    const calendarObserver = new ResizeObserver(() =>
+      ScrollTrigger.refresh(true),
+    );
+    if (calendar) calendarObserver.observe(calendar);
+
     return () => {
       orbitVisibility.disconnect();
+      calendarObserver.disconnect();
       orbit?.removeAttribute('data-orbit-visible');
       motion.revert();
     };

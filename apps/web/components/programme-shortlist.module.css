@@ -1,0 +1,119 @@
+.toggle button,
+.actions button,
+.actions a {
+  display: inline-flex;
+  min-block-size: 44px;
+  max-inline-size: 100%;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid currentColor;
+  border-radius: 0.55rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.toggle button:hover,
+.toggle button[aria-pressed='true'] {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.toggle a {
+  display: inline-flex;
+  min-block-size: 44px;
+  align-items: center;
+  margin-inline-start: 0.6rem;
+  font-size: 0.85rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.toggle p {
+  margin-block-start: 0.5rem;
+  font-size: 0.85rem;
+}
+
+.tray {
+  position: sticky;
+  inset-block-start: 6rem;
+  z-index: 4;
+  scroll-margin-block-start: 7rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.65rem 1rem;
+  margin-block: 1.25rem;
+  padding: clamp(0.7rem, 2vw, 1.25rem);
+  border: 1px solid var(--color-editorial-brass);
+  border-radius: 0.8rem;
+  background: var(--color-editorial-cream);
+  color: var(--color-brand-night);
+  box-shadow: var(--luminol-editorial-shadow);
+}
+
+:global(main#main-content) .tray h2 {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: inherit;
+  font-size: 1.1rem;
+  text-shadow: none;
+}
+
+.tray > p {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.tray ul,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.tray ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tray li {
+  display: flex;
+  max-inline-size: 100%;
+  align-items: center;
+  gap: 0.2rem;
+  padding-inline-start: 0.55rem;
+  border: 1px solid var(--editorial-rule);
+  border-radius: 0.55rem;
+  overflow-wrap: anywhere;
+}
+.tray li button {
+  flex: 0 0 44px;
+  min-block-size: 44px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.actions a {
+  background: var(--color-brand-night);
+  color: var(--color-editorial-cream);
+}
+.tray :is(a, button):focus-visible,
+.toggle button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.actions a:focus-visible {
+  outline-color: var(--color-brand-night);
+}
+@media (width <= 760px), (height <= 620px) {
+  .tray {
+    position: static;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

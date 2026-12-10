@@ -11,7 +11,6 @@ type Message = { role: 'user' | 'assistant'; content: string };
 const copy: Record<
   Locale,
   {
-    open: string;
     close: string;
     title: string;
     subtitle: string;
@@ -28,7 +27,6 @@ const copy: Record<
   }
 > = {
   en: {
-    open: 'Ask Luminol Assistant',
     close: 'Close the assistant',
     title: 'Luminol Assistant',
     subtitle: 'Automated helper · answers about the academy',
@@ -50,7 +48,6 @@ const copy: Record<
     error: 'Something went wrong. Please try WhatsApp or call reception.',
   },
   fr: {
-    open: 'Demander à l’assistant Luminol',
     close: 'Fermer l’assistant',
     title: 'Assistant Luminol',
     subtitle: 'Assistant automatique · questions sur l’académie',
@@ -73,7 +70,6 @@ const copy: Record<
     error: 'Une erreur est survenue. Essayez WhatsApp ou appelez l’accueil.',
   },
   ar: {
-    open: 'اسأل مساعد لومينول',
     close: 'إغلاق المساعد',
     title: 'مساعد لومينول',
     subtitle: 'مساعد آلي · إجابات حول الأكاديمية',
@@ -102,18 +98,22 @@ const CONSENT_KEY = 'luminol-assistant-consent';
 export function AssistantChat({
   locale,
   whatsappHref,
+  open,
+  onClose,
 }: {
   locale: Locale;
   whatsappHref: string | null;
+  open: boolean;
+  onClose: () => void;
 }) {
   const text = copy[locale];
-  const [open, setOpen] = useState(false);
   const [consented, setConsented] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const consentRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     try {
@@ -130,12 +130,13 @@ export function AssistantChat({
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false);
+      if (event.key === 'Escape') onClose();
     };
     document.addEventListener('keydown', onKey);
     if (consented) inputRef.current?.focus();
+    else consentRef.current?.focus();
     return () => document.removeEventListener('keydown', onKey);
-  }, [open, consented]);
+  }, [open, consented, onClose]);
 
   function accept() {
     setConsented(true);
@@ -182,143 +183,125 @@ export function AssistantChat({
     void ask(input);
   }
 
-  return (
-    <div className={styles.root}>
-      <button
-        type="button"
-        className={styles.launcher}
-        aria-expanded={open}
-        aria-controls="luminol-assistant"
-        aria-label={open ? text.close : text.open}
-        onClick={() => setOpen(!open)}
-      >
+  return open ? (
+    <section
+      id="luminol-assistant"
+      className={styles.panel}
+      role="dialog"
+      aria-label={text.title}
+      dir={locale === 'ar' ? 'rtl' : 'ltr'}
+    >
+      <header className={styles.head}>
         <Image
           src="/media/people/ai-assistant-avatar.webp"
           alt=""
-          width={56}
-          height={56}
+          width={40}
+          height={40}
         />
-        <span className={styles.pulse} aria-hidden="true" />
-      </button>
-
-      {open ? (
-        <section
-          id="luminol-assistant"
-          className={styles.panel}
-          role="dialog"
-          aria-label={text.title}
-          dir={locale === 'ar' ? 'rtl' : 'ltr'}
+        <div>
+          <strong>{text.title}</strong>
+          <small>{text.subtitle}</small>
+        </div>
+        <button
+          type="button"
+          className={styles.x}
+          onClick={onClose}
+          aria-label={text.close}
         >
-          <header className={styles.head}>
-            <Image
-              src="/media/people/ai-assistant-avatar.webp"
-              alt=""
-              width={40}
-              height={40}
-            />
-            <div>
-              <strong>{text.title}</strong>
-              <small>{text.subtitle}</small>
-            </div>
-            <button
-              type="button"
-              className={styles.x}
-              onClick={() => setOpen(false)}
-              aria-label={text.close}
-            >
-              ×
-            </button>
-          </header>
+          ×
+        </button>
+      </header>
 
-          {!consented ? (
-            <div className={styles.consent}>
-              <Image
-                className={styles.consentArt}
-                src="/media/people/assistant-speech-bubble.webp"
-                alt=""
-                width={1254}
-                height={1254}
-                sizes="12rem"
-              />
-              <h2>{text.consentTitle}</h2>
-              <p>{text.consentBody}</p>
-              <button type="button" className={styles.primary} onClick={accept}>
-                {text.start}
-              </button>
-            </div>
-          ) : (
-            <>
-              <div
-                className={styles.list}
-                ref={listRef}
-                aria-live="polite"
-                data-lenis-prevent
+      {!consented ? (
+        <div className={styles.consent}>
+          <Image
+            className={styles.consentArt}
+            src="/media/people/assistant-speech-bubble.webp"
+            alt=""
+            width={1254}
+            height={1254}
+            sizes="12rem"
+          />
+          <h2>{text.consentTitle}</h2>
+          <p>{text.consentBody}</p>
+          <button
+            ref={consentRef}
+            type="button"
+            className={styles.primary}
+            onClick={accept}
+          >
+            {text.start}
+          </button>
+        </div>
+      ) : (
+        <>
+          <div
+            className={styles.list}
+            ref={listRef}
+            aria-live="polite"
+            data-lenis-prevent
+          >
+            <p className={`${styles.bubble} ${styles.bot}`}>{text.greeting}</p>
+            {messages.map((message, index) => (
+              <p
+                key={index}
+                className={`${styles.bubble} ${message.role === 'user' ? styles.me : styles.bot}`}
+                dir="auto"
               >
-                <p className={`${styles.bubble} ${styles.bot}`}>
-                  {text.greeting}
-                </p>
-                {messages.map((message, index) => (
-                  <p
-                    key={index}
-                    className={`${styles.bubble} ${message.role === 'user' ? styles.me : styles.bot}`}
-                    dir="auto"
+                {message.content || text.thinking}
+              </p>
+            ))}
+            {messages.length === 0 ? (
+              <div className={styles.suggestions}>
+                {text.suggestions.map((suggestion) => (
+                  <button
+                    key={suggestion}
+                    type="button"
+                    onClick={() => void ask(suggestion)}
                   >
-                    {message.content || text.thinking}
-                  </p>
+                    {suggestion}
+                  </button>
                 ))}
-                {messages.length === 0 ? (
-                  <div className={styles.suggestions}>
-                    {text.suggestions.map((suggestion) => (
-                      <button
-                        key={suggestion}
-                        type="button"
-                        onClick={() => void ask(suggestion)}
-                      >
-                        {suggestion}
-                      </button>
-                    ))}
-                  </div>
-                ) : null}
               </div>
-              <form className={styles.form} onSubmit={submit}>
-                <textarea
-                  ref={inputRef}
-                  value={input}
-                  onChange={(event) => setInput(event.target.value)}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter' && !event.shiftKey) {
-                      event.preventDefault();
-                      void ask(input);
-                    }
-                  }}
-                  placeholder={text.placeholder}
-                  maxLength={1_200}
-                  rows={1}
-                  aria-label={text.placeholder}
-                  dir="auto"
-                />
-                <button
-                  type="submit"
-                  disabled={busy || !input.trim()}
-                  className={styles.primary}
-                >
-                  {text.send}
-                </button>
-              </form>
-              {whatsappHref ? (
-                <a
-                  className={styles.human}
-                  href={whatsappHref}
-                  target="_blank"
-                  rel="noopener"
-                >
-                  {text.human} · WhatsApp ↗
-                </a>
-              ) : null}
-            </>
-          )}
-        </section>
-      ) : null}
-    </div>
-  );
+            ) : null}
+          </div>
+          <form className={styles.form} onSubmit={submit}>
+            <textarea
+              ref={inputRef}
+              value={input}
+              onChange={(event) => setInput(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' && !event.shiftKey) {
+                  event.preventDefault();
+                  void ask(input);
+                }
+              }}
+              placeholder={text.placeholder}
+              maxLength={1_200}
+              rows={1}
+              aria-label={text.placeholder}
+              dir="auto"
+            />
+            <button
+              type="submit"
+              disabled={busy || !input.trim()}
+              className={styles.primary}
+            >
+              {text.send}
+            </button>
+          </form>
+          {whatsappHref ? (
+            <a
+              className={styles.human}
+              href={whatsappHref}
+              target="_blank"
+              rel="noopener"
+            >
+              {text.human} · WhatsApp ↗
+            </a>
+          ) : null}
+        </>
+      )}
+    </section>
+  ) : null;
 }

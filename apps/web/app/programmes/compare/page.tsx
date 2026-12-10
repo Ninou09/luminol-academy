@@ -1,6 +1,20 @@
 import { localizeHref } from '@luminol/localization';
 import Image from 'next/image';
 import Link from 'next/link';
+import { ShortlistTray } from '../../../components/programme-shortlist';
+import {
+  catalogueDate,
+  catalogueFactsCopy,
+  publishedCohortDate,
+  getOutlineAudience,
+  getOutlineVariants,
+  teachingHours,
+  trainingFormat,
+} from '../../../lib/catalogue-facts';
+import {
+  comparisonHref,
+  comparisonLimit,
+} from '../../../lib/comparison-selection';
 import { SiteFooter, SiteHeader } from '../../../components/site-shell';
 import {
   academyArchive,
@@ -66,6 +80,8 @@ export default async function ComparePage({
       href: catalogueOutlineHref(entry.slug),
       action: copy.practice,
       status: text.outline,
+      variants: getOutlineVariants(entry.slug, locale),
+      audience: getOutlineAudience(entry.slug, locale),
     }),
   );
   const training = getPaidTrainingRows(
@@ -83,7 +99,11 @@ export default async function ComparePage({
       : (event.registerHref ?? localizeHref(locale, '/events')),
     action: eventsCopy[locale].details,
     status:
-      event.status === 'waitlist' ? eventsCopy[locale].waitlist : text.training,
+      event.status === 'waitlist'
+        ? eventsCopy[locale].waitlist
+        : event.date
+          ? text.training
+          : eventsCopy[locale].dateTbc,
     event,
   }));
   const groups = [
@@ -97,23 +117,19 @@ export default async function ComparePage({
     ),
   );
   const rawSelection = Array.isArray(params.programme)
-    ? params.programme.slice(0, 3)
+    ? params.programme.slice(0, comparisonLimit)
     : [params.programme];
   const selected = [...new Set(rawSelection)].flatMap((slug) => {
     const entry =
       slug && isPublicProgrammeSlug(slug) ? entries.get(slug) : undefined;
     return entry ? [entry] : [];
   });
-  const hourFormat = new Intl.NumberFormat(locale, {
-    style: 'unit',
-    unit: 'hour',
-    unitDisplay: 'long',
-  });
   const numberFormat = new Intl.NumberFormat(locale);
   const languages = new Intl.DisplayNames(locale, { type: 'language' });
   const columns = selected.map((entry) => {
     const row = 'programme' in entry ? entry.programme : null;
     const waitlist = row && isProgrammeWaitlist(entry.slug);
+    const cohortDate = publishedCohortDate(row?.confirmedStartDate);
     return {
       ...entry,
       values: [
@@ -122,10 +138,25 @@ export default async function ComparePage({
         row?.languages.map((language) => languages.of(language)).join(' · '),
         row && !waitlist
           ? localizeProgrammeDelivery(locale, row.delivery)
-          : null,
+          : 'variants' in entry
+            ? entry.variants.map(({ label }) => label).join(' · ')
+            : 'event' in entry
+              ? localizeProgrammeDelivery(locale, trainingFormat(entry.event))
+              : null,
         row?.durationHours && !waitlist
-          ? hourFormat.format(row.durationHours)
-          : null,
+          ? teachingHours(locale, row.durationHours)
+          : 'variants' in entry
+            ? entry.variants
+                .flatMap(({ label, duration }) =>
+                  duration ? [`${label} · ${duration}`] : [],
+                )
+                .join(' / ')
+            : null,
+        row && !waitlist && cohortDate
+          ? catalogueDate(locale, cohortDate)
+          : 'event' in entry && entry.event.date
+            ? catalogueDate(locale, entry.event.date)
+            : null,
         row
           ? localizeProgrammeDetailContent(locale, {
               ...row,
@@ -135,7 +166,9 @@ export default async function ComparePage({
             }).audience.join(' · ')
           : 'event' in entry
             ? entry.event.audience?.[locale]
-            : null,
+            : 'audience' in entry
+              ? entry.audience
+              : null,
       ],
     };
   });
@@ -145,11 +178,12 @@ export default async function ComparePage({
     copy.language,
     copy.format,
     copy.duration,
+    catalogueFactsCopy[locale].cohort,
     copy.audience,
   ];
   const photo = academyArchive.classroom;
   const selectedSlugs = new Set(selected.map(({ slug }) => slug));
-  const maximumSelected = selected.length === 3;
+  const maximumSelected = selected.length === comparisonLimit;
   const arrow = locale === 'ar' ? '←' : '→';
   return (
     <>
@@ -179,6 +213,9 @@ export default async function ComparePage({
           </figure>
         </section>
 
+        {selected.length === 0 && (
+          <ShortlistTray entries={[...entries.values()]} locale={locale} />
+        )}
         <section className={styles.picker} aria-labelledby="picker-title">
           <h2 id="picker-title">{text.picker}</h2>
           {programmes === null && (
@@ -263,10 +300,6 @@ export default async function ComparePage({
               <ul>
                 {entries.map((entry) => {
                   const picked = selectedSlugs.has(entry.slug);
-                  const query = new URLSearchParams();
-                  for (const slug of selectedSlugs)
-                    query.append('programme', slug);
-                  query.append('programme', entry.slug);
                   return (
                     <li key={entry.slug}>
                       {picked || maximumSelected ? (
@@ -277,7 +310,10 @@ export default async function ComparePage({
                       ) : (
                         <Link
                           className={styles.libraryItem}
-                          href={`${route}?${query}#comparison-results`}
+                          href={comparisonHref(locale, [
+                            ...selectedSlugs,
+                            entry.slug,
+                          ])}
                           aria-label={`${text.add} · ${entry.title}`}
                           prefetch={false}
                         >
