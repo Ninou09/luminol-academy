@@ -1064,4 +1064,9 @@ header .contactLink:focus-visible,
   .footerUtility {
     grid-template-columns: minmax(0, 1fr);
   }
+  .footerColophon {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
 }

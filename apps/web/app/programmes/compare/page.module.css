@@ -17,6 +17,16 @@
   margin: 0;
 }
 
+.main:global(#main-content) :is(h1, h2, h3) {
+  color: inherit;
+  font-family: var(--font-display);
+  text-shadow: none;
+}
+
+.main:global(#main-content):dir(rtl) :is(h1, h2, h3) {
+  font-family: var(--font-arabic);
+}
+
 .main :is(a, select, button):focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 4px;
@@ -27,7 +37,7 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 0.94fr);
   gap: clamp(1.25rem, 4vw, 3.5rem);
   align-items: center;
-  padding: clamp(1.25rem, 4.5vw, 4rem);
+  padding: clamp(1.25rem, 3.8vw, 3rem);
   border: 1px solid var(--compare-rule);
   border-radius: 1.5rem;
   background:
@@ -46,7 +56,7 @@
 }
 
 .hero h1 {
-  font-size: clamp(2.6rem, 6.2vw, 5.6rem);
+  font-size: clamp(2.6rem, 5.6vw, 4.85rem);
   line-height: 1.08;
   letter-spacing: -0.035em;
   text-wrap: balance;
@@ -145,8 +155,13 @@
   padding: 0.55rem 0.7rem;
   border: 1px solid var(--color-editorial-brass);
   border-radius: 0.6rem;
-  background: var(--color-brand-canvas);
-  color: var(--color-brand-ink);
+  background: color-mix(
+    in srgb,
+    var(--compare-paper) 94%,
+    var(--compare-night)
+  );
+  color: var(--compare-night);
+  color-scheme: light;
   font: inherit;
   font-weight: 500;
   text-overflow: ellipsis;
@@ -259,7 +274,7 @@
 }
 
 .cards dd span {
-  color: var(--color-brand-ink-soft);
+  color: color-mix(in srgb, var(--compare-night) 74%, var(--compare-paper));
 }
 
 .cards article > a {
