@@ -8,7 +8,7 @@ import { PublicAnalytics } from '../components/public-analytics';
 import { PublicInteractions } from '../components/public-interactions';
 import { PublicMotionController } from '../components/public-motion-controller';
 import { PageNavigation } from '../components/page-navigation';
-import { ScrollExperience } from '../components/scroll-experience';
+import { DeferredScrollExperience } from '../components/deferred-scroll-motion';
 import { SiteChrome } from '../components/site-chrome';
 import { SiteDock } from '../components/site-dock';
 import { channelCopy, getWhatsAppHref } from '../lib/contact-channels';
@@ -45,6 +45,7 @@ const cormorant = localFont({
 });
 const notoSansArabic = localFont({
   src: './fonts/noto-sans-arabic.woff2',
+  preload: false,
   weight: '100 900',
   display: 'swap',
   variable: '--font-noto-arabic',
@@ -142,7 +143,7 @@ export default async function RootLayout({
         <PageNavigation />
         <PublicMotionController />
         <PublicInteractions />
-        <ScrollExperience />
+        <DeferredScrollExperience />
         <LuminousCursor />
         <SiteChrome />
         {children}

@@ -22,3 +22,15 @@ public browser route.
 
 See `../../docs/deployments.md` for the complete dependency matrix, ignored
 build rules and rollback procedure.
+
+## Refresh public content after a Sanity edit
+
+Public programme, school and event reads share the `sanity-public-content` cache tag. Next.js also revalidates the programme cache after five minutes and the event cache after one minute when requested. Submissions that verify a programme use a fresh read.
+
+Set `SANITY_WEBHOOK_SECRET` on the public web deployment. In the project's Sanity API webhook settings, add a POST webhook pointing to `https://luminol-academy-web.vercel.app/api/webhooks/sanity` with that same secret. Select create, update and delete and use this filter for public documents:
+
+```groq
+_type in ["programme", "academyEvent"] && !(_id in path("drafts.**"))
+```
+
+Use Sanity's signed delivery for the first test. A valid request returns 204 and expires the shared tag. An unsigned request returns 401 when the secret is configured. Until configuration, the route returns 503 and time-based revalidation still operates.

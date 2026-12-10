@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { getSanityConfig } from './sanity';
+import { getSanityConfig, SANITY_PUBLIC_CONTENT_TAG } from './sanity';
 
 const SANITY_API_VERSION = '2024-01-01';
 const programmeLanguageSchema = z.enum(['ar', 'fr', 'en']);
@@ -156,7 +156,9 @@ export async function getPublicProgrammeBySlug(
   try {
     const response = await fetch(
       endpoint,
-      verifySubmission ? { cache: 'no-store' } : { next: { revalidate: 300 } },
+      verifySubmission
+        ? { cache: 'no-store' }
+        : { next: { revalidate: 300, tags: [SANITY_PUBLIC_CONTENT_TAG] } },
     );
     if (!response.ok) throw new Error('CMS unavailable');
 

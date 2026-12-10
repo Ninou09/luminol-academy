@@ -2,7 +2,7 @@ import {
   CertificateStatus,
   EnrollmentStatus,
   LearningRecordStatus,
-  PlacementAttemptStatus,
+  Prisma,
 } from '../generated/prisma/client';
 
 import { db } from './index';
@@ -142,58 +142,85 @@ export async function getAcademyProgrammeAnalytics(
     orderBy: [{ title: 'asc' }, { id: 'asc' }],
   });
 
-  return Promise.all(
-    courses.map(async (course): Promise<AcademyProgrammeAnalytics> => {
-      const participantCount = course._count.enrollments;
-      if (participantCount < ACADEMY_ANALYTICS_MINIMUM_GROUP_SIZE) {
-        return {
-          state: 'suppressed',
-          courseId: course.id,
-          title: course.title,
-          participantCount,
-          minimumGroupSize: ACADEMY_ANALYTICS_MINIMUM_GROUP_SIZE,
-        };
-      }
+  const visibleCourseIds = courses
+    .filter(
+      ({ _count }) =>
+        _count.enrollments >= ACADEMY_ANALYTICS_MINIMUM_GROUP_SIZE,
+    )
+    .map(({ id }) => id);
+  const byCourse = { courseId: { in: visibleCourseIds } };
+  const [enrollments, learningRecords, certificates, attempts] =
+    visibleCourseIds.length === 0
+      ? ([[], [], [], []] as const)
+      : await Promise.all([
+          db.enrollment.groupBy({
+            by: ['courseId', 'status'],
+            where: {
+              ...byCourse,
+              status: {
+                in: [EnrollmentStatus.ACTIVE, EnrollmentStatus.COMPLETED],
+              },
+            },
+            _count: { _all: true },
+          }),
+          db.learningRecord.groupBy({
+            by: ['courseId'],
+            where: { ...byCourse, lastActivityAt: { gte: recentCutoff } },
+            _count: { _all: true },
+          }),
+          db.certificate.groupBy({
+            by: ['courseId'],
+            where: { ...byCourse, status: CertificateStatus.ACTIVE },
+            _count: { _all: true },
+          }),
+          db.$queryRaw<{ courseId: string; count: bigint }[]>`
+            SELECT assessment."courseId", COUNT(*) AS "count"
+            FROM "PlacementAssessment" AS assessment
+            JOIN "PlacementAttempt" AS attempt ON attempt."assessmentId" = assessment.id
+            WHERE assessment."courseId" IN (${Prisma.join(visibleCourseIds)})
+              AND attempt.status = 'REVIEW_REQUIRED'
+            GROUP BY assessment."courseId"
+          `,
+        ]);
 
-      const [
-        activeEnrollments,
-        completedEnrollments,
-        recentLearningRecords,
-        activeCertificates,
-        reviewRequiredAttempts,
-      ] = await Promise.all([
-        db.enrollment.count({
-          where: { courseId: course.id, status: EnrollmentStatus.ACTIVE },
-        }),
-        db.enrollment.count({
-          where: { courseId: course.id, status: EnrollmentStatus.COMPLETED },
-        }),
-        db.learningRecord.count({
-          where: { courseId: course.id, lastActivityAt: { gte: recentCutoff } },
-        }),
-        db.certificate.count({
-          where: { courseId: course.id, status: CertificateStatus.ACTIVE },
-        }),
-        db.placementAttempt.count({
-          where: {
-            assessment: { courseId: course.id },
-            status: PlacementAttemptStatus.REVIEW_REQUIRED,
-          },
-        }),
-      ]);
-
-      return {
-        state: 'visible',
-        courseId: course.id,
-        title: course.title,
-        participantCount,
-        minimumGroupSize: ACADEMY_ANALYTICS_MINIMUM_GROUP_SIZE,
-        activeEnrollments,
-        completedEnrollments,
-        recentLearningRecords,
-        activeCertificates,
-        reviewRequiredAttempts,
-      };
-    }),
+  const enrollmentsByStatus = new Map(
+    enrollments.map(({ courseId, status, _count }) => [
+      `${courseId}:${status}`,
+      _count._all,
+    ]),
   );
+  const recordsByCourse = new Map(
+    learningRecords.map(({ courseId, _count }) => [courseId, _count._all]),
+  );
+  const certificatesByCourse = new Map(
+    certificates.map(({ courseId, _count }) => [courseId, _count._all]),
+  );
+  const attemptsByCourse = new Map(
+    attempts.map(({ courseId, count }) => [courseId, Number(count)]),
+  );
+
+  return courses.map((course): AcademyProgrammeAnalytics => {
+    const participantCount = course._count.enrollments;
+    const summary = {
+      courseId: course.id,
+      title: course.title,
+      participantCount,
+      minimumGroupSize: ACADEMY_ANALYTICS_MINIMUM_GROUP_SIZE,
+    };
+    if (participantCount < ACADEMY_ANALYTICS_MINIMUM_GROUP_SIZE) {
+      return { state: 'suppressed', ...summary };
+    }
+    return {
+      state: 'visible',
+      ...summary,
+      activeEnrollments:
+        enrollmentsByStatus.get(`${course.id}:${EnrollmentStatus.ACTIVE}`) ?? 0,
+      completedEnrollments:
+        enrollmentsByStatus.get(`${course.id}:${EnrollmentStatus.COMPLETED}`) ??
+        0,
+      recentLearningRecords: recordsByCourse.get(course.id) ?? 0,
+      activeCertificates: certificatesByCourse.get(course.id) ?? 0,
+      reviewRequiredAttempts: attemptsByCourse.get(course.id) ?? 0,
+    };
+  });
 }

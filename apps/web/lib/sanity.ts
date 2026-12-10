@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import type { SchoolSlug } from './schools';
 
+export const SANITY_PUBLIC_CONTENT_TAG = 'sanity-public-content';
+
 export const PROGRAMME_LANGUAGE_CODES = ['ar', 'fr', 'en'] as const;
 
 const SANITY_API_VERSION = '2024-01-01';
@@ -10,15 +12,24 @@ const placeholderProjectIds = new Set(['example', 'placeholder', 'replace-me']);
 const schoolSlugSchema = z.enum(['psychology', 'languages', 'training']);
 const programmeLanguageSchema = z.enum(PROGRAMME_LANGUAGE_CODES);
 
+const audienceSchema = z
+  .array(z.string().trim().min(1).max(500))
+  .max(12)
+  .nullable()
+  .transform((value) => value ?? undefined)
+  .catch(undefined)
+  .optional();
+
 const localizedProgrammeCopySchema = z.object({
   title: z.string().trim().min(3).max(120),
   summary: z.string().trim().min(20).max(320),
+  audience: audienceSchema,
 });
 
 const localizedProgrammeCopiesSchema = z
   .object({
-    fr: localizedProgrammeCopySchema.optional(),
-    en: localizedProgrammeCopySchema.optional(),
+    fr: localizedProgrammeCopySchema.nullish(),
+    en: localizedProgrammeCopySchema.nullish(),
   })
   .nullish();
 
@@ -136,6 +147,7 @@ const cmsProgrammeSchema = z.object({
 const cmsProgrammeListSchema = z.array(cmsProgrammeSchema).max(100);
 const publicCmsProgrammeSchema = cmsProgrammeSchema.extend({
   updatedAt: z.string().nullish(),
+  audience: audienceSchema,
   slug: z.object({ current: z.string().trim().min(1).max(96) }),
   school: schoolSlugSchema,
   languages: z.array(programmeLanguageSchema).max(3).default([]),
@@ -338,7 +350,7 @@ export async function getProgrammesForSchool(
 
   try {
     const response = await fetch(endpoint, {
-      next: { revalidate: 300 },
+      next: { revalidate: 300, tags: [SANITY_PUBLIC_CONTENT_TAG] },
     });
     if (!response.ok) return null;
 
@@ -370,7 +382,11 @@ export async function getPublicProgrammes(): Promise<
     "updatedAt": _updatedAt,
     title,
     summary,
-    localizedCopy,
+    localizedCopy {
+      fr { title, summary, audience },
+      en { title, summary, audience }
+    },
+    "audience": coalesce(audience, []),
     slug,
     school,
     "languages": coalesce(languages, []),
@@ -397,7 +413,7 @@ export async function getPublicProgrammes(): Promise<
 
   try {
     const response = await fetch(endpoint, {
-      next: { revalidate: 300 },
+      next: { revalidate: 300, tags: [SANITY_PUBLIC_CONTENT_TAG] },
     });
     if (!response.ok) return null;
 

@@ -71,9 +71,7 @@ function createClient() {
 }
 
 function getClient(): PrismaClient {
-  const client = globalForPrisma.prisma ?? createClient();
-  if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = client;
-  return client;
+  return (globalForPrisma.prisma ??= createClient());
 }
 
 // Lazy construction keeps build-time route analysis independent from a database

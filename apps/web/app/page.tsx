@@ -8,7 +8,7 @@ import { AcademyReviewCarousel } from '../components/academy-review-carousel';
 import { ArchiveGallery } from '../components/archive-gallery';
 import { BreathingSpace } from '../components/breathing-space';
 import { CinematicBackdrop } from '../components/cinematic-backdrop';
-import { DocumentaryScroll } from '../components/documentary-scroll';
+import { DeferredDocumentaryScroll } from '../components/deferred-scroll-motion';
 import { HomeEvents } from '../components/events-section';
 import { PhotoBand, PhotoCard } from '../components/live-photo';
 import { MindSection } from '../components/mind-section';
@@ -145,7 +145,7 @@ export default async function Page() {
   return (
     <>
       <SiteHeader />
-      <DocumentaryScroll />
+      <DeferredDocumentaryScroll />
       <OrganizationJsonLd description={publicSearch['/'][locale].description} />
       <main
         id="main-content"

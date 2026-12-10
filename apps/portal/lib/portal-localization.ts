@@ -73,6 +73,9 @@ type PortalCopy = {
     title: string;
     markRead: string;
     markUnread: string;
+    saving: string;
+    saved: string;
+    saveError: string;
     empty: string;
     emailPreferences: string;
     preferencesBody: string;
@@ -260,6 +263,9 @@ const PORTAL_COPY = {
       title: 'Notifications',
       markRead: 'Mark read',
       markUnread: 'Mark unread',
+      saving: 'Saving…',
+      saved: 'Preferences saved.',
+      saveError: 'The change could not be saved. Try again.',
       empty: 'No notifications yet.',
       emailPreferences: 'Email preferences',
       preferencesBody:
@@ -459,6 +465,9 @@ const PORTAL_COPY = {
       title: 'Notifications',
       markRead: 'Marquer comme lu',
       markUnread: 'Marquer comme non lu',
+      saving: 'Enregistrement…',
+      saved: 'Préférences enregistrées.',
+      saveError: 'La modification n’a pas pu être enregistrée. Réessayez.',
       empty: 'Aucune notification.',
       emailPreferences: 'Préférences e-mail',
       preferencesBody:
@@ -655,6 +664,9 @@ const PORTAL_COPY = {
       title: 'الإشعارات',
       markRead: 'تحديد كمقروء',
       markUnread: 'تحديد كغير مقروء',
+      saving: 'جارٍ الحفظ…',
+      saved: 'تم حفظ التفضيلات.',
+      saveError: 'تعذّر حفظ التغيير. حاول مرة أخرى.',
       empty: 'لا توجد إشعارات بعد.',
       emailPreferences: 'تفضيلات البريد الإلكتروني',
       preferencesBody:
