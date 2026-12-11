@@ -178,3 +178,74 @@ test('public search can open an outline and start a comparison', async ({
     page.locator('[data-comparison-programme="schema-therapy-course"]'),
   ).toBeVisible();
 });
+
+test('assistant keeps a bounded conversation and restores a draft after a rejected send', async ({
+  page,
+}) => {
+  await page.goto('/en');
+  const launcher = page.getByRole('button', { name: 'Ask Luminol Assistant' });
+  await launcher.click();
+  const dialog = page.getByRole('dialog', { name: 'Luminol Assistant' });
+  await dialog.getByRole('button', { name: 'I understand — start' }).click();
+  const input = dialog.getByRole('textbox');
+  const send = dialog.getByRole('button', { name: 'Send' });
+  const reply = 'A'.repeat(1_250);
+  const histories: Array<Array<{ role: string; content: string }>> = [];
+  let rejected = false;
+
+  await page.route('**/api/assistant', async (route) => {
+    histories.push(route.request().postDataJSON().messages);
+    await route.fulfill({
+      status: rejected ? 429 : 200,
+      contentType: 'text/plain',
+      body: rejected ? 'Too many requests' : reply,
+    });
+  });
+  for (let turn = 1; turn <= 7; turn += 1) {
+    await input.fill(`Question ${turn}`);
+    await send.click();
+    await expect(dialog.getByText(reply, { exact: true })).toHaveCount(turn);
+  }
+  expect(histories.at(-1)).toHaveLength(11);
+  expect(histories.at(-1)?.[0]?.role).toBe('user');
+  expect(histories.at(-1)?.[1]?.content).toHaveLength(1_200);
+
+  rejected = true;
+  await input.fill('Keep this draft');
+  await send.click();
+  await expect(dialog.getByRole('status')).toContainText('Too many messages');
+  await expect(input).toHaveValue('Keep this draft');
+  await expect(
+    dialog.locator('p').filter({ hasText: /^Keep this draft$/ }),
+  ).toHaveCount(0);
+});
+
+test('public health is independent of sessions and stays responsive on concurrent probes', async ({
+  request,
+}) => {
+  const responses = await Promise.all(
+    Array.from({ length: 10 }, () => request.get('/api/health')),
+  );
+  for (const response of responses) {
+    expect(response.status()).toBe(200);
+    expect(response.headers()['cache-control']).toContain('no-store');
+    expect(response.headers()['x-request-id']).toBeTruthy();
+    await expect(response.json()).resolves.toEqual({ status: 'ok' });
+  }
+});
+
+test('public enquiries accept the visible same origin and reject a foreign origin before a write', async ({
+  request,
+  baseURL,
+}) => {
+  const post = (origin: string) =>
+    request.post('/api/enquiries', {
+      headers: { origin, 'content-type': 'application/json' },
+      // A Buffer sends raw bytes. Playwright JSON-encodes invalid strings.
+      data: Buffer.from('{'),
+    });
+  const sameOrigin = await post(new URL(baseURL!).origin);
+  expect(sameOrigin.status()).toBe(400);
+  const foreignOrigin = await post('https://unrelated.example');
+  expect(foreignOrigin.status()).toBe(403);
+});

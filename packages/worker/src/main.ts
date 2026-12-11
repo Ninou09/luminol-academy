@@ -1,3 +1,4 @@
+import { setTimeout as sleep } from 'node:timers/promises';
 import { db } from '@luminol/database';
 import {
   claimDueEmailDeliveries,
@@ -16,10 +17,8 @@ const emailProvider = environment.success
     })
   : undefined;
 
-let stopping = false;
-const stop = () => {
-  stopping = true;
-};
+const shutdown = new AbortController();
+const stop = () => shutdown.abort();
 process.once('SIGINT', stop);
 process.once('SIGTERM', stop);
 
@@ -35,10 +34,15 @@ const exitCode = await runWorker(
       return deliverEmail(id, emailProvider, lockToken);
     },
     disconnect: () => db.$disconnect(),
-    sleep: (milliseconds) =>
-      new Promise((resolve) => setTimeout(resolve, milliseconds)),
+    async sleep(milliseconds) {
+      try {
+        await sleep(milliseconds, undefined, { signal: shutdown.signal });
+      } catch (error) {
+        if (!shutdown.signal.aborted) throw error;
+      }
+    },
   },
-  () => stopping,
+  () => shutdown.signal.aborted,
 );
 
 process.exitCode = exitCode;

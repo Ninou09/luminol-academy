@@ -1,3 +1,10 @@
+import { readJsonBody } from '@luminol/validation/http-body';
+import {
+  responseHeaders,
+  trustedClientAddress,
+  validateJsonRequest,
+} from '../../../lib/public-request.server';
+import { consumePublicRateLimit } from '../../../lib/public-rate-limit.server';
 import { db } from '@luminol/database';
 import { after } from 'next/server';
 import { z } from 'zod';
@@ -12,11 +19,6 @@ import { verifyTurnstileToken } from '../../../lib/turnstile.server';
  * database migration. Consent to receive news is explicit and required.
  */
 const MAX_BODY_SIZE = 4_000;
-const WINDOW_MS = 15 * 60 * 1_000;
-const MAX_PER_WINDOW = 3;
-const limits = new Map<string, { count: number; resetAt: number }>();
-const NO_STORE = { 'Cache-Control': 'no-store' } as const;
-
 const newsletterSchema = z.object({
   email: z.string().trim().toLowerCase().email().max(200),
   locale: z.enum(['en', 'fr', 'ar']).default('en'),
@@ -24,53 +26,42 @@ const newsletterSchema = z.object({
   website: z.string().max(0).optional(),
 });
 
-function json(body: unknown, status: number) {
-  return Response.json(body, { status, headers: NO_STORE });
-}
-
-function clientAddress(request: Request): string | null {
-  if (process.env.VERCEL !== '1') return null;
-  const forwarded = request.headers.get('x-forwarded-for');
-  return forwarded?.split(',')[0]?.trim() || request.headers.get('x-real-ip');
-}
-
-function rateLimited(address: string | null, now = Date.now()): boolean {
-  if (!address) return false;
-  const entry = limits.get(address);
-  if (!entry || entry.resetAt <= now) {
-    limits.set(address, { count: 1, resetAt: now + WINDOW_MS });
-    return false;
-  }
-  entry.count += 1;
-  return entry.count > MAX_PER_WINDOW;
-}
-
 export async function POST(request: Request): Promise<Response> {
-  if (request.headers.get('sec-fetch-site') === 'cross-site') {
-    return json({ error: 'Cross-site submission is not allowed' }, 403);
+  const headers = responseHeaders();
+  const json = (body: unknown, status: number) =>
+    Response.json(body, { status, headers });
+
+  const failure = validateJsonRequest(request);
+  if (failure) return json({ error: failure.error }, failure.status);
+
+  const payload = await readJsonBody(request, MAX_BODY_SIZE);
+  if ('status' in payload)
+    return json({ error: payload.error }, payload.status);
+
+  const address = trustedClientAddress(request);
+  const limit = await consumePublicRateLimit(
+    'newsletter',
+    address,
+    headers.get('X-Request-Id'),
+  );
+  if (limit && 'unavailable' in limit) {
+    return json(
+      { error: 'Newsletter sign-up is temporarily unavailable.' },
+      503,
+    );
   }
-  if (!request.headers.get('content-type')?.includes('application/json')) {
-    return json({ error: 'Content-Type must be application/json' }, 415);
-  }
-  const address = clientAddress(request);
-  if (rateLimited(address)) {
+  if (limit) {
+    headers.set('Retry-After', String(limit.retryAfter));
     return json({ error: 'Too many requests. Please try again later.' }, 429);
   }
+
   const human = await verifyTurnstileToken(
     request.headers.get('x-turnstile-token'),
     address,
   );
   if (!human) return json({ error: 'Please confirm the security check.' }, 400);
 
-  let body: unknown;
-  try {
-    const raw = await request.text();
-    if (raw.length > MAX_BODY_SIZE) return json({ error: 'Too large' }, 413);
-    body = JSON.parse(raw) as unknown;
-  } catch {
-    return json({ error: 'Invalid request' }, 400);
-  }
-  const result = newsletterSchema.safeParse(body);
+  const result = newsletterSchema.safeParse(payload.body);
   if (!result.success) {
     return json({ error: 'Please check your email and consent.' }, 400);
   }
@@ -96,17 +87,26 @@ export async function POST(request: Request): Promise<Response> {
     return json({ error: 'We could not save your subscription.' }, 500);
   }
 
-  after(async () => {
-    await Promise.allSettled([
-      sendTelegramEnquiryAlert({
-        id: saved.id,
-        school: 'newsletter',
-        programmeTitle: null,
-        locale: data.locale,
+  try {
+    after(async () => {
+      await Promise.allSettled([
+        sendTelegramEnquiryAlert({
+          id: saved.id,
+          school: 'newsletter',
+          programmeTitle: null,
+          locale: data.locale,
+        }),
+        sendNewsletterReceipt(saved.id, data.email, data.locale),
+      ]);
+    });
+  } catch {
+    console.error(
+      JSON.stringify({
+        event: 'newsletter_after_unavailable',
+        requestId: headers.get('X-Request-Id'),
       }),
-      sendNewsletterReceipt(saved.id, data.email, data.locale),
-    ]);
-  });
+    );
+  }
 
   return json({ subscribed: true }, 201);
 }

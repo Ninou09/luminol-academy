@@ -24,6 +24,7 @@ const copy: Record<
     suggestions: readonly string[];
     thinking: string;
     error: string;
+    rateLimited: string;
   }
 > = {
   en: {
@@ -45,7 +46,8 @@ const copy: Record<
       'Where is the academy?',
     ],
     thinking: 'Writing…',
-    error: 'Something went wrong. Please try WhatsApp or call reception.',
+    error: 'Your message could not be sent. Try again or contact reception.',
+    rateLimited: 'Too many messages. Wait a few minutes before trying again.',
   },
   fr: {
     close: 'Fermer l’assistant',
@@ -67,7 +69,10 @@ const copy: Record<
       'Où se trouve l’académie ?',
     ],
     thinking: 'Rédaction…',
-    error: 'Une erreur est survenue. Essayez WhatsApp ou appelez l’accueil.',
+    error:
+      'Votre message n’a pas pu être envoyé. Réessayez ou contactez l’accueil.',
+    rateLimited:
+      'Trop de messages. Attendez quelques minutes avant de réessayer.',
   },
   ar: {
     close: 'إغلاق المساعد',
@@ -88,7 +93,8 @@ const copy: Record<
       'أين تقع الأكاديمية؟',
     ],
     thinking: 'يكتب…',
-    error: 'حدث خطأ. جرّب واتساب أو اتصل بالاستقبال.',
+    error: 'تعذّر إرسال رسالتك. حاول مجددًا أو اتصل بالاستقبال.',
+    rateLimited: 'أُرسلت رسائل كثيرة. انتظر بضع دقائق ثم حاول مجددًا.',
   },
 };
 
@@ -111,6 +117,9 @@ export function AssistantChat({
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
+  const [sendError, setSendError] = useState<'error' | 'rateLimited' | null>(
+    null,
+  );
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const consentRef = useRef<HTMLButtonElement>(null);
@@ -125,7 +134,7 @@ export function AssistantChat({
 
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
-  }, [messages]);
+  }, [messages, sendError]);
 
   useEffect(() => {
     if (!open) return;
@@ -154,13 +163,26 @@ export function AssistantChat({
     setMessages([...history, { role: 'assistant', content: '' }]);
     setInput('');
     setBusy(true);
+    setSendError(null);
+    let failure: 'error' | 'rateLimited' = 'error';
     try {
       const response = await fetch('/api/assistant', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ locale, messages: history.slice(-12) }),
+        // An odd number of messages keeps both ends of a bounded history
+        // on a visitor turn. Only truncate context sent to the server.
+        body: JSON.stringify({
+          locale,
+          messages: history.slice(-11).map(({ role, content }) => ({
+            role,
+            content: content.slice(0, 1_200),
+          })),
+        }),
+        signal: AbortSignal.timeout(25_000),
       });
-      if (!response.body) throw new Error('no body');
+      if (response.status === 429) failure = 'rateLimited';
+      if (!response.ok || !response.body)
+        throw new Error('Assistant request failed');
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
       let reply = '';
@@ -170,9 +192,13 @@ export function AssistantChat({
         reply += decoder.decode(value, { stream: true });
         setMessages([...history, { role: 'assistant', content: reply }]);
       }
-      if (!reply.trim()) throw new Error('empty');
+      reply += decoder.decode();
+      if (!reply.trim()) throw new Error('Assistant reply was empty');
+      setMessages([...history, { role: 'assistant', content: reply }]);
     } catch {
-      setMessages([...history, { role: 'assistant', content: text.error }]);
+      setMessages(messages);
+      setInput((draft) => draft || content);
+      setSendError(failure);
     } finally {
       setBusy(false);
     }
@@ -251,6 +277,11 @@ export function AssistantChat({
                 {message.content || text.thinking}
               </p>
             ))}
+            {sendError ? (
+              <p className={`${styles.bubble} ${styles.bot}`} role="status">
+                {text[sendError]}
+              </p>
+            ) : null}
             {messages.length === 0 ? (
               <div className={styles.suggestions}>
                 {text.suggestions.map((suggestion) => (
@@ -271,7 +302,11 @@ export function AssistantChat({
               value={input}
               onChange={(event) => setInput(event.target.value)}
               onKeyDown={(event) => {
-                if (event.key === 'Enter' && !event.shiftKey) {
+                if (
+                  event.key === 'Enter' &&
+                  !event.shiftKey &&
+                  !event.nativeEvent.isComposing
+                ) {
                   event.preventDefault();
                   void ask(input);
                 }

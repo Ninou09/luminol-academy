@@ -55,6 +55,15 @@ jobs:
           pnpm --filter @luminol/database verify:m16-organization-links
         env:
           DATABASE_URL: postgresql://luminol:luminol@localhost:5432/luminol
+      - name: Smoke-test worker entry points on ephemeral PostgreSQL
+        run: |
+          pnpm --filter @luminol/worker run:once
+          pnpm --filter @luminol/worker run:social:once
+        env:
+          DATABASE_URL: postgresql://luminol:luminol@localhost:5432/luminol
+          RESEND_API_KEY: re_ci_fixture
+          NOTIFICATION_FROM_EMAIL: ci@example.test
+          LUMINOL_SOCIAL_PUBLISHING_WORKER_MODE: 'OFF'
       - run: pnpm lint
       - name: Check repository formatting
         run: pnpm format:check

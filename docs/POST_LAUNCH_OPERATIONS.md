@@ -90,6 +90,8 @@ Never paste secrets, cookies, authorization headers, notification bodies, financ
 
 ## Operational evidence and remaining gates
 
+See the [production control audit](PRODUCTION_CONTROL_AUDIT.md) for the public API contract, current rate limits and provider verification follow-up.
+
 ### Authenticated smoke automation
 
 A restricted learner smoke account has been manually verified on production learner-owned surfaces. The restricted administration smoke account, learner-to-administration denial verification, authenticated Playwright storage-state secrets, and protected CI journeys remain blocked until appropriate production test access is available. Authenticated tests must remain skip-safe when secrets are absent.

@@ -32,13 +32,27 @@ jobs:
           mapfile -t response_lines <<< "$response_meta"
 
           test "${response_lines[0]:-}" = '200'
-          grep --fixed-strings 'id="hero-title"' "$RUNNER_TEMP/web-body.html"
+          grep --quiet --fixed-strings 'id="hero-title"' "$RUNNER_TEMP/web-body.html"
           grep --ignore-case --line-regexp 'nosniff' \
             <<< "${response_lines[1]:-}"
           grep --ignore-case --line-regexp 'DENY' \
             <<< "${response_lines[2]:-}"
           grep --fixed-strings "frame-ancestors 'none'" \
             <<< "${response_lines[3]:-}"
+
+      - name: Check public API liveness
+        shell: bash
+        run: |
+          set -euo pipefail
+          response_meta="$(curl --fail --silent --show-error --retry 2 --retry-delay 1 --max-time 10 \
+            --output "$RUNNER_TEMP/web-health.json" \
+            --write-out '%{http_code}\n%header{cache-control}\n%header{x-request-id}\n' \
+            "$WEB_URL/api/health")"
+          mapfile -t response_lines <<< "$response_meta"
+          test "${response_lines[0]:-}" = '200'
+          grep --quiet --ignore-case --fixed-strings 'no-store' <<< "${response_lines[1]:-}"
+          test -n "${response_lines[2]:-}"
+          jq --exit-status '.status == "ok"' "$RUNNER_TEMP/web-health.json" > /dev/null
 
       - name: Check public discovery files
         shell: bash
@@ -60,7 +74,7 @@ jobs:
           mapfile -t response_lines <<< "$response_meta"
 
           test "${response_lines[0]:-}" = '404'
-          grep --fixed-strings 'data-not-found' \
+          grep --quiet --fixed-strings 'data-not-found' \
             "$RUNNER_TEMP/certificate-response.html"
           grep --ignore-case --fixed-strings 'no-store' \
             <<< "${response_lines[1]:-}"
@@ -102,7 +116,7 @@ jobs:
 
             case "$status" in
               200)
-                grep --fixed-strings "<title>$title</title>" "$body_file"
+                grep --quiet --fixed-strings "<title>$title</title>" "$body_file"
                 grep --ignore-case --fixed-strings 'no-store' \
                   <<< "$cache_control"
                 grep --ignore-case --line-regexp 'nosniff' \

@@ -4,10 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "tsc --outDir dist --noEmit false && node dist/main.js",
-    "run:once": "tsc --outDir dist --noEmit false && node dist/main.js --once",
-    "start:social": "tsc --outDir dist --noEmit false && node dist/social-main.js",
-    "run:social:once": "tsc --outDir dist --noEmit false && node dist/social-main.js --once",
+    "start": "tsx --conditions=react-server src/main.ts",
+    "run:once": "tsx --conditions=react-server src/main.ts --once",
+    "start:social": "tsx --conditions=react-server src/social-main.ts",
+    "run:social:once": "tsx --conditions=react-server src/social-main.ts --once",
     "build": "tsc --noEmit",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
@@ -16,6 +16,7 @@
   "dependencies": {
     "@luminol/database": "workspace:*",
     "@luminol/notifications": "workspace:*",
+    "tsx": "4.23.13",
     "zod": "^4.6.7"
   },
   "devDependencies": {
