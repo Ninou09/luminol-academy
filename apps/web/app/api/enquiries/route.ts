@@ -6,7 +6,11 @@ import {
 } from '../../../lib/public-request.server';
 import { consumePublicRateLimit } from '../../../lib/public-rate-limit.server';
 import { getProgrammeEnquiryDefaults } from '../../../lib/programme-enquiry';
-import { db } from '@luminol/database';
+import {
+  readSubmissionId,
+  savedPublicSubmission,
+  storePublicSubmission,
+} from '../../../lib/public-form-submission.server';
 import { contactSchema } from '@luminol/validation';
 import { after } from 'next/server';
 
@@ -28,6 +32,18 @@ export async function POST(request: Request): Promise<Response> {
   if ('status' in payload)
     return jsonResponse({ error: payload.error }, payload.status);
 
+  const result = contactSchema.safeParse(payload.body);
+  if (!result.success) {
+    return jsonResponse(
+      { error: 'Please review the enquiry details and try again.' },
+      400,
+    );
+  }
+
+  const operation = readSubmissionId(request, 'enquiry', result.data);
+  if (operation.invalid)
+    return jsonResponse({ error: 'Invalid idempotency key' }, 400);
+
   const address = trustedClientAddress(request);
   const limit = await consumePublicRateLimit(
     'enquiries',
@@ -48,6 +64,19 @@ export async function POST(request: Request): Promise<Response> {
     );
   }
 
+  if (operation.id) {
+    try {
+      if (await savedPublicSubmission(operation.id)) {
+        return jsonResponse({ submitted: true }, 200);
+      }
+    } catch {
+      return jsonResponse(
+        { error: 'Could not verify the submission. Please try again.' },
+        503,
+      );
+    }
+  }
+
   const humanCheck = await verifyTurnstileToken(
     request.headers.get('x-turnstile-token'),
     address,
@@ -55,14 +84,6 @@ export async function POST(request: Request): Promise<Response> {
   if (!humanCheck) {
     return jsonResponse(
       { error: 'Please confirm the security check and try again.' },
-      400,
-    );
-  }
-
-  const result = contactSchema.safeParse(payload.body);
-  if (!result.success) {
-    return jsonResponse(
-      { error: 'Please review the enquiry details and try again.' },
       400,
     );
   }
@@ -83,29 +104,27 @@ export async function POST(request: Request): Promise<Response> {
     ? getProgrammeEnquiryDefaults(result.data.locale, programme).school
     : result.data.school;
 
-  let enquiry: { id: string };
+  let enquiry: { id: string; created: boolean };
   try {
-    enquiry = await db.enquiry.create({
-      data: {
-        name: result.data.name,
-        email: result.data.email,
-        phone: result.data.phone || null,
-        city: result.data.city || null,
-        preferredContact: result.data.preferredContact,
-        deliveryPreference: result.data.deliveryPreference ?? null,
-        timingPreference: result.data.timingPreference ?? null,
-        school,
-        programmeSlug: programme?.slug.current ?? null,
-        programmeTitleSnapshot: programme?.title ?? null,
-        landingPath: result.data.landingPath ?? null,
-        utmSource: result.data.utmSource ?? null,
-        utmMedium: result.data.utmMedium ?? null,
-        utmCampaign: result.data.utmCampaign ?? null,
-        utmContent: result.data.utmContent ?? null,
-        message: result.data.message,
-        locale: result.data.locale,
-        consent: result.data.consent,
-      },
+    enquiry = await storePublicSubmission(operation.id, {
+      name: result.data.name,
+      email: result.data.email,
+      phone: result.data.phone || null,
+      city: result.data.city || null,
+      preferredContact: result.data.preferredContact,
+      deliveryPreference: result.data.deliveryPreference ?? null,
+      timingPreference: result.data.timingPreference ?? null,
+      school,
+      programmeSlug: programme?.slug.current ?? null,
+      programmeTitleSnapshot: programme?.title ?? null,
+      landingPath: result.data.landingPath ?? null,
+      utmSource: result.data.utmSource ?? null,
+      utmMedium: result.data.utmMedium ?? null,
+      utmCampaign: result.data.utmCampaign ?? null,
+      utmContent: result.data.utmContent ?? null,
+      message: result.data.message,
+      locale: result.data.locale,
+      consent: result.data.consent,
     });
   } catch {
     return jsonResponse(
@@ -113,6 +132,8 @@ export async function POST(request: Request): Promise<Response> {
       500,
     );
   }
+
+  if (!enquiry.created) return jsonResponse({ submitted: true }, 200);
 
   try {
     after(async () => {

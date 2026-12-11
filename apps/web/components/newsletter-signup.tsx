@@ -1,7 +1,8 @@
 'use client';
 
+import { useSubmissionRetry } from '../lib/use-submission-retry';
 import type { Locale } from '@luminol/localization';
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 
 import styles from './newsletter-signup.module.css';
 import { TurnstileField } from './turnstile-field';
@@ -72,37 +73,45 @@ export function NewsletterSignup({
     'idle',
   );
 
+  const submissionLock = useRef(false);
+  const retry = useSubmissionRetry();
   const [challenge, setChallenge] = useState(0);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (state === 'sending') return;
+    if (submissionLock.current) return;
+    submissionLock.current = true;
     const form = event.currentTarget;
     const data = new FormData(form);
     setState('sending');
     try {
       const token = data.get('cf-turnstile-response');
+      const body = JSON.stringify({
+        email: data.get('email'),
+        locale,
+        consent: data.get('consent') === 'on',
+        website: data.get('website') ?? '',
+      });
+      const key = retry.keyFor(body);
       const response = await fetch('/api/newsletter', {
         method: 'POST',
         headers: {
           'content-type': 'application/json',
+          ...(key ? { 'Idempotency-Key': key } : {}),
           ...(typeof token === 'string' && token
             ? { 'x-turnstile-token': token }
             : {}),
         },
-        body: JSON.stringify({
-          email: data.get('email'),
-          locale,
-          consent: data.get('consent') === 'on',
-          website: data.get('website') ?? '',
-        }),
+        body,
       });
       if (!response.ok) throw new Error('failed');
+      retry.complete();
       form.reset();
       setState('success');
     } catch {
       setState('error');
     } finally {
+      submissionLock.current = false;
       setChallenge((value) => value + 1);
     }
   }
