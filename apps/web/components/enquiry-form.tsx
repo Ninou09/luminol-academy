@@ -1,5 +1,6 @@
 'use client';
 
+import { useSubmissionRetry } from '../lib/use-submission-retry';
 import { TurnstileField } from './turnstile-field';
 import { localizeHref, type Locale } from '@luminol/localization';
 import { Button } from '@luminol/ui';
@@ -81,6 +82,7 @@ export function EnquiryForm({
     ) : null;
   }
   const submissionLock = useRef(false);
+  const retry = useSubmissionRetry();
 
   const [challenge, setChallenge] = useState(0);
   const isSubmitting = submission.status === 'submitting';
@@ -105,30 +107,33 @@ export function EnquiryForm({
     const turnstileToken = formData.get('cf-turnstile-response');
 
     try {
+      const body = JSON.stringify({
+        name: formData.get('name'),
+        email: formData.get('email') ?? '',
+        phone: formData.get('phone') ?? '',
+        city: formData.get('city'),
+        preferredContact: formData.get('preferredContact'),
+        deliveryPreference: formData.get('deliveryPreference') || undefined,
+        timingPreference: formData.get('timingPreference') || undefined,
+        school: initialProgrammeSlug ? initialSchool : formData.get('school'),
+        programmeSlug: initialProgrammeSlug,
+        ...attribution,
+        message: formData.get('message') ?? '',
+        locale,
+        consent: formData.get('consent') === 'on',
+        website: formData.get('website'),
+      });
+      const key = retry.keyFor(body);
       const response = await fetch('/api/enquiries', {
         method: 'POST',
         headers: {
           'content-type': 'application/json',
+          ...(key ? { 'Idempotency-Key': key } : {}),
           ...(typeof turnstileToken === 'string' && turnstileToken
             ? { 'x-turnstile-token': turnstileToken }
             : {}),
         },
-        body: JSON.stringify({
-          name: formData.get('name'),
-          email: formData.get('email') ?? '',
-          phone: formData.get('phone') ?? '',
-          city: formData.get('city'),
-          preferredContact: formData.get('preferredContact'),
-          deliveryPreference: formData.get('deliveryPreference') || undefined,
-          timingPreference: formData.get('timingPreference') || undefined,
-          school: initialProgrammeSlug ? initialSchool : formData.get('school'),
-          programmeSlug: initialProgrammeSlug,
-          ...attribution,
-          message: formData.get('message') ?? '',
-          locale,
-          consent: formData.get('consent') === 'on',
-          website: formData.get('website'),
-        }),
+        body,
       });
 
       const payload = (await response.json()) as {
@@ -157,6 +162,7 @@ export function EnquiryForm({
       if (!response.ok || !payload.submitted) throw new Error(copy.error);
 
       const destination = requiresEmail ? contacts.email : contacts.phone;
+      retry.complete();
       form.reset();
       setErrors({});
       setContacts({ email: '', phone: '' });

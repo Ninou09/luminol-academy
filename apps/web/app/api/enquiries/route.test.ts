@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const {
   afterTasks,
   createEnquiry,
+  createKeyedEnquiry,
+  findEnquiry,
   dispatchEnquiryCommunications,
   getPublicProgrammeBySlug,
   scheduleAfter,
@@ -11,6 +13,8 @@ const {
   queryRaw: vi.fn(),
   afterTasks: [] as Array<() => Promise<unknown> | unknown>,
   createEnquiry: vi.fn(),
+  createKeyedEnquiry: vi.fn(),
+  findEnquiry: vi.fn(),
   dispatchEnquiryCommunications: vi.fn(),
   getPublicProgrammeBySlug: vi.fn(),
   scheduleAfter: vi.fn((task: () => Promise<unknown> | unknown) => {
@@ -20,7 +24,11 @@ const {
 
 vi.mock('@luminol/database', () => ({
   db: {
-    enquiry: { create: createEnquiry },
+    enquiry: {
+      create: createEnquiry,
+      createMany: createKeyedEnquiry,
+      findUnique: findEnquiry,
+    },
     $transaction: (
       task: (transaction: { $queryRaw: typeof queryRaw }) => unknown,
     ) => task({ $queryRaw: queryRaw }),
@@ -84,6 +92,8 @@ describe('POST /api/enquiries', () => {
     });
     afterTasks.length = 0;
     createEnquiry.mockReset();
+    createKeyedEnquiry.mockReset().mockResolvedValue({ count: 1 });
+    findEnquiry.mockReset().mockResolvedValue(null);
     createEnquiry.mockResolvedValue({ id: 'enquiry_1' });
     dispatchEnquiryCommunications.mockReset();
     dispatchEnquiryCommunications.mockResolvedValue({
@@ -432,5 +442,25 @@ describe('POST /api/enquiries', () => {
     expect(retryAfter).toBeGreaterThan(0);
     expect(retryAfter).toBeLessThanOrEqual(15 * 60);
     expect(createEnquiry).toHaveBeenCalledTimes(5);
+  });
+
+  it('confirms the saved operation after a lost response without dispatching it twice', async () => {
+    vi.stubEnv('VERCEL', '');
+    createKeyedEnquiry.mockResolvedValueOnce({ count: 1 });
+    const headers = {
+      'idempotency-key': 'ae520964-afdc-4b1f-ad04-1a29ab828f5b',
+    };
+    const submit = () => POST(createRequest(validEnquiry, undefined, headers));
+
+    const first = await submit();
+    expect(first.status).toBe(201);
+    expect(findEnquiry).toHaveBeenCalledOnce();
+    const id = createKeyedEnquiry.mock.calls[0]?.[0].data.id as string;
+    expect(id).toMatch(/^c[0-9a-f]{24}$/);
+    findEnquiry.mockResolvedValueOnce({ id });
+    await expect(submit()).resolves.toHaveProperty('status', 200);
+    expect(createKeyedEnquiry).toHaveBeenCalledOnce();
+    expect(scheduleAfter).toHaveBeenCalledOnce();
+    expect(createEnquiry).not.toHaveBeenCalled();
   });
 });

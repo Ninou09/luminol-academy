@@ -46,10 +46,12 @@ test('email enquiries preserve optional details after failure and can be retried
   page,
 }) => {
   const submissions: Record<string, unknown>[] = [];
+  const retryKeys: (string | null)[] = [];
   await page.route('**/api/enquiries', async (route) => {
+    retryKeys.push(await route.request().headerValue('idempotency-key'));
     submissions.push(route.request().postDataJSON() as Record<string, unknown>);
     await route.fulfill({
-      status: submissions.length === 1 ? 500 : 201,
+      status: submissions.length === 1 ? 500 : 200,
       json:
         submissions.length === 1
           ? { error: 'Temporary failure' }
@@ -82,6 +84,8 @@ test('email enquiries preserve optional details after failure and can be retried
   await form.locator('[type="submit"]').click();
   await expect(form.locator('.form-status-success')).toBeVisible();
   expect(submissions).toHaveLength(2);
+  expect(retryKeys[0]).toMatch(/^[a-f0-9-]{36}$/i);
+  expect(retryKeys[1]).toBe(retryKeys[0]);
   expect(submissions[1]).toMatchObject({
     preferredContact: 'EMAIL',
     email: 'test@example.com',

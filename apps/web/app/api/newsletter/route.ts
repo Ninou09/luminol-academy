@@ -5,7 +5,11 @@ import {
   validateJsonRequest,
 } from '../../../lib/public-request.server';
 import { consumePublicRateLimit } from '../../../lib/public-rate-limit.server';
-import { db } from '@luminol/database';
+import {
+  readSubmissionId,
+  savedPublicSubmission,
+  storePublicSubmission,
+} from '../../../lib/public-form-submission.server';
 import { after } from 'next/server';
 import { z } from 'zod';
 
@@ -38,6 +42,14 @@ export async function POST(request: Request): Promise<Response> {
   if ('status' in payload)
     return json({ error: payload.error }, payload.status);
 
+  const result = newsletterSchema.safeParse(payload.body);
+  if (!result.success) {
+    return json({ error: 'Please check your email and consent.' }, 400);
+  }
+
+  const operation = readSubmissionId(request, 'newsletter', result.data);
+  if (operation.invalid) return json({ error: 'Invalid idempotency key' }, 400);
+
   const address = trustedClientAddress(request);
   const limit = await consumePublicRateLimit(
     'newsletter',
@@ -55,37 +67,45 @@ export async function POST(request: Request): Promise<Response> {
     return json({ error: 'Too many requests. Please try again later.' }, 429);
   }
 
+  if (operation.id) {
+    try {
+      if (await savedPublicSubmission(operation.id)) {
+        return json({ subscribed: true }, 200);
+      }
+    } catch {
+      return json(
+        { error: 'Could not verify the submission. Please try again.' },
+        503,
+      );
+    }
+  }
+
   const human = await verifyTurnstileToken(
     request.headers.get('x-turnstile-token'),
     address,
   );
   if (!human) return json({ error: 'Please confirm the security check.' }, 400);
 
-  const result = newsletterSchema.safeParse(payload.body);
-  if (!result.success) {
-    return json({ error: 'Please check your email and consent.' }, 400);
-  }
   const data = result.data;
 
-  let saved: { id: string };
+  let saved: { id: string; created: boolean };
   try {
-    saved = await db.enquiry.create({
-      data: {
-        name: 'Newsletter subscriber',
-        email: data.email,
-        preferredContact: 'EMAIL',
-        school: 'GENERAL',
-        message: 'Newsletter subscription: news, events and programmes.',
-        locale: data.locale,
-        consent: true,
-        source: 'newsletter',
-        landingPath: '/newsletter',
-      },
-      select: { id: true },
+    saved = await storePublicSubmission(operation.id, {
+      name: 'Newsletter subscriber',
+      email: data.email,
+      preferredContact: 'EMAIL',
+      school: 'GENERAL',
+      message: 'Newsletter subscription: news, events and programmes.',
+      locale: data.locale,
+      consent: true,
+      source: 'newsletter',
+      landingPath: '/newsletter',
     });
   } catch {
     return json({ error: 'We could not save your subscription.' }, 500);
   }
+
+  if (!saved.created) return json({ subscribed: true }, 200);
 
   try {
     after(async () => {
