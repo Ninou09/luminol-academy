@@ -1635,3 +1635,209 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
 .calendarPlaceholder {
   min-block-size: clamp(18rem, 34vw, 29rem);
 }
+
+/* Premium homepage preview: existing editorial palette and archive media. */
+.page {
+  --premium-edge: color-mix(in srgb, var(--color-editorial-brass-light) 66%, transparent);
+  --premium-halo: color-mix(in srgb, var(--color-editorial-brass) 22%, transparent);
+  --premium-shadow: 0 1.5rem 3.5rem -2rem var(--color-brand-night);
+  background:
+    radial-gradient(ellipse at 94% 16%, var(--premium-halo), transparent 23%),
+    var(--color-brand-night);
+}
+
+.hero {
+  border-block-end: 1px solid var(--premium-edge);
+}
+
+.heroCopy .eyebrow {
+  padding: 0.45rem 0.85rem;
+  border: 1px solid var(--premium-edge);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--hero-ink) 80%, transparent);
+  box-shadow: inset 0 1px 0 var(--premium-halo);
+}
+
+.hero h1 em {
+  color: var(--color-editorial-brass-light);
+  text-shadow: 0 0 1.8rem var(--premium-halo);
+}
+
+.heroOrbit {
+  border-color: var(--premium-edge);
+  border-inline-end-color: transparent;
+  box-shadow: -0.5rem 0 2.2rem -0.8rem var(--premium-halo);
+}
+
+.heroOrbit::before {
+  border-color: var(--premium-edge);
+  border-inline-start-color: transparent;
+}
+
+.heroOrbit::after {
+  filter: drop-shadow(0 0 0.6rem var(--color-editorial-brass-light));
+}
+
+.heroCaption {
+  max-inline-size: calc(100% - 2 * var(--luminol-page-gutter));
+  padding: 0.48rem 0.85rem;
+  border: 1px solid var(--premium-edge);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--hero-ink) 78%, transparent);
+}
+
+.heroActions a:first-child {
+  border-color: var(--color-editorial-brass-light);
+  background: var(--luminol-editorial-button);
+  color: var(--color-brand-night);
+  box-shadow: var(--luminol-editorial-shadow), 0 0 1.5rem var(--premium-halo);
+}
+
+.heroActions a:first-child:is(:hover, :focus-visible) {
+  background: var(--color-editorial-cream);
+  color: var(--color-brand-night);
+}
+
+.proof {
+  margin-block: clamp(0.7rem, 2vw, 1.4rem);
+  border: 1px solid var(--premium-edge);
+  border-radius: var(--home-round);
+  background: linear-gradient(145deg, var(--home-panel), var(--color-brand-night));
+  box-shadow: inset 0 1px 0 var(--premium-halo), var(--premium-shadow);
+}
+
+.proof > div {
+  padding-block: clamp(0.95rem, 2.1vw, 1.5rem);
+}
+
+.schools {
+  box-shadow: inset 0 1px 0 var(--color-editorial-brass-light);
+}
+
+.schoolGrid .schoolCard {
+  border-color: var(--premium-edge);
+  box-shadow: 0 1rem 2.5rem -1.6rem var(--color-brand-night);
+}
+
+.schoolCard .schoolMedia::after {
+  border-color: var(--color-editorial-brass-light);
+}
+
+.schoolBody {
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--school-tint) 11%, transparent),
+    transparent 68%
+  );
+}
+
+.schoolGrid .schoolCard:is(:hover, :focus-within) {
+  border-color: var(--color-editorial-cream);
+  box-shadow: 0 1rem 2.4rem -1rem var(--home-paper-brass);
+}
+
+.calendar :is([data-programme-spotlight], [data-home-events]),
+.page .experiences > section,
+.journal [data-editorial-gallery],
+.aboutFilm {
+  border-color: var(--premium-edge);
+  box-shadow: inset 0 1px 0 var(--premium-halo), var(--premium-shadow);
+}
+
+.approach {
+  border: 1px solid var(--premium-edge);
+  border-radius: var(--home-round);
+  background:
+    radial-gradient(ellipse at 92% 10%, var(--premium-halo), transparent 58%),
+    linear-gradient(135deg, var(--home-panel), var(--color-brand-night));
+  box-shadow: var(--premium-shadow);
+}
+
+.principles {
+  display: grid;
+  gap: 0.65rem;
+  border: 0;
+}
+
+.principles li {
+  padding: clamp(0.8rem, 1.6vw, 1.3rem);
+  border: 1px solid var(--home-rule);
+  border-inline-start: 2px solid var(--color-editorial-brass);
+  border-radius: calc(var(--home-round) * 0.6);
+  background: color-mix(in srgb, var(--color-brand-night) 72%, transparent);
+}
+
+.lightThread {
+  --thread-ink: var(--premium-edge);
+  filter: drop-shadow(0 0 0.45rem var(--premium-halo));
+}
+
+.academy {
+  background:
+    radial-gradient(ellipse at 84% 8%, var(--premium-halo), transparent 55%),
+    var(--color-brand-night);
+}
+
+.founder {
+  border-color: var(--premium-edge);
+  box-shadow: inset 0 1px 0 var(--premium-halo), var(--premium-shadow);
+}
+
+.founderFrame::before,
+.founderFrame::after {
+  border-color: var(--color-editorial-brass-light);
+  box-shadow: 0 0 1.25rem var(--premium-halo);
+}
+
+/* Retain the original portrait and avoid scroll-driven cropping of the face. */
+.founder .founderPortrait {
+  aspect-ratio: 4 / 5;
+  background: var(--founder-deep);
+}
+
+.founderPortrait img {
+  object-fit: contain;
+  object-position: center;
+  scale: 1;
+  transform: none;
+  animation: none !important;
+}
+
+.founderCopy h2 {
+  color: var(--color-editorial-cream);
+}
+
+.founderMilestone {
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--premium-edge);
+  border-radius: calc(var(--home-round) * 0.5);
+  background: color-mix(in srgb, var(--color-brand-night) 63%, transparent);
+}
+
+.founderCopy .textLink {
+  border-color: var(--premium-edge);
+}
+
+.journal {
+  padding-block-start: clamp(1.4rem, 3vw, 2.5rem);
+}
+
+@media (max-width: 860px) {
+  .heroOrbit {
+    width: clamp(13rem, 77vw, 36rem);
+  }
+
+  .heroCaption {
+    inset-block-end: 0.7rem;
+  }
+}
+
+@media (max-width: 440px) {
+  .proof > div {
+    padding-inline: 0.3rem;
+  }
+
+  .proof dt {
+    font-size: clamp(0.85rem, 3.5vw, 1.2rem);
+  }
+}
