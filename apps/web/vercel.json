@@ -4,6 +4,7 @@
     "deploymentEnabled": {
       "**": false,
       "main": true,
+      "design/premium-gold-home-preview": true,
       "preview-*": true
     }
   },
