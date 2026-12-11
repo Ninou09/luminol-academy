@@ -1698,7 +1698,9 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
   border-color: var(--color-editorial-brass-light);
   background: var(--luminol-editorial-button);
   color: var(--color-brand-night);
-  box-shadow: var(--luminol-editorial-shadow), 0 0 1.5rem var(--premium-halo);
+  box-shadow:
+    var(--luminol-editorial-shadow),
+    0 0 1.5rem var(--premium-halo);
 }
 
 .heroActions a:first-child:is(:hover, :focus-visible) {
@@ -1715,7 +1717,9 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
     var(--home-panel),
     var(--color-brand-night)
   );
-  box-shadow: inset 0 1px 0 var(--premium-halo), var(--premium-shadow);
+  box-shadow:
+    inset 0 1px 0 var(--premium-halo),
+    var(--premium-shadow);
 }
 
 .proof > div {
@@ -1753,7 +1757,9 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
 .journal [data-editorial-gallery],
 .aboutFilm {
   border-color: var(--premium-edge);
-  box-shadow: inset 0 1px 0 var(--premium-halo), var(--premium-shadow);
+  box-shadow:
+    inset 0 1px 0 var(--premium-halo),
+    var(--premium-shadow);
 }
 
 .approach {
@@ -1792,7 +1798,9 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
 
 .founder {
   border-color: var(--premium-edge);
-  box-shadow: inset 0 1px 0 var(--premium-halo), var(--premium-shadow);
+  box-shadow:
+    inset 0 1px 0 var(--premium-halo),
+    var(--premium-shadow);
 }
 
 .founderFrame::before,
