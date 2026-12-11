@@ -1,3 +1,10 @@
+import { readJsonBody } from '@luminol/validation/http-body';
+import {
+  responseHeaders,
+  trustedClientAddress,
+  validateJsonRequest,
+} from '../../../lib/public-request.server';
+import { consumePublicRateLimit } from '../../../lib/public-rate-limit.server';
 import { getProgrammeEnquiryDefaults } from '../../../lib/programme-enquiry';
 import { db } from '@luminol/database';
 import { contactSchema } from '@luminol/validation';
@@ -9,115 +16,41 @@ import { sendTelegramEnquiryAlert } from '../../../lib/telegram-notify.server';
 import { verifyTurnstileToken } from '../../../lib/turnstile.server';
 
 const MAX_BODY_SIZE = 20_000;
-const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1_000;
-const RATE_LIMIT_MAX = 5;
-const NO_STORE_HEADERS = { 'Cache-Control': 'no-store' } as const;
-
-type RateLimitEntry = {
-  count: number;
-  resetAt: number;
-};
-
-const globalForEnquiries = globalThis as unknown as {
-  enquiryRateLimits?: Map<string, RateLimitEntry>;
-};
-
-const enquiryRateLimits =
-  globalForEnquiries.enquiryRateLimits ?? new Map<string, RateLimitEntry>();
-
-if (process.env.NODE_ENV !== 'production') {
-  globalForEnquiries.enquiryRateLimits = enquiryRateLimits;
-}
-
-function jsonResponse(
-  body: Record<string, unknown>,
-  status: number,
-  headers: Record<string, string> = {},
-) {
-  return Response.json(body, {
-    status,
-    headers: { ...NO_STORE_HEADERS, ...headers },
-  });
-}
-
-function hasJsonContentType(request: Request): boolean {
-  const contentType = request.headers.get('content-type');
-  if (!contentType) return false;
-  return (
-    contentType.split(';', 1)[0]?.trim().toLowerCase() === 'application/json'
-  );
-}
-
-function isExplicitCrossSiteRequest(request: Request): boolean {
-  return (
-    request.headers.get('sec-fetch-site')?.trim().toLowerCase() === 'cross-site'
-  );
-}
-
-function getClientAddress(request: Request): string | null {
-  // Vercel removes the incoming x-forwarded-for value and supplies its trusted
-  // edge-derived value. Outside that boundary, do not trust caller headers.
-  if (process.env.VERCEL !== '1') return null;
-  const forwarded = request.headers.get('x-forwarded-for');
-  if (forwarded) return forwarded.split(',')[0]?.trim() || null;
-  return request.headers.get('x-real-ip');
-}
-
-function getRateLimitRetryAfter(
-  address: string | null,
-  now = Date.now(),
-): number | null {
-  if (!address) return null;
-
-  const current = enquiryRateLimits.get(address);
-  if (enquiryRateLimits.size > 1_000) {
-    for (const [key, entry] of enquiryRateLimits) {
-      if (entry.resetAt <= now) enquiryRateLimits.delete(key);
-    }
-  }
-  if (!current || current.resetAt <= now) {
-    enquiryRateLimits.set(address, {
-      count: 1,
-      resetAt: now + RATE_LIMIT_WINDOW_MS,
-    });
-    return null;
-  }
-
-  current.count += 1;
-  if (current.count <= RATE_LIMIT_MAX) return null;
-
-  return Math.max(1, Math.ceil((current.resetAt - now) / 1_000));
-}
-
 export async function POST(request: Request): Promise<Response> {
-  if (isExplicitCrossSiteRequest(request)) {
-    return jsonResponse({ error: 'Cross-site submission is not allowed' }, 403);
-  }
+  const headers = responseHeaders();
+  const jsonResponse = (body: Record<string, unknown>, status: number) =>
+    Response.json(body, { status, headers });
 
-  if (!hasJsonContentType(request)) {
+  const failure = validateJsonRequest(request);
+  if (failure) return jsonResponse({ error: failure.error }, failure.status);
+
+  const payload = await readJsonBody(request, MAX_BODY_SIZE);
+  if ('status' in payload)
+    return jsonResponse({ error: payload.error }, payload.status);
+
+  const address = trustedClientAddress(request);
+  const limit = await consumePublicRateLimit(
+    'enquiries',
+    address,
+    headers.get('X-Request-Id'),
+  );
+  if (limit && 'unavailable' in limit) {
     return jsonResponse(
-      { error: 'Content-Type must be application/json' },
-      415,
+      { error: 'Enquiries are temporarily unavailable.' },
+      503,
     );
   }
-
-  const declaredLength = Number(request.headers.get('content-length') ?? 0);
-  if (declaredLength > MAX_BODY_SIZE) {
-    return jsonResponse({ error: 'Request is too large' }, 413);
-  }
-
-  const retryAfter = getRateLimitRetryAfter(getClientAddress(request));
-  if (retryAfter !== null) {
+  if (limit) {
+    headers.set('Retry-After', String(limit.retryAfter));
     return jsonResponse(
       { error: 'Too many enquiries. Please try again later.' },
       429,
-      { 'Retry-After': String(retryAfter) },
     );
   }
 
   const humanCheck = await verifyTurnstileToken(
     request.headers.get('x-turnstile-token'),
-    getClientAddress(request),
+    address,
   );
   if (!humanCheck) {
     return jsonResponse(
@@ -126,18 +59,7 @@ export async function POST(request: Request): Promise<Response> {
     );
   }
 
-  let body: unknown;
-  try {
-    const rawBody = await request.text();
-    if (rawBody.length > MAX_BODY_SIZE) {
-      return jsonResponse({ error: 'Request is too large' }, 413);
-    }
-    body = JSON.parse(rawBody) as unknown;
-  } catch {
-    return jsonResponse({ error: 'Invalid request' }, 400);
-  }
-
-  const result = contactSchema.safeParse(body);
+  const result = contactSchema.safeParse(payload.body);
   if (!result.success) {
     return jsonResponse(
       { error: 'Please review the enquiry details and try again.' },

@@ -6,7 +6,9 @@ const {
   dispatchEnquiryCommunications,
   getPublicProgrammeBySlug,
   scheduleAfter,
+  queryRaw,
 } = vi.hoisted(() => ({
+  queryRaw: vi.fn(),
   afterTasks: [] as Array<() => Promise<unknown> | unknown>,
   createEnquiry: vi.fn(),
   dispatchEnquiryCommunications: vi.fn(),
@@ -17,7 +19,12 @@ const {
 }));
 
 vi.mock('@luminol/database', () => ({
-  db: { enquiry: { create: createEnquiry } },
+  db: {
+    enquiry: { create: createEnquiry },
+    $transaction: (
+      task: (transaction: { $queryRaw: typeof queryRaw }) => unknown,
+    ) => task({ $queryRaw: queryRaw }),
+  },
 }));
 
 vi.mock('../../../lib/programme-detail', () => ({
@@ -66,6 +73,15 @@ function createRequest(
 describe('POST /api/enquiries', () => {
   beforeEach(() => {
     vi.stubEnv('VERCEL', '1');
+    vi.stubEnv('PUBLIC_API_RATE_LIMIT_SECRET', 'test-only-rate-limit-secret');
+    const counts = new Map<string, number>();
+    queryRaw.mockReset();
+    queryRaw.mockImplementation((sql: TemplateStringsArray, key?: string) => {
+      if (!key || !sql[0]?.includes('INSERT')) return [];
+      const count = (counts.get(key) ?? 0) + 1;
+      counts.set(key, count);
+      return [{ count, retryAfter: 900 }];
+    });
     afterTasks.length = 0;
     createEnquiry.mockReset();
     createEnquiry.mockResolvedValue({ id: 'enquiry_1' });
@@ -376,6 +392,28 @@ describe('POST /api/enquiries', () => {
       { enquiryId: 'enquiry_1' },
     );
     consoleError.mockRestore();
+  });
+
+  it('returns a retryable service error without writing data if the limiter fails', async () => {
+    queryRaw.mockRejectedValueOnce(
+      new Error('database connection unavailable'),
+    );
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    try {
+      const response = await POST(createRequest(validEnquiry));
+      expect(response.status).toBe(503);
+      expect(response.headers.get('x-request-id')).toMatch(/^[a-f0-9-]{36}$/);
+      expect(createEnquiry).not.toHaveBeenCalled();
+      expect(log).toHaveBeenCalledWith(
+        JSON.stringify({
+          event: 'public_rate_limit_unavailable',
+          route: 'enquiries',
+          requestId: response.headers.get('x-request-id'),
+        }),
+      );
+    } finally {
+      log.mockRestore();
+    }
   });
 
   it('limits repeated submissions from one trusted edge address and returns retry timing', async () => {

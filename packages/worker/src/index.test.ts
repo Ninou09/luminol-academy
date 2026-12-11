@@ -111,3 +111,12 @@ describe('run-once notification worker', () => {
     );
   });
 });
+
+it('disconnects without claiming more work if shutdown has already started', async () => {
+  const worker = dependencies();
+  await expect(
+    runWorker('continuous', environment, worker, () => true),
+  ).resolves.toBe(0);
+  expect(worker.claimDueEmailDeliveries).not.toHaveBeenCalled();
+  expect(worker.disconnect).toHaveBeenCalledOnce();
+});

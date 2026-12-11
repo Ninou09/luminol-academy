@@ -8,6 +8,7 @@
     "./ai-operator": "./src/ai-operator.ts",
     "./ai-provider": "./src/ai-provider.ts",
     "./content-calendar": "./src/content-calendar.ts",
+    "./http-body": "./src/http-body.ts",
     "./env": "./src/env.ts",
     "./consultations": "./src/consultations.ts",
     "./office-payments": "./src/office-payments.ts",

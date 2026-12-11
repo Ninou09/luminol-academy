@@ -61,7 +61,7 @@ export async function runWorker(
 ) {
   try {
     const environment = workerEnvironmentSchema.parse(environmentInput);
-    do {
+    while (!shouldStop()) {
       const processed = await processOneBatch(
         environment.NOTIFICATION_WORKER_BATCH_SIZE,
         dependencies,
@@ -69,7 +69,7 @@ export async function runWorker(
       if (mode === 'once') return 0;
       if (!shouldStop() && processed === 0)
         await dependencies.sleep(environment.NOTIFICATION_WORKER_INTERVAL_MS);
-    } while (!shouldStop());
+    }
     return 0;
   } catch (error) {
     console.error(
