@@ -245,7 +245,8 @@
     radial-gradient(
       circle closest-side,
       transparent 78%,
-      color-mix(in srgb, var(--color-editorial-brass-light) 48%, transparent) 78.4%,
+      color-mix(in srgb, var(--color-editorial-brass-light) 48%, transparent)
+        78.4%,
       transparent 79%,
       transparent 91%,
       color-mix(in srgb, var(--color-editorial-brass) 34%, transparent) 91.4%,
@@ -262,7 +263,11 @@
 }
 
 .insights details {
-  border-color: color-mix(in srgb, var(--color-editorial-brass) 45%, transparent);
+  border-color: color-mix(
+    in srgb,
+    var(--color-editorial-brass) 45%,
+    transparent
+  );
 }
 
 .insights details[open] {

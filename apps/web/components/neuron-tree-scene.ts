@@ -231,10 +231,15 @@ export function createNeuronTreeScene(canvas: HTMLCanvasElement) {
       const strength = value + ((index === active ? 1 : 0) - value) * 0.13;
       strengths[index] = strength;
       settled &&= Math.abs((index === active ? 1 : 0) - strength) < 0.003;
-      fibreMaterial.color.copy(blue).lerp(bronze, 0.55).lerp(litBronze, strength * 0.85);
+      fibreMaterial.color
+        .copy(blue)
+        .lerp(bronze, 0.55)
+        .lerp(litBronze, strength * 0.85);
       fibreMaterial.emissive.copy(litBronze).multiplyScalar(strength * 0.16);
       nodeMaterial.color.copy(bronze).lerp(litBronze, strength);
-      nodeMaterial.emissive.copy(litBronze).multiplyScalar(0.04 + strength * 0.42);
+      nodeMaterial.emissive
+        .copy(litBronze)
+        .multiplyScalar(0.04 + strength * 0.42);
     });
     renderer.render(scene, camera);
     if (!settled) requestPaint();

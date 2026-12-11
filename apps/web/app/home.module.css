@@ -1638,8 +1638,16 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
 
 /* Premium homepage preview: existing editorial palette and archive media. */
 .page {
-  --premium-edge: color-mix(in srgb, var(--color-editorial-brass-light) 66%, transparent);
-  --premium-halo: color-mix(in srgb, var(--color-editorial-brass) 22%, transparent);
+  --premium-edge: color-mix(
+    in srgb,
+    var(--color-editorial-brass-light) 66%,
+    transparent
+  );
+  --premium-halo: color-mix(
+    in srgb,
+    var(--color-editorial-brass) 22%,
+    transparent
+  );
   --premium-shadow: 0 1.5rem 3.5rem -2rem var(--color-brand-night);
   background:
     radial-gradient(ellipse at 94% 16%, var(--premium-halo), transparent 23%),
@@ -1702,7 +1710,11 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
   margin-block: clamp(0.7rem, 2vw, 1.4rem);
   border: 1px solid var(--premium-edge);
   border-radius: var(--home-round);
-  background: linear-gradient(145deg, var(--home-panel), var(--color-brand-night));
+  background: linear-gradient(
+    145deg,
+    var(--home-panel),
+    var(--color-brand-night)
+  );
   box-shadow: inset 0 1px 0 var(--premium-halo), var(--premium-shadow);
 }
 
