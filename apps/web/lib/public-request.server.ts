@@ -26,9 +26,14 @@ type JsonFailure = { status: 403 | 415; error: string };
 
 export function validateJsonRequest(request: Request): JsonFailure | null {
   const origin = request.headers.get('origin');
+  const url = new URL(request.url);
+  // Next.js can build Request.url from its internal listen address. Use the
+  // request Host for the browser-visible host, never X-Forwarded-Host.
+  const host = request.headers.get('host')?.toLowerCase() || url.host;
+  const protocol = process.env.VERCEL === '1' ? 'https:' : url.protocol;
   if (
     request.headers.get('sec-fetch-site')?.toLowerCase() === 'cross-site' ||
-    (origin !== null && origin !== new URL(request.url).origin)
+    (origin !== null && origin !== `${protocol}//${host}`)
   ) {
     return { status: 403, error: 'Cross-site submission is not allowed' };
   }

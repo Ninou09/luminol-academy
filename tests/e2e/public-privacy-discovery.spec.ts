@@ -216,7 +216,7 @@ test('assistant keeps a bounded conversation and restores a draft after a reject
   await expect(dialog.getByRole('status')).toContainText('Too many messages');
   await expect(input).toHaveValue('Keep this draft');
   await expect(
-    dialog.getByText('Keep this draft', { exact: true }),
+    dialog.locator('p').filter({ hasText: /^Keep this draft$/ }),
   ).toHaveCount(0);
 });
 
@@ -232,4 +232,19 @@ test('public health is independent of sessions and stays responsive on concurren
     expect(response.headers()['x-request-id']).toBeTruthy();
     await expect(response.json()).resolves.toEqual({ status: 'ok' });
   }
+});
+
+test('public enquiries accept the visible same origin and reject a foreign origin before a write', async ({
+  request,
+  baseURL,
+}) => {
+  const post = (origin: string) =>
+    request.post('/api/enquiries', {
+      headers: { origin, 'content-type': 'application/json' },
+      data: '{',
+    });
+  const sameOrigin = await post(new URL(baseURL!).origin);
+  expect(sameOrigin.status()).toBe(400);
+  const foreignOrigin = await post('https://unrelated.example');
+  expect(foreignOrigin.status()).toBe(403);
 });

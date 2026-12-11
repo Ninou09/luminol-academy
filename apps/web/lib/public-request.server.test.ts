@@ -86,3 +86,22 @@ it('uses only validated proxy addresses at the Vercel boundary', () => {
     ),
   ).toBeNull();
 });
+
+it('accepts the externally visible host when Next.js uses an internal URL', () => {
+  vi.stubEnv('VERCEL', '1');
+  const headers = {
+    host: 'academy.example',
+    'x-forwarded-host': 'unrelated.example',
+    'content-type': 'application/json',
+  };
+  const makeRequest = (origin: string) =>
+    new Request('http://localhost:3000/api/enquiries', {
+      headers: { ...headers, origin },
+    });
+  expect(
+    validateJsonRequest(makeRequest('https://academy.example')),
+  ).toBeNull();
+  expect(
+    validateJsonRequest(makeRequest('https://unrelated.example')),
+  ).toMatchObject({ status: 403 });
+});
