@@ -241,7 +241,8 @@ test('public enquiries accept the visible same origin and reject a foreign origi
   const post = (origin: string) =>
     request.post('/api/enquiries', {
       headers: { origin, 'content-type': 'application/json' },
-      data: '{',
+      // A Buffer sends raw bytes. Playwright JSON-encodes invalid strings.
+      data: Buffer.from('{'),
     });
   const sameOrigin = await post(new URL(baseURL!).origin);
   expect(sameOrigin.status()).toBe(400);
