@@ -7,7 +7,7 @@ import { setCalmMode, useCalmMode } from '../lib/calm-mode';
 import type { Locale } from '@luminol/localization';
 
 import { AccessibilityMenu } from './accessibility-menu';
-import { AssistantChat } from './assistant-chat';
+import { AssistantLauncher } from './assistant-launcher';
 import styles from './site-dock.module.css';
 
 export function SiteDock({
@@ -127,7 +127,7 @@ export function SiteDock({
         </a>
       ) : null}
       {assistantEnabled ? (
-        <AssistantChat locale={locale} whatsappHref={whatsappHref} />
+        <AssistantLauncher locale={locale} whatsappHref={whatsappHref} />
       ) : null}
       <AccessibilityMenu
         labels={a11yLabels}

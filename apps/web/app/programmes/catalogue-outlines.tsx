@@ -1,4 +1,12 @@
 import type { Locale } from '@luminol/localization';
+import { ShortlistButton } from '../../components/programme-shortlist';
+import {
+  catalogueDate,
+  catalogueFactsCopy,
+  getOutlineVariants,
+  trainingFormat,
+} from '../../lib/catalogue-facts';
+import { localizeProgrammeDelivery } from '../../lib/programme-presentation';
 import { eventsCopy } from '../../lib/events';
 import Image from 'next/image';
 
@@ -44,7 +52,8 @@ function ReferenceCard({
   title,
   summary,
   status,
-  detail,
+  details,
+  factsLabel,
   fallbackImage,
   action,
   outline = false,
@@ -55,7 +64,8 @@ function ReferenceCard({
   title: string;
   summary?: string | undefined;
   status: string;
-  detail: string;
+  details: readonly string[];
+  factsLabel?: string;
   fallbackImage: PeoplePhoto;
   action?: { href: string; label: string } | undefined;
   outline?: boolean;
@@ -103,11 +113,13 @@ function ReferenceCard({
           )}
         </h3>
         {summary && <p dir="auto">{summary}</p>}
-        <ul className={styles.tags}>
-          <li>{detail}</li>
+        <ul className={styles.tags} aria-label={factsLabel}>
+          {details.map((detail) => (
+            <li key={detail}>{detail}</li>
+          ))}
         </ul>
-        {action && (
-          <div className={styles.cardActions}>
+        <div className={styles.cardActions}>
+          {action && (
             <a
               className={styles.primaryAction}
               href={action.href}
@@ -116,8 +128,9 @@ function ReferenceCard({
             >
               {action.label} <span aria-hidden="true">↗</span>
             </a>
-          </div>
-        )}
+          )}
+          <ShortlistButton slug={id} title={title} locale={locale} />
+        </div>
       </div>
     </article>
   );
@@ -138,7 +151,13 @@ export function CatalogueOutline({
       title={entry.title[locale]}
       summary={entry.summary[locale]}
       status={text.status}
-      detail={text.language}
+      factsLabel={catalogueFactsCopy[locale].outlineFormat}
+      details={[
+        text.language,
+        ...getOutlineVariants(entry.slug, locale).map(({ label, duration }) =>
+          [label, duration].filter(Boolean).join(' · '),
+        ),
+      ]}
       fallbackImage={peoplePhotos.academyLecture}
       action={{
         href: catalogueOutlineHref(entry.slug),
@@ -158,12 +177,8 @@ export function CataloguePaidTraining({
 }) {
   const { event, image, school } = row;
   const copy = eventsCopy[locale];
-  const date = event.date
-    ? new Intl.DateTimeFormat(locale, {
-        dateStyle: 'medium',
-        timeZone: 'Africa/Algiers',
-      }).format(new Date(`${event.date}T12:00:00+01:00`))
-    : copy.dateTbc;
+  const date = event.date ? catalogueDate(locale, event.date) : copy.dateTbc;
+  const format = localizeProgrammeDelivery(locale, trainingFormat(event));
   return (
     <ReferenceCard
       id={event.id}
@@ -172,11 +187,11 @@ export function CataloguePaidTraining({
       title={event.title[locale]}
       summary={event.audience?.[locale]}
       status={event.status === 'waitlist' ? copy.waitlist : date}
-      detail={
-        event.status === 'waitlist' && event.date
-          ? `${copy.paid} · ${date}`
-          : copy.paid
-      }
+      details={[
+        ...(event.status === 'waitlist' && event.date ? [date] : []),
+        copy.paid,
+        ...(format ? [format] : []),
+      ]}
       fallbackImage={image}
       action={
         event.registerHref

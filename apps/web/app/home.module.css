@@ -1631,3 +1631,7 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
   .eyebrow::before {
   display: none;
 }
+
+.calendarPlaceholder {
+  min-block-size: clamp(18rem, 34vw, 29rem);
+}

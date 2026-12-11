@@ -7,6 +7,17 @@ import { publicSearch } from '../../lib/public-seo';
 import Image from 'next/image';
 import Link from 'next/link';
 
+import {
+  ShortlistButton,
+  ShortlistTray,
+} from '../../components/programme-shortlist';
+import {
+  catalogueDate,
+  getOutlineVariants,
+  publishedCohortDate,
+  teachingHours,
+  trainingFormat,
+} from '../../lib/catalogue-facts';
 import { SiteFooter, SiteHeader } from '../../components/site-shell';
 import { buildProgrammeContactHref } from '../../lib/programme-contact';
 import {
@@ -134,12 +145,36 @@ export default async function ProgrammesPage({
     now,
     sourceProgrammes,
   );
+  const fullOutlines = getCatalogueOutlines({ query: '' }, sourceProgrammes);
+  const fullTraining = getPaidTrainingRows(
+    events,
+    { query: '' },
+    now,
+    sourceProgrammes,
+  );
+  const availableForComparison = [
+    ...(sourceProgrammes ?? []).map((programme) => ({
+      slug: programme.slug.current,
+      title: localizeProgrammePublicCopy(locale, programme).title,
+    })),
+    ...fullOutlines.map(({ slug, title }) => ({ slug, title: title[locale] })),
+    ...fullTraining.map(({ event }) => ({
+      slug: event.id,
+      title: event.title[locale],
+    })),
+  ];
   const formats = programmeDeliveryModes.filter(
     (mode) =>
       filters.format === mode ||
       sourceProgrammes?.some(
         (programme) => normalizeProgrammeDelivery(programme.delivery) === mode,
-      ),
+      ) ||
+      fullOutlines.some(({ slug }) =>
+        getOutlineVariants(slug, locale).some(
+          (variant) => variant.mode === mode,
+        ),
+      ) ||
+      fullTraining.some(({ event }) => trainingFormat(event) === mode),
   );
   const formatLabels = {
     en: ['Format', 'All formats'],
@@ -186,6 +221,7 @@ export default async function ProgrammesPage({
 
   const renderPublishedCard = (programme: (typeof publishedRows)[number]) => {
     const publicCopy = localizeProgrammePublicCopy(locale, programme);
+    const cohortDate = publishedCohortDate(programme.confirmedStartDate, now);
     const isWaitlist = isProgrammeWaitlist(programme.slug.current);
     const waitlistLabel = isWaitlist
       ? localizeProgrammeWaitlistLabel(locale)
@@ -291,6 +327,16 @@ export default async function ProgrammesPage({
                 <li key={language}>{copy.languageNames[language]}</li>
               ))}
               {deliveryLabel ? <li>{deliveryLabel}</li> : null}
+              {cohortDate ? (
+                <li>
+                  <time dateTime={cohortDate}>
+                    {catalogueDate(locale, cohortDate)}
+                  </time>
+                </li>
+              ) : null}
+              {programme.durationHours ? (
+                <li>{teachingHours(locale, programme.durationHours)}</li>
+              ) : null}
             </ul>
           ) : null}
           <div className={styles.cardActions} data-programme-actions>
@@ -322,6 +368,11 @@ export default async function ProgrammesPage({
             >
               {copy.viewSchool}
             </Link>
+            <ShortlistButton
+              slug={programme.slug.current}
+              title={publicCopy.title}
+              locale={locale}
+            />
           </div>
         </div>
       </article>
@@ -510,9 +561,9 @@ export default async function ProgrammesPage({
               <p className={styles.filterHint}>
                 {
                   {
-                    en: 'These filters match courses with a confirmed language or format.',
-                    fr: 'Ces filtres affichent les formations dont la langue ou la modalité est confirmée.',
-                    ar: 'تعرض هذه الفلاتر الدورات التي تأكّدت لغة تقديمها أو صيغتها.',
+                    en: 'Formats include published course outlines. Language filters use confirmed teaching languages.',
+                    fr: 'Les modalités incluent les plans de formation publiés. Le filtre de langue utilise les langues d’enseignement confirmées.',
+                    ar: 'تشمل الصيغ محاور البرامج المنشورة. ويعتمد فلتر اللغة على لغات التدريس المؤكدة.',
                   }[locale]
                 }
               </p>
@@ -521,6 +572,7 @@ export default async function ProgrammesPage({
         </section>
 
         <section className={styles.catalogueResults}>
+          <ShortlistTray entries={availableForComparison} locale={locale} />
           {resultCount > 0 ? (
             results
           ) : programmes === null ? (

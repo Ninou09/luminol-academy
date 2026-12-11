@@ -46,6 +46,13 @@ const programme = defineType({
       validation: (rule) => rule.positive().max(10000),
     }),
     defineField({
+      name: 'confirmedStartDate',
+      title: 'Confirmed next cohort date',
+      description:
+        'Publish an approved start date for the next cohort. Clear this value if the date is withdrawn.',
+      type: 'date',
+    }),
+    defineField({
       name: 'summary',
       title: 'Summary',
       description: 'A concise public description used on programme cards.',

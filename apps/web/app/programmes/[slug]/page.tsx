@@ -41,6 +41,15 @@ import {
   type CmsProgrammeLanguage,
 } from '../../../lib/sanity';
 import { getSchools } from '../../../lib/schools';
+import {
+  catalogueDate,
+  publishedCohortDate,
+  teachingHours,
+} from '../../../lib/catalogue-facts';
+import {
+  comparisonHref,
+  shortlistCopy,
+} from '../../../lib/comparison-selection';
 import { getSocialPreviewImage } from '../../../lib/social-preview-metadata';
 import {
   buildBreadcrumbJsonLd,
@@ -253,6 +262,7 @@ export default async function ProgrammeDetailPage({
   const languageNames = isWaitlist
     ? []
     : programme.languages.map((language) => LANGUAGE_NAMES[locale][language]);
+  const cohortDate = publishedCohortDate(programme.confirmedStartDate);
   const deliveryLabel = isWaitlist
     ? null
     : localizeProgrammeDelivery(locale, programme.delivery);
@@ -346,6 +356,16 @@ export default async function ProgrammeDetailPage({
                 {programme.featured && !isAct ? <li>{copy.featured}</li> : null}
                 {waitlistLabel && !isAct ? <li>{waitlistLabel}</li> : null}
                 {deliveryLabel ? <li>{deliveryLabel}</li> : null}
+                {!isWaitlist && programme.durationHours ? (
+                  <li>{teachingHours(locale, programme.durationHours)}</li>
+                ) : null}
+                {!isWaitlist && cohortDate ? (
+                  <li>
+                    <time dateTime={cohortDate}>
+                      {catalogueDate(locale, cohortDate)}
+                    </time>
+                  </li>
+                ) : null}
                 {languageNames.map((language) => (
                   <li key={language}>{language}</li>
                 ))}
@@ -366,6 +386,12 @@ export default async function ProgrammeDetailPage({
                   variant="secondary"
                 >
                   {copy.exploreSchool}
+                </ButtonLink>
+                <ButtonLink
+                  href={comparisonHref(locale, [programme.slug.current])}
+                  variant="secondary"
+                >
+                  {shortlistCopy[locale].compare}
                 </ButtonLink>
               </div>
             </div>
