@@ -14,6 +14,7 @@ concurrency:
 
 jobs:
   deliver:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -74,3 +75,9 @@ jobs:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           NOTIFICATION_FROM_EMAIL: ${{ secrets.NOTIFICATION_FROM_EMAIL }}
           NOTIFICATION_WORKER_BATCH_SIZE: ${{ vars.NOTIFICATION_WORKER_BATCH_SIZE || '25' }}
+      - name: Check overdue deliveries and dead letters
+        if: "!cancelled() && steps.configuration.outputs.ready == 'true' && steps.prune.outcome != 'skipped'"
+        timeout-minutes: 2
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: pnpm --filter @luminol/database exec prisma db execute --file operations/check-email-notification-queue.sql
