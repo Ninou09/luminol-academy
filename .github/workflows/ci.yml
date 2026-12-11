@@ -64,6 +64,10 @@ jobs:
           RESEND_API_KEY: re_ci_fixture
           NOTIFICATION_FROM_EMAIL: ci@example.test
           LUMINOL_SOCIAL_PUBLISHING_WORKER_MODE: 'OFF'
+      - name: Check production email-queue SQL on ephemeral PostgreSQL
+        run: pnpm --filter @luminol/database exec prisma db execute --file operations/check-email-notification-queue.sql
+        env:
+          DATABASE_URL: postgresql://luminol:luminol@localhost:5432/luminol
       - run: pnpm lint
       - name: Check repository formatting
         run: pnpm format:check

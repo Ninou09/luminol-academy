@@ -120,6 +120,8 @@ The worker now also bounds each provider HTTP request with an explicit validated
 
 Using a provider onboarding/test sender is suitable only for restricted provider testing and not for general learner delivery.
 
+The production notification workflow runs a read-only queue check after the delivery step when the email provider is configured. The check fails for email scheduled more than one hour ago and still waiting, an email lease expired for more than 30 minutes, or an email moved to dead letter within the past 24 hours. Inspect the failed workflow step and the protected notification records. The check reports only which conditions were present. External alert delivery still depends on GitHub notification subscriptions and the escalation channel configured by the operator.
+
 ### Repository governance
 
 Completed on 2026-08-16. Repository ruleset `Protect main` is active for the default branch and requires changes to reach `main` through a pull request with the GitHub Actions `quality` status check passing. It also blocks force pushes and branch deletion and requires review conversations to be resolved. The current single-operator model intentionally requires zero approving reviews and had no bypass actor configured at verification time. Issue #186 is closed as completed.
