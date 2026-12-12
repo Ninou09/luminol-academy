@@ -349,3 +349,40 @@
     translate: 0 0;
   }
 }
+
+/* Continue the same brass thread into the original end-of-page journeys. */
+.pathwayInner {
+  gap: clamp(1.4rem, 5vw, 5.9rem);
+}
+
+.paths {
+  display: grid;
+  gap: 0.65rem;
+  border-block-start: 0;
+}
+
+.paths li {
+  border: 1px solid var(--finale-line);
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--color-brand-night) 76%, transparent);
+  box-shadow: inset 0 1px 0 var(--finale-line);
+}
+
+.paths a {
+  padding-inline: clamp(0.75rem, 1.6vw, 1.55rem);
+}
+
+.paths a:is(:hover, :focus-visible) {
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--color-editorial-brass) 14%, transparent);
+}
+
+.contactInner .contactButton {
+  background: var(--luminol-editorial-button);
+  box-shadow: var(--luminol-editorial-shadow);
+}
+
+.contactInner .contactButton:is(:hover, :focus-visible) {
+  background: var(--color-editorial-cream);
+  color: var(--color-brand-night);
+}
