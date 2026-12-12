@@ -130,6 +130,75 @@ test('school cards have native links with a visible keyboard focus', async ({
   await expect(page).toHaveURL(/\/en\/schools\/languages$/);
 });
 
+test('home photos rise in steps and the archive enters from alternating directions', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/en');
+
+  const schools = page.locator('[data-school-card]');
+  const gallery = page.locator('[data-gallery-staggered] figure');
+  await expect(schools).toHaveCount(3);
+  await expect(gallery).toHaveCount(4);
+  await expect(schools.first()).toHaveAttribute('style', /--school-arrival-y/);
+  const css = (element: HTMLElement, key: string) =>
+    Number.parseFloat(element.style.getPropertyValue(key));
+
+  expect(
+    await schools
+      .nth(1)
+      .evaluate((el) => parseFloat(getComputedStyle(el).marginBlockStart)),
+  ).toBeGreaterThan(0);
+  expect(
+    await schools
+      .nth(2)
+      .evaluate((el) => parseFloat(getComputedStyle(el).marginBlockStart)),
+  ).toBeGreaterThan(
+    await schools
+      .nth(1)
+      .evaluate((el) => parseFloat(getComputedStyle(el).marginBlockStart)),
+  );
+  expect(
+    await gallery.first().evaluate(css, '--gallery-arrival-y'),
+  ).toBeLessThan(0);
+  expect(
+    await gallery.nth(1).evaluate(css, '--gallery-arrival-y'),
+  ).toBeGreaterThan(0);
+
+  await gallery.first().evaluate((el) =>
+    window.scrollBy({
+      top: el.getBoundingClientRect().top - window.innerHeight * 0.4,
+      behavior: 'instant',
+    }),
+  );
+  await expect
+    .poll(() => gallery.nth(1).evaluate(css, '--gallery-arrival-y'))
+    .toBe(0);
+  await expect
+    .poll(() => schools.last().evaluate(css, '--school-arrival-y'))
+    .toBe(0);
+});
+
+test('the framed home film keeps its original source and the shared settings stay available off Home', async ({
+  page,
+}) => {
+  await page.goto('/en');
+  const film = page.locator('#about [data-home-film]');
+  await film.scrollIntoViewIfNeeded();
+  await expect(film.locator('video')).toHaveCount(1);
+  await expect(film.locator('video')).toHaveAttribute(
+    'src',
+    '/media/cinematic/hero-loop.mp4',
+  );
+  await expect(
+    page.getByRole('button', { name: 'Display settings' }),
+  ).toHaveCount(0);
+  await page.goto('/en/about');
+  await expect(
+    page.getByRole('button', { name: 'Display settings' }),
+  ).toBeVisible();
+});
+
 test('school photographs and card copy lead to their school pages', async ({
   page,
 }) => {
@@ -150,7 +219,7 @@ test('manual calm mode persists before any WebGL scene starts on reload', async 
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/ar');
+  await page.goto('/ar/about');
   await page.locator('button[aria-controls="a11y-panel"]').click();
   const calm = page.getByRole('checkbox', {
     name: 'تقليل المؤثرات ثلاثية الأبعاد',
@@ -170,6 +239,10 @@ test('manual calm mode persists before any WebGL scene starts on reload', async 
       },
     });
   });
+  await page.goto('/ar');
+  await expect(page.locator('button[aria-controls="a11y-panel"]')).toHaveCount(
+    0,
+  );
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced');
   for (const id of [

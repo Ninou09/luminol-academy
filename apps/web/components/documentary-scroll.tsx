@@ -31,6 +31,51 @@ export function DocumentaryScroll() {
     motion.add(
       '(prefers-reduced-motion: no-preference)',
       () => {
+        const schoolCards =
+          schools.querySelectorAll<HTMLElement>('[data-school-card]');
+        const archiveCards = home.querySelectorAll<HTMLElement>(
+          '[data-gallery-staggered] figure',
+        );
+        schoolCards.forEach((card, index) => {
+          gsap.fromTo(
+            card,
+            {
+              '--school-arrival-y': `${1.4 + index * 0.35}rem`,
+              '--school-arrival-opacity': 0.62,
+            },
+            {
+              '--school-arrival-y': '0rem',
+              '--school-arrival-opacity': 1,
+              ease: 'power2.out',
+              scrollTrigger: {
+                trigger: card,
+                start: 'top 97%',
+                end: 'top 65%',
+                scrub: 0.28,
+              },
+            },
+          );
+        });
+        archiveCards.forEach((card, index) => {
+          gsap.fromTo(
+            card,
+            {
+              '--gallery-arrival-y': index % 2 === 0 ? '-2rem' : '2rem',
+              '--gallery-arrival-opacity': 0.58,
+            },
+            {
+              '--gallery-arrival-y': '0rem',
+              '--gallery-arrival-opacity': 1,
+              ease: 'power2.out',
+              scrollTrigger: {
+                trigger: card,
+                start: 'top 99%',
+                end: 'top 68%',
+                scrub: 0.28,
+              },
+            },
+          );
+        });
         const trace = gsap.timeline({
           defaults: { ease: 'none' },
           scrollTrigger: {

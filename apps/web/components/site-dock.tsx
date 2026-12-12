@@ -35,6 +35,7 @@ export function SiteDock({
 }) {
   const calm = useCalmMode();
   const pathname = usePathname();
+  const isHome = /^\/(?:ar|fr|en)?\/?$/.test(pathname);
   const dockRef = useRef<HTMLDivElement>(null);
   const [canGoUp, setCanGoUp] = useState(false);
 
@@ -129,12 +130,14 @@ export function SiteDock({
       {assistantEnabled ? (
         <AssistantLauncher locale={locale} whatsappHref={whatsappHref} />
       ) : null}
-      <AccessibilityMenu
-        labels={a11yLabels}
-        calm={calm}
-        calmLabel={calmLabel}
-        onCalmChange={() => setCalmMode(!calm)}
-      />
+      {!isHome && (
+        <AccessibilityMenu
+          labels={a11yLabels}
+          calm={calm}
+          calmLabel={calmLabel}
+          onCalmChange={() => setCalmMode(!calm)}
+        />
+      )}
       {canGoUp && (
         <button
           type="button"

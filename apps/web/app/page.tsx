@@ -316,11 +316,7 @@ export default async function Page() {
                         }
                         locale={locale}
                         className={styles.schoolMedia}
-                        sizes={
-                          school.slug === 'psychology'
-                            ? '(max-width: 700px) 92vw, (max-width: 1450px) 48vw, 710px'
-                            : '(max-width: 700px) 92vw, (max-width: 1450px) 23vw, 315px'
-                        }
+                        sizes="(max-width: 700px) 92vw, (max-width: 1450px) 29vw, 420px"
                       />
                       <div className={styles.schoolBody}>
                         <span
@@ -441,13 +437,15 @@ export default async function Page() {
                 </Link>
               </div>
               <div className={styles.aboutFilm} data-home-film>
-                <CinematicBackdrop
-                  pauseLabel={cinematic.pause}
-                  playLabel={cinematic.play}
-                  src="/media/cinematic/hero-loop.mp4"
-                  poster="/media/cinematic/hero-poster.webp"
-                  sizes="(max-width: 760px) 94vw, (max-width: 1450px) 51vw, 720px"
-                />
+                <div className={styles.aboutFilmScreen}>
+                  <CinematicBackdrop
+                    pauseLabel={cinematic.pause}
+                    playLabel={cinematic.play}
+                    src="/media/cinematic/hero-loop.mp4"
+                    poster="/media/cinematic/hero-poster.webp"
+                    sizes="(max-width: 760px) 94vw, (max-width: 1450px) 51vw, 720px"
+                  />
+                </div>
               </div>
             </section>
 
@@ -502,6 +500,7 @@ export default async function Page() {
         <div className={styles.journal}>
           <ArchiveGallery
             id="home-archive-title"
+            staggered
             title={text.archive}
             introduction={text.archiveIntro}
             captions={archiveCaptions[locale]}

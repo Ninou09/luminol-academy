@@ -592,7 +592,6 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
     var(--color-brand-night) 76%,
     var(--school-tint)
   );
-  --school-offset: 0rem;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -602,8 +601,8 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
   border-radius: var(--home-round);
   background: var(--home-paper);
   box-shadow: 0 0.9rem 1.9rem -1.65rem var(--home-paper-brass);
-  translate: 0
-    calc((1 - var(--schools-progress, 1)) * (0.25rem + var(--school-offset)));
+  translate: 0 var(--school-arrival-y, 0rem);
+  opacity: var(--school-arrival-opacity, 1);
 }
 
 .schoolCardLink {
@@ -616,6 +615,11 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
   border-radius: inherit;
   color: inherit;
   text-decoration: none;
+}
+
+.schoolCard:focus-within {
+  translate: none;
+  opacity: 1;
 }
 
 .schoolCardLink:focus-visible {
@@ -636,12 +640,10 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
 
 .schoolCard[data-school-tone='languages'] {
   --school-tint: var(--color-school-languages);
-  --school-offset: 0.4rem;
 }
 
 .schoolCard[data-school-tone='training'] {
   --school-tint: var(--color-school-training);
-  --school-offset: 0.75rem;
 }
 
 .schoolCard .schoolMedia {
@@ -691,85 +693,13 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
   line-height: 1.55;
 }
 
-@media (min-width: 1040px) and (min-height: 760px) {
-  .schoolGrid {
-    grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
-    gap: clamp(0.65rem, 1.25vw, 1.15rem);
+@media (min-width: 701px) {
+  .schoolCard[data-school-tone='languages'] {
+    margin-block-start: clamp(0.7rem, 2.2vw, 2rem);
   }
 
-  .schoolGrid .schoolCard {
-    min-block-size: clamp(10.5rem, 24svh, 12.65rem);
-    border-radius: calc(var(--home-round) * 0.65);
-  }
-
-  .schoolGrid .schoolCardLink {
-    display: grid;
-    grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
-  }
-
-  .schoolGrid .schoolMedia {
-    aspect-ratio: auto;
-  }
-
-  .schoolGrid .schoolBody {
-    justify-content: center;
-    border-block-start: 0;
-  }
-
-  .schoolGrid .schoolLink {
-    margin-block-start: 0.25rem;
-  }
-
-  .schoolGrid .schoolCard[data-school-tone='psychology'] {
-    --school-text: var(--color-editorial-cream);
-    grid-row: span 2;
-    background: var(--color-brand-night);
-  }
-
-  [data-school-tone='psychology'] .schoolCardLink {
-    grid-template-columns: minmax(0, 1fr);
-    align-content: end;
-  }
-
-  [data-school-tone='psychology'] .schoolMedia {
-    position: absolute;
-    inset: 0;
-  }
-
-  [data-school-tone='psychology'] .schoolMedia img {
-    object-position: 70% 41%;
-  }
-
-  [data-school-tone='psychology'] .schoolBody {
-    position: relative;
-    padding: clamp(1.2rem, 2.6vw, 2.55rem);
-    background: linear-gradient(
-      0deg,
-      var(--color-brand-night),
-      color-mix(in srgb, var(--color-brand-night) 89%, transparent) 73%,
-      transparent
-    );
-  }
-
-  [data-school-tone='psychology'] .schoolBody h3 {
-    font-size: clamp(2.25rem, 4.1vw, 3.9rem);
-  }
-
-  [data-school-tone='psychology'] .schoolBody p {
-    max-width: 39ch;
-    color: var(--home-muted);
-  }
-
-  [data-school-tone='psychology'] .schoolLink span {
-    border-color: var(--home-rule);
-  }
-
-  [data-school-tone='psychology']
-    .schoolCardLink:is(:hover, :focus-visible)
-    .schoolLink
-    span {
-    background: var(--color-editorial-brass-light);
-    color: var(--color-brand-night);
+  .schoolCard[data-school-tone='training'] {
+    margin-block-start: clamp(1.4rem, 4.4vw, 4rem);
   }
 }
 
@@ -958,19 +888,44 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
 }
 
 .aboutFilm {
-  --color-brand-ink: var(--color-brand-night);
+  --frame-mat: clamp(0.45rem, 1vw, 0.85rem);
   position: relative;
-  isolation: isolate;
   min-width: 0;
+  min-block-size: clamp(17rem, 29vw, 27rem);
+  padding: var(--frame-mat);
   overflow: clip;
+  border: 1px solid var(--color-editorial-brass);
+  border-radius: var(--home-round);
+  background: linear-gradient(
+    137deg,
+    var(--color-editorial-brass-light),
+    var(--color-editorial-brass) 22%,
+    var(--color-brand-night) 50%,
+    var(--color-editorial-brass) 78%,
+    var(--color-editorial-brass-light)
+  );
 }
 
-.aboutFilm {
-  --scene-veil-opacity: 0.34;
-  min-height: clamp(17rem, 29vw, 27rem);
-  border: 1px solid var(--founder-line);
-  border-radius: var(--home-round);
-  box-shadow: 0 2rem 4rem -2rem var(--founder-light);
+.aboutFilmScreen {
+  --scene-veil-opacity: 0.14;
+  --scene-scale: 1;
+  position: absolute;
+  inset: var(--frame-mat);
+  overflow: clip;
+  border: 1px solid var(--color-brand-night);
+  border-radius: calc(var(--home-round) - var(--frame-mat));
+  background: var(--color-brand-night);
+}
+
+.aboutFilm .aboutFilmScreen::after {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  border: 1px solid
+    color-mix(in srgb, var(--color-editorial-brass-light) 75%, transparent);
+  border-radius: inherit;
+  pointer-events: none;
+  content: '';
 }
 
 .founder {
@@ -1305,12 +1260,6 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
       animation-range: entry 0% entry 75%;
     }
 
-    :global(html[data-motion='full']) .aboutFilm {
-      animation: film-aperture linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 90%;
-    }
-
     :global(html[data-motion='full']) .founderPortrait img {
       animation: portrait-depth linear both;
       animation-timeline: view();
@@ -1426,15 +1375,6 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
   }
 }
 
-@keyframes film-aperture {
-  from {
-    clip-path: inset(5% 8% round var(--home-round));
-  }
-  to {
-    clip-path: inset(0 round var(--home-round));
-  }
-}
-
 .schools {
   --school-paper-edge: color-mix(
     in srgb,
@@ -1498,12 +1438,6 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
     0 0.9rem 2rem -1.35rem var(--color-brand-night);
 }
 
-@media (min-width: 1040px) and (min-height: 760px) {
-  .schoolGrid .schoolCard[data-school-tone='psychology'] {
-    background-color: var(--color-brand-night);
-  }
-}
-
 .calendar,
 .experiences {
   position: relative;
@@ -1537,8 +1471,9 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
 }
 
 .aboutFilm {
-  border-color: var(--home-rule);
-  box-shadow: 0 1.5rem 3rem -1.65rem var(--home-light);
+  box-shadow:
+    0 0 0 1px var(--color-brand-night),
+    0 1.4rem 3rem -1.7rem var(--color-editorial-brass);
 }
 
 .lightThread {
@@ -1754,8 +1689,7 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
 
 .calendar :is([data-programme-spotlight], [data-home-events]),
 .page .experiences > section,
-.journal [data-editorial-gallery],
-.aboutFilm {
+.journal [data-editorial-gallery] {
   border-color: var(--premium-edge);
   box-shadow:
     inset 0 1px 0 var(--premium-halo),
