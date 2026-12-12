@@ -1,3 +1,4 @@
+import { GoldWeave } from '../../../components/gold-weave';
 import type { Metadata } from 'next';
 
 import { buildPublicMetadata } from '../../../lib/public-metadata';
@@ -97,6 +98,7 @@ export default async function FounderPage() {
       />
       <SiteHeader founderTheme />
       <main
+        data-edition="about-founder"
         id="main-content"
         tabIndex={-1}
         className={styles.page}
@@ -108,6 +110,7 @@ export default async function FounderPage() {
             <h1 id="founder-title" data-editorial-heading="hero">
               {copy.name}
             </h1>
+            <GoldWeave form="arc" />
             <p>{copy.intro}</p>
             <div className={styles.introActions}>
               <a className={styles.cta} href={founderWebsite}>

@@ -20,6 +20,7 @@ import './globals.css';
 import './localization.css';
 import './motion.css';
 import './editorial.css';
+import './edition.css';
 
 const manrope = localFont({
   src: './fonts/manrope.woff2',

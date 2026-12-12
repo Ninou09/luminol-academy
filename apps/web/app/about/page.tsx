@@ -1,3 +1,4 @@
+import { GoldWeave } from '../../components/gold-weave';
 import { newEditorialPhotos } from '../../lib/people-photos';
 import {
   localizeHref,
@@ -197,7 +198,12 @@ export default async function AboutPage() {
         description={founderAuthority.body}
         href={localizePathname(locale, '/about')}
       />
-      <main id="main-content" tabIndex={-1} className={styles.page}>
+      <main
+        data-edition="about"
+        id="main-content"
+        tabIndex={-1}
+        className={styles.page}
+      >
         <section
           className={styles.hero}
           aria-labelledby="about-hero-title"
@@ -208,6 +214,7 @@ export default async function AboutPage() {
             <h1 id="about-hero-title" data-editorial-heading="hero">
               {publicSearch['/about'][locale].heading}
             </h1>
+            <GoldWeave form="psychology" />
             <p>{introduction}</p>
           </div>
           <EditorialFilm

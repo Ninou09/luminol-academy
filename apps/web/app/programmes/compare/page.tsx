@@ -1,3 +1,4 @@
+import { GoldWeave } from '../../../components/gold-weave';
 import { localizeHref } from '@luminol/localization';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -188,7 +189,12 @@ export default async function ComparePage({
   return (
     <>
       <SiteHeader />
-      <main id="main-content" tabIndex={-1} className={styles.main}>
+      <main
+        data-edition="programmes-compare"
+        id="main-content"
+        tabIndex={-1}
+        className={styles.main}
+      >
         <section className={styles.hero} aria-labelledby="compare-title">
           <div className={styles.heroCopy}>
             <Link href={catalogue} className={styles.catalogueLink}>
@@ -196,6 +202,7 @@ export default async function ComparePage({
               {text.browse}
             </Link>
             <h1 id="compare-title">{copy.compare}</h1>
+            <GoldWeave form="languages" />
             <p>{text.intro}</p>
           </div>
           <figure className={styles.photo}>

@@ -1,3 +1,4 @@
+import { GoldWeave } from '../../components/gold-weave';
 import { localizeHref } from '@luminol/localization';
 import type { Metadata } from 'next';
 
@@ -37,6 +38,7 @@ export default async function SchoolsPage() {
     <>
       <SiteHeader />
       <main
+        data-edition="schools"
         id="main-content"
         tabIndex={-1}
         className={styles.page}
@@ -47,6 +49,7 @@ export default async function SchoolsPage() {
           <h1 id="schools-title" data-editorial-heading="hero">
             {publicSearch['/schools'][locale].heading}
           </h1>
+          <GoldWeave form="training" />
           <p className={styles.lede}>{copy.home.schoolsIntro}</p>
         </section>
 

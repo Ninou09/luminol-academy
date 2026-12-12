@@ -1,3 +1,4 @@
+import { GoldWeave } from '../../../components/gold-weave';
 import { db } from '@luminol/database';
 import { localizeHref } from '@luminol/localization';
 import { redirect } from 'next/navigation';
@@ -69,8 +70,14 @@ export default async function UnsubscribePage({
   return (
     <>
       <SiteHeader />
-      <main id="main-content" tabIndex={-1} className={styles.main}>
+      <main
+        data-edition="newsletter-unsubscribe"
+        id="main-content"
+        tabIndex={-1}
+        className={styles.main}
+      >
         <h1>{text.title}</h1>
+        <GoldWeave form="arc" />
         {params.done === '1' ? (
           <p>{text.done}</p>
         ) : token ? (

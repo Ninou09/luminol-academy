@@ -175,3 +175,11 @@
 .hero h1 {
   font-size: clamp(2.2rem, 4.6vw, 3.9rem);
 }
+
+.layout .contents {
+  border-inline-start: 3px double var(--gilt-rule);
+}
+.sections .section {
+  border-block-start: 1px solid var(--gilt-rule);
+  padding-block-start: 1.6rem;
+}

@@ -1033,3 +1033,20 @@
   margin-block: 0.4rem;
   --school-mark-color: var(--color-brand-gold-strong);
 }
+
+.psychology .heroVisual {
+  border-radius: 48% 48% 2rem 2rem;
+}
+.languages .heroVisual {
+  border-start-end-radius: 35%;
+  border-end-start-radius: 35%;
+}
+.training .heroVisual {
+  border-radius: 0.5rem;
+  outline: 3px double var(--gilt-rule);
+  outline-offset: 0.5rem;
+}
+.programGrid .programCard {
+  box-shadow: var(--gilt-shadow);
+  border-block-start: 2px solid var(--gilt-rule);
+}

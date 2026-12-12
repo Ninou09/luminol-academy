@@ -1070,3 +1070,20 @@ header .contactLink:focus-visible,
     justify-items: start;
   }
 }
+.header {
+  border-block-end-color: var(--gilt-rule);
+  box-shadow: 0 0.4rem 1.8rem -1.2rem var(--color-brand-night);
+}
+.footer {
+  border-block-start: 3px double var(--gilt-rule);
+  background-image: radial-gradient(
+    ellipse at 15% 0,
+    var(--gilt-wash),
+    transparent 65%
+  );
+}
+.footerNav a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--color-editorial-brass-light);
+  text-underline-offset: 0.36em;
+}

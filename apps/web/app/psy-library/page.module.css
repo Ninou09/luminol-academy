@@ -276,3 +276,14 @@
     );
   }
 }
+
+.hero .photo {
+  border-radius: 50% 50% 1rem 1rem;
+}
+.pathways .pathway {
+  border-inline-start: 4px double var(--gilt-rule);
+  border-radius: 0.4rem;
+}
+.sectionNav {
+  box-shadow: var(--gilt-shadow);
+}

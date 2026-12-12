@@ -1,3 +1,4 @@
+import { GoldWeave } from '../components/gold-weave';
 import { localizeHref } from '@luminol/localization';
 import { ButtonLink } from '@luminol/ui';
 import type { Metadata } from 'next';
@@ -199,6 +200,7 @@ export default async function Page() {
                 sizes="(max-width: 860px) 100vw, (max-width: 1980px) 73vw, 1440px"
                 priority
               />
+              <GoldWeave form="river" wide />
               <span className={styles.heroCaption}>
                 {academyArchiveLabel[locale]}
               </span>
@@ -420,6 +422,7 @@ export default async function Page() {
               aria-labelledby="home-about-title"
             >
               <div className={styles.aboutCopy}>
+                <GoldWeave form="folio" />
                 <p className={styles.eyebrow}>{copy.aboutEyebrow}</p>
                 <h2
                   id="home-about-title"

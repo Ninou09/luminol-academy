@@ -1281,3 +1281,12 @@
   color: var(--color-editorial-brass-light);
   font-weight: 750;
 }
+
+.hero .eventCard {
+  outline: 1px solid var(--gilt-rule);
+  outline-offset: 0.5rem;
+  box-shadow: var(--gilt-shadow);
+}
+.eventCard .eventVisual {
+  border-start-end-radius: 5rem;
+}

@@ -1,3 +1,4 @@
+import { GoldWeave } from '../../components/gold-weave';
 import { localizeProgrammePublicCopy } from '../../lib/programme-presentation';
 import { localizeHref } from '@luminol/localization';
 import type { Metadata } from 'next';
@@ -132,6 +133,7 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
     <>
       <SiteHeader />
       <main
+        data-edition="contact"
         id="main-content"
         tabIndex={-1}
         className={styles.page}
@@ -151,6 +153,7 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
             <h1 id="contact-hero-title" data-editorial-heading="hero">
               {actContact?.title ?? copy.heroTitle}
             </h1>
+            <GoldWeave form="training" />
             <p className={styles.heroBody}>
               {actContact?.intro ?? copy.heroBody}
             </p>

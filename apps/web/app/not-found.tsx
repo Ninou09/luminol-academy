@@ -1,3 +1,4 @@
+import { GoldWeave } from '../components/gold-weave';
 import { localizeHref, type Locale } from '@luminol/localization';
 import { ButtonLink } from '@luminol/ui';
 
@@ -58,6 +59,7 @@ export default async function NotFound() {
     <>
       <SiteHeader />
       <main
+        data-edition="lost"
         id="main-content"
         tabIndex={-1}
         className={styles.page}
@@ -68,6 +70,7 @@ export default async function NotFound() {
           <div className={styles.copy}>
             <p className={styles.eyebrow}>{copy.eyebrow}</p>
             <h1 id="not-found-title">{copy.title}</h1>
+            <GoldWeave form="river" />
             <p className={styles.body}>{copy.body}</p>
             <div className={styles.actions}>
               <ButtonLink href={localizeHref(locale, '/')} size="lg">

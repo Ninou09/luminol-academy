@@ -859,3 +859,15 @@
     transparent
   );
 }
+
+.heroStack .chip {
+  border-inline-start: 3px double var(--gilt-rule);
+}
+.pathGrid .pathCard {
+  border-radius: 0.7rem;
+  box-shadow: var(--gilt-shadow);
+}
+.page iframe {
+  outline: 1px solid var(--gilt-rule);
+  outline-offset: 0.4rem;
+}

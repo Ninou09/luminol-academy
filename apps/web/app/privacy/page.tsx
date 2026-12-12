@@ -1,3 +1,4 @@
+import { GoldWeave } from '../../components/gold-weave';
 import { localizeHref } from '@luminol/localization';
 import { ButtonLink } from '@luminol/ui';
 import type { Metadata } from 'next';
@@ -28,7 +29,12 @@ export default async function PrivacyPage() {
   return (
     <>
       <SiteHeader />
-      <main id="main-content" tabIndex={-1} className={styles.page}>
+      <main
+        data-edition="privacy"
+        id="main-content"
+        tabIndex={-1}
+        className={styles.page}
+      >
         <section className={styles.hero} aria-labelledby="privacy-title">
           <Image
             className={styles.heroPhoto}
@@ -43,6 +49,7 @@ export default async function PrivacyPage() {
           <h1 id="privacy-title" data-editorial-heading="hero">
             {copy.heroTitle}
           </h1>
+          <GoldWeave form="arc" />
           <p className={styles.lede}>{copy.heroBody}</p>
           <p className={styles.updated}>
             {copy.updatedLabel}:{' '}

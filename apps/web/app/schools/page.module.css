@@ -217,3 +217,13 @@
     inset 0 0 0 1px var(--editorial-inlay),
     0 1.3rem 2rem -1.65rem var(--color-brand-night);
 }
+
+.cards .card {
+  border-radius: clamp(3rem, 12vw, 14rem) clamp(3rem, 12vw, 14rem) 1rem 1rem;
+  border: 1px solid var(--gilt-rule);
+}
+@media (min-width: 981px) {
+  .cards .card:nth-child(2) {
+    translate: 0 -1.35rem;
+  }
+}

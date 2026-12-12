@@ -1,3 +1,4 @@
+import { GoldWeave } from '../../../components/gold-weave';
 import {
   buildLanguageAlternates,
   getOpenGraphLocale,
@@ -94,7 +95,12 @@ export default async function JournalArticlePage({ params }: Props) {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
       <SiteHeader />
-      <main id="main-content" tabIndex={-1} className={styles.page}>
+      <main
+        data-edition="journal-slug"
+        id="main-content"
+        tabIndex={-1}
+        className={styles.page}
+      >
         <article className={styles.article} aria-labelledby="article-title">
           <Link className={styles.back} href={localizeHref(locale, '/journal')}>
             <span aria-hidden="true">{locale === 'ar' ? '→' : '←'}</span>{' '}
@@ -115,6 +121,7 @@ export default async function JournalArticlePage({ params }: Props) {
           <h1 id="article-title" data-editorial-heading="index">
             {article.title[locale]}
           </h1>
+          <GoldWeave form="river" />
           <p className={styles.lede}>{article.summary[locale]}</p>
           <figure className={styles.articleCover} data-editorial-frame>
             <Image

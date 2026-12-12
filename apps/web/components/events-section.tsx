@@ -122,6 +122,8 @@ export async function HomeEvents({ locale }: { locale: Locale }) {
       <div className={styles.scheduleGrid}>
         <article
           className={styles.nextEvent}
+          data-tilt="5"
+          data-card-fx=""
           data-upcoming-event={
             next
               ? `${next.id ?? 'workshop'}:${next.date}:${next.startsAt ?? ''}`

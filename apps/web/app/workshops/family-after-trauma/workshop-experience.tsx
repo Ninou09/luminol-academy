@@ -1,5 +1,6 @@
 'use client';
 
+import { GoldWeave } from '../../../components/gold-weave';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRef, useState, type KeyboardEvent } from 'react';
@@ -200,7 +201,11 @@ export function WorkshopExperience({
         </div>
       </header>
 
-      <main id="main-content" tabIndex={-1}>
+      <main
+        data-edition="workshops-family-after-trauma"
+        id="main-content"
+        tabIndex={-1}
+      >
         <section className={styles.hero} aria-labelledby="workshop-title">
           <div className={styles.heroGlow} aria-hidden="true" />
           <div className={styles.heroCopy}>
@@ -210,6 +215,7 @@ export function WorkshopExperience({
             <h1 id="workshop-title" data-editorial-heading="hero" data-no-split>
               الأسرة بعد الصدمة النفسية <span>كيف نفهم ونساند؟</span>
             </h1>
+            <GoldWeave form="psychology" />
             <p className={styles.heroLede}>
               لقاء واضح وعملي يساعد الأسرة على فهم ما قد يتغيّر بعد الصدمة،
               وبناء مساندة أكثر أمانًا وهدوءًا واحترامًا.
