@@ -1793,3 +1793,15 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
   border-radius: 50% 0;
   rotate: 45deg;
 }
+@media (min-width: 861px) and (max-height: 730px) {
+  .heroCopy {
+    padding-block: 1.15rem;
+  }
+  .heroCopy h1:lang(fr) {
+    font-size: clamp(2.5rem, min(4.3vw, 7.6svh), 3.6rem);
+    max-inline-size: min(42vw, 18ch);
+  }
+  .heroCopy:lang(fr) .heroActions a {
+    padding-inline: 1rem;
+  }
+}

@@ -10,13 +10,11 @@ test('decorative ribbons respect calm mode and keep the photograph accessible', 
   const river = page.locator('[data-weave="river"]');
   await expect(river).toHaveAttribute('aria-hidden', 'true');
   await expect(river).toHaveAttribute('data-drawn', '');
-  const canvas = river.locator('canvas');
-  const pixels = () =>
-    canvas.evaluate((node: HTMLCanvasElement) => node.toDataURL());
-  const before = await pixels();
+  const curve = river.locator('path').first();
+  const before = await curve.getAttribute('d');
   await page.mouse.move(50, 150);
   await page.mouse.move(850, 280, { steps: 10 });
-  expect((await pixels()) === before).toBe(true);
+  expect(await curve.getAttribute('d')).toBe(before);
   await expect(page.locator('[data-home-hero] img')).toBeVisible();
 });
 

@@ -19,15 +19,13 @@
   pointer-events: none;
   color: var(--color-editorial-brass-light);
 }
-:is(.gold-river, .gold-seal) :is(canvas, svg) {
+:is(.gold-river, .gold-seal) svg {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
-[data-weave][data-drawn] svg {
-  display: none;
-}
+
 .gold-river {
   position: absolute;
   z-index: 2;

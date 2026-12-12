@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import { useMotionAllowed } from '../lib/calm-mode';
 
 type Form =
@@ -65,12 +65,12 @@ export function GoldWeave({
 }) {
   const ref = useRef<HTMLSpanElement>(null);
   const motion = useMotionAllowed();
+  const gold = useId();
+  const count = wide ? 29 : 17;
   useEffect(() => {
     const root = ref.current;
-    const canvas = root?.querySelector('canvas');
-    const ctx = canvas?.getContext('2d');
-    if (!root || !canvas || !ctx) return;
-    const count = wide ? 42 : 22;
+    if (!root) return;
+    const paths = root.querySelectorAll('path');
     const lines = Array.from({ length: count }, (_, i) =>
       Array.from({ length: 97 }, (_, j) =>
         strand(form, j / 96, (i * 2) / (count - 1) - 1),
@@ -84,41 +84,18 @@ export function GoldWeave({
     const paint = () => {
       frame = 0;
       angle += (target - angle) * 0.14;
-      const w = canvas.width,
-        h = canvas.height;
-      ctx.clearRect(0, 0, w, h);
-      const colors = getComputedStyle(root);
-      const gradient = ctx.createLinearGradient(0, 0, w, h);
-      for (const [i, tone] of [
-        'brass',
-        'cream',
-        'brass',
-        'brass-light',
-        'cream',
-        'brass',
-        'cream',
-        'brass-light',
-      ].entries())
-        gradient.addColorStop(
-          i / 7,
-          colors.getPropertyValue('--color-editorial-' + tone).trim(),
-        );
-      ctx.strokeStyle = gradient;
+      const c = cos(angle),
+        s = sin(angle);
       lines.forEach((line, i) => {
-        ctx.beginPath();
+        let d = 'M';
         for (const [x, y, z] of line) {
-          const depth = z * cos(angle) + y * sin(angle);
+          const depth = z * c + y * s;
           const k = 1 / (1 - depth * 0.09);
-          ctx.lineTo(
-            w * (0.5 + x * k * (wide ? 0.56 : 0.45)),
-            h * (0.5 + (y * cos(angle) - z * sin(angle)) * k * 0.46),
-          );
+          const px = 500 + x * k * (wide ? 560 : 450);
+          const py = 150 + (y * c - z * s) * k * 138;
+          d += px.toFixed(1) + ' ' + py.toFixed(1) + ' ';
         }
-        ctx.globalAlpha =
-          i % 7 === 0 ? 0.97 : 0.32 + 0.2 * cos(i * 0.35 + angle);
-        ctx.lineWidth =
-          ((i % 7 === 0 ? 1.15 : 0.65) * canvas.width) / root.clientWidth;
-        ctx.stroke();
+        paths[i]?.setAttribute('d', d);
       });
       root.dataset.drawn = '';
       if (visible && Math.abs(angle - target) > 0.001) queue();
@@ -139,31 +116,23 @@ export function GoldWeave({
         update();
       }
     };
-    const resize = new ResizeObserver(() => {
-      if (!root.clientWidth) return;
-      const ratio = Math.min(2, devicePixelRatio);
-      canvas.width = Math.round(root.clientWidth * ratio);
-      canvas.height = Math.round(root.clientHeight * ratio);
-      queue();
-    });
-    resize.observe(root);
+    paint();
+    if (!motion) return;
     const observer = new IntersectionObserver(([entry]) => {
       visible = !!entry?.isIntersecting;
       update();
     });
     observer.observe(root);
-    if (motion) {
-      window.addEventListener('pointermove', move);
-      window.addEventListener('scroll', update, { passive: true });
-    }
+
+    window.addEventListener('pointermove', move);
+    window.addEventListener('scroll', update, { passive: true });
     return () => {
-      resize.disconnect();
       observer.disconnect();
       cancelAnimationFrame(frame);
       window.removeEventListener('pointermove', move);
       window.removeEventListener('scroll', update);
     };
-  }, [form, motion, wide]);
+  }, [form, motion, wide, count]);
   return (
     <span
       aria-hidden="true"
@@ -171,10 +140,45 @@ export function GoldWeave({
       className={wide ? 'gold-river' : 'gold-seal'}
       data-weave={form}
     >
-      <canvas />
-      <svg viewBox="0 0 300 60" fill="none" stroke="currentColor">
-        {[0, 1, 2, 3, 4].map((i) => (
-          <path key={i} d={`M0 30 Q75 ${-22 + i * 12} 150 30 T300 30`} />
+      <svg
+        viewBox="0 0 1000 300"
+        preserveAspectRatio="none"
+        fill="none"
+        stroke={`url(#${gold})`}
+      >
+        <defs>
+          <linearGradient
+            id={gold}
+            x2="100%"
+            y2="35%"
+            gradientUnits="userSpaceOnUse"
+          >
+            {[
+              'brass',
+              'cream',
+              'brass',
+              'brass-light',
+              'cream',
+              'brass',
+              'cream',
+              'brass-light',
+            ].map((tone, i) => (
+              <stop
+                key={i}
+                offset={i / 7}
+                stopColor={`var(--color-editorial-${tone})`}
+              />
+            ))}
+          </linearGradient>
+        </defs>
+        {Array.from({ length: count }, (_, i) => (
+          <path
+            key={i}
+            vectorEffect="non-scaling-stroke"
+            strokeWidth={i % 7 === 0 ? 1.15 : 0.7}
+            opacity={i % 7 === 0 ? 0.97 : 0.42}
+            d={`M0 150 Q250 ${20 + (i * 260) / count} 500 150 T1000 150`}
+          />
         ))}
       </svg>
     </span>
