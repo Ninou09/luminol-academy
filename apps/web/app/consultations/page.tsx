@@ -1,3 +1,4 @@
+import { GoldWeave } from '../../components/gold-weave';
 import { localizeHref, type Locale } from '@luminol/localization';
 import { ButtonLink } from '@luminol/ui';
 
@@ -218,6 +219,7 @@ export default async function ConsultationsPage() {
       />
       <SiteHeader />
       <main
+        data-edition="consultations"
         id="main-content"
         tabIndex={-1}
         className={styles.page}
@@ -229,6 +231,7 @@ export default async function ConsultationsPage() {
             <h1 id="consultation-title" data-editorial-heading="hero">
               {copy.heroTitle as string}
             </h1>
+            <GoldWeave form="bloom" />
             <p className={styles.lede}>{copy.heroBody as string}</p>
             <div className={styles.heroActions}>
               <ButtonLink href="#consultation-enquiry">

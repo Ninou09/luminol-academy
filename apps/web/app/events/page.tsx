@@ -1,3 +1,4 @@
+import { GoldWeave } from '../../components/gold-weave';
 import { GoldAccent } from '../../components/gold-accent';
 import type { Metadata } from 'next';
 
@@ -60,9 +61,15 @@ export default async function EventsArchive() {
   return (
     <>
       <SiteHeader />
-      <main id="main-content" tabIndex={-1} className={styles.page}>
+      <main
+        data-edition="events"
+        id="main-content"
+        tabIndex={-1}
+        className={styles.page}
+      >
         <section className={styles.hero} aria-labelledby="events-page-title">
           <div className={styles.heroCopy}>
+            <GoldWeave form="arc" />
             <div className={styles.heroTitle}>
               <h1 id="events-page-title" data-editorial-heading="hero">
                 {text.title}

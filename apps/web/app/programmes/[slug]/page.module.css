@@ -603,3 +603,13 @@
     aspect-ratio: 16 / 9;
   }
 }
+
+.heroGrid .mediaFrame {
+  outline: 1px solid var(--gilt-rule);
+  outline-offset: 0.5rem;
+  box-shadow: var(--gilt-shadow);
+}
+.detailGrid .detailCard {
+  border-block-start: 3px double var(--gilt-rule);
+  border-radius: 0.5rem;
+}

@@ -923,3 +923,17 @@
     scale: 1.035;
   }
 }
+
+.page .hero {
+  border: 1px solid var(--gilt-rule);
+  outline: 1px solid var(--gilt-rule);
+  outline-offset: 0.45rem;
+  box-shadow: var(--gilt-shadow);
+}
+.chapters .studyPhoto {
+  border-radius: 8rem 8rem 1rem 1rem;
+}
+.timeline .year {
+  border-block-end: 1px solid var(--gilt-rule);
+  padding-block-end: 0.35em;
+}

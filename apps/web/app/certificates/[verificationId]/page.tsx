@@ -1,3 +1,4 @@
+import { GoldWeave } from '../../../components/gold-weave';
 import { formatLocalizedDate } from '@luminol/localization';
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
@@ -64,7 +65,12 @@ export default async function CertificateVerificationPage({
   return (
     <>
       <SiteHeader />
-      <main id="main-content" tabIndex={-1} className={styles.page}>
+      <main
+        data-edition="certificates-verificationId"
+        id="main-content"
+        tabIndex={-1}
+        className={styles.page}
+      >
         <section
           className={styles.intro}
           aria-labelledby="certificate-verification-title"
@@ -73,6 +79,7 @@ export default async function CertificateVerificationPage({
           <h1 id="certificate-verification-title">
             {valid ? copy.verifiedTitle : copy.revokedTitle}
           </h1>
+          <GoldWeave form="arc" />
           <p>{copy.registryBody}</p>
         </section>
 

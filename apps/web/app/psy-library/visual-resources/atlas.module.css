@@ -837,3 +837,17 @@ main:global(#main-content).page .paper h2:dir(rtl) {
   outline: 2px solid currentColor;
   outline-offset: 3px;
 }
+
+.grid .card {
+  border-radius: 0.65rem;
+  box-shadow: var(--gilt-shadow);
+}
+.card .illustration {
+  background-image:
+    linear-gradient(var(--gilt-wash) 1px, transparent 1px),
+    linear-gradient(90deg, var(--gilt-wash) 1px, transparent 1px);
+  background-size: 1.5rem 1.5rem;
+}
+.shell .controls {
+  border-block: 1px solid var(--atlas-rule);
+}

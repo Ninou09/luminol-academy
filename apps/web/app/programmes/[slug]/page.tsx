@@ -1,3 +1,4 @@
+import { GoldWeave } from '../../../components/gold-weave';
 import { discoverCopy } from '../../../lib/discover-copy';
 import {
   buildLanguageAlternates,
@@ -307,6 +308,7 @@ export default async function ProgrammeDetailPage({
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(courseJsonLd) }}
       />
       <main
+        data-edition="programmes-slug"
         id="main-content"
         tabIndex={-1}
         className={styles.page}
@@ -347,6 +349,7 @@ export default async function ProgrammeDetailPage({
               >
                 {publicCopy.title}
               </h1>
+              <GoldWeave form="arc" />
               <p className={styles.summary} dir="auto">
                 {summary}
               </p>

@@ -1,3 +1,4 @@
+import { GoldWeave } from '../../components/gold-weave';
 import { localizeHref } from '@luminol/localization';
 import { ButtonLink } from '@luminol/ui';
 import type { Metadata } from 'next';
@@ -52,12 +53,18 @@ export default async function ApproachPage() {
   return (
     <>
       <SiteHeader />
-      <main id="main-content" tabIndex={-1} className={styles.page}>
+      <main
+        data-edition="approach"
+        id="main-content"
+        tabIndex={-1}
+        className={styles.page}
+      >
         <section className={styles.hero} aria-labelledby="approach-title">
           <p className={styles.eyebrow}>{copy.eyebrow}</p>
           <h1 id="approach-title" data-editorial-heading="hero">
             {publicSearch['/approach'][locale].heading}
           </h1>
+          <GoldWeave form="psychology" />
           <p className={styles.lede}>{copy.heroBody}</p>
           <p className={styles.hint} aria-hidden="true">
             <span />

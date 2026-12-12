@@ -251,3 +251,13 @@
     transition: none;
   }
 }
+
+.hero .heroPhoto {
+  border-start-end-radius: 8rem;
+  outline: 1px solid var(--gilt-rule);
+  outline-offset: 0.5rem;
+}
+.agenda .month {
+  border-block-start: 1px solid var(--gilt-rule);
+  padding-block-start: 1rem;
+}

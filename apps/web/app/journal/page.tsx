@@ -1,3 +1,4 @@
+import { GoldWeave } from '../../components/gold-weave';
 import { localizeHref } from '@luminol/localization';
 import type { Metadata } from 'next';
 
@@ -29,12 +30,18 @@ export default async function JournalPage() {
   return (
     <>
       <SiteHeader />
-      <main id="main-content" tabIndex={-1} className={styles.page}>
+      <main
+        data-edition="journal"
+        id="main-content"
+        tabIndex={-1}
+        className={styles.page}
+      >
         <section className={styles.hero} aria-labelledby="journal-title">
           <p className={styles.eyebrow}>{copy.eyebrow}</p>
           <h1 id="journal-title" data-editorial-heading="index">
             {publicSearch['/journal'][locale].heading}
           </h1>
+          <GoldWeave form="folio" />
           <p className={styles.lede}>{copy.heroBody}</p>
         </section>
 

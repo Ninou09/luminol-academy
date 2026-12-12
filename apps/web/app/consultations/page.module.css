@@ -789,3 +789,15 @@
   object-fit: cover;
   object-position: center;
 }
+
+.hero .consultationVisual {
+  border-start-end-radius: 35%;
+  box-shadow: var(--gilt-shadow);
+}
+.pathGrid .pathCard {
+  border-top: 2px solid var(--gilt-rule);
+}
+.enquiry .formSurface {
+  outline: 1px solid var(--gilt-rule);
+  outline-offset: 0.4rem;
+}

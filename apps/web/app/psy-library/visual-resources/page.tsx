@@ -1,3 +1,4 @@
+import { GoldWeave } from '../../../components/gold-weave';
 import { localizeHref } from '@luminol/localization';
 import type { Metadata } from 'next';
 
@@ -27,7 +28,12 @@ export default async function VisualResourcesPage() {
   return (
     <>
       <SiteHeader />
-      <main id="main-content" tabIndex={-1} className={styles.page}>
+      <main
+        data-edition="psy-library-visual-resources"
+        id="main-content"
+        tabIndex={-1}
+        className={styles.page}
+      >
         <div className={styles.shell} id="library">
           <header className={styles.intro}>
             <a href={localizeHref(locale, '/psy-library')} data-editorial-link>
@@ -35,6 +41,7 @@ export default async function VisualResourcesPage() {
               {copy.library}
             </a>
             <h1 data-editorial-heading="index">{copy.title}</h1>
+            <GoldWeave form="bloom" />
             <p>{copy.description}</p>
             <p className={styles.review}>{copy.review}</p>
             <div className={styles.plate} aria-hidden="true">

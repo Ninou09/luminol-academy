@@ -516,3 +516,15 @@
 .stepVisual.certificateVisual::after {
   content: none;
 }
+
+.journey .stepCard {
+  border-radius: 0.75rem 4rem 0.75rem 4rem;
+  box-shadow: var(--gilt-shadow);
+}
+.step:nth-child(even) .stepCard {
+  border-radius: 4rem 0.75rem 4rem 0.75rem;
+}
+.journey .node {
+  outline: 1px solid var(--gilt-rule);
+  outline-offset: 0.3rem;
+}

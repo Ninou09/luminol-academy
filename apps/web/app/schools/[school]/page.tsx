@@ -1,3 +1,4 @@
+import { GoldWeave } from '../../../components/gold-weave';
 import { localizeHref, type Locale } from '@luminol/localization';
 import { ButtonLink } from '@luminol/ui';
 import type { Metadata } from 'next';
@@ -230,6 +231,7 @@ export default async function SchoolPage({ params }: SchoolPageProps) {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }}
       />
       <main
+        data-edition="schools-school"
         id="main-content"
         tabIndex={-1}
         className={`${styles.page} ${schoolTone[school.slug]}`}
@@ -257,6 +259,7 @@ export default async function SchoolPage({ params }: SchoolPageProps) {
             <h1 id="school-hero-title" data-editorial-heading="hero">
               {publicSearch[`/schools/${slug}`][locale].heading}
             </h1>
+            <GoldWeave form={slug} />
             <span aria-hidden="true" data-school-mark={school.slug} />
             <p className={styles.heroLede}>{school.introduction}</p>
             <div className={styles.heroActions}>

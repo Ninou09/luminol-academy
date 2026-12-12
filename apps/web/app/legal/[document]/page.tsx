@@ -1,3 +1,4 @@
+import { GoldWeave } from '../../../components/gold-weave';
 import { notFound } from 'next/navigation';
 import { ConsentControls } from '../../../components/public-analytics';
 import { SiteFooter, SiteHeader } from '../../../components/site-shell';
@@ -33,8 +34,14 @@ export default async function LegalPage({ params }: Props) {
   return (
     <>
       <SiteHeader />
-      <main id="main-content" tabIndex={-1} className={styles.document}>
+      <main
+        data-edition="legal-document"
+        id="main-content"
+        tabIndex={-1}
+        className={styles.document}
+      >
         <h1>{policy.title}</h1>
+        <GoldWeave form="arc" />
         {policy.paragraphs.map((paragraph) => (
           <p key={paragraph}>{paragraph}</p>
         ))}

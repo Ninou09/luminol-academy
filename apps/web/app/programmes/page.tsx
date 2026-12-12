@@ -1,3 +1,4 @@
+import { GoldWeave } from '../../components/gold-weave';
 import { recordSearchTelemetry, SearchSurface } from '@luminol/database';
 import { localizeHref } from '@luminol/localization';
 import type { Metadata } from 'next';
@@ -451,7 +452,12 @@ export default async function ProgrammesPage({
         />
       ) : null}
       <SiteHeader />
-      <main id="main-content" tabIndex={-1} data-editorial-surface>
+      <main
+        data-edition="programmes"
+        id="main-content"
+        tabIndex={-1}
+        data-editorial-surface
+      >
         <section
           className={styles.hero}
           aria-labelledby="programmes-hero-title"
@@ -466,6 +472,7 @@ export default async function ProgrammesPage({
                 }[locale]
               }
             </h1>
+            <GoldWeave form="folio" />
             <p>{copy.heroBody}</p>
             <p>
               <Link href={localizeHref(locale, '/programmes/compare')}>

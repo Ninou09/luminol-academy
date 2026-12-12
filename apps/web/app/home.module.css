@@ -1635,3 +1635,161 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
 .calendarPlaceholder {
   min-block-size: clamp(18rem, 34vw, 29rem);
 }
+
+/* A brass-edged photographic aperture above the woven foreground. */
+.hero {
+  background:
+    radial-gradient(ellipse at 68% 32%, var(--home-light), transparent 46%),
+    linear-gradient(125deg, var(--home-panel), var(--hero-ink) 70%);
+}
+.heroCopy .eyebrow {
+  letter-spacing: 0.23em;
+  color: var(--color-editorial-cream);
+}
+.heroCopy .eyebrow:dir(rtl) {
+  letter-spacing: normal;
+}
+.hero .heroPhoto {
+  inset-block: 6% 8%;
+  inset-inline-end: 5%;
+  width: 48%;
+}
+.heroPhoto .heroBand {
+  border-radius: 50% 50% 1.4rem 1.4rem;
+  border: 1px solid var(--home-accent);
+  outline: 1px solid var(--home-rule);
+  outline-offset: 0.65rem;
+  box-shadow: var(--gilt-shadow);
+}
+.heroPhoto .heroBand::after,
+.hero:dir(rtl) .heroPhoto .heroBand::after {
+  background:
+    linear-gradient(0deg, var(--hero-ink), transparent 33%),
+    linear-gradient(var(--hero-direction), var(--home-light), transparent 40%);
+}
+.heroPhoto .heroOrbit {
+  inset: -4% -4% auto;
+  width: 108%;
+  height: 110%;
+  opacity: 0.52;
+}
+.heroPhoto .heroCaption {
+  inset-inline-end: 1.5rem;
+  bottom: 1rem;
+  background: var(--hero-ink);
+  padding: 0.35rem 0.7rem;
+  border-radius: 0.3rem;
+}
+.heroActions a {
+  border-radius: 0.5rem;
+  box-shadow: var(--gilt-shadow);
+}
+.proof {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--gilt-wash),
+    transparent
+  );
+}
+.proof dt {
+  color: var(--color-editorial-cream);
+}
+.schools {
+  --school-paper-mid: color-mix(
+    in srgb,
+    var(--color-editorial-cream) 86%,
+    var(--color-editorial-brass)
+  );
+  --school-paper-edge: var(--color-editorial-brass-light);
+}
+.schoolGrid .schoolCard {
+  border-radius: 1rem;
+  box-shadow: var(--gilt-shadow);
+}
+.academy .founderFrame,
+.academy .aboutFilm {
+  outline: 1px solid var(--gilt-rule);
+  outline-offset: 0.5rem;
+}
+@media (min-width: 861px) {
+  .heroCopy > :is(.lede, .heroActions) {
+    max-inline-size: min(43vw, 44rem);
+  }
+  .heroCopy h1:dir(ltr) {
+    max-inline-size: min(40vw, 14.5ch);
+    text-wrap: balance;
+  }
+  .heroCopy .lede {
+    max-inline-size: min(40vw, 45ch);
+  }
+  .heroCopy h1:dir(rtl) {
+    max-inline-size: min(42vw, 17ch);
+  }
+}
+@media (max-width: 860px) {
+  .hero .heroPhoto {
+    width: 90%;
+    inset: auto;
+    margin: 1.25rem auto 1.65rem;
+    block-size: clamp(13rem, 56vw, 25rem);
+  }
+  .heroPhoto .heroBand {
+    border-radius: 45% 45% 1rem 1rem;
+  }
+  .heroPhoto .heroCaption {
+    font-size: 0.64rem;
+    bottom: 0.4rem;
+    inset-inline-end: 0.8rem;
+  }
+}
+.heroPhoto .heroOrbit {
+  top: 0;
+  transform: none;
+  translate: none;
+  border-color: var(--home-rule);
+}
+.hero .heroPhoto .heroOrbit::after {
+  opacity: 0.42;
+}
+@media (min-width: 861px) and (max-width: 1180px) {
+  .heroCopy .heroActions {
+    max-inline-size: 40vw;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    :global(html[data-motion='full']) .academy :is(.aboutFilm, .founderFrame) {
+      animation: unfold linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 75%;
+    }
+    @keyframes unfold {
+      from {
+        clip-path: inset(5% 10% round 6rem);
+      }
+      to {
+        clip-path: inset(-1rem round 1rem);
+      }
+    }
+  }
+}
+.calendarPlaceholder {
+  background: linear-gradient(
+    115deg,
+    transparent 25%,
+    var(--gilt-wash),
+    transparent 75%
+  );
+  border-block: 1px solid var(--home-rule);
+  display: grid;
+  place-items: center;
+}
+.calendarPlaceholder::before {
+  content: '';
+  width: 3.5rem;
+  aspect-ratio: 1;
+  border: 3px double var(--home-accent);
+  border-radius: 50% 0;
+  rotate: 45deg;
+}

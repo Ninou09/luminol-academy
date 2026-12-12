@@ -450,3 +450,19 @@
   box-shadow: inset 0 0 0 1px var(--editorial-inlay);
   border-block-end: 1px solid var(--editorial-rule);
 }
+
+.page .hero {
+  border-block: 3px double var(--gilt-rule);
+  border-radius: 0.5rem;
+}
+.page .card {
+  border-radius: 0.5rem;
+  box-shadow: var(--gilt-shadow);
+}
+.article p {
+  max-inline-size: 68ch;
+}
+.article h2 {
+  padding-block-start: 1rem;
+  border-top: 1px solid var(--gilt-rule);
+}

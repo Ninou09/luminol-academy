@@ -1,3 +1,4 @@
+import { GoldWeave } from '../../components/gold-weave';
 import { EditorialFilm } from '../../components/cinematic-backdrop';
 import { editorialFilms } from '../../lib/editorial-films';
 import { GoldAccent } from '../../components/gold-accent';
@@ -147,12 +148,18 @@ export default async function PsychologyLibrary() {
         label={text.title}
       />
       <SiteHeader />
-      <main id="main-content" tabIndex={-1} className={styles.page}>
+      <main
+        data-edition="psy-library"
+        id="main-content"
+        tabIndex={-1}
+        className={styles.page}
+      >
         <section className={styles.hero} aria-labelledby="library-title">
           <div>
             <h1 id="library-title" data-editorial-heading="index">
               {text.title}
             </h1>
+            <GoldWeave form="folio" />
             <p>{text.intro}</p>
             <p className={styles.experience}>
               <strong>

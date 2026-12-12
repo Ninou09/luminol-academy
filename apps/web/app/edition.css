@@ -1,0 +1,153 @@
+:root {
+  --gilt-rule: color-mix(
+    in srgb,
+    var(--color-editorial-brass-light) 52%,
+    transparent
+  );
+  --gilt-shadow: 0 1.4rem 3rem -1.5rem
+    color-mix(in srgb, var(--color-brand-night) 62%, transparent);
+  --gilt-wash: color-mix(
+    in srgb,
+    var(--color-editorial-brass) 14%,
+    transparent
+  );
+}
+.gold-river,
+.gold-seal {
+  display: block;
+  position: relative;
+  pointer-events: none;
+  color: var(--color-editorial-brass-light);
+}
+:is(.gold-river, .gold-seal) :is(canvas, svg) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+[data-weave][data-drawn] svg {
+  display: none;
+}
+.gold-river {
+  position: absolute;
+  z-index: 2;
+  inset-inline: -25% -22%;
+  bottom: -12%;
+  height: 48%;
+  mask-image: linear-gradient(to right, transparent, #000 22% 88%, transparent);
+}
+.gold-river:dir(rtl) {
+  transform: scaleX(-1);
+}
+.gold-seal {
+  width: min(13rem, 80%);
+  height: clamp(2.6rem, 5vw, 4.6rem);
+  margin-block: 0.65rem;
+}
+.gold-seal[data-weave='bloom'] {
+  width: 5rem;
+  height: 5rem;
+}
+:is(
+    [data-edition='schools'],
+    [data-edition='approach'],
+    [data-edition='journal']
+  )
+  .gold-seal {
+  margin-inline: auto;
+  width: min(24rem, 80%);
+}
+[data-edition] {
+  --edition-light: 85%;
+  background-image: radial-gradient(
+    ellipse 52rem 31rem at var(--edition-light) 0,
+    var(--gilt-wash),
+    transparent
+  );
+}
+[data-edition]:dir(rtl) {
+  --edition-light: 15%;
+}
+[data-edition] h1 {
+  text-wrap: balance;
+}
+[data-edition]
+  :is(
+    input:not([type='checkbox'], [type='radio']),
+    select,
+    textarea
+  ):focus-visible {
+  outline: 2px solid var(--color-editorial-brass);
+  outline-offset: 3px;
+}
+[data-edition] :is(article, figure):focus-within {
+  border-color: var(--color-editorial-brass-light);
+}
+:is(
+  [data-edition='legal-document'],
+  [data-edition='search'],
+  [data-edition='newsletter-unsubscribe'],
+  [data-edition='certificates-verificationId']
+) {
+  border-inline-start: 1px solid var(--gilt-rule);
+  padding-inline: clamp(1.25rem, 5vw, 5rem);
+  box-shadow: var(--gilt-shadow);
+}
+:is(
+    [data-edition='legal-document'],
+    [data-edition='privacy'],
+    [data-edition='journal-slug']
+  )
+  p {
+  text-wrap: pretty;
+}
+[data-edition='journal-slug'] blockquote {
+  border-inline-start: 3px double var(--color-editorial-brass);
+  padding-inline: 1.75rem;
+  background: var(--gilt-wash);
+}
+[data-edition='psy-library-visual-resources'] [data-resource-card] {
+  border-block-start: 2px solid var(--color-editorial-brass);
+}
+[data-edition='programmes-compare'] th {
+  border-block-end: 1px solid var(--gilt-rule);
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  html[data-motion='full'] [data-edition] article:has(a) {
+    transition:
+      box-shadow 0.45s,
+      border-color 0.45s;
+  }
+  html[data-motion='full'] [data-edition] article:has(a):hover {
+    box-shadow: var(--gilt-shadow);
+    border-color: var(--color-editorial-brass-light);
+  }
+}
+@media print {
+  .gold-seal,
+  .gold-river {
+    display: none;
+  }
+}
+.edition-error {
+  min-height: 100svh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1.75rem;
+  text-align: center;
+  padding: 2rem;
+  color: var(--color-editorial-cream);
+  background: var(--color-brand-night);
+}
+.edition-error h1 {
+  font-size: clamp(2rem, 5vw, 4rem);
+  line-height: 1.35;
+}
+.edition-error button {
+  background: var(--luminol-editorial-button);
+  color: var(--color-brand-night);
+  padding: 0.9rem 2rem;
+  border-radius: 0.6rem;
+  cursor: pointer;
+}

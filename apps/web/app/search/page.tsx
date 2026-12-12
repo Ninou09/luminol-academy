@@ -1,3 +1,4 @@
+import { GoldWeave } from '../../components/gold-weave';
 import { localizeHref } from '@luminol/localization';
 import Link from 'next/link';
 import { SiteHeader, SiteFooter } from '../../components/site-shell';
@@ -139,8 +140,14 @@ export default async function SearchPage({
   return (
     <>
       <SiteHeader />
-      <main id="main-content" tabIndex={-1} className={styles.main}>
+      <main
+        data-edition="search"
+        id="main-content"
+        tabIndex={-1}
+        className={styles.main}
+      >
         <h1>{copy.search}</h1>
+        <GoldWeave form="languages" />
         <form
           className={styles.form}
           role="search"
