@@ -156,7 +156,7 @@
   isolation: isolate;
   display: grid;
   align-items: center;
-  min-block-size: clamp(27rem, calc(85svh - 5rem), 42rem);
+  min-block-size: max(32rem, calc(100svh - 5rem));
   overflow: clip;
   background: var(--hero-ink);
 }
@@ -216,7 +216,7 @@
   z-index: 0;
   inset-block: 0;
   inset-inline-end: 0;
-  width: min(74%, 102rem);
+  width: 100%;
 }
 
 .heroPhoto .heroBand {
@@ -268,7 +268,7 @@
   z-index: 2;
   inset-block-start: 50%;
   inset-inline-end: -15%;
-  width: min(101%, 91rem);
+  width: min(75%, 91rem);
   aspect-ratio: 1;
   border: 1px solid color-mix(in srgb, var(--home-accent) 46%, transparent);
   border-inline-end-color: transparent;
@@ -543,7 +543,7 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
 }
 
 .schoolHeading h2 {
-  max-width: 21ch;
+  max-width: 32ch;
 }
 
 .schoolWord {
@@ -592,7 +592,6 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
     var(--color-brand-night) 76%,
     var(--school-tint)
   );
-  --school-offset: 0rem;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -602,8 +601,6 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
   border-radius: var(--home-round);
   background: var(--home-paper);
   box-shadow: 0 0.9rem 1.9rem -1.65rem var(--home-paper-brass);
-  translate: 0
-    calc((1 - var(--schools-progress, 1)) * (0.25rem + var(--school-offset)));
 }
 
 .schoolCardLink {
@@ -616,6 +613,11 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
   border-radius: inherit;
   color: inherit;
   text-decoration: none;
+}
+
+.schoolCard:focus-within {
+  translate: none;
+  opacity: 1;
 }
 
 .schoolCardLink:focus-visible {
@@ -636,17 +638,16 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
 
 .schoolCard[data-school-tone='languages'] {
   --school-tint: var(--color-school-languages);
-  --school-offset: 0.4rem;
 }
 
 .schoolCard[data-school-tone='training'] {
   --school-tint: var(--color-school-training);
-  --school-offset: 0.75rem;
 }
 
 .schoolCard .schoolMedia {
   flex: 0 0 auto;
-  aspect-ratio: 1.72;
+  aspect-ratio: 2.25;
+  transition: none;
   overflow: clip;
   border: 0;
   border-radius: 0;
@@ -691,85 +692,13 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
   line-height: 1.55;
 }
 
-@media (min-width: 1040px) and (min-height: 760px) {
-  .schoolGrid {
-    grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
-    gap: clamp(0.65rem, 1.25vw, 1.15rem);
+@media (min-width: 701px) {
+  .schoolCard[data-school-tone='languages'] {
+    margin-block-start: clamp(0.7rem, 2.2vw, 2rem);
   }
 
-  .schoolGrid .schoolCard {
-    min-block-size: clamp(10.5rem, 24svh, 12.65rem);
-    border-radius: calc(var(--home-round) * 0.65);
-  }
-
-  .schoolGrid .schoolCardLink {
-    display: grid;
-    grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
-  }
-
-  .schoolGrid .schoolMedia {
-    aspect-ratio: auto;
-  }
-
-  .schoolGrid .schoolBody {
-    justify-content: center;
-    border-block-start: 0;
-  }
-
-  .schoolGrid .schoolLink {
-    margin-block-start: 0.25rem;
-  }
-
-  .schoolGrid .schoolCard[data-school-tone='psychology'] {
-    --school-text: var(--color-editorial-cream);
-    grid-row: span 2;
-    background: var(--color-brand-night);
-  }
-
-  [data-school-tone='psychology'] .schoolCardLink {
-    grid-template-columns: minmax(0, 1fr);
-    align-content: end;
-  }
-
-  [data-school-tone='psychology'] .schoolMedia {
-    position: absolute;
-    inset: 0;
-  }
-
-  [data-school-tone='psychology'] .schoolMedia img {
-    object-position: 70% 41%;
-  }
-
-  [data-school-tone='psychology'] .schoolBody {
-    position: relative;
-    padding: clamp(1.2rem, 2.6vw, 2.55rem);
-    background: linear-gradient(
-      0deg,
-      var(--color-brand-night),
-      color-mix(in srgb, var(--color-brand-night) 89%, transparent) 73%,
-      transparent
-    );
-  }
-
-  [data-school-tone='psychology'] .schoolBody h3 {
-    font-size: clamp(2.25rem, 4.1vw, 3.9rem);
-  }
-
-  [data-school-tone='psychology'] .schoolBody p {
-    max-width: 39ch;
-    color: var(--home-muted);
-  }
-
-  [data-school-tone='psychology'] .schoolLink span {
-    border-color: var(--home-rule);
-  }
-
-  [data-school-tone='psychology']
-    .schoolCardLink:is(:hover, :focus-visible)
-    .schoolLink
-    span {
-    background: var(--color-editorial-brass-light);
-    color: var(--color-brand-night);
+  .schoolCard[data-school-tone='training'] {
+    margin-block-start: clamp(1.4rem, 4.4vw, 4rem);
   }
 }
 
@@ -1498,12 +1427,6 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
     0 0.9rem 2rem -1.35rem var(--color-brand-night);
 }
 
-@media (min-width: 1040px) and (min-height: 760px) {
-  .schoolGrid .schoolCard[data-school-tone='psychology'] {
-    background-color: var(--color-brand-night);
-  }
-}
-
 .calendar,
 .experiences {
   position: relative;
@@ -1636,42 +1559,12 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
   min-block-size: clamp(18rem, 34vw, 29rem);
 }
 
-/* A brass-edged photographic aperture above the woven foreground. */
-.hero {
-  background:
-    radial-gradient(ellipse at 68% 32%, var(--home-light), transparent 46%),
-    linear-gradient(125deg, var(--home-panel), var(--hero-ink) 70%);
-}
 .heroCopy .eyebrow {
   letter-spacing: 0.23em;
   color: var(--color-editorial-cream);
 }
 .heroCopy .eyebrow:dir(rtl) {
   letter-spacing: normal;
-}
-.hero .heroPhoto {
-  inset-block: 6% 8%;
-  inset-inline-end: 5%;
-  width: 48%;
-}
-.heroPhoto .heroBand {
-  border-radius: 50% 50% 1.4rem 1.4rem;
-  border: 1px solid var(--home-accent);
-  outline: 1px solid var(--home-rule);
-  outline-offset: 0.65rem;
-  box-shadow: var(--gilt-shadow);
-}
-.heroPhoto .heroBand::after,
-.hero:dir(rtl) .heroPhoto .heroBand::after {
-  background:
-    linear-gradient(0deg, var(--hero-ink), transparent 33%),
-    linear-gradient(var(--hero-direction), var(--home-light), transparent 40%);
-}
-.heroPhoto .heroOrbit {
-  inset: -4% -4% auto;
-  width: 108%;
-  height: 110%;
-  opacity: 0.52;
 }
 .heroPhoto .heroCaption {
   inset-inline-end: 1.5rem;
@@ -1695,16 +1588,7 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
 .proof dt {
   color: var(--color-editorial-cream);
 }
-.schools {
-  --school-paper-mid: color-mix(
-    in srgb,
-    var(--color-editorial-cream) 86%,
-    var(--color-editorial-brass)
-  );
-  --school-paper-edge: var(--color-editorial-brass-light);
-}
 .schoolGrid .schoolCard {
-  border-radius: 1rem;
   box-shadow: var(--gilt-shadow);
 }
 .academy .founderFrame,
@@ -1729,28 +1613,13 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
 }
 @media (max-width: 860px) {
   .hero .heroPhoto {
-    width: 90%;
-    inset: auto;
-    margin: 1.25rem auto 1.65rem;
-    block-size: clamp(13rem, 56vw, 25rem);
-  }
-  .heroPhoto .heroBand {
-    border-radius: 45% 45% 1rem 1rem;
+    block-size: clamp(16rem, 68vw, 27rem);
   }
   .heroPhoto .heroCaption {
     font-size: 0.64rem;
     bottom: 0.4rem;
     inset-inline-end: 0.8rem;
   }
-}
-.heroPhoto .heroOrbit {
-  top: 0;
-  transform: none;
-  translate: none;
-  border-color: var(--home-rule);
-}
-.hero .heroPhoto .heroOrbit::after {
-  opacity: 0.42;
 }
 @media (min-width: 861px) and (max-width: 1180px) {
   .heroCopy .heroActions {
@@ -1804,4 +1673,45 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
   .heroCopy:lang(fr) .heroActions a {
     padding-inline: 1rem;
   }
+}
+
+.heroPhoto :global(.gold-river) {
+  inset-inline: 25% -10%;
+  height: 34%;
+  bottom: -6%;
+  opacity: 0.92;
+}
+.heroPhoto .heroCaption {
+  inset-inline-end: max(5rem, var(--luminol-page-gutter));
+}
+@media (min-width: 861px) {
+  .hero .heroBand::after,
+  .hero:dir(rtl) .heroBand::after {
+    background:
+      linear-gradient(
+        var(--hero-direction),
+        var(--hero-ink),
+        color-mix(in srgb, var(--hero-ink) 85%, transparent) 30%,
+        transparent 78%
+      ),
+      linear-gradient(0deg, var(--hero-ink), transparent 36%);
+  }
+}
+@media (max-width: 860px) {
+  .heroPhoto :global(.gold-river) {
+    inset-inline: -10%;
+    height: 38%;
+  }
+  .heroPhoto .heroCaption {
+    inset-inline-end: 1rem;
+  }
+}
+.journal [data-editorial-gallery] {
+  width: var(--home-feature-width);
+}
+.schoolGrid .schoolCard {
+  border-radius: var(--home-round);
+}
+.schoolCard .schoolMedia::after {
+  border-color: var(--color-editorial-brass-light);
 }

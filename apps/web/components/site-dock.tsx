@@ -3,10 +3,9 @@
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
-import { setCalmMode, useCalmMode } from '../lib/calm-mode';
+import { useCalmMode } from '../lib/calm-mode';
 import type { Locale } from '@luminol/localization';
 
-import { AccessibilityMenu } from './accessibility-menu';
 import { AssistantLauncher } from './assistant-launcher';
 import styles from './site-dock.module.css';
 
@@ -14,8 +13,6 @@ export function SiteDock({
   whatsappHref,
   whatsappLabel,
   topLabel,
-  calmLabel,
-  a11yLabels,
   locale,
   assistantEnabled,
 }: {
@@ -24,14 +21,6 @@ export function SiteDock({
   whatsappHref: string | null;
   whatsappLabel: string;
   topLabel: string;
-  calmLabel: string;
-  a11yLabels: {
-    button: string;
-    title: string;
-    largeText: string;
-    highContrast: string;
-    close: string;
-  };
 }) {
   const calm = useCalmMode();
   const pathname = usePathname();
@@ -129,12 +118,6 @@ export function SiteDock({
       {assistantEnabled ? (
         <AssistantLauncher locale={locale} whatsappHref={whatsappHref} />
       ) : null}
-      <AccessibilityMenu
-        labels={a11yLabels}
-        calm={calm}
-        calmLabel={calmLabel}
-        onCalmChange={() => setCalmMode(!calm)}
-      />
       {canGoUp && (
         <button
           type="button"

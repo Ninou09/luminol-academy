@@ -146,17 +146,15 @@ test('school photographs and card copy lead to their school pages', async ({
   }
 });
 
-test('manual calm mode persists before any WebGL scene starts on reload', async ({
+test('saved calm preference persists before any WebGL scene starts on reload', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() =>
+    localStorage.setItem('luminol-calm-mode', '1'),
+  );
   await page.goto('/ar');
-  await page.locator('button[aria-controls="a11y-panel"]').click();
-  const calm = page.getByRole('checkbox', {
-    name: 'تقليل المؤثرات ثلاثية الأبعاد',
-  });
-  await calm.check();
-  await expect(calm).toBeChecked();
+  await expect(page.locator('[aria-controls="a11y-panel"]')).toHaveCount(0);
   await expect(
     page.locator('[data-scene="live"], [data-field="live"], video'),
   ).toHaveCount(0);
@@ -291,4 +289,36 @@ test('the compact breathing exercise is idle until requested', async ({
   await exercise.getByRole('button', { name: /pause/i }).click();
   await expect(exercise).toHaveAttribute('data-breathing', 'idle');
   await expect(exercise.locator('canvas')).toHaveCount(0);
+});
+
+test('full-width hero moves at rest and the four archive photographs alternate', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/en');
+  const banner = page.locator('[data-home-orbit]');
+  await expect(banner).toHaveCSS('width', '1440px');
+  const wave = banner.locator('[data-flowing] svg');
+  await expect(wave).toBeVisible();
+  const initial = await wave.evaluate((e) => getComputedStyle(e).transform);
+  await expect
+    .poll(() => wave.evaluate((e) => getComputedStyle(e).transform))
+    .not.toBe(initial);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(banner.locator('[data-flowing]')).toHaveCount(0);
+  const photos = page.locator('[data-gallery-staggered] figure');
+  await expect(photos).toHaveCount(4);
+  const boxes = await photos.evaluateAll((elements) =>
+    elements.map((e) => e.getBoundingClientRect().toJSON()),
+  );
+  for (const box of boxes) expect(box.width).toBeCloseTo(box.height, 0);
+  expect(boxes[0].y).toBeCloseTo(boxes[2].y, 0);
+  expect(boxes[1].y).toBeCloseTo(boxes[3].y, 0);
+  expect(boxes[1].y).toBeGreaterThan(boxes[0].y);
+  await expect(page.locator('[data-tree-poster]')).toHaveAttribute(
+    'src',
+    /neuron-tree-scene/,
+  );
+  await expect(page.locator('[data-brain-visual] canvas')).toBeHidden();
 });
