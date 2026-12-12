@@ -1065,9 +1065,17 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
   content: '';
 }
 
-.founderCopy h2 {
+main:global(#main-content).page .founderCopy h2 {
   color: var(--color-brand-night);
   font-size: clamp(2.35rem, 4.9vw, 5.15rem);
+}
+
+main:global(#main-content).page .founderCopy h2:dir(rtl) {
+  font-size: clamp(1.65rem, 3.2vw, 3.35rem);
+}
+
+.founderCopy h2::before {
+  display: none;
 }
 
 .founderCopy > p:not(.eyebrow) {
@@ -1334,12 +1342,6 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
       animation-timeline: view();
       animation-range: entry 0% entry 75%;
     }
-
-    :global(html[data-motion='full']) .founderPortrait img {
-      animation: portrait-depth linear both;
-      animation-timeline: view();
-      animation-range: cover 0% cover 100%;
-    }
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -1404,15 +1406,6 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
       span {
       translate: -0.18rem;
     }
-  }
-}
-
-@keyframes portrait-depth {
-  from {
-    transform: scale(1.08) translateY(-2%);
-  }
-  to {
-    transform: scale(1.08) translateY(2%);
   }
 }
 

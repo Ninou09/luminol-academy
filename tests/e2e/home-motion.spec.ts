@@ -208,6 +208,20 @@ test('the static neuron tree uses a frame of the original model', async ({
   await expect(tree.locator('canvas')).toBeHidden();
 });
 
+test('the Home founder heading keeps the dark panel text color', async ({
+  page,
+}) => {
+  await page.goto('/en');
+  const founder = page.locator('#home-founder');
+  const textColor = await founder.evaluate(
+    (element) => getComputedStyle(element).color,
+  );
+  await expect(founder.getByRole('heading', { level: 2 })).toHaveCSS(
+    'color',
+    textColor,
+  );
+});
+
 test('the framed home film keeps its original source and the shared settings stay available off Home', async ({
   page,
 }) => {
