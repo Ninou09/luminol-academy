@@ -31,6 +31,48 @@ export function DocumentaryScroll() {
     motion.add(
       '(prefers-reduced-motion: no-preference)',
       () => {
+        const rtl = home.matches(':dir(rtl)') ? -1 : 1;
+        for (const selector of [
+          '[data-school-card] figure',
+          '[data-gallery-staggered] figure',
+          '[data-home-film]',
+          '#home-founder figure',
+        ]) {
+          const photos = home.querySelectorAll<HTMLElement>(selector);
+          photos.forEach((photo, index) => {
+            const column =
+              photos.length === 1
+                ? selector.includes('film')
+                  ? 2
+                  : 0
+                : index % 3;
+            const horizontal = (column - 1) * rtl;
+            gsap.fromTo(
+              photo,
+              {
+                xPercent: horizontal * 19,
+                yPercent: horizontal ? 5 : -22,
+                scale: 0.94,
+                opacity: 0.16,
+              },
+              {
+                xPercent: 0,
+                yPercent: 0,
+                scale: 1,
+                opacity: 1,
+                duration: 2.1,
+                delay: index * 0.19,
+                ease: 'power3.out',
+                scrollTrigger: {
+                  trigger: photo,
+                  start: 'top 94%',
+                  toggleActions: 'play none none reset',
+                },
+                clearProps: 'transform,opacity',
+              },
+            );
+          });
+        }
         const trace = gsap.timeline({
           defaults: { ease: 'none' },
           scrollTrigger: {

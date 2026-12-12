@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 
-import { psychologyArtwork, brandArtworkCredit } from '../lib/academy-media';
+import { psychologyArtwork } from '../lib/academy-media';
 import { useMotionAllowed } from '../lib/calm-mode';
 import { observeScene } from '../lib/visible-scene';
 import type { NeuronTreeScene } from './neuron-tree-scene';
@@ -62,12 +62,15 @@ export function BrainVisual({
     const lostContext = () => {
       sceneRef.current?.stop();
       delete section.dataset.scene;
+      delete section.dataset.treePainted;
     };
     canvas.addEventListener('webglcontextlost', lostContext);
     const dispose = observeScene(section, async () => {
       const { createNeuronTreeScene } = await import('./neuron-tree-scene');
       return () => {
-        const scene = createNeuronTreeScene(canvas);
+        const scene = createNeuronTreeScene(canvas, () => {
+          section.dataset.treePainted = 'true';
+        });
         sceneRef.current = scene;
         scene?.select(selectionRef.current);
         return scene;
@@ -78,6 +81,7 @@ export function BrainVisual({
       canvas.removeEventListener('pointerleave', reset);
       canvas.removeEventListener('webglcontextlost', lostContext);
       dispose();
+      delete section.dataset.treePainted;
       sceneRef.current = null;
     };
   }, [allowMotion, desktop]);
@@ -88,13 +92,14 @@ export function BrainVisual({
       className={className}
       data-brain-visual
       data-branch={selection}
-      data-media-source={brandArtworkCredit.source}
-      data-media-license={brandArtworkCredit.license}
+      data-media-source="luminol-neuron-tree-scene"
+      data-media-license="Luminol Academy original 3D scene"
       data-media-crop="center-center"
       aria-hidden="true"
     >
       <Image
         className={styles.fallback}
+        data-tree-poster
         fill
         sizes={sizes}
         src={psychologyArtwork.neuronTree.src}

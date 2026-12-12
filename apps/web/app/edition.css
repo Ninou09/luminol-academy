@@ -149,3 +149,32 @@
   border-radius: 0.6rem;
   cursor: pointer;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-weave][data-flowing] svg {
+    transform-origin: center;
+    animation: gilt-drift 8s ease-in-out infinite alternate;
+  }
+  .gold-river[data-flowing] svg {
+    animation-duration: 6s;
+  }
+  .gold-river[data-flowing] path:nth-of-type(3n) {
+    animation: gilt-tide 5s ease-in-out infinite alternate;
+  }
+  @keyframes gilt-drift {
+    from {
+      transform: translateY(-5%) rotate(-2deg) scaleX(0.97);
+    }
+    to {
+      transform: translateY(6%) rotate(2deg) scaleX(1.05);
+    }
+  }
+  @keyframes gilt-tide {
+    from {
+      transform: translateY(-9px);
+    }
+    to {
+      transform: translateY(12px);
+    }
+  }
+}

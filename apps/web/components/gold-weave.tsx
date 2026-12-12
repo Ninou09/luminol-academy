@@ -120,6 +120,7 @@ export function GoldWeave({
     if (!motion) return;
     const observer = new IntersectionObserver(([entry]) => {
       visible = !!entry?.isIntersecting;
+      root.toggleAttribute('data-flowing', visible);
       update();
     });
     observer.observe(root);
@@ -127,6 +128,7 @@ export function GoldWeave({
     window.addEventListener('pointermove', move);
     window.addEventListener('scroll', update, { passive: true });
     return () => {
+      root.removeAttribute('data-flowing');
       observer.disconnect();
       cancelAnimationFrame(frame);
       window.removeEventListener('pointermove', move);

@@ -98,9 +98,6 @@
   .dock[data-at-hero] > :is(a, [class*='assistant']) {
     display: none;
   }
-  .dock[data-at-hero] > :has(button[aria-controls='a11y-panel']) {
-    display: grid;
-  }
 }
 
 @media (max-width: 640px) {

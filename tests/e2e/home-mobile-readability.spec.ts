@@ -60,7 +60,7 @@ for (const locale of ['ar', 'fr', 'en'] as const) {
         expect(box!.y + box!.height).toBeLessThanOrEqual(height);
       }
       const firstCard = page.locator('[data-school-card]').first();
-      if (width < 1040 || height < 760) {
+      if (width <= 700) {
         await expect(firstCard).toHaveCSS('min-height', 'auto');
       } else {
         const secondCard = page.locator('[data-school-card]').nth(1);
@@ -68,7 +68,17 @@ for (const locale of ['ar', 'fr', 'en'] as const) {
           firstCard.boundingBox(),
           secondCard.boundingBox(),
         ]);
-        expect(feature!.height).toBeGreaterThan(companion!.height * 1.7);
+        const third = await page
+          .locator('[data-school-card]')
+          .nth(2)
+          .boundingBox();
+        expect(feature!.y).toBeLessThan(companion!.y);
+        expect(companion!.y).toBeLessThan(third!.y);
+        expect(feature!.width).toBeCloseTo(third!.width, 0);
+        expect(feature!.y + feature!.height).toBeCloseTo(
+          third!.y + third!.height,
+          0,
+        );
       }
       await expect(firstCard.locator('a[href*="/schools/"]')).toHaveCSS(
         'min-height',

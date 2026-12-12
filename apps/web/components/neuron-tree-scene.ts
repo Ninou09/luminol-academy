@@ -46,11 +46,13 @@ const branches: readonly (readonly Coordinate[])[] = [
 const turns = [-0.32, 0.04, 0.36] as const;
 const pitches = [0.12, -0.02, 0.19] as const;
 const blue = new Color('#214666');
-const litBlue = new Color('#416581');
 const bronze = new Color('#97754e');
 const litBronze = new Color('#e5c597');
 
-export function createNeuronTreeScene(canvas: HTMLCanvasElement) {
+export function createNeuronTreeScene(
+  canvas: HTMLCanvasElement,
+  onFirstFrame: () => void,
+) {
   let renderer: WebGLRenderer;
   try {
     renderer = new WebGLRenderer({
@@ -214,6 +216,7 @@ export function createNeuronTreeScene(canvas: HTMLCanvasElement) {
   observer.observe(canvas);
   resize();
 
+  let hasPainted = false;
   function render(time: number) {
     frame = 0;
     if (time - previous < 30) {
@@ -221,23 +224,38 @@ export function createNeuronTreeScene(canvas: HTMLCanvasElement) {
       return;
     }
     previous = time;
-    const yaw = (turns[active] ?? 0) + pointerX * 0.24 - sculpture.rotation.y;
+    const yaw =
+      (turns[active] ?? 0) +
+      pointerX * 0.24 +
+      Math.sin(time * 0.00055) * 0.115 -
+      sculpture.rotation.y;
     const pitch =
-      (pitches[active] ?? 0.08) + pointerY * 0.12 - sculpture.rotation.x;
+      (pitches[active] ?? 0.08) +
+      pointerY * 0.12 +
+      Math.cos(time * 0.00042) * 0.04 -
+      sculpture.rotation.x;
     sculpture.rotation.y += yaw * 0.12;
     sculpture.rotation.x += pitch * 0.12;
-    let settled = Math.max(Math.abs(yaw), Math.abs(pitch)) < 0.001;
     limbs.forEach(({ fibreMaterial, nodeMaterial }, index) => {
       const value = strengths[index] ?? 0;
       const strength = value + ((index === active ? 1 : 0) - value) * 0.13;
       strengths[index] = strength;
-      settled &&= Math.abs((index === active ? 1 : 0) - strength) < 0.003;
-      fibreMaterial.color.copy(blue).lerp(litBlue, strength);
+      fibreMaterial.color
+        .copy(blue)
+        .lerp(bronze, 0.55)
+        .lerp(litBronze, strength * 0.85);
+      fibreMaterial.emissive.copy(litBronze).multiplyScalar(strength * 0.16);
       nodeMaterial.color.copy(bronze).lerp(litBronze, strength);
-      nodeMaterial.emissive.copy(litBronze).multiplyScalar(strength * 0.32);
+      nodeMaterial.emissive
+        .copy(litBronze)
+        .multiplyScalar(0.04 + strength * 0.42);
     });
     renderer.render(scene, camera);
-    if (!settled) requestPaint();
+    if (!hasPainted) {
+      hasPainted = true;
+      onFirstFrame();
+    }
+    requestPaint();
   }
 
   const stop = () => {

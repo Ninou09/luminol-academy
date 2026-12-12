@@ -92,36 +92,6 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-const a11yLabels = {
-  en: {
-    button: 'Display settings',
-    title: 'Reading comfort',
-    largeText: 'Larger text',
-    highContrast: 'High contrast',
-    close: 'Close',
-  },
-  fr: {
-    button: 'Réglages d’affichage',
-    title: 'Confort de lecture',
-    largeText: 'Texte plus grand',
-    highContrast: 'Contraste élevé',
-    close: 'Fermer',
-  },
-  ar: {
-    button: 'إعدادات العرض',
-    title: 'راحة القراءة',
-    largeText: 'نص أكبر',
-    highContrast: 'تباين عالٍ',
-    close: 'إغلاق',
-  },
-} as const;
-
-const calmLabels = {
-  en: 'Reduce 3D effects',
-  fr: 'Réduire les effets 3D',
-  ar: 'تقليل المؤثرات ثلاثية الأبعاد',
-} as const;
-
 const backToTopLabel = {
   en: 'Back to top',
   fr: 'Retour en haut',
@@ -152,8 +122,6 @@ export default async function RootLayout({
           whatsappHref={getWhatsAppHref(channelCopy[locale].whatsappMessage)}
           whatsappLabel={channelCopy[locale].whatsappAria}
           topLabel={backToTopLabel[locale]}
-          calmLabel={calmLabels[locale]}
-          a11yLabels={a11yLabels[locale]}
           locale={locale}
           assistantEnabled={process.env.LUMINOL_ASSISTANT_DISABLED !== '1'}
         />

@@ -197,7 +197,7 @@ export default async function Page() {
                 locale={locale}
                 reveal="editorial"
                 className={styles.heroBand}
-                sizes="(max-width: 860px) 100vw, (max-width: 1980px) 73vw, 1440px"
+                sizes="100vw"
                 priority
               />
               <GoldWeave form="river" wide />
@@ -318,11 +318,7 @@ export default async function Page() {
                         }
                         locale={locale}
                         className={styles.schoolMedia}
-                        sizes={
-                          school.slug === 'psychology'
-                            ? '(max-width: 700px) 92vw, (max-width: 1450px) 48vw, 710px'
-                            : '(max-width: 700px) 92vw, (max-width: 1450px) 23vw, 315px'
-                        }
+                        sizes="(max-width: 700px) 92vw, (max-width: 1800px) 30vw, 550px"
                       />
                       <div className={styles.schoolBody}>
                         <span
@@ -505,6 +501,7 @@ export default async function Page() {
         <div className={styles.journal}>
           <ArchiveGallery
             id="home-archive-title"
+            staggered
             title={text.archive}
             introduction={text.archiveIntro}
             captions={archiveCaptions[locale]}

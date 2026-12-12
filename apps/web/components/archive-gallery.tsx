@@ -8,6 +8,7 @@ export function ArchiveGallery({
   id,
   title,
   introduction,
+  staggered = false,
   captions,
   locale,
   photos,
@@ -15,6 +16,7 @@ export function ArchiveGallery({
   id: string;
   title: string;
   introduction?: string;
+  staggered?: boolean;
   captions?: readonly string[];
   locale: Locale;
   photos: readonly PeoplePhoto[];
@@ -27,6 +29,7 @@ export function ArchiveGallery({
       aria-labelledby={id}
       data-editorial-gallery={Boolean(introduction) || undefined}
       data-gallery-spread={isFourPhotoSpread || undefined}
+      data-gallery-staggered={staggered || undefined}
       data-no-split
     >
       <h2 id={id}>{title}</h2>
@@ -42,13 +45,15 @@ export function ArchiveGallery({
             locale={locale}
             caption={captions?.[index] ?? false}
             sizes={
-              isFourPhotoSpread
-                ? index === 0
-                  ? '(max-width: 900px) 46vw, (max-width: 1450px) 44vw, 660px'
-                  : '(max-width: 900px) 46vw, (max-width: 1450px) 23vw, 330px'
-                : introduction && index === 0
-                  ? '(max-width: 625px) 92vw, (max-width: 859px) 44vw, (max-width: 1320px) 40vw, 540px'
-                  : '(max-width: 625px) 46vw, (max-width: 1000px) 31vw, 420px'
+              staggered
+                ? '(max-width: 900px) 46vw, (max-width: 1450px) 22vw, 320px'
+                : isFourPhotoSpread
+                  ? index === 0
+                    ? '(max-width: 900px) 46vw, (max-width: 1450px) 44vw, 660px'
+                    : '(max-width: 900px) 46vw, (max-width: 1450px) 23vw, 330px'
+                  : introduction && index === 0
+                    ? '(max-width: 625px) 92vw, (max-width: 859px) 44vw, (max-width: 1320px) 40vw, 540px'
+                    : '(max-width: 625px) 46vw, (max-width: 1000px) 31vw, 420px'
             }
           />
         ))}
