@@ -49,7 +49,10 @@ const blue = new Color('#214666');
 const bronze = new Color('#97754e');
 const litBronze = new Color('#e5c597');
 
-export function createNeuronTreeScene(canvas: HTMLCanvasElement) {
+export function createNeuronTreeScene(
+  canvas: HTMLCanvasElement,
+  onFirstFrame: () => void,
+) {
   let renderer: WebGLRenderer;
   try {
     renderer = new WebGLRenderer({
@@ -213,6 +216,7 @@ export function createNeuronTreeScene(canvas: HTMLCanvasElement) {
   observer.observe(canvas);
   resize();
 
+  let hasPainted = false;
   function render(time: number) {
     frame = 0;
     if (time - previous < 30) {
@@ -242,6 +246,10 @@ export function createNeuronTreeScene(canvas: HTMLCanvasElement) {
         .multiplyScalar(0.04 + strength * 0.42);
     });
     renderer.render(scene, camera);
+    if (!hasPainted) {
+      hasPainted = true;
+      onFirstFrame();
+    }
     if (!settled) requestPaint();
   }
 

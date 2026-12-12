@@ -214,13 +214,13 @@ export const psychologyArtwork = {
     },
   },
   neuronTree: {
-    src: '/media/brand/neuron-tree.webp',
-    width: 1254,
-    height: 1254,
+    src: '/media/brand/neuron-tree-scene.webp',
+    width: 878,
+    height: 722,
     alt: {
-      en: 'A luminous tree of neurons growing from a glass sphere',
-      fr: 'Un arbre lumineux de neurones qui pousse d’une sphère de verre',
-      ar: 'شجرة مضيئة من الخلايا العصبية تنمو من كرة زجاجية',
+      en: 'A branching sculpture of golden neurons',
+      fr: 'Une sculpture ramifiée de neurones dorés',
+      ar: 'مجسم متشعب من خلايا عصبية ذهبية',
     },
   },
   contactConversation: {

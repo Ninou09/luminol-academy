@@ -31,6 +31,7 @@ export function DocumentaryScroll() {
     motion.add(
       '(prefers-reduced-motion: no-preference)',
       () => {
+        const direction = getComputedStyle(home).direction === 'rtl' ? -1 : 1;
         const schoolCards =
           schools.querySelectorAll<HTMLElement>('[data-school-card]');
         const archiveCards = home.querySelectorAll<HTMLElement>(
@@ -40,10 +41,12 @@ export function DocumentaryScroll() {
           gsap.fromTo(
             card,
             {
+              '--school-arrival-x': `${direction * (index - 1) * 3.75}rem`,
               '--school-arrival-y': `${1.4 + index * 0.35}rem`,
               '--school-arrival-opacity': 0.62,
             },
             {
+              '--school-arrival-x': '0rem',
               '--school-arrival-y': '0rem',
               '--school-arrival-opacity': 1,
               ease: 'power2.out',
@@ -60,10 +63,12 @@ export function DocumentaryScroll() {
           gsap.fromTo(
             card,
             {
+              '--gallery-arrival-x': `${direction * (index % 2 === 0 ? -4.25 : 4.25)}rem`,
               '--gallery-arrival-y': index % 2 === 0 ? '-2rem' : '2rem',
               '--gallery-arrival-opacity': 0.58,
             },
             {
+              '--gallery-arrival-x': '0rem',
               '--gallery-arrival-y': '0rem',
               '--gallery-arrival-opacity': 1,
               ease: 'power2.out',
@@ -76,6 +81,31 @@ export function DocumentaryScroll() {
             },
           );
         });
+        home
+          .querySelectorAll<HTMLElement>('[data-home-media-arrival]')
+          .forEach((media) => {
+            const film = media.dataset.homeMediaArrival === 'film';
+            gsap.fromTo(
+              media,
+              {
+                '--media-arrival-x': `${direction * (film ? 3.75 : -4.5)}rem`,
+                '--media-arrival-y': film ? '2rem' : '-1.5rem',
+                '--media-arrival-opacity': 0.62,
+              },
+              {
+                '--media-arrival-x': '0rem',
+                '--media-arrival-y': '0rem',
+                '--media-arrival-opacity': 1,
+                ease: 'power3.out',
+                scrollTrigger: {
+                  trigger: media.parentElement,
+                  start: 'top 97%',
+                  end: 'top 64%',
+                  scrub: 0.3,
+                },
+              },
+            );
+          });
         const trace = gsap.timeline({
           defaults: { ease: 'none' },
           scrollTrigger: {

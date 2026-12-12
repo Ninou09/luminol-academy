@@ -165,6 +165,19 @@ test('home photos rise in steps and the archive enters from alternating directio
     await gallery.nth(1).evaluate(css, '--gallery-arrival-y'),
   ).toBeGreaterThan(0);
 
+  expect(
+    await schools.first().evaluate(css, '--school-arrival-x'),
+  ).toBeLessThan(0);
+  expect(
+    await schools.last().evaluate(css, '--school-arrival-x'),
+  ).toBeGreaterThan(0);
+  expect(
+    await gallery.first().evaluate(css, '--gallery-arrival-x'),
+  ).toBeLessThan(0);
+  expect(
+    await gallery.nth(1).evaluate(css, '--gallery-arrival-x'),
+  ).toBeGreaterThan(0);
+
   await gallery.first().evaluate((el) =>
     window.scrollBy({
       top: el.getBoundingClientRect().top - window.innerHeight * 0.4,
@@ -177,6 +190,22 @@ test('home photos rise in steps and the archive enters from alternating directio
   await expect
     .poll(() => schools.last().evaluate(css, '--school-arrival-y'))
     .toBe(0);
+});
+
+test('the static neuron tree uses a frame of the original model', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/en');
+
+  const tree = page.locator('[data-brain-visual]');
+  await tree.scrollIntoViewIfNeeded();
+  await expect(tree.locator('[data-tree-poster]')).toBeVisible();
+  await expect(tree.locator('[data-tree-poster]')).toHaveAttribute(
+    'src',
+    /neuron-tree-scene\.webp/,
+  );
+  await expect(tree.locator('canvas')).toBeHidden();
 });
 
 test('the framed home film keeps its original source and the shared settings stay available off Home', async ({

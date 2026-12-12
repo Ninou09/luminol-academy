@@ -155,7 +155,10 @@
   grid-row: auto;
   grid-column: auto;
   aspect-ratio: 1 / 1;
-  translate: 0 var(--gallery-arrival-y, 0rem);
+  translate: calc(
+      var(--gallery-arrival-x, 0rem) * var(--photo-entry-distance, 1)
+    )
+    var(--gallery-arrival-y, 0rem);
   opacity: var(--gallery-arrival-opacity, 1);
 }
 

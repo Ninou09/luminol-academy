@@ -416,35 +416,45 @@ export default async function Page() {
               aria-labelledby="home-about-title"
             >
               <div className={styles.aboutCopy}>
-                <p className={styles.eyebrow}>{copy.aboutEyebrow}</p>
-                <h2
-                  id="home-about-title"
-                  data-editorial-heading="section"
-                  data-no-split
-                >
-                  <HeadingText
-                    text={copy.aboutTitle}
-                    accent={text.aboutAccent}
-                  />
-                </h2>
-                <p className={styles.lede}>{copy.aboutLede}</p>
-                <Link
-                  className={styles.textLink}
-                  data-editorial-link
-                  href={localizeHref(locale, '/about')}
-                >
-                  {text.aboutLink} <span aria-hidden="true">{arrow}</span>
-                </Link>
+                <div>
+                  <p className={styles.eyebrow}>{copy.aboutEyebrow}</p>
+                  <h2
+                    id="home-about-title"
+                    data-editorial-heading="section"
+                    data-no-split
+                  >
+                    <HeadingText
+                      text={copy.aboutTitle}
+                      accent={text.aboutAccent}
+                    />
+                  </h2>
+                </div>
+                <div className={styles.aboutIntro}>
+                  <p className={styles.lede}>{copy.aboutLede}</p>
+                  <Link
+                    className={styles.textLink}
+                    data-editorial-link
+                    href={localizeHref(locale, '/about')}
+                  >
+                    {text.aboutLink} <span aria-hidden="true">{arrow}</span>
+                  </Link>
+                </div>
               </div>
-              <div className={styles.aboutFilm} data-home-film>
-                <div className={styles.aboutFilmScreen}>
-                  <CinematicBackdrop
-                    pauseLabel={cinematic.pause}
-                    playLabel={cinematic.play}
-                    src="/media/cinematic/hero-loop.mp4"
-                    poster="/media/cinematic/hero-poster.webp"
-                    sizes="(max-width: 760px) 94vw, (max-width: 1450px) 51vw, 720px"
-                  />
+              <div className={styles.aboutFilmStage}>
+                <div
+                  className={styles.aboutFilm}
+                  data-home-film
+                  data-home-media-arrival="film"
+                >
+                  <div className={styles.aboutFilmScreen}>
+                    <CinematicBackdrop
+                      pauseLabel={cinematic.pause}
+                      playLabel={cinematic.play}
+                      src="/media/cinematic/hero-loop.mp4"
+                      poster="/media/cinematic/hero-poster.webp"
+                      sizes="(max-width: 760px) 94vw, (max-width: 1450px) 90vw, 1280px"
+                    />
+                  </div>
                 </div>
               </div>
             </section>
@@ -454,15 +464,19 @@ export default async function Page() {
               className={styles.founder}
               aria-labelledby="home-founder-title"
               data-founder-theme
-              data-spotlight
             >
-              <div className={styles.founderFrame} data-tilt="5">
-                <PhotoCard
-                  photo={homeFounderPortrait}
-                  locale={locale}
-                  className={styles.founderPortrait}
-                  sizes="(max-width: 640px) 80vw, (max-width: 1200px) 37vw, 430px"
-                />
+              <div className={styles.founderFrame}>
+                <div
+                  className={styles.founderMount}
+                  data-home-media-arrival="portrait"
+                >
+                  <PhotoCard
+                    photo={homeFounderPortrait}
+                    locale={locale}
+                    className={styles.founderPortrait}
+                    sizes="(max-width: 640px) 72vw, (max-width: 1200px) 31vw, 360px"
+                  />
+                </div>
               </div>
               <div className={styles.founderCopy}>
                 <p className={styles.eyebrow}>{founderNav[locale].label}</p>

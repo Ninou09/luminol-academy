@@ -76,10 +76,15 @@
   inset: 0;
   width: 100%;
   height: 100%;
+  visibility: hidden;
 }
 
-.visual[data-scene='live'] .fallback {
-  visibility: hidden;
+.visual[data-tree-painted] .canvas {
+  visibility: visible;
+}
+
+.visual[data-tree-painted] .fallback {
+  display: none;
 }
 
 .eyebrow {
@@ -211,7 +216,7 @@
 }
 
 @media (hover: hover) {
-  .visual[data-scene='live'] .canvas {
+  .visual[data-tree-painted] .canvas {
     cursor: crosshair;
   }
 }

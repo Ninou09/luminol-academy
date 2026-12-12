@@ -601,7 +601,10 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
   border-radius: var(--home-round);
   background: var(--home-paper);
   box-shadow: 0 0.9rem 1.9rem -1.65rem var(--home-paper-brass);
-  translate: 0 var(--school-arrival-y, 0rem);
+  translate: calc(
+      var(--school-arrival-x, 0rem) * var(--photo-entry-distance, 1)
+    )
+    var(--school-arrival-y, 0rem);
   opacity: var(--school-arrival-opacity, 1);
 }
 
@@ -873,29 +876,67 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
 
 .about {
   display: grid;
-  grid-template-columns: minmax(0, 0.87fr) minmax(0, 1.13fr);
-  align-items: center;
-  gap: clamp(1rem, 5vw, 4.5rem);
+  gap: clamp(1.3rem, 3.2vw, 2.85rem);
 }
 
 .aboutCopy {
-  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.6fr);
+  align-items: end;
+  gap: clamp(1rem, 4vw, 4rem);
+  padding-block-end: clamp(1.1rem, 2.5vw, 2rem);
+  border-block-end: 1px solid var(--premium-edge);
 }
 
-.academy .lede,
-.founderCopy > p:not(.eyebrow) {
-  color: var(--founder-muted);
+.aboutCopy h2 {
+  max-inline-size: 15ch;
+  font-size: clamp(2.5rem, 5.2vw, 5.55rem);
+}
+
+.aboutIntro {
+  min-inline-size: 0;
+  padding-inline-start: clamp(0.85rem, 1.8vw, 1.6rem);
+  border-inline-start: 1px solid var(--color-editorial-brass);
+}
+
+.aboutIntro .lede {
+  margin-block-start: 0;
+}
+
+.aboutIntro .textLink {
+  margin-block-start: 0.45rem;
+}
+
+.aboutFilmStage {
+  padding: clamp(0.35rem, 1.05vw, 0.95rem);
+  border: 1px solid var(--home-rule);
+  border-radius: var(--home-round);
+  background: radial-gradient(
+    ellipse at 75% 100%,
+    var(--premium-halo),
+    transparent 68%
+  );
+}
+
+.aboutFilm,
+.founderMount {
+  translate: calc(var(--media-arrival-x, 0rem) * var(--photo-entry-distance, 1))
+    var(--media-arrival-y, 0rem);
+  opacity: var(--media-arrival-opacity, 1);
+}
+
+.aboutFilm:focus-within {
+  translate: none;
+  opacity: 1;
 }
 
 .aboutFilm {
-  --frame-mat: clamp(0.45rem, 1vw, 0.85rem);
+  --frame-mat: clamp(0.35rem, 0.8vw, 0.65rem);
   position: relative;
-  min-width: 0;
-  min-block-size: clamp(17rem, 29vw, 27rem);
-  padding: var(--frame-mat);
-  overflow: clip;
+  min-inline-size: 0;
+  block-size: clamp(18rem, 39vw, 33rem);
   border: 1px solid var(--color-editorial-brass);
-  border-radius: var(--home-round);
+  border-radius: calc(var(--home-round) * 0.72);
   background: linear-gradient(
     137deg,
     var(--color-editorial-brass-light),
@@ -907,22 +948,22 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
 }
 
 .aboutFilmScreen {
-  --scene-veil-opacity: 0.14;
+  --scene-veil-opacity: 0.1;
   --scene-scale: 1;
   position: absolute;
   inset: var(--frame-mat);
   overflow: clip;
   border: 1px solid var(--color-brand-night);
-  border-radius: calc(var(--home-round) - var(--frame-mat));
+  border-radius: calc(var(--home-round) * 0.72 - var(--frame-mat));
   background: var(--color-brand-night);
 }
 
-.aboutFilm .aboutFilmScreen::after {
+.aboutFilmScreen::after {
   position: absolute;
   z-index: 3;
   inset: 0;
   border: 1px solid
-    color-mix(in srgb, var(--color-editorial-brass-light) 75%, transparent);
+    color-mix(in srgb, var(--color-editorial-brass-light) 68%, transparent);
   border-radius: inherit;
   pointer-events: none;
   content: '';
@@ -930,96 +971,127 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
 
 .founder {
   position: relative;
-  isolation: isolate;
   display: grid;
-  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
-  align-items: center;
-  gap: clamp(1.15rem, 5vw, 5.6rem);
-  margin-block-start: clamp(1.4rem, 4.2vw, 3.75rem);
-  padding: clamp(1.35rem, 5vw, 4rem);
+  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+  margin-block-start: clamp(2rem, 6vw, 5.5rem);
   overflow: clip;
-  border: 1px solid var(--home-rule);
+  border: 1px solid var(--premium-edge);
   border-radius: var(--home-round);
-  background:
-    radial-gradient(
-      ellipse at var(--founder-light-origin, 18%) 5%,
-      var(--home-light),
-      transparent 57%
-    ),
-    linear-gradient(
-      155deg,
-      var(--founder-panel),
-      var(--founder-deep) 70%,
-      var(--color-brand-night)
-    );
-}
-
-.founder:dir(rtl) {
-  --founder-light-origin: 82%;
+  background: var(--home-paper);
+  color: var(--color-brand-night);
+  box-shadow: var(--premium-shadow);
 }
 
 .founderFrame {
   position: relative;
   isolation: isolate;
-  width: min(100%, 27rem);
-  justify-self: center;
-  min-width: 0;
+  display: grid;
+  min-inline-size: 0;
+  place-items: center;
+  padding: clamp(1.75rem, 4vw, 3.85rem);
+  overflow: clip;
+  background:
+    repeating-radial-gradient(
+      circle at center,
+      transparent 0 2.95rem,
+      var(--home-rule) 3rem,
+      transparent 3.055rem 5.8rem
+    ),
+    radial-gradient(
+      ellipse at center,
+      var(--home-panel),
+      var(--color-brand-night) 82%
+    );
 }
 
-.founderFrame::before,
-.founderFrame::after {
+.founderMount {
+  position: relative;
+  inline-size: min(100%, 22.5rem);
+  border: 1px solid var(--color-editorial-brass-light);
+  border-radius: 48% 48% 0.65rem 0.65rem / 18% 18% 0.65rem 0.65rem;
+  padding: clamp(0.25rem, 0.6vw, 0.5rem);
+  background: var(--color-brand-night);
+  box-shadow: 0 1.4rem 3rem -1rem var(--color-brand-night);
+}
+
+.founderMount::after {
   position: absolute;
-  inset-block: 0.45rem -0.75rem;
-  inset-inline: 0.48rem -0.72rem;
+  inset: -0.75rem;
   z-index: -1;
-  border: 1px solid var(--home-accent);
-  border-radius: 48% 48% 0.75rem 0.75rem / 24% 24% 0.75rem 0.75rem;
-  opacity: 0.65;
-  content: '';
+  border: 1px solid var(--home-rule);
+  border-radius: inherit;
   pointer-events: none;
-}
-
-.founderFrame::after {
-  inset-inline: -0.75rem 0.6rem;
-  inset-block: -0.6rem 0.55rem;
-  opacity: 0.42;
+  content: '';
 }
 
 .founder .founderPortrait {
-  aspect-ratio: 0.99;
-  border-radius: 48% 48% 0.75rem 0.75rem / 24% 24% 0.75rem 0.75rem;
-  box-shadow: 0 1rem 2.5rem -0.6rem var(--founder-deep);
+  aspect-ratio: 4 / 5;
+  border-radius: inherit;
+  background: var(--color-brand-night);
 }
 
 .founderPortrait img {
-  object-position: 50% 32%;
+  object-fit: contain;
+  object-position: center;
+  scale: 1;
+  transform: none;
+  animation: none !important;
+}
+
+.founderCopy {
+  --home-accent: var(--home-paper-brass);
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  min-inline-size: 0;
+  padding: clamp(1.4rem, 4.8vw, 4.9rem);
+  background: radial-gradient(
+    ellipse at 100% 0%,
+    var(--premium-halo),
+    transparent 65%
+  );
+}
+
+.founderCopy .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.founderCopy .eyebrow::after {
+  inline-size: 2rem;
+  block-size: 1px;
+  background: var(--color-editorial-brass);
+  content: '';
 }
 
 .founderCopy h2 {
-  font-size: clamp(2.35rem, 5.25vw, 5.5rem);
+  color: var(--color-brand-night);
+  font-size: clamp(2.35rem, 4.9vw, 5.15rem);
 }
 
 .founderCopy > p:not(.eyebrow) {
-  max-width: 43ch;
+  max-width: 46ch;
   margin: 0.75rem 0 1rem;
-  line-height: 1.6;
+  color: var(--home-paper-ink);
+  line-height: 1.65;
 }
 
 .founderMilestone {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.9rem;
   width: min(100%, 28rem);
-  margin: 1.15rem 0;
+  margin: 0.45rem 0 1.35rem;
   padding-block: 0.65rem;
-  border-block: 1px solid var(--founder-line);
+  border-block: 1px solid var(--home-paper-rule);
 }
 
 .founderMilestone dt {
   grid-column: 2;
   grid-row: 1;
-  color: var(--founder-muted);
+  color: var(--home-paper-ink);
   font-size: 0.9rem;
 }
 
@@ -1027,23 +1099,23 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
   grid-column: 1;
   grid-row: 1;
   margin: 0;
-  padding-inline-end: 0.75rem;
-  border-inline-end: 1px solid var(--founder-line);
+  padding-inline-end: 0.9rem;
+  border-inline-end: 1px solid var(--color-editorial-brass);
   color: var(--home-accent);
   font-family: var(--font-display);
-  font-size: clamp(1.7rem, 3.6vw, 2.45rem);
+  font-size: clamp(1.7rem, 3.6vw, 2.65rem);
   font-weight: 650;
   line-height: 1.1;
 }
 
 .founderCopy .textLink {
   padding: 0.35rem 1rem;
-  border: 1px solid var(--home-rule);
+  border: 1px solid var(--home-paper-rule);
   border-radius: var(--radius-pill);
 }
 
 .founderCopy .textLink:is(:hover, :focus-visible) {
-  background: var(--home-light);
+  background: var(--premium-halo);
 }
 
 .journal {
@@ -1080,7 +1152,11 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
 }
 
 @media (max-width: 780px) {
-  .about,
+  .page {
+    --photo-entry-distance: 0.38;
+  }
+
+  .aboutCopy,
   .approach {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1090,8 +1166,8 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
   }
 
   .aboutFilm {
-    min-height: 0;
-    aspect-ratio: 1.68;
+    block-size: auto;
+    aspect-ratio: 16 / 10;
   }
 }
 
@@ -1182,11 +1258,10 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
 @media (max-width: 640px) {
   .founder {
     grid-template-columns: minmax(0, 1fr);
-    gap: 1.55rem;
   }
 
-  .founderFrame {
-    width: min(100%, 20rem);
+  .founderMount {
+    inline-size: min(100%, 18rem);
   }
 }
 
@@ -1196,7 +1271,7 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
     scale: 0.94;
   }
 
-  :is(.hero, .approach, .founder)::before {
+  :is(.hero, .approach)::before {
     position: absolute;
     z-index: 0;
     inset: 0;
@@ -1217,7 +1292,7 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
   }
 
   :global(html[data-motion='full'])
-    :is(.hero, .approach, .founder)[data-spotlight-active]::before {
+    :is(.hero, .approach)[data-spotlight-active]::before {
     opacity: 1;
   }
 
@@ -1268,7 +1343,7 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
   }
 
   @media (hover: hover) and (pointer: fine) {
-    :global(html[data-motion='full']) :is(.schoolCard, .founderFrame) {
+    :global(html[data-motion='full']) .schoolCard {
       transform: perspective(1050px) rotateX(var(--tilt-x, 0deg))
         rotateY(var(--tilt-y, 0deg));
       transition:
@@ -1728,48 +1803,6 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
   background:
     radial-gradient(ellipse at 84% 8%, var(--premium-halo), transparent 55%),
     var(--color-brand-night);
-}
-
-.founder {
-  border-color: var(--premium-edge);
-  box-shadow:
-    inset 0 1px 0 var(--premium-halo),
-    var(--premium-shadow);
-}
-
-.founderFrame::before,
-.founderFrame::after {
-  border-color: var(--color-editorial-brass-light);
-  box-shadow: 0 0 1.25rem var(--premium-halo);
-}
-
-/* Retain the original portrait and avoid scroll-driven cropping of the face. */
-.founder .founderPortrait {
-  aspect-ratio: 4 / 5;
-  background: var(--founder-deep);
-}
-
-.founderPortrait img {
-  object-fit: contain;
-  object-position: center;
-  scale: 1;
-  transform: none;
-  animation: none !important;
-}
-
-.founderCopy h2 {
-  color: var(--color-editorial-cream);
-}
-
-.founderMilestone {
-  padding: 0.85rem 1rem;
-  border: 1px solid var(--premium-edge);
-  border-radius: calc(var(--home-round) * 0.5);
-  background: color-mix(in srgb, var(--color-brand-night) 63%, transparent);
-}
-
-.founderCopy .textLink {
-  border-color: var(--premium-edge);
 }
 
 .journal {
