@@ -1,5 +1,7 @@
 # Luminol Academy Post-launch Operations
 
+For a failed delivery distinguish the accepted request from the notification. Check the [worker workflow](../.github/workflows/notification-worker.yml) and [queue monitor](../packages/database/operations/check-email-notification-queue.sql). Record the affected environment, run and time. Keep recipient details out of GitHub. A successful web health probe alone cannot verify delivery.
+
 This runbook begins after the controlled production launch. It records stable application addresses, automated checks, manual verification points, completed operational evidence, and the remaining external gates. `PROJECT_STATUS.md` remains the canonical current-state summary; issue #40 tracks unresolved post-launch operations.
 
 ## Stable production applications

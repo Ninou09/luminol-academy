@@ -1,5 +1,7 @@
 # Focused public enquiry improvements
 
+Retries now use [client submission state](../apps/web/lib/use-submission-retry.ts) and a [server-side submission record](../apps/web/lib/public-form-submission.server.ts). Verify a temporary interruption leaves one accepted enquiry and that the selected channel and programme survive. See the [walkthrough](DEVELOPMENT.md#follow-one-enquiry).
+
 This change shortens the path from programme discovery or consultation information to an enquiry. It preserves the existing three-school structure and media approval rules.
 
 ## Visitor behaviour

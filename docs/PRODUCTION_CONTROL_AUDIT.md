@@ -1,5 +1,7 @@
 # Luminol Academy production controls
 
+Use the [current route inventory](CODE_MAP.md#request-handlers) to scope a review. For each control record the deployment SHA, environment, observation time and outcome. Keep secrets and personal request data out of evidence.
+
 This audit covers the public website, learner portal, administration app, PostgreSQL and scheduled workers. It records controls found in the repository and the production evidence needed to verify provider settings.
 
 ## Public API contract

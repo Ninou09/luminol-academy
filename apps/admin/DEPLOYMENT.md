@@ -2,9 +2,7 @@
 
 This application maps to the `luminol-academy-admin` Vercel project.
 
-Changes in this directory must build the administration preview. They must not
-rebuild the public website or learner portal unless the same Git comparison
-also changes one of their shared dependencies.
+Use `main` for production and `preview-*` for automatic previews. The [project configuration](vercel.json) checks whether `@luminol/admin` is affected. Verify the deployment against the exact commit before sharing a preview.
 
-See `../../docs/deployments.md` for the complete dependency matrix, ignored
+See [deployment selection](../../docs/deployments.md) for the complete dependency matrix, ignored
 build rules and rollback procedure.

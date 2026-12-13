@@ -1,5 +1,7 @@
 # Milestone 13 security and launch readiness
 
+For today’s release use [project status](PROJECT_STATUS.md), [production controls](PRODUCTION_CONTROL_AUDIT.md) and [post-launch operations](POST_LAUNCH_OPERATIONS.md). The dated observations below describe earlier launches.
+
 This document records the security audit completed in Milestone 13, the controlled-launch runbook, and the operational evidence accumulated after launch. Passing CI remains a repository quality gate rather than proof of production health; production claims require deployment and post-deploy evidence. The current platform and milestone state is summarized in `PROJECT_STATUS.md`, while unresolved operational work is tracked primarily in #40.
 
 ## Current post-launch verification state

@@ -1,5 +1,7 @@
 # Public website data and media
 
+For a publication review, compare the [archive metadata](../apps/web/lib/academy-archive.ts), [illustration records](../apps/web/lib/academy-media.ts) and [showcase](showcase/README.md). Preserve source, localized alternative text and crop intent. Never substitute client records for sample content.
+
 | Integration                       | Purpose and data                                                                                                                                             |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Vercel Web Analytics              | Optional public-site measurement. It loads after consent. The client strips URL query strings and fragments and declines network events after withdrawal.    |

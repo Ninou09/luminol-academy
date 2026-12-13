@@ -1,8 +1,10 @@
 # Configuration and deployment
 
+For a first checkout use [local setup](DEVELOPMENT.md). Prisma reads the root environment file. Configure application runtimes separately. Verify the [template](../.env.example) against the consuming service before enabling an integration.
+
 **English** · [العربية](ar/CONFIGURATION.md)
 
-This is the reference for every environment variable the platform reads, where each one is set, and how changes reach production.
+This guide groups settings by service and explains how changes reach production.
 
 ## Principles
 

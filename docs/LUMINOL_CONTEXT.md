@@ -1,5 +1,7 @@
 # Luminol Academy Project Context
 
+Use this document for mission and product boundaries. The [code map](CODE_MAP.md) lists implemented routes and packages. Check [release status](PROJECT_STATUS.md) before treating a planned service as live.
+
 ## Mission
 
 Luminol Academy is a premium digital ecosystem combining three educational and professional branches:

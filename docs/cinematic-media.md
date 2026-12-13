@@ -1,22 +1,12 @@
 # Cinematic public-site media
 
-## Current film direction
+## Current media
 
-The user requested removal of the decorative 3D model and replacement of the
-forest video and previous photographs. The uploaded 11:30 reference was reviewed
-at 30-second intervals, with closer frame sequences around 05:15–05:45 and
-07:50–08:20. Its relevant ideas are large moving visual subjects, bold type,
-restrained navigation and staged transitions. The academy translates those ideas
-into a full-width learning film, phrase-level title masks, native-scroll framing,
-and alternating large photographs. The rejected sculpture is removed.
+The [homepage](../apps/web/app/page.tsx) opens on the seminar photograph from the [academy archive](../apps/web/lib/academy-archive.ts). The film appears later. Keep the hero usable before hydration. Preserve the still image for reduced motion and verify that the [golden tree](../apps/web/components/brain-visual.tsx) never shows two layers at once.
 
-The logo remains the original supplied artwork. Arabic, French and English
-content, attendance-certificate wording and public routes remain unchanged.
+## Earlier stock film and licensing record
 
-## Media provenance
-
-All new media is illustrative stock, not Luminol premises, staff or participants.
-Source links and licenses remain in the rendered markup and visible credits.
+The following sources describe the earlier editorial film and its accompanying photographs. For current media classifications consult [data and media](public-web-data-and-media.md).
 
 | Local asset                                         | Source                                                                                       | Creator / license                                | Crop                         |
 | --------------------------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------ | ---------------------------- |

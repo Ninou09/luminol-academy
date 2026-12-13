@@ -1,5 +1,7 @@
 # Organization manager boundary
 
+[Portal entry point](page.tsx) · [Academy administration scope](../../../admin/app/organizations/README.md) · [Analytics boundaries](../../../../docs/LEARNING_ANALYTICS.md)
+
 This portal surface is authorized exclusively from the signed-in user's active `OrganizationMembership` with role `OWNER` or `MANAGER`. It does not grant or depend on global academy-administrator permission.
 
 Organization and team identifiers from URLs are untrusted. Every selected organization and team is re-resolved against the signed-in user's current membership before data is returned.

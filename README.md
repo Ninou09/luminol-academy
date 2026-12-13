@@ -1,6 +1,18 @@
 # Luminol Academy
 
-**English** · [العربية](README.ar.md)
+**English** · [Français](README.fr.md) · [العربية](README.ar.md)
+
+[Visit the academy](https://luminol-academy-web.vercel.app/en) · [Photo showcase](docs/showcase/README.md) · [Run locally](docs/DEVELOPMENT.md) · [Browse the code](docs/CODE_MAP.md) · [Release notes](docs/PROJECT_STATUS.md)
+
+[![Luminol Academy in Blida. Seminar photography, consultation requests and programme discovery](docs/redesign/banner.jpg)](docs/showcase/README.md)
+
+## Explore the academy
+
+| Choose a school                                                                                             | Find a course                                                                                                      | Print a worksheet                                                                                                             |
+| ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| [![English school directory](docs/showcase/schools.jpg)](https://luminol-academy-web.vercel.app/en/schools) | [![French programme catalogue](docs/showcase/directory.jpg)](https://luminol-academy-web.vercel.app/fr/programmes) | [![Arabic resource atlas](docs/showcase/library.jpg)](https://luminol-academy-web.vercel.app/ar/psy-library/visual-resources) |
+
+## Platform
 
 Luminol Academy is a trilingual (Arabic, French, English) learning institution based in Blida, Algeria, with three schools: the **School of Psychology**, the **School of Languages** and the **School of Professional Development**. This repository is the production monorepo behind its public website, learner portal, administration and CRM workspace, and editorial CMS.
 
@@ -16,7 +28,7 @@ Luminol Academy is a trilingual (Arabic, French, English) learning institution b
 Start with the [documentation index](docs/README.md). The most useful entry points are:
 
 - [Architecture](docs/ARCHITECTURE.md): applications, shared packages, data flow and request lifecycle
-- [Configuration and deployment](docs/CONFIGURATION.md): every environment variable, Vercel projects and release flow
+- [Configuration and deployment](docs/CONFIGURATION.md): service configuration, Vercel projects and release flow
 - [Public website](docs/PUBLIC_WEBSITE.md): features, localization, media rules and the AI assistant
 - [Public site review](docs/PUBLIC_SITE_REVIEW.md): annotated screenshots of the consultation and programme journeys
 - [Handoff](docs/HANDOFF.md): current state and the next actions
@@ -50,17 +62,19 @@ Arabic translations of the core guides live in [`docs/ar`](docs/ar/README.md).
 
 ### Local setup
 
+For the public website alone, follow the [three-command quick start](docs/DEVELOPMENT.md). For the full workspace, confirm that DATABASE_URL points to local PostgreSQL before applying the committed migrations. Stop the admin server before Playwright starts its fixture on port 3001.
+
 ```bash
 corepack enable
-pnpm install
-cp .env.example .env                 # replace only the placeholders you need
-docker compose up -d postgres        # PostgreSQL 16 with a health check
+pnpm install --frozen-lockfile
+test -f .env || cp .env.example .env                 # replace only the placeholders you need
+docker compose up -d --wait postgres        # PostgreSQL 16 with a health check
 pnpm db:generate                     # generate the Prisma client
-pnpm db:migrate --name init          # apply migrations to the local database
+pnpm --filter @luminol/database migrate:deploy
 pnpm dev                             # start every application
 ```
 
-The committed `.env.example` holds safe placeholders only. Never commit a real `.env` file. Every variable is described in [Configuration and deployment](docs/CONFIGURATION.md).
+The committed `.env.example` holds safe placeholders only. Never commit a real `.env` file. For application-specific settings see [Configuration and deployment](docs/CONFIGURATION.md).
 
 ### GitHub Codespaces
 
@@ -70,20 +84,20 @@ The committed `.env.example` holds safe placeholders only. Never commit a real `
 
 ## Commands
 
-| Command               | Purpose                                                             |
-| --------------------- | ------------------------------------------------------------------- |
-| `pnpm dev`            | Run all applications in development mode                            |
-| `pnpm build`          | Production build of every workspace                                 |
-| `pnpm lint`           | ESLint across all workspaces                                        |
-| `pnpm typecheck`      | Strict TypeScript checks                                            |
-| `pnpm test`           | Vitest unit and integration tests                                   |
-| `pnpm test:e2e`       | Playwright browser tests (run `pnpm exec playwright install` first) |
-| `pnpm format`         | Format the repository with Prettier                                 |
-| `pnpm format:check`   | Verify formatting, as CI does                                       |
-| `pnpm db:generate`    | Generate the Prisma client                                          |
-| `pnpm db:migrate`     | Create and apply a local migration                                  |
-| `pnpm db:studio`      | Inspect local data in Prisma Studio                                 |
-| `pnpm security:check` | Secret scan and GitHub Action pin check                             |
+| Command               | Purpose                                                                      |
+| --------------------- | ---------------------------------------------------------------------------- |
+| `pnpm dev`            | Run all applications in development mode                                     |
+| `pnpm build`          | Production build of every workspace                                          |
+| `pnpm lint`           | ESLint across all workspaces                                                 |
+| `pnpm typecheck`      | Strict TypeScript checks                                                     |
+| `pnpm test`           | Vitest unit and integration tests                                            |
+| `pnpm test:e2e`       | Playwright browser tests (run `pnpm exec playwright install chromium` first) |
+| `pnpm format`         | Format the repository with Prettier                                          |
+| `pnpm format:check`   | Verify formatting, as CI does                                                |
+| `pnpm db:generate`    | Generate the Prisma client                                                   |
+| `pnpm db:migrate`     | Create and apply a local migration                                           |
+| `pnpm db:studio`      | Inspect local data in Prisma Studio                                          |
+| `pnpm security:check` | Secret scan and GitHub Action pin check                                      |
 
 ## Quality gates
 
@@ -116,4 +130,4 @@ Report suspected vulnerabilities privately to the academy at luminolacademy09@gm
 
 ## Licence
 
-This is a private repository. No open-source licence is granted; all rights belong to Luminol Academy.
+This repository is public. No open-source licence is granted. Obtain permission before reusing code or academy media. Third-party assets retain their own terms.

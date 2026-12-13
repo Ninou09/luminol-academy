@@ -1,5 +1,9 @@
 # Public site review: consultations and programmes
 
+[Current production captures](showcase/README.md) · [Current French catalogue](showcase/directory.jpg) · [Arabic mobile consultations](showcase/consult.jpg)
+
+## Earlier fixture review
+
 **English** · [العربية](ar/PUBLIC_SITE_REVIEW.md)
 
 This page lets reviewers assess the public consultation and programme journeys directly on GitHub. The screenshots were captured in Chromium from the build of pull request #581 with a test programme catalogue. Select an image to view it at full size.

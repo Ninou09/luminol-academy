@@ -1,5 +1,7 @@
 # Cinematic refinement — September 2026
 
+Historical design record. For current motion and media treatment see [homepage patterns](design-system.md) and [current screenshots](redesign/README.md).
+
 ## Direction
 
 Evolve the existing Arabic-first academy, preserving the current content, routes,
