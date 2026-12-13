@@ -279,7 +279,14 @@ export default async function ComparePage({
                   </div>
                   <dl aria-label={text.fields}>
                     {labels.map((label, index) => (
-                      <div key={label}>
+                      <div
+                        key={label}
+                        data-difference={
+                          new Set(
+                            columns.map((item) => item.values[index] || null),
+                          ).size > 1 || undefined
+                        }
+                      >
                         <dt>{label}</dt>
                         <dd dir="auto">
                           {column.values[index] || <span>{text.missing}</span>}

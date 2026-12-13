@@ -178,3 +178,144 @@
     }
   }
 }
+
+[data-home-hero] > [data-motion-control] {
+  position: absolute;
+  inset-inline-start: 1rem;
+  bottom: 0.6rem;
+  z-index: 6;
+  border: 1px solid var(--gilt-rule);
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  color: var(--color-editorial-cream);
+  background: color-mix(in srgb, var(--color-brand-night) 78%, transparent);
+  cursor: pointer;
+}
+[data-school-branches] {
+  display: block;
+  width: 100%;
+  stroke: var(--color-brand-night);
+  stroke-width: 1.2;
+}
+[data-school-branches]:dir(rtl) {
+  transform: scaleX(-1);
+}
+[data-school-branches] g {
+  opacity: 0.42;
+}
+#schools:has(#psychology:is(:hover, :focus-within)) g:nth-child(1),
+#schools:has(#languages:is(:hover, :focus-within)) g:nth-child(2),
+#schools:has(#training:is(:hover, :focus-within)) g:nth-child(3) {
+  opacity: 1;
+  stroke-width: 2.2;
+  fill: var(--color-editorial-brass-light);
+}
+[data-school-branches] path {
+  fill: none;
+}
+@media (max-width: 700px) {
+  [data-school-branches] {
+    display: none;
+  }
+}
+@keyframes reading-line {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+@keyframes open-chapter {
+  from {
+    clip-path: inset(0 4% 0 round 2rem);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes photo-depth {
+  from {
+    object-position: 50% 35%;
+  }
+  to {
+    object-position: 50% 65%;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-motion='full'] [data-reading-line] {
+      position: fixed;
+      inset-block: 0;
+      inset-inline-start: 0;
+      width: 3px;
+      z-index: 12;
+      pointer-events: none;
+      background: linear-gradient(
+        var(--color-editorial-brass),
+        var(--color-editorial-brass-light)
+      );
+      transform-origin: top;
+      animation: reading-line linear both;
+      animation-timeline: scroll(root block);
+    }
+    @media (min-width: 900px) {
+      html[data-motion='full']
+        [data-documentary-home]
+        :is(#schools, [data-editorial-gallery], [data-streamed-calendar]) {
+        animation: open-chapter linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 55%;
+      }
+      html[data-motion='full']
+        [data-documentary-home]
+        :is([data-school-card], [data-gallery-staggered])
+        img {
+        animation: photo-depth linear both;
+        animation-timeline: view();
+      }
+    }
+  }
+}
+[data-school-hero] .gold-seal {
+  width: min(21rem, 92%);
+}
+[data-school-hero='psychology'] .gold-seal {
+  background: radial-gradient(ellipse, var(--gilt-wash), transparent 70%);
+}
+[data-school-hero='languages'] .gold-seal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 1.3rem var(--font-display);
+}
+[data-school-hero='languages'] .gold-seal::before {
+  content: 'Aa';
+}
+[data-school-hero='languages'] .gold-seal::after {
+  content: 'ض';
+}
+[data-school-hero='languages'] .gold-seal svg {
+  inset-inline: 11%;
+  width: 78%;
+}
+@media (max-width: 820px) {
+  :is([data-edition='contact'], [data-edition='consultations'])
+    form
+    :is(input:not([type='checkbox']), textarea, select, button) {
+    min-height: 48px;
+    font-size: max(1rem, 16px);
+    scroll-margin-block: 6rem;
+  }
+  :is([data-edition='contact'], [data-edition='consultations'])
+    .form-actions
+    button {
+    width: 100%;
+  }
+  [data-site-dock][data-at-form]:not(:focus-within):not(
+      :has([aria-expanded='true'])
+    ) {
+    visibility: hidden;
+  }
+}

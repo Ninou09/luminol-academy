@@ -256,6 +256,31 @@ export default async function PipelinePage({
         columns={stages.map((status) => ({ status, label: label(status) }))}
         cards={cards}
         transitions={transitions}
+        previewLabels={{
+          owner: copy.owner,
+          source: copy.source,
+          school: copy.school,
+          ...{
+            en: {
+              preview: 'Quick view',
+              close: 'Close',
+              open: 'Open full record',
+              follow: 'Next action',
+            },
+            fr: {
+              preview: 'Aperçu',
+              close: 'Fermer',
+              open: 'Ouvrir la fiche',
+              follow: 'Prochaine action',
+            },
+            ar: {
+              preview: 'معاينة',
+              close: 'إغلاق',
+              open: 'فتح الملف',
+              follow: 'الخطوة التالية',
+            },
+          }[locale],
+        }}
         copy={copy.board}
         labels={labels}
       />

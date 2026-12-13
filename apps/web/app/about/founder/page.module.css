@@ -505,10 +505,14 @@
 }
 
 .page {
-  --portrait-plum: #291235;
+  --portrait-plum: color-mix(
+    in srgb,
+    var(--color-brand-night) 84%,
+    var(--portrait-violet)
+  );
   --portrait-violet: #673591;
   --portrait-orchid: #ac6ada;
-  --portrait-satin: #f2d18a;
+  --portrait-satin: var(--color-editorial-brass-light);
 }
 .page .hero {
   position: relative;
@@ -936,4 +940,9 @@
 .timeline .year {
   border-block-end: 1px solid var(--gilt-rule);
   padding-block-end: 0.35em;
+}
+
+.page :is(a, summary, button):focus-visible {
+  outline: 3px solid var(--color-editorial-brass-light);
+  outline-offset: 4px;
 }

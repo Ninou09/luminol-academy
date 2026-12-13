@@ -2,7 +2,9 @@
 
 ## Release snapshot · 13 December 2026
 
-The application baseline is [40f0779](https://github.com/Ninou09/luminol-academy/commit/40f07796dda37fbf72353265d831327a5355bcb2). [#623](https://github.com/Ninou09/luminol-academy/pull/623) added retry protection to public submissions. [#624](https://github.com/Ninou09/luminol-academy/pull/624) added delivery monitoring. [#625](https://github.com/Ninou09/luminol-academy/pull/625) introduced the public visual system. [#626](https://github.com/Ninou09/luminol-academy/pull/626) shipped the panoramic banner, staged gallery, continuous linework and single tree rendering. The earlier arch and settings menu are retired.
+The [journey update](JOURNEYS.md) builds on [#627](https://github.com/Ninou09/luminol-academy/pull/627). It adds compact discovery, visual baselines, documentation checks and an admin pipeline drawer. Physical phone results, restricted preview evidence and the data cutover remain separate release decisions.
+
+The prior application baseline was [40f0779](https://github.com/Ninou09/luminol-academy/commit/40f07796dda37fbf72353265d831327a5355bcb2). [#623](https://github.com/Ninou09/luminol-academy/pull/623) added retry protection to public submissions. [#624](https://github.com/Ninou09/luminol-academy/pull/624) added delivery monitoring. [#625](https://github.com/Ninou09/luminol-academy/pull/625) introduced the public visual system. [#626](https://github.com/Ninou09/luminol-academy/pull/626) shipped the panoramic banner, staged gallery, continuous linework and single tree rendering. The earlier arch and settings menu are retired.
 
 [Current screenshots](showcase/README.md) · [Repository review](REVIEW.md) · [Open issues](https://github.com/Ninou09/luminol-academy/issues) · [Release verification](POST_LAUNCH_OPERATIONS.md)
 

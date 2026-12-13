@@ -6,6 +6,8 @@
 
 [زيارة الموقع](https://luminol-academy-web.vercel.app/ar) · [جولة مصوّرة](docs/showcase/README.md) · [دليل المنصّة](docs/ar/README.md) · [خريطة الشيفرة](docs/CODE_MAP.md)
 
+على الهاتف، افتح **تصفية** لاختيار المدرسة. يشير العدد بجانب كل مدرسة إلى النتائج المتاحة وفق البحث الأخير. [دليل الاستخدام والتحقق بالإنجليزية](docs/JOURNEYS.md)
+
 ![خرائط بصرية وأوراق عمل باللغة العربية](docs/showcase/library.jpg)
 
 لزيارة الأكاديمية ابدأ من [المدارس](https://luminol-academy-web.vercel.app/ar/schools) أو [البرامج](https://luminol-academy-web.vercel.app/ar/programmes) أو [طلب استشارة](https://luminol-academy-web.vercel.app/ar/consultations). يتواصل الفريق معك لتأكيد الموعد.

@@ -246,7 +246,36 @@ test.describe('authenticated launch journeys', () => {
     await context.close();
   });
 
-  test('learner can open the portal overview and certificate area', async ({
+  test('staff can inspect a queued lead without losing the queue', async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({
+      storageState: process.env.PLAYWRIGHT_ADMIN_STORAGE_STATE,
+    });
+    try {
+      const page = await context.newPage();
+      const response = await page.goto(
+        new URL(
+          '/en/crm/pipeline?owner=all',
+          process.env.PLAYWRIGHT_ADMIN_BASE_URL!,
+        ).href,
+      );
+      expect(response?.headers()['cache-control']).toContain('no-store');
+      const preview = page
+        .locator('.crm-board-wrap button[aria-haspopup=dialog]')
+        .first();
+      await expect(preview).toBeVisible();
+      const url = page.url();
+      await preview.click();
+      await expect(page.locator('dialog.crm-preview')).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(preview).toBeFocused();
+      await expect(page).toHaveURL(url);
+    } finally {
+      await context.close();
+    }
+  });
+  test('learner can open the portal overview, account and finance area', async ({
     browser,
   }) => {
     const context = await browser.newContext({
@@ -255,6 +284,12 @@ test.describe('authenticated launch journeys', () => {
     const page = await context.newPage();
     await page.goto(process.env.PLAYWRIGHT_PORTAL_BASE_URL!);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    const account = await page.goto(
+      new URL('/en/account', process.env.PLAYWRIGHT_PORTAL_BASE_URL!).href,
+    );
+    expect(account?.headers()['cache-control']).toContain('no-store');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page).toHaveURL(/\/account\/?$/);
     await page.goto(`${process.env.PLAYWRIGHT_PORTAL_BASE_URL}/finance`);
     await expect(
       page.getByRole('heading', { name: 'Invoices and payments' }),

@@ -1,10 +1,12 @@
 # Luminol Academy
 
+[Visitor and staff guide](docs/JOURNEYS.md) · [Workspace scripts](docs/COMMANDS.md) · [Reuse terms](docs/JOURNEYS.md#rights-and-publication)
+
 **English** · [Français](README.fr.md) · [العربية](README.ar.md)
 
 [Visit the academy](https://luminol-academy-web.vercel.app/en) · [Photo showcase](docs/showcase/README.md) · [Run locally](docs/DEVELOPMENT.md) · [Browse the code](docs/CODE_MAP.md) · [Release notes](docs/PROJECT_STATUS.md)
 
-[![Luminol Academy in Blida. Seminar photography, consultation requests and programme discovery](docs/redesign/banner.jpg)](docs/showcase/README.md)
+[![Luminol Academy in Blida. Seminar photography, consultation requests and programme discovery](docs/showcase/banner.jpg)](docs/showcase/README.md)
 
 ## Explore the academy
 

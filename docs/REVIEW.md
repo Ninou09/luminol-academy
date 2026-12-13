@@ -1,5 +1,7 @@
 # Product and engineering review · 13 December 2026
 
+[Implementation and verification](JOURNEYS.md) · [Current photos](showcase/README.md)
+
 [Current screens](showcase/README.md) · [Code map](CODE_MAP.md) · [Open work](https://github.com/Ninou09/luminol-academy/pulls)
 
 ## Two public repositories
@@ -51,3 +53,13 @@ All eleven open requests were in the academy monorepo. The standalone CRM had no
 ## Documentation benchmarks
 
 [Moodle](https://github.com/moodle/moodle#documentation) separates learner and developer documentation. [Open edX](https://github.com/openedx/edx-platform) directs contributors to a dedicated platform reference. Here the [showcase](showcase/README.md) serves visitors, the [quick start](DEVELOPMENT.md) serves developers and the [operations guide](POST_LAUNCH_OPERATIONS.md) serves release owners.
+
+## Follow-up against main at ac56815
+
+GitHub reported conflicts for #622, #552, #549, #560 and #556. #621 was mergeable but blocked. The remaining five were mergeable at inspection. Mergeability alone does not establish compatibility.
+
+- #622 changes five homepage, carousel and tree files. Preserve the single painted tree and full-width banner from #626. #552 includes alternate classroom and consultation media. Keep the current archive pending provenance review.
+- #549 overlaps the legal document route and public legal copy. #150 remains open for reviewed notices. Keep booking terms and publication subject to approval.
+- #571 overlaps delivered functionality. For #562 verify Today, consultations, payments and tasks with scoped staff. For #568 verify contact search, activity history, pipeline and dashboard. For #572 verify section offers, one open deal per contact and rapid capture. See the [admin inventory](CODE_MAP.md) and [operator guide](MILESTONE_23_OPERATIONS.md). All three issues were still open.
+- Keep Noor (#560) isolated until a safeguarding owner can validate child and guardian flows. Muse (#556) needs an admin product owner, explicit data access boundaries, keyboard review and a support path.
+- Review Clerk 7 and localization 4 (#612 and #615) together on a protected preview. #613 changes runner setup. #614 proposes Node 26 types while CI uses Node 22. Split #621 by runtime and check lockfile changes and the production audit independently. No dependency or runner upgrades are included in this release.

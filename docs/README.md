@@ -1,5 +1,7 @@
 # Luminol Academy documentation
 
+[Visitor and staff guide](JOURNEYS.md) · [All workspace commands](COMMANDS.md)
+
 [Showcase](showcase/README.md) · [Developer quick start](DEVELOPMENT.md) · [Code map](CODE_MAP.md) · [Product review](REVIEW.md) · [Français](../README.fr.md)
 
 ## What do you need to do?

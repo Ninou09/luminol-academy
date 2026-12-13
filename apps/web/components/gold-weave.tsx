@@ -71,16 +71,18 @@ export function GoldWeave({
     const root = ref.current;
     if (!root) return;
     const paths = root.querySelectorAll('path');
+    const steps = matchMedia('(max-width: 720px)').matches ? 48 : 96;
     const lines = Array.from({ length: count }, (_, i) =>
-      Array.from({ length: 97 }, (_, j) =>
-        strand(form, j / 96, (i * 2) / (count - 1) - 1),
+      Array.from({ length: steps + 1 }, (_, j) =>
+        strand(form, j / steps, (i * 2) / (count - 1) - 1),
       ),
     );
     let frame = 0,
       visible = false,
       angle = 0,
       target = 0,
-      pointer = 0;
+      pointer = 0,
+      amplitude = 1;
     const paint = () => {
       frame = 0;
       angle += (target - angle) * 0.14;
@@ -92,7 +94,7 @@ export function GoldWeave({
           const depth = z * c + y * s;
           const k = 1 / (1 - depth * 0.09);
           const px = 500 + x * k * (wide ? 560 : 450);
-          const py = 150 + (y * c - z * s) * k * 138;
+          const py = 150 + (y * c - z * s) * amplitude * k * 138;
           d += px.toFixed(1) + ' ' + py.toFixed(1) + ' ';
         }
         paths[i]?.setAttribute('d', d);
@@ -112,6 +114,8 @@ export function GoldWeave({
     };
     const move = (e: PointerEvent) => {
       if (e.pointerType === 'mouse' && visible) {
+        if (form === 'languages')
+          amplitude = 0.56 + (0.78 * e.clientX) / innerWidth;
         pointer = 0.38 * (e.clientX / innerWidth - 0.5);
         update();
       }
@@ -173,6 +177,28 @@ export function GoldWeave({
             ))}
           </linearGradient>
         </defs>
+        {form === 'psychology' &&
+          [160, 315, 500, 685, 840].map((x, i) => (
+            <g key={x} strokeWidth="2">
+              <polyline
+                points={`${x - 70},150 ${x},${i % 2 ? 70 : 224} ${x + 70},150`}
+              />
+              <circle cx={x} cy={i % 2 ? 70 : 224} r="10" fill="currentColor" />
+            </g>
+          ))}
+        {form === 'training' &&
+          [0, 1, 2, 3, 4].map((i) => (
+            <rect
+              key={i}
+              x={90 + i * 170}
+              y={220 - i * 46}
+              width="138"
+              height={58 + i * 46}
+              strokeWidth="2"
+              fill="var(--gilt-wash)"
+            />
+          ))}
+
         {Array.from({ length: count }, (_, i) => (
           <path
             key={i}

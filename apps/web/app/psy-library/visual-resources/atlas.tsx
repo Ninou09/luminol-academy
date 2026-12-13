@@ -67,8 +67,7 @@ export function Atlas({
   const copy = visualResourcesCopy[locale];
   const search = useSearchParams();
   const id = search.get('resource');
-  const index = resources.findIndex((resource) => resource.id === id);
-  const current = resources[index];
+  const current = resources.find((resource) => resource.id === id);
   const related =
     current &&
     resources.find(
@@ -110,6 +109,10 @@ export function Atlas({
     .filter(({ score }) => score > 0)
     .sort((a, b) => b.score - a.score);
 
+  const filteredIndex = results.findIndex(({ resource }) => resource.id === id);
+  const sequence =
+    filteredIndex < 0 ? resources : results.map(({ resource }) => resource);
+  const index = sequence.findIndex((item) => item.id === id);
   useEffect(() => {
     const reader = dialog.current;
     if (!reader) return;
@@ -145,7 +148,7 @@ export function Atlas({
   }
 
   function goTo(delta: number) {
-    const resource = resources[index + delta];
+    const resource = sequence[index + delta];
     if (resource) open(resource.id);
   }
 
@@ -430,11 +433,11 @@ export function Atlas({
                 {locale === 'ar' ? '→' : '←'} {copy.previous}
               </button>
               <p role="status">
-                {number.format(index + 1)} / {number.format(resources.length)}
+                {number.format(index + 1)} / {number.format(sequence.length)}
               </p>
               <button
                 type="button"
-                disabled={index === resources.length - 1}
+                disabled={index === sequence.length - 1}
                 onClick={() => goTo(1)}
               >
                 {copy.next} {locale === 'ar' ? '←' : '→'}

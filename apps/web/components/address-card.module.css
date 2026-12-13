@@ -138,3 +138,21 @@
     min-height: clamp(17rem, 58vw, 22rem);
   }
 }
+
+@media (max-width: 820px) {
+  .body {
+    grid-row: 1;
+    border-bottom: 1px solid var(--gilt-rule);
+  }
+  .routeRow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .routeForm :is(button, input) {
+    min-height: 48px;
+    font-size: 1rem;
+  }
+  .mapFrame {
+    min-height: clamp(15rem, 42svh, 23rem);
+  }
+}
