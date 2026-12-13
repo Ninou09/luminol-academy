@@ -1,3 +1,4 @@
+import { MotionControl } from '../components/motion-control';
 import { GoldWeave } from '../components/gold-weave';
 import { localizeHref } from '@luminol/localization';
 import { ButtonLink } from '@luminol/ui';
@@ -155,6 +156,7 @@ export default async function Page() {
         data-cosmos
         data-documentary-home
       >
+        <span aria-hidden="true" data-reading-line="" />
         <div className={styles.chapter} data-home-chapter>
           <section
             id="top"
@@ -188,6 +190,7 @@ export default async function Page() {
                 </ButtonLink>
               </div>
             </div>
+            <MotionControl locale={locale} />
             <div className={styles.heroPhoto} data-home-orbit>
               <span className={styles.heroOrbit} aria-hidden="true">
                 <span className={styles.orbitPoints} />
@@ -295,6 +298,19 @@ export default async function Page() {
                 </div>
                 <p>{text.schoolIntro}</p>
               </div>
+              <svg
+                aria-hidden="true"
+                data-school-branches=""
+                viewBox="0 0 900 60"
+                fill="none"
+              >
+                {[150, 450, 750].map((x) => (
+                  <g key={x}>
+                    <path d={`M450 0 C450 32 ${x} 12 ${x} 49`} />
+                    <circle cx={x} cy="50" r="5" />
+                  </g>
+                ))}
+              </svg>
               <div className={styles.schoolGrid}>
                 {schools.map((school) => (
                   <article

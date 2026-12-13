@@ -433,6 +433,15 @@ export function EnquiryForm({
           {publicLegal[locale].documents.refunds.title}
         </a>
       </p>
+      <p className="form-note">
+        {
+          {
+            en: 'After you send this request, the team will contact you to discuss the next step. A place is confirmed separately.',
+            fr: 'Après l’envoi, l’équipe vous contactera pour préciser la suite. La réservation sera confirmée séparément.',
+            ar: 'بعد الإرسال سيتواصل معك الفريق لتوضيح الخطوة التالية. يتم تأكيد الحجز بشكل منفصل.',
+          }[locale]
+        }
+      </p>
       <div className="form-actions">
         <Button disabled={isSubmitting} size="lg" type="submit">
           {isSubmitting ? copy.sending : copy.submit}

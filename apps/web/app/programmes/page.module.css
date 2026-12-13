@@ -899,3 +899,64 @@
 .filters {
   border-block: 1px solid var(--gilt-rule);
 }
+
+.heroCopy .filters [data-filter-toggle] {
+  display: none;
+}
+@media (max-width: 700px) {
+  .hero .heroCopy .filters [data-filter-toggle] {
+    display: block;
+    min-height: 44px;
+    background: var(--gilt-wash);
+    color: inherit;
+    border: 1px solid var(--gilt-rule);
+    border-radius: 0.7rem;
+  }
+  .hero .heroCopy .filters [data-filter-toggle][aria-expanded='false'] ~ label {
+    display: none;
+  }
+  .hero {
+    padding-block: 1rem;
+    min-height: 0;
+  }
+  .hero .heroCopy {
+    gap: 0.5rem;
+  }
+  .hero .heroCopy h1 {
+    font-size: clamp(2rem, 8vw, 3rem);
+    margin-block: 0.35rem;
+  }
+  .hero .heroCopy :global(.gold-seal) {
+    display: none;
+  }
+  .hero .heroCopy .filters {
+    gap: 0.5rem;
+    margin-block: 0.5rem;
+    padding-block: 0.6rem;
+  }
+  .heroCopy .filters :is(input, select, button, a) {
+    min-height: 44px;
+    font-size: 1rem;
+  }
+}
+.catalogueResults .card > .image {
+  border-bottom: 3px double var(--color-editorial-brass);
+  filter: saturate(1.08) contrast(1.04);
+}
+@media (max-width: 700px) {
+  .catalogueResults .resultHeading {
+    margin-block: 0;
+    padding-block: 0.3rem;
+  }
+  .catalogueResults .groupTitle {
+    margin-block: 0.5rem;
+  }
+  .catalogueResults .group {
+    margin-top: 0.5rem;
+  }
+  .catalogueResults .group .card > .image {
+    height: clamp(7rem, 30vw, 10rem);
+    min-height: 0;
+    object-fit: cover;
+  }
+}

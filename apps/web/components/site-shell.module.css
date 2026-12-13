@@ -699,6 +699,13 @@ header .contactLink:focus-visible,
 }
 
 .header[data-founder-theme] {
+  --founder-deep: var(--color-brand-night);
+  --founder-panel: color-mix(
+    in srgb,
+    var(--color-brand-night) 88%,
+    var(--founder-light)
+  );
+  --founder-accent: var(--color-editorial-brass-light);
   --color-brand-ink: var(--founder-ink);
   --color-brand-ink-soft: var(--founder-muted);
   --color-brand-gold-strong: var(--founder-accent);

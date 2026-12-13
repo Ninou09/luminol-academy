@@ -1,3 +1,4 @@
+import { FilterToggle } from './filter-toggle';
 import { GoldWeave } from '../../components/gold-weave';
 import { recordSearchTelemetry, SearchSurface } from '@luminol/database';
 import { localizeHref } from '@luminol/localization';
@@ -186,6 +187,16 @@ export default async function ProgrammesPage({
     ? filterPublicProgrammes(sourceProgrammes, filters)
     : null;
   const outlines = getCatalogueOutlines(filters, sourceProgrammes);
+  function countForSchool(
+    school: (typeof schools)[keyof typeof schools]['slug'],
+  ) {
+    const next = { ...filters, school };
+    const count =
+      filterPublicProgrammes(sourceProgrammes ?? [], next).length +
+      getCatalogueOutlines(next, sourceProgrammes).length +
+      getPaidTrainingRows(events, next, now, sourceProgrammes).length;
+    return new Intl.NumberFormat(locale).format(count);
+  }
   const resultCount =
     (programmes?.length ?? 0) + outlines.length + paidTraining.length;
   const publishedRows = programmes
@@ -313,15 +324,6 @@ export default async function ProgrammesPage({
               {publicCopy.title}
             </Link>
           </h3>
-          <p dir="auto">
-            {isWaitlist
-              ? {
-                  ar: 'لأخصائيي علم النفس والمهتمين بالعلاج بالتقبل والالتزام.',
-                  fr: 'Pour les professionnels de la psychologie et les personnes qui souhaitent découvrir l’ACT.',
-                  en: 'For psychology professionals and people interested in learning ACT.',
-                }[locale]
-              : publicCopy.summary}
-          </p>
           {!isWaitlist ? (
             <ul className={styles.tags} aria-label={copy.detailsAria}>
               {programme.languages.map((language) => (
@@ -340,6 +342,15 @@ export default async function ProgrammesPage({
               ) : null}
             </ul>
           ) : null}
+          <p dir="auto">
+            {isWaitlist
+              ? {
+                  ar: 'لأخصائيي علم النفس والمهتمين بالعلاج بالتقبل والالتزام.',
+                  fr: 'Pour les professionnels de la psychologie et les personnes qui souhaitent découvrir l’ACT.',
+                  en: 'For psychology professionals and people interested in learning ACT.',
+                }[locale]
+              : publicCopy.summary}
+          </p>
           <div className={styles.cardActions} data-programme-actions>
             <Link
               className={styles.primaryAction}
@@ -508,6 +519,14 @@ export default async function ProgrammesPage({
                 />
               </label>
 
+              <FilterToggle
+                label={{ en: 'Filters', fr: 'Filtres', ar: 'تصفية' }[locale]}
+                count={
+                  [filters.school, filters.language, filters.format].filter(
+                    Boolean,
+                  ).length
+                }
+              />
               <label htmlFor="programme-school">
                 <span>{copy.schoolLabel}</span>
                 <select
@@ -518,7 +537,7 @@ export default async function ProgrammesPage({
                   <option value="">{copy.allSchools}</option>
                   {Object.values(schools).map((school) => (
                     <option key={school.slug} value={school.slug}>
-                      {school.name}
+                      {school.name} ({countForSchool(school.slug)})
                     </option>
                   ))}
                 </select>

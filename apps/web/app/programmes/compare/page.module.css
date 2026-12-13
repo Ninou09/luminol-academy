@@ -348,3 +348,9 @@ a.libraryItem:hover {
     min-block-size: clamp(9rem, 36vw, 16rem);
   }
 }
+
+.cards dl [data-difference] {
+  border-inline-start: 3px solid var(--color-editorial-brass);
+  padding-inline-start: 0.75rem;
+  background: var(--gilt-wash);
+}

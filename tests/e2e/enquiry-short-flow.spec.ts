@@ -58,6 +58,7 @@ test('email enquiries preserve optional details after failure and can be retried
           : { submitted: true },
     });
   });
+  await page.setViewportSize({ width: 320, height: 680 });
   await page.goto('/ar/consultations');
   const form = page.locator('.enquiry-form');
   await form.locator('[name="name"]').fill('Enquiry retry test');
@@ -77,7 +78,8 @@ test('email enquiries preserve optional details after failure and can be retried
   await form.locator('[name="deliveryPreference"]').selectOption('ONLINE');
   await form.locator('[name="timingPreference"]').selectOption('LATER');
   await form.locator('[name="consent"]').check();
-  await form.locator('[type="submit"]').click();
+  await form.locator('[type="submit"]').focus();
+  await page.keyboard.press('Enter');
   await expect(form.locator('.form-status-error')).toBeVisible();
   await expect(form.locator('[name="email"]')).toHaveValue('test@example.com');
   await expect(form.locator('[name="city"]')).toHaveValue('Blida');

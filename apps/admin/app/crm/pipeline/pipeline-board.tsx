@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState, useTransition, type DragEvent } from 'react';
+import { useRef, useState, useTransition, type DragEvent } from 'react';
 
 import { moveLeadStageAction } from '../actions';
 
@@ -40,6 +40,10 @@ export type PipelineBoardCopy = {
 };
 
 type PipelineBoardProps = {
+  previewLabels: Record<
+    'owner' | 'source' | 'school' | 'preview' | 'open' | 'close' | 'follow',
+    string
+  >;
   columns: PipelineColumn[];
   cards: PipelineCard[];
   transitions: Record<string, readonly string[]>;
@@ -50,12 +54,16 @@ type PipelineBoardProps = {
 export function PipelineBoard({
   columns,
   cards: initialCards,
+  previewLabels,
   transitions,
   copy,
   labels,
 }: PipelineBoardProps) {
+  const drawer = useRef<HTMLDialogElement>(null);
+  const [previewId, setPreviewId] = useState<string>();
   const router = useRouter();
   const [cards, setCards] = useState(initialCards);
+  const preview = cards.find((card) => card.id === previewId);
   const [dragging, setDragging] = useState<PipelineCard | null>(null);
   const [target, setTarget] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -111,6 +119,47 @@ export function PipelineBoard({
 
   return (
     <div className="crm-board-wrap">
+      <dialog
+        className="crm-preview"
+        ref={drawer}
+        aria-labelledby="preview-title"
+        onClose={() => setPreviewId(undefined)}
+      >
+        <form method="dialog">
+          <button type="submit">{previewLabels.close} ×</button>
+        </form>
+        {preview && (
+          <>
+            <h2 id="preview-title">
+              <bdi>{preview.name}</bdi>
+            </h2>
+            <p>
+              {labels[preview.status]} · {preview.priority.label}
+            </p>
+            {!preview.consent && <strong>{copy.noConsent}</strong>}
+            <dl>
+              <dt>{previewLabels.school}</dt>
+              <dd>
+                {preview.school} <bdi>{preview.programme}</bdi>
+              </dd>
+              <dt>{previewLabels.owner}</dt>
+              <dd>
+                <bdi>{preview.owner ?? copy.unassigned}</bdi>
+              </dd>
+              <dt>{previewLabels.source}</dt>
+              <dd>
+                <bdi>{preview.source}</bdi> · {preview.received}
+              </dd>
+              <dt>{previewLabels.follow}</dt>
+              <dd>
+                {preview.overdue && <strong>{copy.overdue} · </strong>}
+                <bdi>{preview.followUp ?? '—'}</bdi>
+              </dd>
+            </dl>
+            <Link href={preview.href}>{previewLabels.open}</Link>
+          </>
+        )}
+      </dialog>
       <p className="crm-board-hint">{copy.dragHint}</p>
       {error ? (
         <p className="crm-board-error" role="alert">
@@ -161,6 +210,17 @@ export function PipelineBoard({
                         }}
                         data-overdue={card.overdue || undefined}
                       >
+                        <button
+                          type="button"
+                          aria-haspopup="dialog"
+                          aria-label={`${previewLabels.preview} · ${card.name}`}
+                          onClick={() => {
+                            setPreviewId(card.id);
+                            drawer.current?.showModal();
+                          }}
+                        >
+                          {previewLabels.preview}
+                        </button>
                         <Link href={card.href}>
                           <bdi>{card.name}</bdi>
                         </Link>

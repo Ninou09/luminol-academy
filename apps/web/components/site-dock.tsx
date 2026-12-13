@@ -65,7 +65,7 @@ export function SiteDock({
         return;
       }
       const controls =
-        'main :is(a[href], button, input, select, textarea, summary)';
+        'main :is(a[href], button, input, select, textarea, summary, h2, h3, [data-enrolment], .consent-field, .form-status)';
       const obstructs = Array.from(dock.children).some((item) => {
         const { left, right, top, bottom, width, height } =
           item.getBoundingClientRect();

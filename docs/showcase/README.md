@@ -2,13 +2,13 @@
 
 [Visit in English](https://luminol-academy-web.vercel.app/en) · [Français](https://luminol-academy-web.vercel.app/fr) · [العربية](https://luminol-academy-web.vercel.app/ar) · [Documentation](../README.md)
 
-![A seminar in Blida fills the homepage banner. The two actions lead to consultations and programmes.](../redesign/banner.jpg)
+![A seminar in Blida fills the homepage banner. The two actions lead to consultations and programmes.](banner.jpg)
 
 ## Choose a school
 
 [Explore the three schools](https://luminol-academy-web.vercel.app/en/schools). Scroll past the introductions to try the school quiz. On the homepage the three cards share a baseline, with the photographs entering from different directions.
 
-![Psychology, Languages and Professional Training on the English homepage](../redesign/schools.jpg)
+![Psychology, Languages and Professional Training on the English homepage](branches.jpg)
 
 ## Find a programme
 
@@ -16,7 +16,13 @@
 
 Search by topic, narrow the list by school or delivery format, then open a course. A course-specific enquiry carries the selected programme into the contact form. Availability changes as the editorial team publishes new records.
 
-![French catalogue showing search controls and the ACT course](directory.jpg)
+![French catalogue showing search controls and course covers](directory.jpg)
+
+### On a phone
+
+Expand **Filtres** to see how many courses match each school. Choose a school, apply the filters, then use **Effacer** to reset the search.
+
+![French mobile search with the first programme visible below the controls](compact.jpg)
 
 ## Use a worksheet
 
@@ -50,4 +56,4 @@ The photographs above use the [academy archive records](../../apps/web/lib/acade
 
 ## Capture notes
 
-The six new screenshots were taken on 13 December 2026 from the public deployment of [40f0779](https://github.com/Ninou09/luminol-academy/commit/40f07796dda37fbf72353265d831327a5355bcb2) in Chromium with reduced motion, at 1440 × 920 or 390 × 844. [School directory](schools.jpg) · [Earlier homepage comparisons](../redesign/README.md). To refresh, use an anonymous browser, wait for fonts and photographs, inspect the locale and crop, and capture only public pages with empty forms.
+The nine local Chromium captures show the production build of the journey update on 13 December 2026. Desktop views use 1440 × 920, the [school directory](schools.jpg) uses 1366 × 768 and phone views use 390 × 844. The banner uses full motion. The other new captures use reduced motion. The Arabic homepage remains in the [earlier comparison set](../redesign/README.md). Use anonymous sessions and empty forms when refreshing this gallery.

@@ -4,6 +4,8 @@
 
 [Visiter le site](https://luminol-academy-web.vercel.app/fr) · [Découvrir le projet en images](docs/showcase/README.md) · [Documentation technique](docs/README.md)
 
+Sur mobile, ouvrez **Filtres** pour choisir une école. Le nombre entre parenthèses indique les résultats disponibles pour la recherche appliquée. [Voir le catalogue sur téléphone](docs/showcase/compact.jpg)
+
 ![Séminaire à Blida et accès aux consultations et aux programmes](docs/redesign/compact.jpg)
 
 L’académie réunit trois écoles de psychologie, de langues et de formation professionnelle. Les visiteurs peuvent comparer les formations, contacter l’équipe ou demander une consultation. L’équipe confirme chaque rendez-vous après réception de la demande.
