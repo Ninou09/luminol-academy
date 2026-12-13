@@ -1,8 +1,16 @@
 # Luminol Academy Project Status
 
-_Last updated: 2026-11-12_
+## Release snapshot · 13 December 2026
 
-## Current state
+The application baseline is [40f0779](https://github.com/Ninou09/luminol-academy/commit/40f07796dda37fbf72353265d831327a5355bcb2). [#623](https://github.com/Ninou09/luminol-academy/pull/623) added retry protection to public submissions. [#624](https://github.com/Ninou09/luminol-academy/pull/624) added delivery monitoring. [#625](https://github.com/Ninou09/luminol-academy/pull/625) introduced the public visual system. [#626](https://github.com/Ninou09/luminol-academy/pull/626) shipped the panoramic banner, staged gallery, continuous linework and single tree rendering. The earlier arch and settings menu are retired.
+
+[Current screenshots](showcase/README.md) · [Repository review](REVIEW.md) · [Open issues](https://github.com/Ninou09/luminol-academy/issues) · [Release verification](POST_LAUNCH_OPERATIONS.md)
+
+The admin tree contains the CRM and operations routes for milestones 21–23. Issues #562, #568 and #572 remained open at review. Check operational evidence independently of code presence.
+
+## Historical implementation record
+
+The following milestone notes retain their original release context. For current deployment decisions use the snapshot above and the linked issue tracker.
 
 Luminol Academy is a production-oriented multilingual platform with a public website, learner portal, administration application, Sanity Studio, PostgreSQL persistence, Clerk authentication, database-backed RBAC, language learning, professional development, finance foundations, notifications, certificates, deterministic search and discovery, governed Arabic/French/English localization, first-class organization/team learning, privacy-safe learning analytics, instructor/cohort delivery, cohort sessions and attendance, and a governed professional-project submission/review workflow.
 

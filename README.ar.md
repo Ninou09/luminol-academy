@@ -2,7 +2,15 @@
 
 # أكاديمية لومينول
 
-[English](README.md) · **العربية**
+[English](README.md) · [Français](README.fr.md) · **العربية**
+
+[زيارة الموقع](https://luminol-academy-web.vercel.app/ar) · [جولة مصوّرة](docs/showcase/README.md) · [دليل المنصّة](docs/ar/README.md) · [خريطة الشيفرة](docs/CODE_MAP.md)
+
+![خرائط بصرية وأوراق عمل باللغة العربية](docs/showcase/library.jpg)
+
+لزيارة الأكاديمية ابدأ من [المدارس](https://luminol-academy-web.vercel.app/ar/schools) أو [البرامج](https://luminol-academy-web.vercel.app/ar/programmes) أو [طلب استشارة](https://luminol-academy-web.vercel.app/ar/consultations). يتواصل الفريق معك لتأكيد الموعد.
+
+للتطوير محليًا، راجع [دليل التشغيل](docs/DEVELOPMENT.md). تأكد من أنّ قاعدة البيانات محلية قبل تطبيق الترحيلات، وأوقف خادم الإدارة على المنفذ 3001 قبل اختبارات المتصفح.
 
 أكاديمية لومينول مؤسسة تعليمية ثلاثية اللغات (العربية والفرنسية والإنجليزية) مقرّها البليدة في الجزائر، وتضمّ ثلاث مدارس: **مدرسة علم النفس** و**مدرسة اللغات** و**مدرسة التطوير المهني**. يحتوي هذا المستودع على الشيفرة الإنتاجية الموحّدة (monorepo) للموقع العام، وبوابة المتعلّمين، ومساحة الإدارة وإدارة علاقات العملاء (CRM)، ونظام إدارة المحتوى التحريري.
 
@@ -54,11 +62,11 @@
 
 ```bash
 corepack enable
-pnpm install
-cp .env.example .env                 # replace only the placeholders you need
-docker compose up -d postgres        # PostgreSQL 16 with a health check
+pnpm install --frozen-lockfile
+test -f .env || cp .env.example .env                 # replace only the placeholders you need
+docker compose up -d --wait postgres        # PostgreSQL 16 with a health check
 pnpm db:generate                     # generate the Prisma client
-pnpm db:migrate --name init          # apply migrations to the local database
+pnpm --filter @luminol/database migrate:deploy
 pnpm dev                             # start every application
 ```
 
@@ -74,20 +82,20 @@ pnpm dev                             # start every application
 
 ## الأوامر
 
-| الأمر                 | الغرض                                                                       |
-| --------------------- | --------------------------------------------------------------------------- |
-| `pnpm dev`            | تشغيل جميع التطبيقات في وضع التطوير                                         |
-| `pnpm build`          | بناء إنتاجي لكل مساحات العمل                                                |
-| `pnpm lint`           | فحص ESLint لكل مساحات العمل                                                 |
-| `pnpm typecheck`      | فحص صارم للأنواع في TypeScript                                              |
-| `pnpm test`           | اختبارات الوحدات والتكامل عبر Vitest                                        |
-| `pnpm test:e2e`       | اختبارات المتصفح عبر Playwright (نفّذ `pnpm exec playwright install` أولًا) |
-| `pnpm format`         | تنسيق المستودع عبر Prettier                                                 |
-| `pnpm format:check`   | التحقق من التنسيق كما يفعل التكامل المستمر                                  |
-| `pnpm db:generate`    | توليد عميل Prisma                                                           |
-| `pnpm db:migrate`     | إنشاء ترحيل محلي وتطبيقه                                                    |
-| `pnpm db:studio`      | استعراض البيانات المحلية في Prisma Studio                                   |
-| `pnpm security:check` | فحص الأسرار والتحقق من تثبيت إصدارات GitHub Actions                         |
+| الأمر                 | الغرض                                                                                |
+| --------------------- | ------------------------------------------------------------------------------------ |
+| `pnpm dev`            | تشغيل جميع التطبيقات في وضع التطوير                                                  |
+| `pnpm build`          | بناء إنتاجي لكل مساحات العمل                                                         |
+| `pnpm lint`           | فحص ESLint لكل مساحات العمل                                                          |
+| `pnpm typecheck`      | فحص صارم للأنواع في TypeScript                                                       |
+| `pnpm test`           | اختبارات الوحدات والتكامل عبر Vitest                                                 |
+| `pnpm test:e2e`       | اختبارات المتصفح عبر Playwright (نفّذ `pnpm exec playwright install chromium` أولًا) |
+| `pnpm format`         | تنسيق المستودع عبر Prettier                                                          |
+| `pnpm format:check`   | التحقق من التنسيق كما يفعل التكامل المستمر                                           |
+| `pnpm db:generate`    | توليد عميل Prisma                                                                    |
+| `pnpm db:migrate`     | إنشاء ترحيل محلي وتطبيقه                                                             |
+| `pnpm db:studio`      | استعراض البيانات المحلية في Prisma Studio                                            |
+| `pnpm security:check` | فحص الأسرار والتحقق من تثبيت إصدارات GitHub Actions                                  |
 
 ## بوابات الجودة
 
@@ -120,6 +128,6 @@ pnpm dev                             # start every application
 
 ## الترخيص
 
-هذا مستودع خاص، ولا يُمنح أي ترخيص مفتوح المصدر؛ جميع الحقوق محفوظة لأكاديمية لومينول.
+المستودع متاح للعامة دون ترخيص مفتوح المصدر. تتطلّب إعادة استخدام الشيفرة أو صور الأكاديمية إذنًا، وتبقى مواد الجهات الأخرى خاضعة لشروطها.
 
 </div>

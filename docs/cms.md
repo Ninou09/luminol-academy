@@ -1,5 +1,7 @@
 # Luminol CMS operations
 
+Start with the [Studio schemas](../apps/studio/schemaTypes). After publication verify the public listing, localized detail and enquiry context. Follow [signed cache refresh](../apps/web/DEPLOYMENT.md#refresh-public-content-after-a-sanity-edit) for changes that do not appear immediately.
+
 Sanity Studio is Luminol's governed editorial workspace. It manages programme,
 site, team and approved testimonial content without coupling the public website
 to Studio availability.

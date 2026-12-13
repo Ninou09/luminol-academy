@@ -1,5 +1,7 @@
 # Milestone 23 — CRM sections operator guide
 
+This guide covers the [admin application in this repository](../apps/admin/app/crm/page.tsx). Start in [Today](#today), check for an existing contact, then use [Quick-add lead](#quick-add-lead) if needed. The [standalone CRM](REVIEW.md) is a separate application.
+
 Governing issue: #572. This guide explains the section workspaces, offers, opportunities, events and the daily dashboard in the administration app. Every screen is available in Arabic, French and English. It extends `docs/MILESTONE_21_OPERATIONS.md`; roles and boundaries from Milestone 21 still apply.
 
 ## Sidebar

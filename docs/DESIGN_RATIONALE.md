@@ -1,5 +1,13 @@
 # Luminol Academy — Design Rationale
 
+## Current direction · December 2026
+
+Lead with real academy photography. The full-width seminar image establishes place and the two actions separate consultation requests from course discovery. The school grid establishes three equal choices. Archive photographs show teaching and certificate presentations. Use the [design system](design-system.md) for implementation and the [showcase](showcase/README.md) for the current appearance.
+
+## Earlier concepts and decisions
+
+The sphere-led hero, experimental camera moves and earlier palettes below document design exploration. They are superseded wherever they differ from the current implementation.
+
 > **"Knowledge that glows."**
 > Luminol is the substance that emits a soft blue light. The redesign turns that
 > name into a visual language: every page is a journey from darkness toward a

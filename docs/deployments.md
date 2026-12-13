@@ -1,5 +1,11 @@
 # Vercel deployment selection
 
+## Start with the project root
+
+For the three projects rooted under `apps/`, use the checked-in [web](../apps/web/vercel.json), [portal](../apps/portal/vercel.json) and [admin](../apps/admin/vercel.json) policies. Each enables Git builds for `main` and `preview-*`. With a previous SHA the project asks Turbo which packages changed. Without a baseline it requests a build. A green PR check alone does not establish that a preview exists.
+
+The rules below describe the separate [repository-root configuration](../vercel.json) and its [classifier](../scripts/vercel-ignore-build.mjs). Confirm the configured root and ignore command before using that matrix or applying its rollback instructions.
+
 The public website, learner portal and administration application are separate
 Vercel projects rooted at `apps/web`, `apps/portal` and `apps/admin`.
 

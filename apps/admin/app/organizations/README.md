@@ -1,5 +1,7 @@
 # Organization administration boundary
 
+[Admin entry point](page.tsx) · [Portal manager scope](../../../portal/app/organization/README.md) · [Analytics boundaries](../../../../docs/LEARNING_ANALYTICS.md)
+
 This route is restricted to the existing `academy:manage` permission.
 
 It may expose organization membership identity to academy administrators and bounded organization-level counts, but it must not surface assessment answers, psychology content, enquiry messages, payment credentials, private certificate metadata, or learner-authored content.

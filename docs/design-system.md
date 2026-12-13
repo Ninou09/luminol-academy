@@ -1,5 +1,11 @@
 # Luminol design system
 
+## Public homepage patterns
+
+The [homepage stylesheet](../apps/web/app/home.module.css) controls the full-width banner, contrast overlay and school grid. Keep both actions in view at 1366 × 650 in French. School cards share a baseline above 700 px. The [gallery](../apps/web/components/archive-gallery.module.css) uses four square photographs above 900 px and two columns below that breakpoint.
+
+[GoldWeave](../apps/web/components/gold-weave.tsx) projects curves into SVG. [DocumentaryScroll](../apps/web/components/documentary-scroll.tsx) stages 2.1-second entrances with 190 ms spacing and mirrored direction in RTL. [BrainVisual](../apps/web/components/brain-visual.tsx) swaps its matching poster only after the first frame. Check no-JavaScript, reduced motion and WebGL loss alongside [reference images](redesign/README.md).
+
 The Luminol design system translates the academy's intellectual, modern,
 empowering and accessible identity into reusable product primitives. It serves
 the public website, learner portal, administration interface and future native

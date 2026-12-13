@@ -1,5 +1,7 @@
 # Luminol Academy Master Roadmap
 
+For the December delivery baseline see [project status](PROJECT_STATUS.md). The [review](REVIEW.md) proposes priorities and acceptance tests. Scheduling and ownership still need confirmation.
+
 This document is the canonical delivery sequence for Luminol Academy. `PROJECT_STATUS.md` records the live repository and operational state; this file defines the intended product path.
 
 ## Product principles

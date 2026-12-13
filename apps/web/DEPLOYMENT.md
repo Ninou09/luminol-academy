@@ -2,9 +2,7 @@
 
 This application maps to the `luminol-academy-web` Vercel project.
 
-Changes in this directory must build the public website preview. They must not
-rebuild the learner portal or administration application unless the same Git
-comparison also changes one of their shared dependencies.
+Use `main` for production and `preview-*` for automatic previews. The [project configuration](vercel.json) checks whether `@luminol/web` is affected. Verify the deployment against the exact commit before sharing a preview.
 
 The repository package manager and all deployment installs must remain pinned
 to pnpm `10.34.5` or a later patched 10.x release allowed by the root engine
@@ -20,7 +18,7 @@ reviewed equivalent verification path that checks out the exact commit, runs a
 frozen install, builds the production application and exercises it through a
 public browser route.
 
-See `../../docs/deployments.md` for the complete dependency matrix, ignored
+See [deployment selection](../../docs/deployments.md) for the complete dependency matrix, ignored
 build rules and rollback procedure.
 
 ## Refresh public content after a Sanity edit

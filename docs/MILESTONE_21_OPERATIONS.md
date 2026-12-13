@@ -1,5 +1,7 @@
 # Milestone 21 — Academy operations guide
 
+For a new request start with [daily workflows](#daily-workflows). Continue with [CRM sections](MILESTONE_23_OPERATIONS.md) to track the opportunity. Escalate delivery problems through [post-launch operations](POST_LAUNCH_OPERATIONS.md) without copying personal information into a ticket.
+
 Governing issue: #562. This guide explains who can do what in the administration app's operations workspaces and the boundaries that keep them safe. Every screen is available in Arabic, French and English.
 
 ## Roles

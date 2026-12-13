@@ -1,5 +1,7 @@
 # Learning analytics and outcomes
 
+When investigating a report, identify the viewer and scope first. Compare the [organization manager boundary](../apps/portal/app/organization/README.md) with the [academy administrator boundary](../apps/admin/app/organizations/README.md). Use synthetic records to reproduce differences.
+
 Milestone 17 adds first-party learning and outcome views derived from existing Luminol records. These views are deliberately bounded: they explain progress and programme activity without becoming a learner-scoring, surveillance, psychology, finance, identity, or cross-tenant analytics system.
 
 Milestone 18 now supplies the persisted instructor-to-cohort ownership graph required to enable the previously deferred instructor/cohort analytics audience without inferring authority from activity, identity, names, domains, reviews, or browser input.

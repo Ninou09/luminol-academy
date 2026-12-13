@@ -1,5 +1,7 @@
 # Architecture
 
+The [code map](CODE_MAP.md) links 22 public, 32 staff and 24 portal page templates to their source. Sanity Studio has its own schema entry point. Follow the [enquiry walkthrough](DEVELOPMENT.md#follow-one-enquiry) for a concrete request trace.
+
 **English** · [العربية](ar/ARCHITECTURE.md)
 
 This guide describes how the Luminol Academy platform is organised: the deployable applications, the shared packages they depend on, the external services they use, and how a request moves through the system. For environment variables and release steps, see [Configuration and deployment](CONFIGURATION.md).

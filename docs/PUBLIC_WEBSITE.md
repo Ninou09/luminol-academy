@@ -8,24 +8,30 @@
 
 Every route exists in Arabic, French and English under `/ar`, `/fr` and `/en`.
 
-| Route                         | Content                                                                         |
-| ----------------------------- | ------------------------------------------------------------------------------- |
-| `/`                           | Home: the three schools, featured programmes, upcoming events, team, newsletter |
-| `/schools`                    | Schools hub with a short quiz that suggests the right school                    |
-| `/schools/[school]`           | Psychology, Languages and Professional Development school pages                 |
-| `/programmes`                 | Programme catalogue with search and URL-preserved filters                       |
-| `/programmes/[slug]`          | Programme detail with enrolment status and a programme-specific enquiry         |
-| `/consultations`              | Psychological consultations and the consultation request form                   |
-| `/approach`                   | The academy's therapeutic and teaching approach, including the ACT model        |
-| `/events`                     | Archive of past meetings, ordered by their end date in Algeria time             |
-| `/workshops/[slug]`           | Workshop participant pages with schedule, FAQ and calendar download             |
-| `/journal`, `/journal/[slug]` | Editorial articles. Draft articles are excluded from search indexing            |
-| `/about`, `/contact`          | Academy story, team, address, opening hours and contact channels                |
-| `/certificates/[id]`          | Public certificate verification that never reveals unknown records              |
-| `/privacy`                    | Privacy policy                                                                  |
-| `/psy-library`                | Psychology reading library                                                      |
+| Route                            | Content                                                                         |
+| -------------------------------- | ------------------------------------------------------------------------------- |
+| `/`                              | Home: the three schools, featured programmes, upcoming events, team, newsletter |
+| `/schools`                       | Schools hub with a short quiz that suggests the right school                    |
+| `/schools/[school]`              | Psychology, Languages and Professional Development school pages                 |
+| `/programmes`                    | Programme catalogue with search and URL-preserved filters                       |
+| `/programmes/[slug]`             | Programme detail with enrolment status and a programme-specific enquiry         |
+| `/consultations`                 | Psychological consultations and the consultation request form                   |
+| `/approach`                      | The academy's therapeutic and teaching approach, including the ACT model        |
+| `/events`                        | Upcoming workshops and past meetings in Algeria time                            |
+| `/workshops/family-after-trauma` | Workshop participant pages with schedule, FAQ and calendar download             |
+| `/journal`, `/journal/[slug]`    | Editorial articles. Draft articles are excluded from search indexing            |
+| `/about`, `/contact`             | Academy story, team, address, opening hours and contact channels                |
+| `/certificates/[verificationId]` | Public certificate verification that never reveals unknown records              |
+| `/privacy`                       | Privacy policy                                                                  |
+| `/psy-library`                   | Psychology reading library                                                      |
+| `/about/founder`                 | Founder profile                                                                 |
+| `/programmes/compare`            | Compare courses                                                                 |
+| `/psy-library/visual-resources`  | Printable worksheets and maps                                                   |
+| `/search`                        | Site search                                                                     |
+| `/legal/[document]`              | Terms, refunds and cookies                                                      |
+| `/newsletter/unsubscribe`        | Subscription management                                                         |
 
-API routes: `/api/enquiries`, `/api/newsletter`, `/api/assistant`, `/api/events/[id]/calendar` (iCalendar download), `/api/social-preview` (Open Graph images) and `/api/webhooks/clerk`.
+See the [API map](CODE_MAP.md) for all handlers including health, Sanity and Clerk webhooks. [View the journeys](showcase/README.md).
 
 ## Features
 
@@ -47,11 +53,7 @@ Upcoming events appear on the home page, and past events move to `/events`. Each
 
 ### Accessibility and comfort
 
-- A display settings menu offers larger text and high contrast, remembered per browser.
-- Calm mode replaces the animated background with a still landscape.
-- Animation, video and 3D scenes stop when the visitor's system requests reduced motion.
-- Every page has a skip link, landmark regions, visible focus states and tap targets of at least 32 px on phones.
-- Layouts are checked from 320 px to 1920 px wide with no horizontal scrolling or clipped text.
+A full-width seminar photograph opens the homepage. Three school cards step down to a common baseline. Four archive pictures alternate heights and collapse to two columns on phones. Visible ribbons drift at rest. The golden tree poster disappears on the first rendered WebGL frame. The display menu was removed in #626. System reduced motion, data saving and previously saved calm preferences still suppress the motion controller. Verify keyboard focus and both text directions with the [browser suite](DEVELOPMENT.md#run-the-release-checks).
 
 ### Learner portal link
 
