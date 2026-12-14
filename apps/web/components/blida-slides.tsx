@@ -111,7 +111,7 @@ export function BlidaSlides({ locale }: { locale: Locale }) {
             type="button"
             key={item.src}
             aria-pressed={i === slide}
-            aria-label={item.alt[locale]}
+            aria-label={`${String(i + 1).padStart(2, '0')} · ${item.alt[locale]}`}
             onClick={() => show(i)}
           >
             {String(i + 1).padStart(2, '0')}

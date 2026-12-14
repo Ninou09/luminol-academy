@@ -19,6 +19,7 @@ The original logo stays in the navigation. The decorative flower sits over the p
 Choose a label on the tree to read a short explanation, then follow its link to an activity. The still tree below is the reduced-motion version.
 
 ![Knowledge tree with three selectable branches](tree.jpg)
+[See the 3D tree after the first frame renders](live-tree.jpg)
 
 [Explore guided reading in Arabic](https://luminol-academy-web.vercel.app/ar/psy-library/visual-resources) · [See the open reading paths](paths.jpg)
 
