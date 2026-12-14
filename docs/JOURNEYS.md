@@ -1,5 +1,7 @@
 # Academy journeys and release checks
 
+[Album controls, guided reading and reviewed contact batches](BLIDA.md)
+
 [Showcase](showcase/README.md) · [Routes](CODE_MAP.md) · [Commands](COMMANDS.md) · [Review](REVIEW.md)
 
 ## Visitors

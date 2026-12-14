@@ -1,3 +1,4 @@
+import { AcademyStory } from '../../components/academy-story';
 import { GoldWeave } from '../../components/gold-weave';
 import { newEditorialPhotos } from '../../lib/people-photos';
 import {
@@ -242,6 +243,7 @@ export default async function AboutPage() {
           </div>
         </section>
 
+        <AcademyStory locale={locale} />
         <PhotoMosaic
           label={galleryLabel[locale]}
           chapters={galleryChapters[locale]}

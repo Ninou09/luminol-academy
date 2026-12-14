@@ -1,3 +1,7 @@
+import { getPublicEvents } from '../../lib/public-events';
+import { getPaidTrainingRows } from '../../lib/catalogue-entries';
+import { getPublicProgrammes } from '../../lib/sanity';
+import { localizeProgrammePublicCopy } from '../../lib/programme-presentation';
 import { GoldWeave } from '../../components/gold-weave';
 import { localizeHref } from '@luminol/localization';
 import type { Metadata } from 'next';
@@ -33,6 +37,16 @@ export default async function SchoolsPage() {
   const copy = getPublicCopy(locale);
   const schools = Object.values(getSchools(locale));
   const quiz = schoolQuiz[locale];
+  const [published, events] = await Promise.all([
+    getPublicProgrammes(),
+    getPublicEvents(),
+  ]);
+  const training = getPaidTrainingRows(
+    events,
+    { query: '' },
+    new Date(),
+    published,
+  );
 
   return (
     <>
@@ -113,6 +127,24 @@ export default async function SchoolsPage() {
               slug: school.slug,
               name: school.name,
               promise: school.promise,
+              suggestions: [
+                ...(published ?? [])
+                  .filter((p) => p.school === school.slug)
+                  .map((p) => ({
+                    title: localizeProgrammePublicCopy(locale, p).title,
+                    href: localizeHref(locale, '/programmes/' + p.slug.current),
+                  })),
+                ...training
+                  .filter((row) => row.school === school.slug)
+                  .map(({ event }) => ({
+                    title: event.title[locale],
+                    href: localizeHref(
+                      locale,
+                      event.pageHref ?? '/programmes?school=' + school.slug,
+                    ),
+                  })),
+              ].slice(0, 2),
+
               href: localizeHref(locale, `/schools/${school.slug}`),
             }))}
           />

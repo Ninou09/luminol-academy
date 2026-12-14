@@ -14,7 +14,7 @@ const source = identity.extend({
 });
 const target = identity.extend({ archived: z.boolean(), consent: z.boolean() });
 
-function keys(row) {
+export function keys(row) {
   const email = row.email?.trim().toLowerCase();
   const phone = row.phone
     ?.replace(/[\s().-]/g, '')
@@ -26,7 +26,7 @@ function keys(row) {
   ].filter(Boolean);
 }
 
-function lookup(records) {
+export function lookup(records) {
   const index = new Map();
   for (const row of records) {
     for (const key of keys(row)) {

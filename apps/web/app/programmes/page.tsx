@@ -1,3 +1,4 @@
+import { StudyLink } from '../../components/study-link';
 import { FilterToggle } from './filter-toggle';
 import { GoldWeave } from '../../components/gold-weave';
 import { recordSearchTelemetry, SearchSurface } from '@luminol/database';
@@ -628,6 +629,10 @@ export default async function ProgrammesPage({
             </div>
           )}
         </section>
+        {filters.school === 'languages' && (
+          <StudyLink locale={locale} language />
+        )}
+        <StudyLink locale={locale} />
         {isUnfilteredCatalogue && (
           <CatalogueEvents
             locale={locale}

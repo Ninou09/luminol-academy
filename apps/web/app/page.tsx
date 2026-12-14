@@ -1,3 +1,4 @@
+import { StudyLink } from '../components/study-link';
 import { MotionControl } from '../components/motion-control';
 import { GoldWeave } from '../components/gold-weave';
 import { localizeHref } from '@luminol/localization';
@@ -12,7 +13,8 @@ import { BreathingSpace } from '../components/breathing-space';
 import { CinematicBackdrop } from '../components/cinematic-backdrop';
 import { DeferredDocumentaryScroll } from '../components/deferred-scroll-motion';
 import { HomeEvents } from '../components/events-section';
-import { PhotoBand, PhotoCard } from '../components/live-photo';
+import { BlidaSlides } from '../components/blida-slides';
+import { PhotoCard } from '../components/live-photo';
 import { MindSection } from '../components/mind-section';
 import { OrganizationJsonLd } from '../components/organization-json-ld';
 import { PublishedProgrammeSpotlight } from '../components/published-programme-spotlight';
@@ -20,7 +22,7 @@ import { SiteFooter, SiteHeader } from '../components/site-shell';
 import { ThoughtNetwork } from '../components/thought-network';
 import { VelocityMarquee } from '../components/velocity-marquee';
 import { cinematicCopy } from '../lib/academy-media';
-import { academyArchive, academyArchiveLabel } from '../lib/academy-archive';
+import { academyArchive } from '../lib/academy-archive';
 import {
   founderCopy,
   founderExperience,
@@ -156,7 +158,6 @@ export default async function Page() {
         data-cosmos
         data-documentary-home
       >
-        <span aria-hidden="true" data-reading-line="" />
         <div className={styles.chapter} data-home-chapter>
           <section
             id="top"
@@ -195,18 +196,8 @@ export default async function Page() {
               <span className={styles.heroOrbit} aria-hidden="true">
                 <span className={styles.orbitPoints} />
               </span>
-              <PhotoBand
-                photo={academyArchive.seminar}
-                locale={locale}
-                reveal="editorial"
-                className={styles.heroBand}
-                sizes="100vw"
-                priority
-              />
+              <BlidaSlides locale={locale} />
               <GoldWeave form="river" wide />
-              <span className={styles.heroCaption}>
-                {academyArchiveLabel[locale]}
-              </span>
             </div>
           </section>
 
@@ -612,6 +603,7 @@ export default async function Page() {
             </div>
           </section>
         </div>
+        <StudyLink locale={locale} />
       </main>
       <SiteFooter />
     </>

@@ -1,5 +1,7 @@
 # Luminol Academy · Blida
 
+[Album de Blida et guide de publication](docs/BLIDA.md) · [Parcours de lecture](https://luminol-academy-web.vercel.app/fr/psy-library/visual-resources)
+
 [English](README.md) · **Français** · [العربية](README.ar.md)
 
 [Visiter le site](https://luminol-academy-web.vercel.app/fr) · [Découvrir le projet en images](docs/showcase/README.md) · [Documentation technique](docs/README.md)

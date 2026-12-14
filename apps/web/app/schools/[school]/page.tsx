@@ -1,3 +1,4 @@
+import { StudyLink } from '../../../components/study-link';
 import { GoldWeave } from '../../../components/gold-weave';
 import { localizeHref, type Locale } from '@luminol/localization';
 import { ButtonLink } from '@luminol/ui';
@@ -335,6 +336,7 @@ export default async function SchoolPage({ params }: SchoolPageProps) {
               }
             </Link>
           </div>
+          {slug === 'languages' && <StudyLink locale={locale} language />}
           <div className={styles.programGrid}>
             {programmes.map((program, index) => (
               <article

@@ -58,5 +58,9 @@ export function PageNavigation() {
     return () => cancelAnimationFrame(frame);
   }, [pathname]);
 
-  return null;
+  return (
+    <span key={pathname} aria-hidden="true" data-reading-line="">
+      <i />
+    </span>
+  );
 }

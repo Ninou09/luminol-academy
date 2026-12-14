@@ -237,7 +237,10 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
             <EnquiryForm
               locale={locale}
               copy={publicCopy.form}
-              initialSchool={enquiryDefaults?.school}
+              initialSchool={
+                enquiryDefaults?.school ??
+                (params.school === 'languages' ? 'LANGUAGES' : undefined)
+              }
               initialMessage={enquiryDefaults?.message}
               showInitialMessage={!programme}
               initialProgrammeSlug={programmeSlug ?? undefined}

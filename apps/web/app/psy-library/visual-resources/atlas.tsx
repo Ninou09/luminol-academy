@@ -110,8 +110,40 @@ export function Atlas({
     .sort((a, b) => b.score - a.score);
 
   const filteredIndex = results.findIndex(({ resource }) => resource.id === id);
-  const sequence =
-    filteredIndex < 0 ? resources : results.map(({ resource }) => resource);
+  const trails = [
+    {
+      ids: ['m01', 'm03', 'c01', 'w01'],
+      en: 'Thoughts and anxiety',
+      fr: 'Pensées et anxiété',
+      ar: 'الأفكار والقلق',
+    },
+    {
+      ids: ['m02', 'w02'],
+      en: 'Values in action',
+      fr: 'Les valeurs en pratique',
+      ar: 'القيم في الممارسة',
+    },
+    {
+      ids: ['m14', 'm20', 'c02', 'w04'],
+      en: 'Family conversations',
+      fr: 'Dialogue en famille',
+      ar: 'الحوار الأسري',
+    },
+    {
+      ids: ['m19', 'w03'],
+      en: 'Sleep diary',
+      fr: 'Journal du sommeil',
+      ar: 'يوميات النوم',
+    },
+  ];
+  const active = trails.find(
+    (t) => t.ids[0] === search.get('trail') && id && t.ids.includes(id),
+  );
+  const sequence = active
+    ? active.ids.flatMap((key) => resources.filter((r) => r.id === key))
+    : filteredIndex < 0
+      ? resources
+      : results.map(({ resource }) => resource);
   const index = sequence.findIndex((item) => item.id === id);
   useEffect(() => {
     const reader = dialog.current;
@@ -127,11 +159,14 @@ export function Atlas({
     }
   }, [current]);
 
-  function open(id: string, push = false) {
+  function open(id: string, push = false, trail?: string) {
     setFeedback('');
     if (push) openedFromCatalogue.current = true;
     const url = new URL(window.location.href);
     url.searchParams.set('resource', id);
+    if (trail) url.searchParams.set('trail', trail);
+    else if (push || !active?.ids.includes(id))
+      url.searchParams.delete('trail');
     if (push) window.history.pushState(null, '', url);
     else window.history.replaceState(null, '', url);
   }
@@ -143,6 +178,7 @@ export function Atlas({
     } else {
       const url = new URL(window.location.href);
       url.searchParams.delete('resource');
+      url.searchParams.delete('trail');
       window.history.replaceState(null, '', url);
     }
   }
@@ -175,6 +211,28 @@ export function Atlas({
   return (
     <>
       <div className={styles.catalogue}>
+        <details className="atlas-trails">
+          <summary>
+            {
+              {
+                en: 'Guided reading paths',
+                fr: 'Parcours de lecture',
+                ar: 'مسارات القراءة',
+              }[locale]
+            }
+          </summary>
+          <div>
+            {trails.map((t) => (
+              <button
+                type="button"
+                key={t.en}
+                onClick={() => open(t.ids[0]!, true, t.ids[0])}
+              >
+                {t[locale]} · {number.format(t.ids.length)}
+              </button>
+            ))}
+          </div>
+        </details>
         <div className={styles.controls}>
           <label>
             {copy.search}

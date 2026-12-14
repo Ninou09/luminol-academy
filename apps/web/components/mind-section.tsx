@@ -79,12 +79,30 @@ export function MindSection({ locale }: { locale: Locale }) {
           className={styles.visual ?? ''}
           sizes="(max-width: 760px) 90vw, 45vw"
           selection={selection}
-        />
+        >
+          {text.labels.map((label, i) => (
+            <button
+              type="button"
+              className={styles.node}
+              key={label}
+              aria-pressed={i === selection}
+              aria-controls={'knowledge-' + i}
+              onClick={() => {
+                const target = document.getElementById('knowledge-' + i);
+                if (target instanceof HTMLDetailsElement) target.open = true;
+                select(i);
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </BrainVisual>
         <div className={styles.controls}>
           <div className={styles.insights}>
             {text.labels.map((label, index) => (
               <details
                 key={label}
+                id={'knowledge-' + index}
                 name="mind-connections"
                 open={index === 0}
                 onToggle={(event) => {
@@ -92,7 +110,42 @@ export function MindSection({ locale }: { locale: Locale }) {
                 }}
               >
                 <summary>{label}</summary>
-                <p>{text.notes[index]}</p>
+                <p>
+                  {text.notes[index]}
+                  <br />
+                  <a
+                    className={styles.branchLink}
+                    href={localizeHref(
+                      locale,
+                      [
+                        '/psy-library/visual-resources',
+                        '/journal/breathing-through-anxiety',
+                        '/journal/a-gentler-evening-for-better-sleep',
+                      ][index]!,
+                    )}
+                  >
+                    {
+                      {
+                        en: [
+                          'Explore visual maps',
+                          'Try a breathing exercise',
+                          'Explore an evening routine',
+                        ],
+                        fr: [
+                          'Voir les cartes visuelles',
+                          'Essayer un exercice respiratoire',
+                          'Découvrir un rituel du soir',
+                        ],
+                        ar: [
+                          'استكشف الخرائط البصرية',
+                          'جرّب تمرين التنفس',
+                          'اكتشف روتين المساء',
+                        ],
+                      }[locale][index]
+                    }{' '}
+                    ↗
+                  </a>
+                </p>
               </details>
             ))}
           </div>

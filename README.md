@@ -1,5 +1,7 @@
 # Luminol Academy
 
+[The Blida album and editor guide](docs/BLIDA.md) · [Owner brief](docs/OWNER_BRIEF.md)
+
 [Visitor and staff guide](docs/JOURNEYS.md) · [Workspace scripts](docs/COMMANDS.md) · [Reuse terms](docs/JOURNEYS.md#rights-and-publication)
 
 **English** · [Français](README.fr.md) · [العربية](README.ar.md)

@@ -319,3 +319,87 @@
     visibility: hidden;
   }
 }
+[data-founder-voice] button,
+[data-unverified] a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.65rem 1rem;
+  margin-block: 1rem;
+  background: var(--gilt-wash);
+  color: var(--color-editorial-brass-light);
+  border: 1px solid var(--gilt-rule);
+  border-radius: 1.5rem;
+  cursor: pointer;
+}
+[data-founder-voice] audio {
+  max-width: 100%;
+}
+[data-unverified] {
+  padding-block: clamp(4rem, 14vw, 12rem);
+}
+.study-path,
+.atlas-trails {
+  margin: 1rem auto 1.5rem;
+  padding: 1rem clamp(1rem, 3vw, 2.4rem);
+  width: fit-content;
+  max-width: min(94%, 52rem);
+  border-radius: 1.75rem;
+  background: var(--color-brand-night);
+  color: var(--color-editorial-cream);
+  border: 1px solid var(--color-editorial-brass);
+  line-height: 1.55;
+}
+.study-path a,
+.atlas-trails button {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--color-editorial-brass-light);
+  text-underline-offset: 0.24em;
+}
+.atlas-trails summary,
+.atlas-trails button {
+  cursor: pointer;
+}
+.atlas-trails > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.atlas-trails button {
+  background: transparent;
+  padding: 0.65rem;
+  border: none;
+  min-height: 44px;
+  font: inherit;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion='full'] [data-reading-line] i {
+    position: absolute;
+    bottom: 0;
+    inset-inline-start: -3px;
+    border-radius: 50%;
+    width: 10px;
+    height: 10px;
+    background: var(--color-editorial-brass-light);
+    box-shadow: 0 0 16px 3px var(--color-editorial-brass);
+  }
+  html[data-motion='full'] main[data-edition] h1 {
+    animation: title-arrival 1s var(--luminol-ease-out);
+  }
+  html[data-motion='full'] .atlas-trails[open] > div {
+    animation: title-arrival 0.7s ease-out;
+  }
+}
+@keyframes title-arrival {
+  from {
+    opacity: 0.52;
+    translate: 0 0.6em;
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    translate: 0;
+    filter: none;
+  }
+}
