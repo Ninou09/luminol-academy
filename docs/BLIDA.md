@@ -18,7 +18,7 @@ Open an album photo, then use the arrows or keyboard. Arrow direction follows th
 
 The first and third banner frames come from the academy archive. The second frame, conversation class and office workshop are AI illustrations. The owner confirmed the founder photographs. The About gallery uses twelve archive items including artwork and course materials. The timeline illustrates academy life without dating those photographs.
 
-The [psychology school](https://luminol-academy-web.vercel.app/en/schools/psychology#lesson-title) offers an optional Facebook player. The browser requests the external frame only after a click. A network restriction may prevent playback, so both social links stay available. The course description identifies the subject. It does not identify the speaker or establish that a course is currently open.
+The [psychology school](https://luminol-academy-web.vercel.app/en/schools/psychology#lesson-title) links directly to the posts on Facebook and Instagram. Facebook blocks embedding this clip. Keep the local cover and direct links unless a replacement has been tested on the live site. The course description identifies the subject. It does not identify the speaker or establish that a course is currently open.
 
 ## Edit
 

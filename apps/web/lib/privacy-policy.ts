@@ -61,7 +61,7 @@ export const privacyPolicy: Record<Locale, PrivacyCopy> = {
         title: 'Who processes it',
         body: [
           'Your enquiry is stored in Luminol’s database on secure hosting. Confirmation emails are sent through an email delivery provider, and the team may receive an internal notification of a new enquiry through a messaging service.',
-          'These providers act only on Luminol’s behalf. Workshop registrations use a separate Tally form, which has its own privacy terms. The optional lesson player connects to Facebook only when you choose to load it. Meta may then receive your IP address and use cookies under its own policy.',
+          'These providers act only on Luminol’s behalf. Workshop registrations use a separate Tally form, which has its own privacy terms.',
           'OpenStreetMap supplies the map tiles. A typed starting point is sent to Photon to find the place. FOSSGIS receives the selected coordinates and the academy’s coordinates to calculate the driving route. If you choose “Use my location”, your browser asks permission first. Luminol does not store your starting point.',
         ],
       },
@@ -155,7 +155,7 @@ export const privacyPolicy: Record<Locale, PrivacyCopy> = {
         title: 'Qui les traite',
         body: [
           'Votre demande est conservée dans la base de données de Luminol sur un hébergement sécurisé. Les e-mails de confirmation passent par un prestataire d’envoi, et l’équipe peut recevoir une notification interne via un service de messagerie.',
-          'Ces prestataires agissent uniquement pour le compte de Luminol. Les inscriptions aux ateliers utilisent un formulaire Tally distinct, soumis à ses propres conditions. Le lecteur de cours facultatif se connecte à Facebook uniquement à votre demande. Meta peut alors recevoir votre adresse IP et utiliser des cookies selon sa propre politique.',
+          'Ces prestataires agissent uniquement pour le compte de Luminol. Les inscriptions aux ateliers utilisent un formulaire Tally distinct, soumis à ses propres conditions.',
           'OpenStreetMap fournit les fonds de carte. Le point de départ saisi est transmis à Photon pour trouver le lieu. FOSSGIS reçoit les coordonnées choisies et celles de l’académie pour calculer le trajet en voiture. Si vous choisissez « Utiliser ma position », votre navigateur vous demande l’autorisation. Luminol ne conserve pas votre point de départ.',
         ],
       },
@@ -249,7 +249,7 @@ export const privacyPolicy: Record<Locale, PrivacyCopy> = {
         title: 'من يعالجها',
         body: [
           'يُحفظ طلبك في قاعدة بيانات لومينول على استضافة آمنة. تُرسل رسائل التأكيد عبر مزوّد لإرسال البريد الإلكتروني، وقد يتلقى الفريق إشعارًا داخليًا بطلب جديد عبر خدمة مراسلة.',
-          'يعمل هؤلاء المزوّدون لحساب لومينول فقط. يتم التسجيل في الورشات عبر استمارة Tally منفصلة تخضع لشروط الخصوصية الخاصة بها. يتصل مشغّل الدرس الاختياري بفيسبوك فقط عند طلب تحميله. وقد تتلقى ميتا حينها عنوان الإنترنت الخاص بك وتستخدم ملفات تعريف الارتباط وفق سياستها.',
+          'يعمل هؤلاء المزوّدون لحساب لومينول فقط. يتم التسجيل في الورشات عبر استمارة Tally منفصلة تخضع لشروط الخصوصية الخاصة بها.',
           'توفّر OpenStreetMap بيانات عرض الخريطة. يُرسل مكان الانطلاق المكتوب إلى Photon للبحث عنه. تتلقى FOSSGIS إحداثيات الانطلاق والأكاديمية لحساب المسار بالسيارة. عند اختيار «استخدم موقعي»، يطلب المتصفح إذنك أولًا. لا تحتفظ لومينول بنقطة الانطلاق.',
         ],
       },

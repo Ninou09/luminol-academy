@@ -61,22 +61,27 @@ test('Invalid verification link provides Arabic help and no record', async ({
     '/ar/contact',
   );
 });
-test('The psychology lesson contacts Facebook only after the visitor chooses the player', async ({
+test('The psychology lesson links directly to the two posts without loading Meta', async ({
   page,
 }) => {
-  let loads = 0;
-  await page.route('https://www.facebook.com/plugins/video.php*', (route) => {
-    loads++;
-    return route.fulfill({ contentType: 'text/html', body: '<p>Preview</p>' });
+  const requests: string[] = [];
+  page.on('request', (request) => {
+    if (
+      /(^|\.)(facebook|instagram)\.com$/.test(new URL(request.url()).hostname)
+    )
+      requests.push(request.url());
   });
   await page.goto('/en/schools/psychology');
-  const frame = page.locator('#lesson-player iframe');
-  await expect(page.locator('#lesson-title')).toBeVisible();
-  await expect(frame).toHaveCount(0);
-  expect(loads).toBe(0);
-  await page.getByRole('button', { name: 'Load Facebook player' }).click();
-  await expect(frame).toBeVisible();
-  await expect.poll(() => loads).toBe(1);
-  await page.getByRole('button', { name: 'Close player' }).click();
-  await expect(frame).toHaveCount(0);
+  const lesson = page.getByRole('region', {
+    name: 'Child psychology in class',
+  });
+  await expect(
+    lesson.getByRole('link', { name: /Watch on Facebook/ }),
+  ).toHaveAttribute('href', 'https://www.facebook.com/reel/1734053738330952');
+  await expect(lesson.getByRole('link', { name: /Instagram/ })).toHaveAttribute(
+    'href',
+    'https://www.instagram.com/luminol_academy_psy/reel/Dfsb3jag_xI/',
+  );
+  await expect(lesson.locator('iframe')).toHaveCount(0);
+  expect(requests).toEqual([]);
 });

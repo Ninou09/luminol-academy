@@ -21,17 +21,6 @@
   font: 500 clamp(2rem, 4vw, 3.8rem)/1.16 var(--font-display);
   margin: 0.7rem 0 1rem;
 }
-.lesson button {
-  margin: 1rem 0 0.4rem;
-  min-height: 48px;
-  cursor: pointer;
-  background: var(--color-editorial-brass-light);
-  color: var(--color-brand-night);
-  border: 0;
-  border-radius: var(--radius-pill);
-  font-weight: 650;
-  padding: 0.75rem 1.3rem;
-}
 .networks {
   display: flex;
   flex-wrap: wrap;
@@ -46,6 +35,17 @@
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
+.networks a:first-child {
+  text-decoration: none;
+  min-height: 48px;
+  cursor: pointer;
+  background: var(--color-editorial-brass-light);
+  color: var(--color-brand-night);
+  border: 0;
+  border-radius: var(--radius-pill);
+  font-weight: 650;
+  padding: 0.75rem 1.3rem;
+}
 .media {
   width: min(100%, 320px);
   justify-self: center;
@@ -53,8 +53,7 @@
 .media figure {
   margin: 0;
 }
-.media img,
-.media iframe {
+.media img {
   display: block;
   width: 100%;
   height: auto;
@@ -65,9 +64,6 @@
   text-align: center;
   margin-top: 0.5rem;
   font-size: 0.85rem;
-}
-.media iframe {
-  aspect-ratio: 9/16;
 }
 @media (max-width: 680px) {
   .lesson {
