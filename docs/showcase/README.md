@@ -37,9 +37,9 @@ Choose a label on the tree to read a short explanation, then follow its link to 
 
 ## Inside a lesson
 
-[Watch the child psychology lesson](https://luminol-academy-web.vercel.app/en/schools/psychology#lesson-title). The cover stays local until a visitor chooses to load Facebook. Both social links open the academy’s posts.
+[Watch the child psychology lesson](https://luminol-academy-web.vercel.app/en/schools/psychology#lesson-title). The cover is hosted by the academy. The links open Facebook and Instagram in a new tab.
 
-![Classroom photograph, video controls and source links](630-reel.jpg)
+![Classroom photograph and links to the posts](630-reel.jpg)
 
 [Browse the archive](https://luminol-academy-web.vercel.app/en/about) · [Photo selection and generation prompts](../PHOTO_DIRECTION.md)
 
