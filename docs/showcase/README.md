@@ -10,7 +10,7 @@
 
 The original logo stays in the navigation. The decorative flower sits over the photograph. Select 01, 02 or 03 for a different scene. Scroll to Learning at Luminol and select a frame to enlarge it.
 
-![Four academy photographs in alternating positions](album.png)
+![Four academy photographs in one aligned row](album.png)
 
 [See the enlarged photograph and controls](open.jpg)
 
@@ -31,9 +31,19 @@ Choose a label on the tree to read a short explanation, then follow its link to 
 
 ## Choose a school
 
-[Explore the three schools](https://luminol-academy-web.vercel.app/en/schools). Scroll past the introductions to try the school quiz. On the homepage the three cards share a baseline, with the photographs entering from different directions.
+[Explore the three schools](https://luminol-academy-web.vercel.app/en/schools). Scroll past the introductions to try the school quiz. On the homepage the three cards share a top edge and baseline, with the photographs entering from different directions.
 
 ![Psychology, Languages and Professional Training on the English homepage](branches.jpg)
+
+## Inside a lesson
+
+[Watch the child psychology lesson](https://luminol-academy-web.vercel.app/en/schools/psychology#lesson-title). The cover stays local until a visitor chooses to load Facebook. Both social links open the academy’s posts.
+
+![Classroom photograph, video controls and source links](630-reel.jpg)
+
+[Browse the archive](https://luminol-academy-web.vercel.app/en/about) · [Photo selection and generation prompts](../PHOTO_DIRECTION.md)
+
+![Moments at Luminol with photographs and teaching materials](630-moments.jpg)
 
 ## Find a programme
 
@@ -81,4 +91,4 @@ The photographs above use the [academy archive records](../../apps/web/lib/acade
 
 ## Capture notes
 
-The nine local Chromium captures show the production build of the journey update on 13 December 2026. Desktop views use 1440 × 920, the [school directory](schools.jpg) uses 1366 × 768 and phone views use 390 × 844. The banner uses full motion. The other new captures use reduced motion. The Arabic homepage remains in the [earlier comparison set](../redesign/README.md). Use anonymous sessions and empty forms when refreshing this gallery.
+The 14 December 2026 update shows the school cards, catalogue, lesson and academy moments at 1440 × 910 in Chromium with reduced motion. The album is a Playwright section capture. Other views are from the 13 December journey update and the [earlier comparison set](../redesign/README.md). Use anonymous sessions and empty forms when refreshing this gallery.

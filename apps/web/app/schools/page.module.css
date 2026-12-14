@@ -222,12 +222,6 @@
   border-radius: clamp(3rem, 12vw, 14rem) clamp(3rem, 12vw, 14rem) 1rem 1rem;
   border: 1px solid var(--gilt-rule);
 }
-@media (min-width: 981px) {
-  .cards .card:nth-child(2) {
-    translate: 0 -1.35rem;
-  }
-}
-
 .hero .lede {
   margin-top: 0.5rem;
   line-height: 1.45;

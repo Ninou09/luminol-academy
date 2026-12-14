@@ -1,8 +1,8 @@
 import type { PeoplePhoto } from './people-photos';
 
 export const founderPhotoCredit = {
-  source: 'luminol-owner-supplied-generated-founder-photos',
-  license: 'Luminol Academy owner-supplied generated imagery',
+  source: 'luminol-owner-supplied-founder-photos',
+  license: 'Luminol Academy owner-supplied founder photography',
 } as const;
 
 export const founderPhotos = {

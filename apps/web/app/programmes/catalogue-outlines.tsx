@@ -76,7 +76,8 @@ function ReferenceCard({
       : id,
   );
   const image = cover ?? fallbackImage;
-  const credit = cover ? programmeCoverCredit : illustrativePhotoCredit;
+  const credit =
+    image.credit ?? (cover ? programmeCoverCredit : illustrativePhotoCredit);
   const titleId = `catalogue-reference-${id}`;
   return (
     <article
@@ -94,7 +95,7 @@ function ReferenceCard({
         sizes="(max-width: 580px) 92vw, (max-width: 920px) 45vw, 370px"
         data-media-source={credit.source}
         data-media-license={credit.license}
-        data-media-crop="center-center"
+        data-media-crop={image.credit?.crop ?? 'center-center'}
       />
       <div className={styles.cardBody}>
         <div className={styles.meta}>

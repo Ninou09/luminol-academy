@@ -109,12 +109,19 @@ export function PhotoMosaic({
               className={styles.slide}
               data-no-reveal
               data-current={active === index || undefined}
-              data-media-source={illustrativePhotoCredit.source}
-              data-media-license={illustrativePhotoCredit.license}
+              data-media-crop={photo.credit?.crop ?? 'center-center'}
+              data-media-source={
+                (photo.credit ?? illustrativePhotoCredit).source
+              }
+              data-media-license={
+                (photo.credit ?? illustrativePhotoCredit).license
+              }
             >
               <div
                 className={styles.frame}
-                data-preserve-frame={photo.src === preserveFrame || undefined}
+                data-preserve-frame={
+                  photo.credit || photo.src === preserveFrame ? true : undefined
+                }
               >
                 <Image
                   src={photo.src}
@@ -127,7 +134,7 @@ export function PhotoMosaic({
                 <strong>{chapters[index]}</strong>
                 <span>{photo.alt[locale]}</span>
                 <small className="scene-caption">
-                  {illustrativePhotoCredit.label[locale]}
+                  {(photo.credit ?? illustrativePhotoCredit).label[locale]}
                 </small>
               </figcaption>
             </figure>

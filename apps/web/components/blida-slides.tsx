@@ -3,14 +3,14 @@ import { getImageProps } from 'next/image';
 import type { Locale } from '@luminol/localization';
 import { useEffect, useRef, useState } from 'react';
 import { academyArchive } from '../lib/academy-archive';
-import { illustrativePhotoCredit, peoplePhotos } from '../lib/people-photos';
+import { illustrativePhotoCredit, studyCircles } from '../lib/people-photos';
 import { useMotionAllowed } from '../lib/calm-mode';
 import { PhotoBand } from './live-photo';
 import styles from '../app/home.module.css';
 
 const scenes = [
   academyArchive.seminar,
-  peoplePhotos.liveHeroMoment,
+  studyCircles,
   academyArchive.classroom,
 ] as const;
 

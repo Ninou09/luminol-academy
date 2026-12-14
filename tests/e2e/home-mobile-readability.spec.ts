@@ -72,8 +72,8 @@ for (const locale of ['ar', 'fr', 'en'] as const) {
           .locator('[data-school-card]')
           .nth(2)
           .boundingBox();
-        expect(feature!.y).toBeLessThan(companion!.y);
-        expect(companion!.y).toBeLessThan(third!.y);
+        expect(feature!.y).toBeCloseTo(companion!.y, 0);
+        expect(companion!.y).toBeCloseTo(third!.y, 0);
         expect(feature!.width).toBeCloseTo(third!.width, 0);
         expect(feature!.y + feature!.height).toBeCloseTo(
           third!.y + third!.height,

@@ -54,9 +54,13 @@ export default async function JournalPage() {
               >
                 <span
                   className={styles.cardImage}
-                  data-media-source={illustrativePhotoCredit.source}
-                  data-media-license={illustrativePhotoCredit.license}
-                  data-media-crop="center-center"
+                  data-media-source={
+                    (article.coverCredit ?? illustrativePhotoCredit).source
+                  }
+                  data-media-license={
+                    (article.coverCredit ?? illustrativePhotoCredit).license
+                  }
+                  data-media-crop={article.coverCredit?.crop ?? 'center-center'}
                 >
                   <Image
                     src={article.cover}

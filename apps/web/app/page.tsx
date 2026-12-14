@@ -22,7 +22,7 @@ import { SiteFooter, SiteHeader } from '../components/site-shell';
 import { ThoughtNetwork } from '../components/thought-network';
 import { VelocityMarquee } from '../components/velocity-marquee';
 import { cinematicCopy } from '../lib/academy-media';
-import { academyArchive } from '../lib/academy-archive';
+import { academyArchive, academyArchiveLabel } from '../lib/academy-archive';
 import {
   founderCopy,
   founderExperience,
@@ -30,11 +30,7 @@ import {
   founderPath,
 } from '../lib/founder';
 import { founderPhotoCredit, founderPhotos } from '../lib/founder-photos';
-import {
-  homeSchoolPhotos,
-  illustrativePhotoCredit,
-  peoplePhotos,
-} from '../lib/people-photos';
+import { homeSchoolPhotos, peoplePhotos } from '../lib/people-photos';
 import { getPublicCopy } from '../lib/public-localization';
 import { buildPublicMetadata } from '../lib/public-metadata';
 import { publicSearch } from '../lib/public-seo';
@@ -93,7 +89,7 @@ const homeFounderPortrait = {
   credit: {
     ...founderPhotoCredit,
     crop: 'centered-portrait',
-    label: illustrativePhotoCredit.label,
+    label: academyArchiveLabel,
   },
 };
 

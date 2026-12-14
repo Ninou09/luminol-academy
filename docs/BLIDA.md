@@ -1,5 +1,7 @@
 # The Blida album
 
+[Фотостиль и промпты для сайта](PHOTO_DIRECTION.md)
+
 [Showcase](showcase/README.md) · [Owner brief in Russian](OWNER_BRIEF.md) · [Release guide](JOURNEYS.md)
 
 ## Visit
@@ -11,6 +13,12 @@ Open an album photo, then use the arrows or keyboard. Arrow direction follows th
 [School finder](https://luminol-academy-web.vercel.app/en/schools#school-quiz) answers stay in memory. A result can include up to two catalogue suggestions. A language enquiry preselects the school and leaves the choice editable. It does not reserve a place.
 
 [Reading paths](https://luminol-academy-web.vercel.app/en/psy-library/visual-resources?resource=m02&trail=m02) group maps and worksheets. The counter shows progress in the chosen sequence. Escape closes the reader. A resource opened from the ordinary grid follows its filters. These educational materials do not replace individual care.
+
+## Media sources
+
+The first and third banner frames come from the academy archive. The second frame, conversation class and office workshop are AI illustrations. The owner confirmed the founder photographs. The About gallery uses twelve archive items including artwork and course materials. The timeline illustrates academy life without dating those photographs.
+
+The [psychology school](https://luminol-academy-web.vercel.app/en/schools/psychology#lesson-title) offers an optional Facebook player. The browser requests the external frame only after a click. A network restriction may prevent playback, so both social links stay available. The course description identifies the subject. It does not identify the speaker or establish that a course is currently open.
 
 ## Edit
 

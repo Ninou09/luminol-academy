@@ -3,7 +3,7 @@ import type { Locale } from '@luminol/localization';
 /**
  * Atmosphere photographs commissioned for Luminol (AI-assisted). They show
  * no real clients or staff, so they are never named or quoted as such.
- * Provenance stays in data-media-* attributes; each photo is used once.
+ * Provenance stays in data-media-* attributes. Shared school covers identify the same pathway across pages.
  */
 export type PeoplePhoto = {
   src: string;
@@ -21,9 +21,9 @@ export type PeoplePhoto = {
 export const illustrativePhotoCredit = {
   source: 'luminol-illustrative-photo',
   label: {
-    en: 'Illustrative scene',
-    fr: 'Scène illustrative',
-    ar: 'مشهد توضيحي',
+    en: 'AI illustration',
+    fr: 'Illustration par IA',
+    ar: 'صورة توضيحية بالذكاء الاصطناعي',
   },
   license: 'Luminol Academy commissioned photography (AI-assisted)',
 } as const;
@@ -829,22 +829,30 @@ export const homeSchoolPhotos: Record<
     'مدرّبة في علم النفس تشرح مخططًا لمجموعة صغيرة',
   ),
   languages: photo(
-    'school-languages',
-    1448,
-    1086,
-    'Two adults practise speaking with an illustrated card',
-    'Deux adultes s’entraînent à parler à l’aide d’une carte illustrée',
-    'متعلّمان يتدرّبان على المحادثة باستخدام بطاقة مصوّرة',
+    'conversation-class',
+    1536,
+    1024,
+    'A learner speaks while the teacher listens beside a whiteboard',
+    'Une participante prend la parole devant le formateur près du tableau',
+    'متعلّمة تتحدّث والمدرّس يصغي إليها بجانب السبورة',
   ),
   training: photo(
-    'school-training',
-    1448,
-    1086,
-    'Four adults work together on an exercise at a table',
-    'Quatre adultes travaillent ensemble sur un exercice autour d’une table',
-    'أربعة متعلّمين يعملون معًا على تمرين حول طاولة',
+    'office-class',
+    1536,
+    1024,
+    'Two adults review a spreadsheet during a computer workshop',
+    'Deux adultes examinent un tableur lors d’un atelier informatique',
+    'مشاركان يراجعان جدول بيانات في ورشة للإعلام الآلي',
   ),
 };
+export const studyCircles = photo(
+  'study-circles',
+  1536,
+  1024,
+  'Three circles drawn in a notebook beside a blue pen',
+  'Trois cercles dessinés dans un cahier à côté d’un stylo bleu',
+  'ثلاث دوائر مرسومة في دفتر بجانب قلم أزرق',
+);
 export const newEditorialPhotos = {
   quietRoom: photo(
     'consultation-quiet-room',

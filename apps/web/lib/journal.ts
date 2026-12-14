@@ -1,6 +1,7 @@
 import type { Locale } from '@luminol/localization';
 
-import { extraPhotos, newEditorialPhotos } from './people-photos';
+import { academyArchive } from './academy-archive';
+import { newEditorialPhotos, type PeoplePhoto } from './people-photos';
 
 type Text = Record<Locale, string>;
 
@@ -14,7 +15,8 @@ export type JournalArticle = {
   school: 'psychology' | 'languages' | 'training';
   cover: string;
   coverAlt: Text;
-  articleImage: { src: string; alt: Text };
+  articleImage: Pick<PeoplePhoto, 'src' | 'alt' | 'credit'>;
+  coverCredit?: PeoplePhoto['credit'];
   title: Text;
   summary: Text;
   sections: readonly { heading: Text; body: Text }[];
@@ -226,16 +228,10 @@ export const journalArticles: readonly JournalArticle[] = [
     date: '2026-11-19',
     minutes: 2,
     school: 'training',
-    cover: extraPhotos.certificateSeal.src,
-    coverAlt: extraPhotos.certificateSeal.alt,
-    articleImage: {
-      src: '/media/people/journal-certificate.webp',
-      alt: {
-        en: 'A certificate is handed over as a seated group applauds',
-        fr: 'Une attestation est remise sous les applaudissements d’un groupe assis',
-        ar: 'تُسلّم شهادة بينما يصفّق الحضور',
-      },
-    },
+    cover: academyArchive.certificateGroup.src,
+    coverAlt: academyArchive.certificateGroup.alt,
+    coverCredit: academyArchive.certificateGroup.credit,
+    articleImage: academyArchive.certificateHandover,
     title: {
       en: 'What a Luminol attendance certificate means',
       fr: 'Ce que signifie une attestation de participation Luminol',

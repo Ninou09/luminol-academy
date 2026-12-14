@@ -132,7 +132,7 @@
   object-position: center 40%;
 }
 .frame[data-preserve-frame] img {
-  object-fit: contain;
+  object-fit: scale-down;
 }
 .frame::after {
   position: absolute;

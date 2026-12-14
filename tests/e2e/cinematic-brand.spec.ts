@@ -81,7 +81,7 @@ test('hero and school photographs retain their source metadata', async ({
     page.locator('#home-founder [data-media-source]'),
   ).toHaveAttribute(
     'data-media-source',
-    'luminol-owner-supplied-generated-founder-photos',
+    'luminol-owner-supplied-founder-photos',
   );
   await expect(page.locator('#home-founder img')).toHaveAttribute(
     'src',
