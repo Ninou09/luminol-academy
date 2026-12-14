@@ -1,3 +1,6 @@
+'use client';
+import { useRef, useState } from 'react';
+import Image from 'next/image';
 import type { Locale } from '@luminol/localization';
 
 import type { PeoplePhoto } from '../lib/people-photos';
@@ -21,6 +24,18 @@ export function ArchiveGallery({
   locale: Locale;
   photos: readonly PeoplePhoto[];
 }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [active, setActive] = useState<number | null>(null);
+  const current = active === null ? undefined : photos[active];
+  const labels = {
+    en: ['Enlarge', 'Previous photo', 'Next photo', 'Close album'],
+    fr: ['Agrandir', 'Photo précédente', 'Photo suivante', 'Fermer l’album'],
+    ar: ['تكبير', 'الصورة السابقة', 'الصورة التالية', 'إغلاق الألبوم'],
+  }[locale];
+  const arrow = locale === 'ar' ? -1 : 1;
+  function step(delta: number) {
+    setActive((i) => ((i ?? 0) + delta + photos.length) % photos.length);
+  }
   const isFourPhotoSpread = Boolean(introduction) && photos.length === 4;
 
   return (
@@ -55,9 +70,70 @@ export function ArchiveGallery({
                     ? '(max-width: 625px) 92vw, (max-width: 859px) 44vw, (max-width: 1320px) 40vw, 540px'
                     : '(max-width: 625px) 46vw, (max-width: 1000px) 31vw, 420px'
             }
-          />
+          >
+            <button
+              type="button"
+              className={styles.open}
+              aria-haspopup="dialog"
+              aria-label={
+                labels[0] + ' · ' + (captions?.[index] ?? photo.alt[locale])
+              }
+              onClick={() => {
+                setActive(index);
+                dialog.current?.showModal();
+              }}
+            >
+              <span aria-hidden="true">⤢</span>
+            </button>
+          </PhotoCard>
         ))}
       </div>
+      <dialog
+        ref={dialog}
+        data-lenis-prevent
+        className={styles.viewer}
+        aria-label={title}
+        onClose={() => setActive(null)}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+            e.preventDefault();
+            step(e.key === 'ArrowRight' ? arrow : -arrow);
+          }
+        }}
+      >
+        <div className={styles.tools}>
+          <button type="button" aria-label={labels[1]} onClick={() => step(-1)}>
+            {arrow === 1 ? '←' : '→'}
+          </button>
+          <bdi>
+            {(active ?? 0) + 1} / {photos.length}
+          </bdi>
+          <button type="button" aria-label={labels[2]} onClick={() => step(1)}>
+            {arrow === 1 ? '→' : '←'}
+          </button>
+          <button
+            type="button"
+            aria-label={labels[3]}
+            onClick={() => dialog.current?.close()}
+          >
+            ×
+          </button>
+        </div>
+        {current && (
+          <Image
+            key={current.src}
+            unoptimized
+            src={current.src}
+            width={current.width}
+            height={current.height}
+            alt={current.alt[locale]}
+            data-media-source={current.credit?.source}
+            data-media-license={current.credit?.license}
+            data-media-crop="contain"
+          />
+        )}
+        <p aria-live="polite">{current?.alt[locale]}</p>
+      </dialog>
     </section>
   );
 }

@@ -170,6 +170,40 @@ const programme = defineType({
       validation: (rule) => rule.max(12),
     }),
     defineField({
+      name: 'courseGuide',
+      title: 'Before enrolment',
+      type: 'object',
+      description:
+        'Use approved public details only. Leave unconfirmed fields empty.',
+      fields: ['ar', 'fr', 'en'].map((code) =>
+        defineField({
+          name: code,
+          title: code.toUpperCase(),
+          type: 'object',
+          fields: [
+            defineField({
+              name: 'instructor',
+              title: 'Instructor and role',
+              type: 'string',
+              validation: (r) => r.max(180),
+            }),
+            defineField({
+              name: 'requirements',
+              title: 'Entry requirements',
+              type: 'text',
+              validation: (r) => r.max(600),
+            }),
+            defineField({
+              name: 'exercise',
+              title: 'Try a sample activity',
+              type: 'text',
+              validation: (r) => r.max(600),
+            }),
+          ],
+        }),
+      ),
+    }),
+    defineField({
       name: 'delivery',
       title: 'Delivery format',
       type: 'string',

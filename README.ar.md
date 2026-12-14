@@ -1,5 +1,7 @@
 <div dir="rtl">
 
+[ألبوم البليدة ودليل النشر](docs/BLIDA.md) · [مسارات القراءة](https://luminol-academy-web.vercel.app/ar/psy-library/visual-resources)
+
 # أكاديمية لومينول
 
 [English](README.md) · [Français](README.fr.md) · **العربية**

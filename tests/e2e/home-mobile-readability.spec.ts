@@ -126,7 +126,17 @@ test('Arabic desktop hero preserves its poster under reduced motion', async ({
   await page.goto('/ar');
   await expect(page.locator('#top img').first()).toBeVisible();
   await expect(page.locator('#top video')).toHaveCount(0);
-  await expect(page.locator('#top button')).toHaveCount(0);
+  await expect(page.locator('#top [data-motion-control]')).toHaveCount(0);
+  const slides = page.locator('#top [data-slide]');
+  await expect(slides).toHaveAttribute('data-slide', '0');
+  await expect(slides.locator('img')).toHaveCSS('animation-name', 'none');
+  await expect(slides.getByRole('button', { name: /^01/ })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await slides.getByRole('button', { name: /^02/ }).click();
+  await expect(slides).toHaveAttribute('data-slide', '1');
+  await expect(slides.locator('img')).toHaveCSS('animation-name', 'none');
 });
 
 test('mobile training and consultation links work without JavaScript', async ({

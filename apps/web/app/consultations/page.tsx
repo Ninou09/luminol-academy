@@ -385,6 +385,18 @@ export default async function ConsultationsPage() {
         </section>
 
         <FirstConsultation locale={locale} />
+        <p className="study-path">
+          <a href={localizeHref(locale, '/privacy')}>
+            {
+              {
+                en: 'For your first message, share only how to reach you. Discuss personal details privately with the specialist. Read our privacy policy',
+                fr: 'Au premier contact, indiquez simplement vos coordonnées. Réservez les détails personnels à un échange privé avec le spécialiste. Lire la politique de confidentialité',
+                ar: 'في الرسالة الأولى، يكفي ذكر وسيلة التواصل. ناقش التفاصيل الشخصية مع المختص على انفراد. اقرأ سياسة الخصوصية',
+              }[locale]
+            }{' '}
+            ↗
+          </a>
+        </p>
       </main>
       <SiteFooter />
     </>

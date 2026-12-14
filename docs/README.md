@@ -1,5 +1,7 @@
 # Luminol Academy documentation
 
+[Blida album and contact staging](BLIDA.md) · [Материалы для директора](OWNER_BRIEF.md)
+
 [Visitor and staff guide](JOURNEYS.md) · [All workspace commands](COMMANDS.md)
 
 [Showcase](showcase/README.md) · [Developer quick start](DEVELOPMENT.md) · [Code map](CODE_MAP.md) · [Product review](REVIEW.md) · [Français](../README.fr.md)

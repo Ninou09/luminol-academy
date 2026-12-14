@@ -1,3 +1,5 @@
+import { FounderAudio } from '../../../components/founder-audio';
+import { founderGreeting } from '../../../lib/founder-greeting';
 import { GoldWeave } from '../../../components/gold-weave';
 import type { Metadata } from 'next';
 
@@ -149,6 +151,18 @@ export default async function FounderPage() {
           <section aria-labelledby="founder-career" data-reveal>
             <h2 id="founder-career">{copy.career}</h2>
             <p>{copy.careerBody}</p>
+            <FounderAudio
+              locale={locale}
+              text={copy.intro + ' ' + copy.careerBody}
+              recording={
+                founderGreeting
+                  ? {
+                      file: founderGreeting.file,
+                      transcript: founderGreeting.transcripts[locale],
+                    }
+                  : null
+              }
+            />
             <figure
               className={styles.studyPhoto}
               data-media-source={founderPhotoCredit.source}

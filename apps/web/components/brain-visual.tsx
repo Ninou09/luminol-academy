@@ -23,10 +23,12 @@ export function BrainVisual({
   className,
   sizes,
   selection,
+  children,
 }: {
   className: string;
   sizes: string;
   selection: number;
+  children?: React.ReactNode;
 }) {
   const sectionRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -95,7 +97,6 @@ export function BrainVisual({
       data-media-source="luminol-neuron-tree-scene"
       data-media-license="Luminol Academy original 3D scene"
       data-media-crop="center-center"
-      aria-hidden="true"
     >
       <Image
         className={styles.fallback}
@@ -105,7 +106,8 @@ export function BrainVisual({
         src={psychologyArtwork.neuronTree.src}
         alt=""
       />
-      <canvas ref={canvasRef} className={styles.canvas} />
+      <canvas aria-hidden="true" ref={canvasRef} className={styles.canvas} />
+      {children}
     </div>
   );
 }

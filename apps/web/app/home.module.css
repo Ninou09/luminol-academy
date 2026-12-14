@@ -1715,3 +1715,114 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
 .schoolCard .schoolMedia::after {
   border-color: var(--color-editorial-brass-light);
 }
+.slides {
+  position: absolute;
+  inset: 0;
+}
+.slides .heroBand {
+  position: absolute;
+  inset: 0;
+}
+.blossom {
+  width: clamp(7rem, 13vw, 15rem);
+  position: absolute;
+  inset-inline-end: 7%;
+  bottom: 16%;
+  z-index: 3;
+  pointer-events: none;
+  color: var(--color-editorial-brass-light);
+  filter: drop-shadow(0 2px 6px var(--color-brand-night));
+}
+.frames {
+  position: absolute;
+  inset-inline-start: 4.65rem;
+  bottom: 0.6rem;
+  display: flex;
+  gap: 0.22rem;
+  z-index: 5;
+  pointer-events: auto;
+}
+.frames button {
+  font: 600 0.8rem var(--font-sans);
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+  background: color-mix(in srgb, var(--color-brand-night) 72%, transparent);
+  color: var(--color-editorial-cream);
+  border: 1px solid var(--gilt-rule);
+}
+.frames button[aria-pressed='true'] {
+  color: var(--color-brand-night);
+  background: var(--color-editorial-brass-light);
+}
+.frames button:focus-visible {
+  outline: 2px solid var(--color-editorial-cream);
+  outline-offset: 2px;
+}
+.hero .slides:not([data-slide='0']) .heroBand img {
+  transform: none;
+  object-position: 55% center;
+}
+@media (min-width: 861px) {
+  .hero .heroCopy {
+    padding-bottom: max(4.5rem, 7svh);
+  }
+}
+@media (max-width: 860px) {
+  .hero .heroPhoto {
+    block-size: clamp(14.5rem, min(65vw, 44svh), 26rem);
+  }
+  .blossom {
+    width: 5.25rem;
+    bottom: 26%;
+    inset-inline-end: 5%;
+  }
+  .hero .heroPhoto .heroCaption {
+    font-size: 0.64rem;
+    max-width: 29%;
+    bottom: 0.65rem;
+    line-height: 1.28;
+    text-align: end;
+  }
+  .frames {
+    inset-inline-start: 4rem;
+    gap: 1px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global(html[data-motion='full']) .heroPhoto[data-orbit-visible] .blossom {
+    animation: petals 68s linear infinite;
+  }
+  :global(html[data-motion='full']) .slides .heroBand img {
+    animation: printIn 1.65s var(--luminol-ease-out) both;
+  }
+  :global(html[data-motion='full'])
+    .heroPhoto[data-orbit-visible]
+    .slides
+    .heroBand
+    > div {
+    animation: driftScene 16s ease-in-out infinite alternate;
+  }
+}
+@keyframes petals {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes printIn {
+  from {
+    clip-path: inset(0 0 70% 0 round 0 0 25% 25%);
+    opacity: 0.2;
+  }
+  to {
+    clip-path: inset(0);
+    opacity: 1;
+  }
+}
+@keyframes driftScene {
+  to {
+    scale: 1.065;
+    translate: -1% 0;
+  }
+}

@@ -50,18 +50,20 @@ export function DocumentaryScroll() {
             gsap.fromTo(
               photo,
               {
-                xPercent: horizontal * 19,
-                yPercent: horizontal ? 5 : -22,
-                scale: 0.94,
+                xPercent: horizontal * 24,
+                yPercent: horizontal ? 8 : -28,
+                scale: 0.9,
+                rotation: horizontal * 3.5,
                 opacity: 0.16,
               },
               {
                 xPercent: 0,
                 yPercent: 0,
                 scale: 1,
+                rotation: 0,
                 opacity: 1,
                 duration: 2.1,
-                delay: index * 0.19,
+                delay: index * 0.24,
                 ease: 'power3.out',
                 scrollTrigger: {
                   trigger: photo,

@@ -253,6 +253,12 @@ export default async function ProgrammeDetailPage({
   const primaryActionLabel = isWaitlist
     ? localizeProgrammeWaitlistAction(locale)
     : copy.ask;
+  const guide = programme.courseGuide?.[locale];
+  const guideLabels = {
+    en: ['Instructor', 'Entry requirements', 'Try an activity'],
+    ar: ['المدرّس', 'متطلبات الالتحاق', 'جرّب نشاطًا'],
+    fr: ['Intervenant', 'Prérequis', 'Essayer une activité'],
+  }[locale];
   const localizedDetail = localizeProgrammeDetailContent(locale, programme);
   const bodyParagraphs = isWaitlist
     ? []
@@ -450,7 +456,26 @@ export default async function ProgrammeDetailPage({
         </section>
 
         {programme.slug.current.startsWith('acceptance-commitment-therapy') ? (
-          <ActHexaflex locale={locale} />
+          <>
+            <ActHexaflex locale={locale} />
+            <p className="study-path">
+              <a
+                href={localizeHref(
+                  locale,
+                  '/psy-library/visual-resources?resource=w02',
+                )}
+              >
+                {
+                  {
+                    en: 'Choose one value and a small action for today. Open the worksheet',
+                    fr: 'Choisissez une valeur et un petit geste pour aujourd’hui. Ouvrir la fiche',
+                    ar: 'اختر قيمة واحدة وخطوة صغيرة لهذا اليوم. افتح ورقة العمل',
+                  }[locale]
+                }{' '}
+                ↗
+              </a>
+            </p>
+          </>
         ) : null}
         {programme.slug.current ===
           'child-psychology-diagnosis-intervention' && (
@@ -544,6 +569,18 @@ export default async function ProgrammeDetailPage({
               </div>
             ) : null}
 
+            {guide &&
+              [guide.instructor, guide.requirements, guide.exercise].map(
+                (value, index) =>
+                  value ? (
+                    <details key={index} className={styles.detailCard}>
+                      <summary style={{ cursor: 'pointer' }}>
+                        {guideLabels[index]}
+                      </summary>
+                      <p dir="auto">{value}</p>
+                    </details>
+                  ) : null,
+              )}
             <div className={isAct ? styles.actNext : undefined}>
               <section
                 className={styles.facts}

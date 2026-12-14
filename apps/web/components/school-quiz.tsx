@@ -10,6 +10,7 @@ type SchoolSummary = {
   name: string;
   promise: string;
   href: string;
+  suggestions?: { title: string; href: string }[];
 };
 
 /** Four questions that suggest a starting school; answers stay in the page. */
@@ -83,12 +84,25 @@ export function SchoolQuiz({
             {copy.resultTitle} {result.name}
           </h3>
           <p className={styles.promise}>{result.promise}</p>
+          {result.suggestions?.map(({ title, href }) => (
+            <p key={title}>
+              <a href={href}>{title} ↗</a>
+            </p>
+          ))}
           <p className={styles.note}>{copy.resultBody}</p>
           <div className={styles.actions}>
             <a className={styles.primary} href={result.href}>
               {copy.openSchool} <span aria-hidden="true">→</span>
             </a>
-            <a href={contactHref}>{copy.talk}</a>
+            <a
+              href={
+                result.slug === 'languages'
+                  ? contactHref + '?school=languages#contact-form'
+                  : contactHref
+              }
+            >
+              {copy.talk}
+            </a>
             <button
               type="button"
               className={styles.back}

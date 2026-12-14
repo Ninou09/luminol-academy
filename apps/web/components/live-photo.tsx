@@ -75,6 +75,7 @@ export function PhotoCard({
   className,
   sizes = '(max-width: 900px) 100vw, 40vw',
   priority = false,
+  children,
   caption = false,
 }: {
   photo: PeoplePhoto;
@@ -82,6 +83,7 @@ export function PhotoCard({
   className?: string | undefined;
   sizes?: string;
   priority?: boolean;
+  children?: React.ReactNode;
   caption?: boolean | string;
 }) {
   const credit = photo.credit ?? illustrativePhotoCredit;
@@ -115,6 +117,7 @@ export function PhotoCard({
           {typeof caption === 'string' ? caption : credit.label[locale]}
         </figcaption>
       )}
+      {children}
       <span className={styles.cardGlare} aria-hidden="true" />
     </figure>
   );

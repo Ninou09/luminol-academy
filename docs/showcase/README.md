@@ -4,6 +4,31 @@
 
 ![A seminar in Blida fills the homepage banner. The two actions lead to consultations and programmes.](banner.jpg)
 
+[Earlier banner](before-blida.jpg) · [Arabic phone layout](phone.jpg) · [Editing instructions](../BLIDA.md)
+
+## The Blida album
+
+The original logo stays in the navigation. The decorative flower sits over the photograph. Select 01, 02 or 03 for a different scene. Scroll to Learning at Luminol and select a frame to enlarge it.
+
+![Four academy photographs in alternating positions](album.png)
+
+[See the enlarged photograph and controls](open.jpg)
+
+## Follow a branch
+
+Choose a label on the tree to read a short explanation, then follow its link to an activity. The still tree below is the reduced-motion version.
+
+![Knowledge tree with three selectable branches](tree.jpg)
+[See the 3D tree after the first frame renders](live-tree.jpg)
+
+[Explore guided reading in Arabic](https://luminol-academy-web.vercel.app/ar/psy-library/visual-resources) · [See the open reading paths](paths.jpg)
+
+## The academy through time
+
+[Visit the timeline](https://luminol-academy-web.vercel.app/en/about#academy-years). Photographs illustrate academy life across the years.
+
+![Four points on the academy timeline](years.jpg)
+
 ## Choose a school
 
 [Explore the three schools](https://luminol-academy-web.vercel.app/en/schools). Scroll past the introductions to try the school quiz. On the homepage the three cards share a baseline, with the photographs entering from different directions.

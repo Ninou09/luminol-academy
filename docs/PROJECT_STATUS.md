@@ -1,5 +1,9 @@
 # Luminol Academy Project Status
 
+## Blida album · 14 December 2026
+
+Built on [ac92907](https://github.com/Ninou09/luminol-academy/commit/ac92907e169029e28c09ba48005e31b3f2db8134). See the [editor guide](BLIDA.md) and [owner brief](OWNER_BRIEF.md). No live contact cutover or new licence is implied by this release.
+
 ## Release snapshot · 13 December 2026
 
 The [journey update](JOURNEYS.md) builds on [#627](https://github.com/Ninou09/luminol-academy/pull/627). It adds compact discovery, visual baselines, documentation checks and an admin pipeline drawer. Physical phone results, restricted preview evidence and the data cutover remain separate release decisions.

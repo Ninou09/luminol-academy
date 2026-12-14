@@ -58,7 +58,19 @@ const programmeImageSchema = z.object({
   }),
 });
 
+const guide = z
+  .object({
+    instructor: z.string().trim().max(180).nullish(),
+    requirements: z.string().trim().max(600).nullish(),
+    exercise: z.string().trim().max(600).nullish(),
+  })
+  .nullish()
+  .catch(null);
 const publicProgrammeDetailSchema = z.object({
+  courseGuide: z
+    .object({ ar: guide, fr: guide, en: guide })
+    .nullish()
+    .catch(null),
   _id: z.string().min(1),
   title: z.string().trim().min(1).max(120),
   summary: z.string().trim().min(1).max(320),
@@ -112,6 +124,7 @@ export async function getPublicProgrammeBySlug(
     _id,
     title,
     summary,
+    courseGuide { ar { instructor, requirements, exercise }, fr { instructor, requirements, exercise }, en { instructor, requirements, exercise } },
     "localizedCopy": {
       "fr": select(defined(localizedCopy.fr.title) && defined(localizedCopy.fr.summary) => {
         "title": localizedCopy.fr.title,

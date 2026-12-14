@@ -1,0 +1,61 @@
+.story {
+  max-width: 80rem;
+  margin: clamp(2rem, 6vw, 5rem) auto;
+  padding-inline: var(--luminol-page-gutter);
+}
+.story h2 {
+  font: 500 clamp(2.4rem, 4vw, 4.2rem)/1.16 var(--font-display);
+  margin-bottom: 2rem;
+}
+.story ol {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  list-style: none;
+  padding: 0;
+}
+.story li {
+  position: relative;
+  border-block-start: 1px solid var(--color-editorial-brass);
+  padding-block: 1.55rem;
+  padding-inline-end: 1rem;
+}
+.story li:before {
+  content: '';
+  position: absolute;
+  inset-block-start: -0.4rem;
+  inset-inline-start: 0;
+  background: var(--color-editorial-brass-light);
+  width: 0.75rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: 0 0 1.4rem var(--color-editorial-brass);
+}
+.story a {
+  display: grid;
+  gap: 1rem;
+  text-decoration: none;
+  color: inherit;
+  font-weight: 650;
+}
+.story :is(time, strong) {
+  color: var(--color-editorial-brass-light);
+  font-size: clamp(1rem, 1.4vw, 1.25rem);
+}
+.story .memory {
+  margin: 0;
+  aspect-ratio: 1.25;
+  border: 1px solid var(--gilt-rule);
+  border-radius: 0.5rem;
+}
+.story .memory img {
+  object-position: center 31%;
+}
+.story p {
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+@media (max-width: 760px) {
+  .story ol {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
