@@ -692,16 +692,6 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
   line-height: 1.55;
 }
 
-@media (min-width: 701px) {
-  .schoolCard[data-school-tone='languages'] {
-    margin-block-start: clamp(0.7rem, 2.2vw, 2rem);
-  }
-
-  .schoolCard[data-school-tone='training'] {
-    margin-block-start: clamp(1.4rem, 4.4vw, 4rem);
-  }
-}
-
 @media (min-width: 1040px) and (height < 760px) {
   .schoolHeading h2 {
     max-width: 27ch;

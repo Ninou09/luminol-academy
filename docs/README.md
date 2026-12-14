@@ -1,5 +1,7 @@
 # Luminol Academy documentation
 
+[Фотостиль и промпты для сайта](PHOTO_DIRECTION.md)
+
 [Blida album and contact staging](BLIDA.md) · [Материалы для директора](OWNER_BRIEF.md)
 
 [Visitor and staff guide](JOURNEYS.md) · [All workspace commands](COMMANDS.md)

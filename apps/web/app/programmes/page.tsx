@@ -1,5 +1,6 @@
 import { StudyLink } from '../../components/study-link';
 import { FilterToggle } from './filter-toggle';
+import { academyArchive } from '../../lib/academy-archive';
 import { GoldWeave } from '../../components/gold-weave';
 import { recordSearchTelemetry, SearchSurface } from '@luminol/database';
 import { localizeHref } from '@luminol/localization';
@@ -65,9 +66,8 @@ import {
   getPaidTrainingRows,
 } from '../../lib/catalogue-entries';
 import {
-  editorialPhotos,
+  homeSchoolPhotos,
   illustrativePhotoCredit,
-  peoplePhotos,
 } from '../../lib/people-photos';
 
 type ProgrammesPageProps = {
@@ -262,14 +262,12 @@ export default async function ProgrammesPage({
     const dedicatedCover = getProgrammeCover(programme.slug.current);
     const cover =
       dedicatedCover ??
-      {
-        psychology: peoplePhotos.academySupervision,
-        languages: editorialPhotos.languageClass,
-        training: editorialPhotos.teamWorkshop,
-      }[programme.school];
-    const credit = dedicatedCover
-      ? programmeCoverCredit
-      : illustrativePhotoCredit;
+      (programme.school === 'psychology'
+        ? academyArchive.classroom
+        : homeSchoolPhotos[programme.school]);
+    const credit =
+      cover.credit ??
+      (dedicatedCover ? programmeCoverCredit : illustrativePhotoCredit);
     return (
       <article
         className={styles.card}
@@ -280,7 +278,7 @@ export default async function ProgrammesPage({
           featuredProgramme?._id === programme._id || undefined
         }
       >
-        {!dedicatedCover && programme.image ? (
+        {programme.image ? (
           <Image
             className={styles.image}
             src={buildSanityProgrammeImageUrl(programme.image)}
@@ -299,7 +297,7 @@ export default async function ProgrammesPage({
             sizes="(max-width: 580px) 92vw, (max-width: 920px) 45vw, 370px"
             data-media-source={credit.source}
             data-media-license={credit.license}
-            data-media-crop="center-center"
+            data-media-crop={cover.credit?.crop ?? 'center-center'}
           />
         )}
 

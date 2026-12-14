@@ -16,7 +16,7 @@ import { SiteFooter, SiteHeader } from '../../components/site-shell';
 import { founderExperience, founderPath } from '../../lib/founder';
 import {
   editorialPhotos,
-  newEditorialPhotos,
+  studyCircles,
   illustrativePhotoCredit,
 } from '../../lib/people-photos';
 import {
@@ -203,7 +203,7 @@ export default async function PsychologyLibrary() {
           </div>
           <div className={styles.toolsLayout}>
             <PhotoCard
-              photo={newEditorialPhotos.worksheet}
+              photo={studyCircles}
               locale={locale}
               sizes="(max-width: 760px) 92vw, 46vw"
               className={styles.toolsPhoto}

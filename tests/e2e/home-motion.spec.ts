@@ -291,7 +291,7 @@ test('the compact breathing exercise is idle until requested', async ({
   await expect(exercise.locator('canvas')).toHaveCount(0);
 });
 
-test('full-width hero moves at rest and the four archive photographs alternate', async ({
+test('full-width hero moves at rest and the four archive photographs align', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -315,7 +315,7 @@ test('full-width hero moves at rest and the four archive photographs alternate',
   for (const box of boxes) expect(box.width).toBeCloseTo(box.height, 0);
   expect(boxes[0].y).toBeCloseTo(boxes[2].y, 0);
   expect(boxes[1].y).toBeCloseTo(boxes[3].y, 0);
-  expect(boxes[1].y).toBeGreaterThan(boxes[0].y);
+  expect(boxes[1].y).toBeCloseTo(boxes[0].y, 0);
   await expect(page.locator('[data-tree-poster]')).toHaveAttribute(
     'src',
     /neuron-tree-scene/,

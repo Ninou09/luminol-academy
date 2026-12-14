@@ -1,6 +1,6 @@
 import { AcademyStory } from '../../components/academy-story';
 import { GoldWeave } from '../../components/gold-weave';
-import { newEditorialPhotos } from '../../lib/people-photos';
+import { academyArchive as archive } from '../../lib/academy-archive';
 import {
   localizeHref,
   localizePathname,
@@ -30,9 +30,7 @@ import {
   aboutPhotos,
   illustrativePhotoCredit,
   momentPhotos,
-  editorialPhotos,
   extraPhotos,
-  peoplePhotos,
 } from '../../lib/people-photos';
 
 const valueIcons = [
@@ -131,49 +129,48 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const galleryChapters = {
   en: [
-    'Preparing the classroom',
-    'Listening in practice',
-    'After class',
-    'In the classroom',
-    'Family support',
-    'Learning online',
-    'Role-play practice',
-    'Independent study',
-    'Arranging the library',
-    'Morning in the classroom',
-    'Outside a learning centre',
+    'At the seminar',
+    'Inside the classroom',
+    'Child psychology',
+    'The first sketch',
+    'Patterns',
+    'Working with shapes',
+    'Materials',
+    'Painting together',
+    'The founder',
+    'Certificate presentation',
+    'Graduates',
     'Recognising progress',
   ],
   fr: [
-    'Préparer la salle de cours',
-    'L’écoute en pratique',
-    'Après le cours',
-    'En salle de cours',
-    'Soutien familial',
-    'Apprendre en ligne',
-    'Mise en situation',
-    'Étude en autonomie',
-    'Ranger la bibliothèque',
-    'Le matin en salle de cours',
-    'Devant un lieu de formation',
+    'Au séminaire',
+    'En classe',
+    'Psychologie de l’enfant',
+    'Le premier dessin',
+    'Motifs',
+    'Les formes',
+    'Le matériel',
+    'Peindre ensemble',
+    'La fondatrice',
+    'Remise de certificat',
+    'Le groupe diplômé',
     'Reconnaître les progrès',
   ],
   ar: [
-    'تجهيز قاعة التدريب',
-    'الإصغاء في الممارسة',
-    'بعد الدرس',
-    'داخل قاعة التدريب',
-    'دعم الأسرة',
-    'التعلّم عن بُعد',
-    'تمرين تمثيل الأدوار',
-    'الدراسة الفردية',
-    'ترتيب الكتب في المكتبة',
-    'صباح في القاعة الدراسية',
-    'أمام مركز تعليمي',
+    'في الندوة',
+    'داخل القاعة',
+    'علم نفس الطفل',
+    'الرسم الأول',
+    'الأنماط',
+    'العمل بالأشكال',
+    'الأدوات',
+    'ورشة الرسم',
+    'المؤسّسة',
+    'تسليم شهادة',
+    'المتخرجون',
     'تقدير التقدّم',
   ],
 } as const;
-
 const galleryLabel = {
   en: 'Moments at Luminol',
   fr: 'Moments chez Luminol',
@@ -248,20 +245,20 @@ export default async function AboutPage() {
           label={galleryLabel[locale]}
           chapters={galleryChapters[locale]}
           locale={locale}
-          preserveFrame={aboutPhotos.graduate.src}
+          preserveFrame={archive.certificateGroup.src}
           photos={[
-            editorialPhotos.workday,
-            editorialPhotos.seminar,
-            editorialPhotos.afterClass,
-            aboutPhotos.event,
-            aboutPhotos.family,
-            aboutPhotos.online,
-            peoplePhotos.academyRoleplay,
-            aboutPhotos.listening,
-            newEditorialPhotos.shelving,
-            newEditorialPhotos.classroomMorning,
-            newEditorialPhotos.illustrativeEntrance,
-            aboutPhotos.graduate,
+            archive.seminar,
+            archive.classroom,
+            archive.founderTeaching,
+            archive.drawing,
+            archive.patterns,
+            archive.shapes,
+            archive.paints,
+            archive.painting,
+            archive.founder,
+            archive.certificateHandover,
+            archive.certificateGroup,
+            archive.ceremony,
           ]}
         />
 

@@ -39,6 +39,10 @@ const publicWebsiteCsp = csp
     `script-src 'self' 'unsafe-inline'${isDevelopment ? " 'unsafe-eval'" : ''}`,
   )
   .replace(
+    'frame-src ',
+    'frame-src https://www.facebook.com/plugins/video.php ',
+  )
+  .replace(
     "connect-src 'self'",
     "connect-src 'self' https://photon.komoot.io/api/ https://routing.openstreetmap.de/routed-car/",
   );

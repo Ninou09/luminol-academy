@@ -10,7 +10,7 @@ export const founderPortrait = {
 } as const;
 export const founderEditorialPortrait = {
   src: '/media/founder-fettouma-wide.webp',
-  source: 'owner-supplied-illustrative-portrait',
+  source: 'owner-supplied-founder-portrait',
 } as const;
 
 export const founderContact = {

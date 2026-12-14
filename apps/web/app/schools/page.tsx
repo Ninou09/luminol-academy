@@ -2,6 +2,7 @@ import { getPublicEvents } from '../../lib/public-events';
 import { getPaidTrainingRows } from '../../lib/catalogue-entries';
 import { getPublicProgrammes } from '../../lib/sanity';
 import { localizeProgrammePublicCopy } from '../../lib/programme-presentation';
+import { academyArchive } from '../../lib/academy-archive';
 import { GoldWeave } from '../../components/gold-weave';
 import { localizeHref } from '@luminol/localization';
 import type { Metadata } from 'next';
@@ -37,6 +38,7 @@ export default async function SchoolsPage() {
   const copy = getPublicCopy(locale);
   const schools = Object.values(getSchools(locale));
   const quiz = schoolQuiz[locale];
+  const photos = { ...homeSchoolPhotos, psychology: academyArchive.classroom };
   const [published, events] = await Promise.all([
     getPublicProgrammes(),
     getPublicEvents(),
@@ -76,19 +78,30 @@ export default async function SchoolsPage() {
             >
               <span
                 className={styles.cardPhoto}
-                data-media-source={illustrativePhotoCredit.source}
-                data-media-license={illustrativePhotoCredit.license}
-                data-media-crop="center-center"
+                data-media-source={
+                  (photos[school.slug].credit ?? illustrativePhotoCredit).source
+                }
+                data-media-license={
+                  (photos[school.slug].credit ?? illustrativePhotoCredit)
+                    .license
+                }
+                data-media-crop={
+                  photos[school.slug].credit?.crop ?? 'center-center'
+                }
               >
                 <Image
-                  src={homeSchoolPhotos[school.slug].src}
-                  alt={homeSchoolPhotos[school.slug].alt[locale]}
+                  src={photos[school.slug].src}
+                  alt={photos[school.slug].alt[locale]}
                   fill
                   sizes="(max-width: 900px) 100vw, 33vw"
                 />
               </span>
               <span className="scene-caption">
-                {illustrativePhotoCredit.label[locale]}
+                {
+                  (photos[school.slug].credit ?? illustrativePhotoCredit).label[
+                    locale
+                  ]
+                }
               </span>
               <span className={styles.cardBody}>
                 <span className={styles.number}>{school.number}</span>

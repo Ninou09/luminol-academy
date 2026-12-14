@@ -53,7 +53,7 @@ Upcoming events appear on the home page, and past events move to `/events`. Each
 
 ### Accessibility and comfort
 
-A full-width seminar photograph opens the homepage. Three school cards step down to a common baseline. Four archive pictures alternate heights and collapse to two columns on phones. Visible ribbons drift at rest. The golden tree poster disappears on the first rendered WebGL frame. The display menu was removed in #626. System reduced motion, data saving and previously saved calm preferences still suppress the motion controller. Verify keyboard focus and both text directions with the [browser suite](DEVELOPMENT.md#run-the-release-checks).
+A full-width seminar photograph opens the homepage. Three school cards align at both edges. Four square archive pictures share the same top edge and collapse to two columns on phones. Visible ribbons drift at rest. The golden tree poster disappears on the first rendered WebGL frame. The display menu was removed in #626. System reduced motion, data saving and previously saved calm preferences still suppress the motion controller. Verify keyboard focus and both text directions with the [browser suite](DEVELOPMENT.md#run-the-release-checks).
 
 ### Learner portal link
 

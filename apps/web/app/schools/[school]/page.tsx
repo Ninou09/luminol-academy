@@ -10,6 +10,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { AcademyImage } from '../../../components/academy-image';
+import { LessonReel } from '../../../components/lesson-reel';
 import { ArchiveGallery } from '../../../components/archive-gallery';
 import { academyArchive } from '../../../lib/academy-archive';
 import {
@@ -40,7 +41,7 @@ import styles from './page.module.css';
 import Image from 'next/image';
 import { PhotoCard } from '../../../components/live-photo';
 import {
-  editorialPhotos,
+  homeSchoolPhotos,
   illustrativePhotoCredit,
   newEditorialPhotos,
   programmePhotos,
@@ -82,7 +83,7 @@ const schoolScenes = {
     ],
   },
   languages: {
-    hero: editorialPhotos.languageClass,
+    hero: homeSchoolPhotos.languages,
     promise: schoolPhotos['languages-online-learning'],
     audience: schoolPhotos['languages-who-we-support'],
     journey: [
@@ -98,7 +99,7 @@ const schoolScenes = {
     ],
   },
   training: {
-    hero: editorialPhotos.teamWorkshop,
+    hero: homeSchoolPhotos.training,
     promise: newEditorialPhotos.trainingDebrief,
     audience: schoolPhotos['training-who-we-support'],
     journey: [
@@ -428,6 +429,7 @@ export default async function SchoolPage({ params }: SchoolPageProps) {
           />
         )}
 
+        {slug === 'psychology' && <LessonReel locale={locale} />}
         <section
           className={styles.method}
           aria-labelledby="school-journey-title"

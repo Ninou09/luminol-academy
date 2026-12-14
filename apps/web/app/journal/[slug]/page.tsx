@@ -1,3 +1,4 @@
+import { illustrativePhotoCredit } from '../../../lib/people-photos';
 import { GoldWeave } from '../../../components/gold-weave';
 import {
   buildLanguageAlternates,
@@ -123,7 +124,19 @@ export default async function JournalArticlePage({ params }: Props) {
           </h1>
           <GoldWeave form="river" />
           <p className={styles.lede}>{article.summary[locale]}</p>
-          <figure className={styles.articleCover} data-editorial-frame>
+          <figure
+            data-media-source={
+              (article.articleImage.credit ?? illustrativePhotoCredit).source
+            }
+            data-media-license={
+              (article.articleImage.credit ?? illustrativePhotoCredit).license
+            }
+            data-media-crop={
+              article.articleImage.credit?.crop ?? 'center-center'
+            }
+            className={styles.articleCover}
+            data-editorial-frame
+          >
             <Image
               src={article.articleImage.src}
               alt={article.articleImage.alt[locale]}

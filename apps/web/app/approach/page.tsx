@@ -11,6 +11,7 @@ import { SiteFooter, SiteHeader } from '../../components/site-shell';
 import { approachCopy } from '../../lib/approach';
 import {
   approachPhotos,
+  studyCircles,
   illustrativePhotoCredit,
   type PeoplePhoto,
 } from '../../lib/people-photos';
@@ -29,7 +30,7 @@ export async function generateMetadata(): Promise<Metadata> {
 const stepPhotos: Record<string, PeoplePhoto | undefined> = {
   share: approachPhotos.share,
   listen: approachPhotos.listen,
-  pathway: approachPhotos.pathway,
+  pathway: studyCircles,
   practice: approachPhotos.practice,
 };
 

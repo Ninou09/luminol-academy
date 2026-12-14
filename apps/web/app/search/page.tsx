@@ -1,3 +1,5 @@
+import { studyCircles } from '../../lib/people-photos';
+import { PhotoCard } from '../../components/live-photo';
 import { GoldWeave } from '../../components/gold-weave';
 import { localizeHref } from '@luminol/localization';
 import Link from 'next/link';
@@ -166,6 +168,15 @@ export default async function SearchPage({
           </label>
           <button type="submit">{copy.submit}</button>
         </form>
+        {!query && (
+          <PhotoCard
+            photo={studyCircles}
+            locale={locale}
+            caption
+            sizes="(max-width: 1184px) 96vw, 1184px"
+            className={styles.searchPhoto}
+          />
+        )}
         {query.length >= 2 && hits.length === 0 && <p>{copy.empty}</p>}
         {hits.map((group) => (
           <section key={group.title}>

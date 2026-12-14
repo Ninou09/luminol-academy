@@ -9,7 +9,8 @@ import { EventsSection } from '../../components/events-section';
 import { FounderGold } from '../../components/founder-gold';
 import { PhotoCard } from '../../components/live-photo';
 import { SiteHeader, SiteFooter } from '../../components/site-shell';
-import { editorialPhotos, newEditorialPhotos } from '../../lib/people-photos';
+import { academyArchive } from '../../lib/academy-archive';
+import { newEditorialPhotos } from '../../lib/people-photos';
 import { getRequestLocale } from '../../lib/request-locale';
 import { getEventSchedule } from '../../lib/public-events';
 import { getUpcomingWorkshops } from '../../lib/workshop-plan';
@@ -87,7 +88,7 @@ export default async function EventsArchive() {
           </div>
           <PhotoCard
             className={styles.heroPhoto}
-            photo={editorialPhotos.workshopRoom}
+            photo={academyArchive.seminar}
             locale={locale}
             sizes="(max-width: 760px) 90vw, (max-width: 1320px) 42vw, 560px"
             caption

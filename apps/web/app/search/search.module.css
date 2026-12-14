@@ -57,3 +57,13 @@
   min-inline-size: 0;
   inline-size: 100%;
 }
+.main .searchPhoto {
+  width: 100%;
+  margin: 1rem 0;
+  aspect-ratio: 3.3;
+  min-height: 13rem;
+  border-radius: var(--luminol-media-radius);
+}
+.main .searchPhoto img {
+  object-position: center 61%;
+}

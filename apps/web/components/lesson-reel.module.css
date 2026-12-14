@@ -1,0 +1,76 @@
+.lesson {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1.5rem, 5vw, 5rem);
+  max-width: 65rem;
+  margin: clamp(2rem, 4vw, 4rem) auto;
+  padding: clamp(1.25rem, 4vw, 3rem);
+  background: radial-gradient(
+    ellipse at 92% 20%,
+    var(--color-brand-cyan-deep),
+    var(--color-brand-night) 68%
+  );
+  color: var(--color-editorial-cream);
+  border: 1px solid var(--gilt-rule);
+  border-radius: var(--luminol-media-radius);
+  line-height: 1.55;
+}
+.lesson h2 {
+  color: inherit;
+  font: 500 clamp(2rem, 4vw, 3.8rem)/1.16 var(--font-display);
+  margin: 0.7rem 0 1rem;
+}
+.lesson button {
+  margin: 1rem 0 0.4rem;
+  min-height: 48px;
+  cursor: pointer;
+  background: var(--color-editorial-brass-light);
+  color: var(--color-brand-night);
+  border: 0;
+  border-radius: var(--radius-pill);
+  font-weight: 650;
+  padding: 0.75rem 1.3rem;
+}
+.networks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.3rem;
+  margin-top: 0.85rem;
+}
+.networks a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-editorial-brass-light);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.media {
+  width: min(100%, 320px);
+  justify-self: center;
+}
+.media figure {
+  margin: 0;
+}
+.media img,
+.media iframe {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 1rem;
+  border: 1px solid var(--gilt-rule);
+}
+.media figcaption {
+  text-align: center;
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+}
+.media iframe {
+  aspect-ratio: 9/16;
+}
+@media (max-width: 680px) {
+  .lesson {
+    grid-template-columns: 1fr;
+  }
+}
