@@ -2,6 +2,7 @@ import { localizeHref, type Locale } from '@luminol/localization';
 import Image from 'next/image';
 
 import { editorialPhotos, illustrativePhotoCredit } from '../lib/people-photos';
+import { homePhotos } from '../lib/home-photos';
 import { channelCopy, getWhatsAppHref } from '../lib/contact-channels';
 import { eventsCopy, psychologyTeam } from '../lib/events';
 import { getEventSchedule } from '../lib/public-events';
@@ -100,6 +101,10 @@ export async function HomeEvents({ locale }: { locale: Locale }) {
   const text = previewCopy[locale];
   const direction = locale === 'ar' ? '←' : '→';
   const calendar = localizeHref(locale, '/events');
+  const nextPhoto =
+    next?.title.en === 'Teenagers and phone boundaries at home'
+      ? homePhotos.phoneBoundaries
+      : editorialPhotos.homework;
   return (
     <section
       id="home-events"
@@ -138,7 +143,7 @@ export async function HomeEvents({ locale }: { locale: Locale }) {
               data-media-crop="center-center"
             >
               <Image
-                src={editorialPhotos.homework.src}
+                src={nextPhoto.src}
                 alt=""
                 fill
                 sizes="(max-width: 560px) 90vw, 260px"

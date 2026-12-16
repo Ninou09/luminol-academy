@@ -1,6 +1,7 @@
 import type { Locale } from '@luminol/localization';
 import Link from 'next/link';
 
+import { homePhotos } from '../lib/home-photos';
 import { localizeProgrammeViewAction } from '../lib/programme-presentation';
 import {
   getProgrammeSpotlightPresentation,
@@ -14,6 +15,7 @@ import {
   getProgrammeCover,
   programmeCoverCredit,
 } from '../lib/programme-covers';
+import { illustrativePhotoCredit } from '../lib/people-photos';
 import styles from './published-programme-spotlight.module.css';
 
 export function ProgrammeSpotlight({
@@ -27,8 +29,11 @@ export function ProgrammeSpotlight({
   const presentation = getProgrammeSpotlightPresentation(locale, programme);
   const { isWaitlist, asset, enquiryAction } = presentation;
   const isAct = programme.slug.current === 'acceptance-commitment-therapy-act';
-  const cover =
-    isAct || !asset ? getProgrammeCover(programme.slug.current) : null;
+  const cover = isAct
+    ? homePhotos.act
+    : !asset
+      ? getProgrammeCover(programme.slug.current)
+      : null;
   const actSummary = {
     en: 'Explore psychological flexibility and practise core ACT techniques in a course for psychology professionals and learners.',
     fr: 'Explorez la flexibilité psychologique et pratiquez les techniques clés de l’ACT dans une formation destinée aux professionnels et aux apprenants en psychologie.',
@@ -96,7 +101,9 @@ export function ProgrammeSpotlight({
                   src: cover.src,
                   alt: cover.alt[locale],
                   source: 'illustrative',
-                  credit: programmeCoverCredit,
+                  credit: isAct
+                    ? illustrativePhotoCredit
+                    : programmeCoverCredit,
                 }
               : asset
           }
