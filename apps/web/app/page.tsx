@@ -30,7 +30,7 @@ import {
   founderPath,
 } from '../lib/founder';
 import { founderPhotoCredit, founderPhotos } from '../lib/founder-photos';
-import { homeSchoolPhotos, peoplePhotos } from '../lib/people-photos';
+import { homePhotos } from '../lib/home-photos';
 import { getPublicCopy } from '../lib/public-localization';
 import { buildPublicMetadata } from '../lib/public-metadata';
 import { publicSearch } from '../lib/public-seo';
@@ -314,11 +314,7 @@ export default async function Page() {
                       className={styles.schoolCardLink}
                     >
                       <PhotoCard
-                        photo={
-                          school.slug === 'psychology'
-                            ? academyArchive.classroom
-                            : homeSchoolPhotos[school.slug]
-                        }
+                        photo={homePhotos.schools[school.slug]}
                         locale={locale}
                         className={styles.schoolMedia}
                         sizes="(max-width: 700px) 92vw, (max-width: 1800px) 30vw, 550px"
@@ -576,7 +572,7 @@ export default async function Page() {
             aria-labelledby="home-contact-title"
           >
             <PhotoCard
-              photo={peoplePhotos.liveRelief}
+              photo={homePhotos.courtyard}
               locale={locale}
               className={finale.contactPhoto}
               sizes="100vw"

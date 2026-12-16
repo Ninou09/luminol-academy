@@ -235,7 +235,7 @@
 }
 
 .contactPhoto img {
-  object-position: center 28%;
+  object-position: center;
 }
 
 .contactInner {
@@ -279,7 +279,7 @@
   }
 
   .contactPhoto img {
-    object-position: 54% 36%;
+    object-position: 62% center;
   }
 }
 

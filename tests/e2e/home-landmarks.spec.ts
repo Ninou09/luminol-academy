@@ -63,7 +63,7 @@ test('homepage sections and the three school articles have accessible names', as
   );
   await expect(page.locator('#contact img')).toHaveAttribute(
     'src',
-    /live-relief\.webp/,
+    /ready-to-grow-with-purpose\.webp/,
   );
 
   const schoolCards = page.locator('[data-school-card]');

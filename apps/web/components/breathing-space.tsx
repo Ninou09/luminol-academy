@@ -6,7 +6,8 @@ import Image from 'next/image';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 import { useMotionAllowed } from '../lib/calm-mode';
-import { peoplePhotos } from '../lib/people-photos';
+import { homePhotos } from '../lib/home-photos';
+import { illustrativePhotoCredit } from '../lib/people-photos';
 
 import styles from './breathing-space.module.css';
 
@@ -147,7 +148,10 @@ export function BreathingSpace({ locale }: { locale: Locale }) {
     >
       <Image
         className={styles.photo}
-        src={peoplePhotos.homeBreathe.src}
+        src={homePhotos.breathing.src}
+        data-media-source={illustrativePhotoCredit.source}
+        data-media-license={illustrativePhotoCredit.license}
+        data-media-crop="center-center"
         alt=""
         fill
         sizes="100vw"
