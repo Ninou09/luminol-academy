@@ -66,13 +66,22 @@ test('hero and school photographs retain their source metadata', async ({
   await expect(hero).toHaveAttribute('data-media-source', /Downloads\.rar/);
   await expect(hero.locator('img')).toHaveAttribute('alt', /round tables/);
   await expect(page.locator('#top canvas')).toHaveCount(0);
-  for (const school of ['psychology', 'languages', 'training']) {
+  const schoolPhotos = {
+    psychology: 'school-psychology.webp',
+    languages: 'school-languages.webp',
+    training: 'school-professional-training.webp',
+  };
+  for (const [school, file] of Object.entries(schoolPhotos)) {
     const art = page.locator(`#${school} [data-media-source]`);
     await expect(art).toHaveAttribute(
       'data-media-source',
-      school === 'psychology' ? /Downloads\.rar/ : 'luminol-illustrative-photo',
+      'luminol-illustrative-photo',
     );
-    await expect(art.locator('img[alt]:not([alt=""])')).toHaveCount(1);
+    const photo = art.locator('img[alt]:not([alt=""])');
+    await expect(photo).toHaveAttribute(
+      'src',
+      new RegExp(file.replace('.', '\\.')),
+    );
   }
   await expect(page.locator('#home-founder [data-media-source]')).toHaveCount(
     1,
