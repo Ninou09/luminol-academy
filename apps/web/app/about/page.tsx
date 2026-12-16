@@ -21,17 +21,14 @@ import { TeamSection } from '../../components/events-section';
 import { founderPath, founderCopy } from '../../lib/founder';
 import { founderPhotoCredit, founderPhotos } from '../../lib/founder-photos';
 import { PhotoMosaic } from '../../components/photo-mosaic';
+import { reviewedPhotos } from '../../lib/reviewed-photos';
+
 import { SiteFooter, SiteHeader } from '../../components/site-shell';
 import { getPublicCopy } from '../../lib/public-localization';
 import { getRequestLocale } from '../../lib/request-locale';
 import styles from './page.module.css';
 import Image from 'next/image';
-import {
-  aboutPhotos,
-  illustrativePhotoCredit,
-  momentPhotos,
-  extraPhotos,
-} from '../../lib/people-photos';
+import { illustrativePhotoCredit, momentPhotos } from '../../lib/people-photos';
 
 const valueIcons = [
   'value-depth',
@@ -331,7 +328,7 @@ export default async function AboutPage() {
             <div className={styles.missionFrame}>
               <Image
                 className={styles.missionPhoto}
-                src={aboutPhotos.audience.src}
+                src={reviewedPhotos.mission.src}
                 alt=""
                 fill
                 sizes="(max-width: 900px) 100vw, 50vw"
@@ -348,7 +345,7 @@ export default async function AboutPage() {
             <div className={styles.missionFrame}>
               <Image
                 className={styles.missionPhoto}
-                src={extraPhotos.aboutCommunity.src}
+                src={reviewedPhotos.vision.src}
                 alt=""
                 fill
                 sizes="(max-width: 900px) 100vw, 50vw"

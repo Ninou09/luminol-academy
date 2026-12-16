@@ -35,7 +35,12 @@ import {
   getWhatsAppHref,
 } from '../../lib/contact-channels';
 import { contactFaq } from '../../lib/faq';
-import { newEditorialPhotos, pathPhotos } from '../../lib/people-photos';
+import { reviewedPhotos } from '../../lib/reviewed-photos';
+const pathPhotos = {
+  psychology: reviewedPhotos['path-psy'],
+  languages: reviewedPhotos['path-language'],
+  training: reviewedPhotos['path-training'],
+};
 import { privacyPolicy } from '../../lib/privacy-policy';
 import Image from 'next/image';
 
@@ -192,7 +197,7 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
           <PhotoCard
             className={styles.heroStack}
             locale={locale}
-            photo={newEditorialPhotos.firstVisit}
+            photo={reviewedPhotos.reception}
             priority
             caption
           />

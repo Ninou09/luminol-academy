@@ -11,10 +11,10 @@ import { SiteFooter, SiteHeader } from '../../components/site-shell';
 import { approachCopy } from '../../lib/approach';
 import {
   approachPhotos,
-  studyCircles,
   illustrativePhotoCredit,
   type PeoplePhoto,
 } from '../../lib/people-photos';
+import { reviewedPhotos } from '../../lib/reviewed-photos';
 import { getRequestLocale } from '../../lib/request-locale';
 import styles from './page.module.css';
 
@@ -28,10 +28,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const stepPhotos: Record<string, PeoplePhoto | undefined> = {
-  share: approachPhotos.share,
-  listen: approachPhotos.listen,
-  pathway: studyCircles,
-  practice: approachPhotos.practice,
+  share: reviewedPhotos.goals,
+  listen: reviewedPhotos.listen,
+  pathway: reviewedPhotos.pathway,
+  practice: reviewedPhotos.practice,
 };
 
 /** A small luminous drawing for each step, made of light, not stickers. */

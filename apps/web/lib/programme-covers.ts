@@ -1,5 +1,5 @@
 import { academyArchive } from './academy-archive';
-import { studyCircles } from './people-photos';
+import { reviewedPhotos } from './reviewed-photos';
 import type { PeoplePhoto } from './people-photos';
 
 const cover = (
@@ -126,12 +126,21 @@ const programmeCovers = new Map([
 ]);
 
 export function getProgrammeCover(slug: string) {
-  if (slug === 'child-psychology-diagnosis-intervention')
-    return academyArchive.founderTeaching;
+  const updated: Record<string, PeoplePhoto> = {
+    'self-hypnosis': reviewedPhotos.hypnosis,
+    'cbt-techniques-course': reviewedPhotos.cbt,
+    'eft-training-course': reviewedPhotos.eft,
+    'marriage-counseling-course': reviewedPhotos['couples-course'],
+    'family-counselor-course': reviewedPhotos['family-course'],
+    'schema-therapy-course': reviewedPhotos.schema,
+    'child-psychology-diagnosis-intervention': reviewedPhotos.child,
+    'effective-parenting-program': reviewedPhotos.parenting,
+    'short-term-therapies': reviewedPhotos['short-therapy'],
+  };
+  if (updated[slug]) return updated[slug];
   if (slug === 'learning-difficulties-course') return academyArchive.shapes;
   if (slug === 'learning-difficulties-parents-teachers')
     return academyArchive.patterns;
-  if (slug === 'cbt-techniques-course') return studyCircles;
   return programmeCovers.get(slug);
 }
 
