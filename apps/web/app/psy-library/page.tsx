@@ -3,6 +3,8 @@ import { EditorialFilm } from '../../components/cinematic-backdrop';
 import { editorialFilms } from '../../lib/editorial-films';
 import { GoldAccent } from '../../components/gold-accent';
 import { PhotoCard } from '../../components/live-photo';
+import { reviewedPhotos } from '../../lib/reviewed-photos';
+
 import { NeuralBrain } from '../../components/neural-brain';
 import { localizeHref } from '@luminol/localization';
 import type { Metadata } from 'next';
@@ -14,11 +16,7 @@ import Image from 'next/image';
 import { PageBreadcrumbJsonLd } from '../../components/page-breadcrumb-json-ld';
 import { SiteFooter, SiteHeader } from '../../components/site-shell';
 import { founderExperience, founderPath } from '../../lib/founder';
-import {
-  editorialPhotos,
-  studyCircles,
-  illustrativePhotoCredit,
-} from '../../lib/people-photos';
+import { illustrativePhotoCredit } from '../../lib/people-photos';
 import {
   clinicalPathways,
   familyPathways,
@@ -130,13 +128,13 @@ export default async function PsychologyLibrary() {
       id: 'clinical-pathways',
       title: text.clinical,
       pathways: clinicalPathways,
-      photo: editorialPhotos.clinical,
+      photo: reviewedPhotos.clinical,
     },
     {
       id: 'family-pathways',
       title: text.family,
       pathways: familyPathways,
-      photo: editorialPhotos.family,
+      photo: reviewedPhotos.learning,
     },
   ];
 
@@ -203,7 +201,7 @@ export default async function PsychologyLibrary() {
           </div>
           <div className={styles.toolsLayout}>
             <PhotoCard
-              photo={studyCircles}
+              photo={reviewedPhotos.reading}
               locale={locale}
               sizes="(max-width: 760px) 92vw, 46vw"
               className={styles.toolsPhoto}

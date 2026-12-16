@@ -1,7 +1,8 @@
 import type { Locale } from '@luminol/localization';
 
 import { academyArchive } from './academy-archive';
-import { newEditorialPhotos, type PeoplePhoto } from './people-photos';
+import type { PeoplePhoto } from './people-photos';
+import { reviewedPhotos } from './reviewed-photos';
 
 type Text = Record<Locale, string>;
 
@@ -33,8 +34,8 @@ export const journalArticles: readonly JournalArticle[] = [
     date: '2026-11-19',
     minutes: 3,
     school: 'psychology',
-    cover: newEditorialPhotos.eveningReading.src,
-    coverAlt: newEditorialPhotos.eveningReading.alt,
+    cover: reviewedPhotos.sleep.src,
+    coverAlt: reviewedPhotos.sleep.alt,
     articleImage: {
       src: '/media/people/journal-sleep.webp',
       alt: {
@@ -98,8 +99,8 @@ export const journalArticles: readonly JournalArticle[] = [
     date: '2026-11-19',
     minutes: 3,
     school: 'psychology',
-    cover: newEditorialPhotos.outdoorPause.src,
-    coverAlt: newEditorialPhotos.outdoorPause.alt,
+    cover: reviewedPhotos['journal-breath'].src,
+    coverAlt: reviewedPhotos['journal-breath'].alt,
     articleImage: {
       src: '/media/people/journal-breathing.webp',
       alt: {
@@ -163,8 +164,8 @@ export const journalArticles: readonly JournalArticle[] = [
     date: '2026-11-19',
     minutes: 3,
     school: 'psychology',
-    cover: newEditorialPhotos.teenConversation.src,
-    coverAlt: newEditorialPhotos.teenConversation.alt,
+    cover: reviewedPhotos['journal-teen'].src,
+    coverAlt: reviewedPhotos['journal-teen'].alt,
     articleImage: {
       src: '/media/people/journal-teenagers.webp',
       alt: {

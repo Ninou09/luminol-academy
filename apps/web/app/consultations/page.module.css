@@ -801,3 +801,19 @@
   outline: 1px solid var(--gilt-rule);
   outline-offset: 0.4rem;
 }
+
+@media (min-width: 901px) {
+  .page .hero {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  }
+  .page .consultationVisual {
+    aspect-ratio: 1.35;
+  }
+}
+
+@media (max-width: 900px) {
+  .page .consultationVisual {
+    max-block-size: none;
+    aspect-ratio: 1.5;
+  }
+}

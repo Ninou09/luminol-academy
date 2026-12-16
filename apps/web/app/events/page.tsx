@@ -10,7 +10,8 @@ import { FounderGold } from '../../components/founder-gold';
 import { PhotoCard } from '../../components/live-photo';
 import { SiteHeader, SiteFooter } from '../../components/site-shell';
 import { academyArchive } from '../../lib/academy-archive';
-import { newEditorialPhotos } from '../../lib/people-photos';
+import { reviewedPhotos } from '../../lib/reviewed-photos';
+
 import { getRequestLocale } from '../../lib/request-locale';
 import { getEventSchedule } from '../../lib/public-events';
 import { getUpcomingWorkshops } from '../../lib/workshop-plan';
@@ -105,18 +106,16 @@ export default async function EventsArchive() {
             {text.settings}
           </h2>
           <div className={styles.settingsPhotos}>
-            {[newEditorialPhotos.remoteSession, newEditorialPhotos.doorway].map(
-              (photo) => (
-                <PhotoCard
-                  key={photo.src}
-                  photo={photo}
-                  locale={locale}
-                  sizes="(max-width: 640px) 92vw, 46vw"
-                  className={styles.settingPhoto}
-                  caption
-                />
-              ),
-            )}
+            {[reviewedPhotos.online, reviewedPhotos.inperson].map((photo) => (
+              <PhotoCard
+                key={photo.src}
+                photo={photo}
+                locale={locale}
+                sizes="(max-width: 640px) 92vw, 46vw"
+                className={styles.settingPhoto}
+                caption
+              />
+            ))}
           </div>
         </section>
       </main>

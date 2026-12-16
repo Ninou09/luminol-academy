@@ -25,11 +25,9 @@ import { getPublicCopy } from '../../lib/public-localization';
 import { getRequestLocale } from '../../lib/request-locale';
 import styles from './page.module.css';
 import { PhotoCard } from '../../components/live-photo';
-import {
-  consultationPhotos,
-  newEditorialPhotos,
-  illustrativePhotoCredit,
-} from '../../lib/people-photos';
+import { reviewedPhotos } from '../../lib/reviewed-photos';
+
+import { illustrativePhotoCredit } from '../../lib/people-photos';
 
 const CONSULTATION_COPY = {
   en: {
@@ -195,9 +193,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const routePhotos = [
-  newEditorialPhotos.individualListening,
-  newEditorialPhotos.familyDiscussion,
-  consultationPhotos.learning,
+  reviewedPhotos.individual,
+  reviewedPhotos.couple,
+  reviewedPhotos.family,
 ] as const;
 
 export default async function ConsultationsPage() {
@@ -246,7 +244,7 @@ export default async function ConsultationsPage() {
             <p className={styles.feesNote}>{copy.feesNote as string}</p>
           </div>
           <PhotoCard
-            photo={newEditorialPhotos.quietRoom}
+            photo={reviewedPhotos['consultation-room']}
             locale={locale}
             className={styles.consultationVisual ?? ''}
             sizes="(max-width: 900px) 92vw, 47vw"
@@ -268,7 +266,7 @@ export default async function ConsultationsPage() {
             data-media-crop="center-center"
           >
             <Image
-              src={newEditorialPhotos.quietRoom.src}
+              src={reviewedPhotos['consultation-room'].src}
               alt=""
               fill
               sizes="(max-width: 720px) 100vw, 49rem"
