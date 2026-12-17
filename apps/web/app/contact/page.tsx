@@ -36,10 +36,11 @@ import {
 } from '../../lib/contact-channels';
 import { contactFaq } from '../../lib/faq';
 import { reviewedPhotos } from '../../lib/reviewed-photos';
+import { homePhotos } from '../../lib/home-photos';
 const pathPhotos = {
-  psychology: reviewedPhotos['path-psy'],
-  languages: reviewedPhotos['path-language'],
-  training: reviewedPhotos['path-training'],
+  psychology: homePhotos.schools.psychology,
+  languages: homePhotos.schools.languages,
+  training: homePhotos.schools.training,
 };
 import { privacyPolicy } from '../../lib/privacy-policy';
 import Image from 'next/image';

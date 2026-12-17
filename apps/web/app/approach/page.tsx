@@ -10,11 +10,10 @@ import Image from 'next/image';
 import { SiteFooter, SiteHeader } from '../../components/site-shell';
 import { approachCopy } from '../../lib/approach';
 import {
-  approachPhotos,
   illustrativePhotoCredit,
   type PeoplePhoto,
 } from '../../lib/people-photos';
-import { reviewedPhotos } from '../../lib/reviewed-photos';
+import { brandSeries } from '../../lib/brand-series-photos';
 import { getRequestLocale } from '../../lib/request-locale';
 import styles from './page.module.css';
 
@@ -28,24 +27,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const stepPhotos: Record<string, PeoplePhoto | undefined> = {
-  share: reviewedPhotos.goals,
-  listen: reviewedPhotos.listen,
-  pathway: reviewedPhotos.pathway,
-  practice: reviewedPhotos.practice,
+  share: brandSeries.share,
+  listen: brandSeries.listen,
+  pathway: brandSeries.pathway,
+  practice: brandSeries.practice,
+  progress: brandSeries.progress,
 };
-
-/** A small luminous drawing for each step, made of light, not stickers. */
-function StepGlyph({ kind }: { kind: string }) {
-  return (
-    <span className={`${styles.glyph} ${styles[`glyph_${kind}`] ?? ''}`}>
-      <span />
-      <span />
-      <span />
-      <span />
-      <span />
-    </span>
-  );
-}
 
 export default async function ApproachPage() {
   const locale = await getRequestLocale();
@@ -95,29 +82,21 @@ export default async function ApproachPage() {
                   </ul>
                 </div>
                 <div
-                  className={
-                    step.key === 'progress'
-                      ? `${styles.stepVisual} ${styles.certificateVisual}`
-                      : styles.stepVisual
-                  }
+                  className={styles.stepVisual}
                   data-media-source={illustrativePhotoCredit.source}
                   data-media-license={illustrativePhotoCredit.license}
                 >
                   <Image
                     className={styles.stepPhoto}
-                    src={
-                      stepPhotos[step.key]?.src ?? approachPhotos.progress.src
-                    }
+                    src={stepPhotos[step.key]?.src ?? brandSeries.progress.src}
                     alt={
                       stepPhotos[step.key]?.alt[locale] ??
-                      approachPhotos.progress.alt[locale]
+                      brandSeries.progress.alt[locale]
                     }
                     fill
                     sizes="(max-width: 900px) 100vw, 40vw"
+                    quality={90}
                   />
-                  {step.key === 'progress' ? null : (
-                    <StepGlyph kind={step.key} />
-                  )}
                 </div>
               </div>
             </li>

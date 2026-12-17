@@ -109,7 +109,7 @@ export function PhotoCard({
         priority={priority}
         quality={90}
       />
-      {caption && (
+      {caption && (typeof caption === 'string' || photo.credit) && (
         <figcaption
           className={
             typeof caption === 'string' ? styles.frameCaption : 'scene-caption'

@@ -133,9 +133,11 @@ export function PhotoMosaic({
               <figcaption>
                 <strong>{chapters[index]}</strong>
                 <span>{photo.alt[locale]}</span>
-                <small className="scene-caption">
-                  {(photo.credit ?? illustrativePhotoCredit).label[locale]}
-                </small>
+                {photo.credit && (
+                  <small className="scene-caption">
+                    {photo.credit.label[locale]}
+                  </small>
+                )}
               </figcaption>
             </figure>
           ))}

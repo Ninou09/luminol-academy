@@ -67,3 +67,60 @@
 .main .searchPhoto img {
   object-position: center 61%;
 }
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+  gap: clamp(1.5rem, 4vw, 4rem);
+  align-items: center;
+  padding: clamp(1.25rem, 4vw, 3rem);
+  border: 1px solid var(--color-brand-line);
+  border-radius: var(--luminol-media-radius);
+  background: var(--color-brand-night);
+  margin-block-end: 2rem;
+}
+.heroContent {
+  min-width: 0;
+}
+.eyebrow {
+  color: var(--color-brand-gold-strong);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+}
+.intro {
+  max-width: 46ch;
+  line-height: 1.65;
+  color: var(--color-brand-ink-soft);
+}
+.main .hero .searchPhoto {
+  margin: 0;
+  aspect-ratio: 4 / 3;
+  min-height: 0;
+}
+.main .hero .searchPhoto img {
+  object-position: center;
+}
+.form button {
+  border-radius: 0.75rem;
+  padding-inline: 1.25rem;
+}
+.results {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.results li {
+  padding: 1rem 1.2rem;
+  border: 1px solid var(--color-brand-line);
+  border-radius: 1rem;
+}
+@media (max-width: 800px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .main .hero .searchPhoto {
+    aspect-ratio: 16 / 10;
+  }
+}

@@ -445,9 +445,6 @@ export default async function ProgrammeDetailPage({
                     priority
                     sizes="(max-width: 900px) 100vw, 46vw"
                   />
-                  <figcaption className="scene-caption">
-                    {illustrativePhotoCredit.label[locale]}
-                  </figcaption>
                 </figure>
               ) : null}
               {!isAct ? enquiryCard : null}
