@@ -12,6 +12,17 @@ for (const [url, width, height, name, selector] of [
     await page.evaluate(() => document.fonts.ready);
     const section = page.locator(selector).first();
     await section.scrollIntoViewIfNeeded();
+    // Normalize fractional layout pixels so upstream section heights do not
+    // change the screenshot dimensions by a single browser rounding pixel.
+    if (name === 'en-gallery') {
+      await section.evaluate((element) => {
+        const bounds = element.getBoundingClientRect();
+        element.style.boxSizing = 'border-box';
+        element.style.height = `${Math.floor(bounds.height)}px`;
+        element.style.transform = `translateY(${Math.round(bounds.top) - bounds.top}px)`;
+        element.style.overflow = 'hidden';
+      });
+    }
     await section.locator('img').evaluateAll(async (images) => {
       await Promise.all(images.map((image) => image.decode()));
     });
