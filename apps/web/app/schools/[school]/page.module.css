@@ -875,7 +875,7 @@
   padding-block: clamp(2rem, 5vw, 4rem);
 }
 .page .method li {
-  grid-template-columns: minmax(5rem, 10rem) auto minmax(0, 1fr);
+  grid-template-columns: minmax(7rem, 14rem) auto minmax(0, 1fr);
   gap: clamp(0.55rem, 2vw, 1.2rem);
   padding-block: 1rem;
 }
@@ -894,7 +894,7 @@
 }
 @media (max-width: 560px) {
   .page .method li {
-    grid-template-columns: minmax(4rem, 28vw) auto minmax(0, 1fr);
+    grid-template-columns: minmax(6rem, 36vw) auto minmax(0, 1fr);
   }
   .method h3 {
     font-size: 1.3rem;

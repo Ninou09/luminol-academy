@@ -1,5 +1,6 @@
 import { academyArchive } from './academy-archive';
 import type { PeoplePhoto } from './people-photos';
+import { refreshPhotos } from './refresh-photos';
 
 function homePhoto(
   name: string,
@@ -32,21 +33,9 @@ export const homePhotos = {
     ar: 'صفوف من الطاولات في قاعة دراسية خالية تضيئها نوافذ عالية',
   }),
   schools: {
-    psychology: homePhoto('school-psychology', 'card', {
-      en: 'Chalk symbols for thoughts, feelings and actions on a blackboard',
-      fr: 'Des symboles tracés à la craie pour les pensées, les émotions et les actions',
-      ar: 'رموز مرسومة بالطباشير على السبورة للأفكار والمشاعر والأفعال',
-    }),
-    languages: homePhoto('school-languages', 'card', {
-      en: 'Algerian, French and British flags beside a workbook and headphones',
-      fr: 'Les drapeaux algérien, français et britannique près d’un cahier et d’un casque audio',
-      ar: 'أعلام الجزائر وفرنسا والمملكة المتحدة بجوار كراس تمارين وسماعات',
-    }),
-    training: homePhoto('school-professional-training', 'card', {
-      en: 'Laptop, calculator and printed chart ready for a practical workshop',
-      fr: 'Un ordinateur, une calculatrice et un graphique pour un atelier pratique',
-      ar: 'حاسوب محمول وآلة حاسبة ورسم بياني مطبوع لورشة تطبيقية',
-    }),
+    psychology: refreshPhotos.homePsych,
+    languages: refreshPhotos.homeLanguages,
+    training: refreshPhotos.homeTraining,
   },
   act: homePhoto('act-values-exercise', 'card', {
     en: 'A hand-drawn values compass and a blank card for an ACT exercise',

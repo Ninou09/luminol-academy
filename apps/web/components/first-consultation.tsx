@@ -2,7 +2,7 @@ import type { Locale } from '@luminol/localization';
 
 import Image from 'next/image';
 
-import { reviewedPhotos } from '../lib/reviewed-photos';
+import { refreshPhotos } from '../lib/refresh-photos';
 import styles from './first-consultation.module.css';
 
 /**
@@ -97,10 +97,11 @@ export function FirstConsultation({ locale }: { locale: Locale }) {
       </ol>
       <figure className={styles.photo}>
         <Image
-          src={reviewedPhotos.welcome.src}
-          alt={reviewedPhotos.welcome.alt[locale]}
+          src={refreshPhotos.consultWide.src}
+          alt={refreshPhotos.consultWide.alt[locale]}
           fill
           sizes="(max-width: 900px) 100vw, 82rem"
+          quality={90}
         />
       </figure>
     </section>

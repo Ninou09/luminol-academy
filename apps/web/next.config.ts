@@ -9,6 +9,7 @@ const nextConfig: NextConfig = {
   transpilePackages: ['@luminol/ui', '@luminol/validation'],
   serverExternalPackages: ['@prisma/client'],
   images: {
+    qualities: [75, 90],
     remotePatterns: sanityProjectId
       ? [
           {

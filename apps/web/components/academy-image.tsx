@@ -52,6 +52,7 @@ export function AcademyImage({
           fill
           priority={priority}
           sizes={sizes}
+          quality={90}
         />
         <figcaption className={styles.credit}>
           <span>{credit.label[locale]}</span>
@@ -77,6 +78,7 @@ export function AcademyImage({
         fill
         priority={priority}
         sizes={sizes}
+        quality={90}
       />
       <figcaption className={styles.credit}>
         <a href={media.sourceUrl} target="_blank" rel="noreferrer">

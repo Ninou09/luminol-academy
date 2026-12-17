@@ -45,8 +45,8 @@ import {
   illustrativePhotoCredit,
   programmePhotos,
 } from '../../../lib/people-photos';
-import { schoolPhotos } from '../../../lib/school-photos';
 import { schoolReviewPhotos as reviewed } from '../../../lib/school-review-photos';
+import { refreshPhotos } from '../../../lib/refresh-photos';
 
 type SchoolPageProps = {
   params: Promise<{ school: string }>;
@@ -71,11 +71,11 @@ const schoolScenes = {
   psychology: {
     hero: reviewed.psychologyHero,
     promise: reviewed.psychologyPromise,
-    audience: schoolPhotos['psychology-who-we-support'],
+    audience: refreshPhotos.psychPeople,
     journey: [
-      schoolPhotos['psychology-listen'],
-      schoolPhotos['psychology-clarity'],
-      schoolPhotos['psychology-progress'],
+      refreshPhotos.psychListen,
+      refreshPhotos.psychClarity,
+      refreshPhotos.psychForward,
     ],
     programmes: [
       ...programmePhotos.psychology.slice(0, 3),
@@ -85,7 +85,7 @@ const schoolScenes = {
   languages: {
     hero: homeSchoolPhotos.languages,
     promise: reviewed.languagePromise,
-    audience: reviewed.languageAudience,
+    audience: refreshPhotos.languageAudience,
     journey: [reviewed.assessment, reviewed.practice, reviewed.voice],
     programmes: [
       reviewed.english,
@@ -439,7 +439,7 @@ export default async function SchoolPage({ params }: SchoolPageProps) {
                   photo={schoolScenes[slug].journey[index]!}
                   locale={locale}
                   className={styles.journeyPhoto}
-                  sizes="(max-width: 560px) 30vw, 160px"
+                  sizes="(max-width: 560px) 40vw, 240px"
                 />
                 <span>{String(index + 1).padStart(2, '0')}</span>
                 <div>
