@@ -288,15 +288,114 @@
   box-shadow: var(--gilt-shadow);
 }
 
-/* Keep the reading and practice scenes visible on wide and small screens. */
-.pathwayPhoto img {
-  aspect-ratio: 2 / 1;
-  min-height: 15rem;
-  max-height: 31rem;
+.hero .experience {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0;
+  margin: 0.8rem 0 1.15rem;
+  border: 0;
+  font-size: 0.95rem;
 }
-@media (max-width: 700px) {
-  .pathwayPhoto img {
-    aspect-ratio: 4 / 3;
+.experience strong {
+  font: 600 2.1rem var(--font-display);
+}
+.links a:first-child {
+  color: var(--color-brand-night);
+  background: var(--luminol-editorial-button);
+  font-weight: 700;
+}
+.links a:is(:hover, :focus-visible) {
+  outline: 1px solid var(--color-editorial-brass-light);
+  outline-offset: 3px;
+}
+.sectionNav {
+  width: 100%;
+  justify-content: space-around;
+  box-shadow: none;
+  padding-block: 0.65rem;
+}
+.sectionNav a {
+  color: var(--color-editorial-brass-light);
+  text-underline-offset: 0.28rem;
+}
+.section h2 {
+  font: 500 clamp(1.85rem, 3vw, 3rem)/1.16 var(--font-display);
+}
+.toolsLayout .toolsPhoto {
+  align-self: stretch;
+  aspect-ratio: auto;
+  min-height: 19rem;
+  border-radius: 1rem;
+}
+.resource {
+  position: relative;
+  padding-inline-end: 3rem;
+}
+.resource > span {
+  position: absolute;
+  inset-inline-end: 1rem;
+  top: 1rem;
+  font-size: 1.4rem;
+}
+.section .pathwayHeading {
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  align-items: center;
+  gap: clamp(1.25rem, 3vw, 3rem);
+  margin-block: 2rem 1.5rem;
+}
+.topics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 1.25rem;
+}
+.topics a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--gilt-rule);
+  font-size: 0.93rem;
+  min-height: 44px;
+  line-height: 1.45;
+}
+.topics span,
+.topics a:hover {
+  color: var(--color-editorial-brass-light);
+}
+.section .pathwayPhoto img {
+  aspect-ratio: 1.56;
+  min-height: 0;
+}
+.pathway:target {
+  border-color: var(--color-editorial-brass-light);
+  background: var(--gilt-wash);
+}
+.pathway a {
+  line-height: 1.5;
+}
+.pathways .pathway {
+  border-radius: 0.8rem;
+}
+@media (max-width: 900px) {
+  .section .pathwayHeading {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .section .pathwayPhoto img {
+    aspect-ratio: 1.86;
+  }
+  .toolsLayout .toolsPhoto {
     min-height: 0;
+    aspect-ratio: 1.55;
+    align-self: center;
+  }
+}
+@media (max-width: 760px) {
+  .neuralCanvas {
+    display: none;
+  }
+  .topics {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

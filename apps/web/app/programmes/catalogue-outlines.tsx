@@ -81,6 +81,7 @@ function ReferenceCard({
   const titleId = `catalogue-reference-${id}`;
   return (
     <article
+      data-reveal
       className={styles.card}
       aria-labelledby={titleId}
       data-programme-outline-card={outline || undefined}
@@ -127,7 +128,8 @@ function ReferenceCard({
               aria-label={`${action.label} · ${title}`}
               data-editorial-primary
             >
-              {action.label} <span aria-hidden="true">↗</span>
+              {action.label}{' '}
+              <span className="external-arrow" aria-hidden="true" />
             </a>
           )}
           <ShortlistButton slug={id} title={title} locale={locale} />

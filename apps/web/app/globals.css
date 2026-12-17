@@ -1028,7 +1028,7 @@ body:not(:has(main[data-cosmos])) .inner-universe canvas[data-live] {
   backdrop-filter: blur(10px);
 }
 /* The pre-filled request reads as a topic tag, not a second paragraph. */
-.enquiry-form > .enquiry-context {
+.enquiry-form .enquiry-context {
   justify-self: start;
   margin: 0;
   padding: 0.55rem 1rem;
@@ -1193,4 +1193,8 @@ main#main-content:is([data-documentary-home], [data-editorial-surface])
   ):focus-visible {
   outline: 2px solid var(--color-brand-gold-strong);
   outline-offset: 3px;
+}
+.enquiry-fields,
+.enquiry-confirmation {
+  display: contents;
 }

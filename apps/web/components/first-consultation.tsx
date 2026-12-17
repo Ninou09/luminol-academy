@@ -95,7 +95,12 @@ export function FirstConsultation({ locale }: { locale: Locale }) {
           </li>
         ))}
       </ol>
-      <figure className={styles.photo}>
+      <figure
+        data-no-reveal
+        data-reveal
+        data-editorial-frame
+        className={styles.photo}
+      >
         <Image
           src={refreshPhotos.consultWide.src}
           alt={refreshPhotos.consultWide.alt[locale]}

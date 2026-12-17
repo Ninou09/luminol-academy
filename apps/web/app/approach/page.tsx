@@ -1,4 +1,3 @@
-import { GoldWeave } from '../../components/gold-weave';
 import { localizeHref } from '@luminol/localization';
 import { ButtonLink } from '@luminol/ui';
 import type { Metadata } from 'next';
@@ -48,16 +47,15 @@ export default async function ApproachPage() {
         className={styles.page}
       >
         <section className={styles.hero} aria-labelledby="approach-title">
-          <p className={styles.eyebrow}>{copy.eyebrow}</p>
+          <p data-kicker>{copy.eyebrow}</p>
           <h1 id="approach-title" data-editorial-heading="hero">
             {publicSearch['/approach'][locale].heading}
           </h1>
-          <GoldWeave form="psychology" />
           <p className={styles.lede}>{copy.heroBody}</p>
-          <p className={styles.hint} aria-hidden="true">
+          <a className={styles.hint} href="#approach-step-share">
             <span />
             {copy.scrollHint}
-          </p>
+          </a>
         </section>
 
         <ol className={styles.journey}>
@@ -71,7 +69,7 @@ export default async function ApproachPage() {
                 {String(index + 1).padStart(2, '0')}
               </span>
               <div className={styles.stepCard}>
-                <div className={styles.stepText}>
+                <div data-reveal className={styles.stepText}>
                   <p className={styles.stepLabel}>{step.label}</p>
                   <h2 id={`approach-step-${step.key}`}>{step.title}</h2>
                   <p>{step.body}</p>
@@ -82,6 +80,7 @@ export default async function ApproachPage() {
                   </ul>
                 </div>
                 <div
+                  data-reveal
                   className={styles.stepVisual}
                   data-media-source={illustrativePhotoCredit.source}
                   data-media-license={illustrativePhotoCredit.license}
@@ -103,8 +102,12 @@ export default async function ApproachPage() {
           ))}
         </ol>
 
-        <section className={styles.cta} aria-labelledby="approach-cta-title">
-          <p className={styles.eyebrow}>{copy.ctaEyebrow}</p>
+        <section
+          data-reveal
+          className={styles.cta}
+          aria-labelledby="approach-cta-title"
+        >
+          <p data-kicker>{copy.ctaEyebrow}</p>
           <h2 id="approach-cta-title">{copy.ctaTitle}</h2>
           <p>{copy.ctaBody}</p>
           <div className={styles.ctaActions}>
@@ -112,7 +115,8 @@ export default async function ApproachPage() {
               href={localizeHref(locale, '/schools#school-quiz')}
               size="lg"
             >
-              {copy.ctaQuiz} <span aria-hidden="true">→</span>
+              {copy.ctaQuiz}{' '}
+              <span aria-hidden="true">{locale === 'ar' ? '←' : '→'}</span>
             </ButtonLink>
             <ButtonLink
               href={localizeHref(locale, '/contact')}

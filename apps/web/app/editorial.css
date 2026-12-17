@@ -263,3 +263,136 @@ html[data-motion='full']
     display: none;
   }
 }
+
+/* A short rule and a lozenge share the label's baseline, including in RTL. */
+main[data-edition] [data-kicker] {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin: 0 0 0.85rem;
+  font: 750 0.76rem/1.5 var(--font-sans);
+  text-transform: uppercase;
+  color: var(--color-editorial-brass-light);
+  letter-spacing: 0.16em;
+}
+main[data-edition] [data-kicker]::before,
+main[data-edition] [data-kicker]::after {
+  content: '';
+  flex: none;
+  width: clamp(1.7rem, 3.8vw, 3.7rem);
+  height: 0.55rem;
+  background: currentColor;
+  clip-path: polygon(
+    0 45%,
+    calc(100% - 0.55rem) 45%,
+    calc(100% - 0.28rem) 0,
+    100% 50%,
+    calc(100% - 0.28rem) 100%,
+    calc(100% - 0.55rem) 55%,
+    0 55%
+  );
+}
+main[data-edition] [data-kicker]::after {
+  display: none;
+  scale: -1 1;
+}
+main[data-edition] [data-kicker]:dir(rtl) {
+  font: 650 0.96rem/1.65 var(--font-arabic);
+  letter-spacing: normal;
+}
+[data-kicker]:dir(rtl)::before {
+  scale: -1 1;
+}
+main:is(
+    [data-edition='journal'],
+    [data-edition='schools'],
+    [data-edition='approach']
+  )
+  [data-kicker] {
+  justify-content: center;
+  margin-inline: auto;
+}
+main:is(
+    [data-edition='journal'],
+    [data-edition='schools'],
+    [data-edition='approach']
+  )
+  [data-kicker]::after {
+  display: block;
+}
+main[data-edition] [data-kicker]:dir(rtl)::after {
+  scale: 1;
+}
+main#main-content[data-edition] [data-kicker] + h1,
+main#main-content[data-edition='journal-slug'] h1 {
+  margin-block: 0 1rem;
+  padding: 0;
+  border: 0;
+  font: 500 clamp(2.35rem, 4.55vw, 4.55rem)/1.07 var(--font-display);
+  letter-spacing: -0.036em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  text-shadow: none;
+}
+main[data-edition] [data-kicker] + :is(h1, h2)::before {
+  display: none;
+}
+main#main-content[data-edition] [data-kicker] + h1:dir(rtl),
+main#main-content[data-edition='journal-slug'] h1:dir(rtl) {
+  font: 600 clamp(1.95rem, 3.55vw, 3.75rem)/1.43 var(--font-arabic);
+  letter-spacing: normal;
+}
+main#main-content[data-edition] :is(h2, h3):dir(rtl) {
+  font-family: var(--font-arabic);
+  line-height: 1.5;
+  letter-spacing: normal;
+}
+main[data-edition] :is(a, button, summary):focus-visible {
+  outline: 2px solid var(--color-editorial-brass-light);
+  outline-offset: 3px;
+}
+main[data-edition] .luminol-button {
+  min-block-size: 44px;
+  white-space: normal;
+  text-align: center;
+  justify-content: center;
+  gap: 0.65rem;
+}
+@media (max-width: 700px) {
+  main#main-content[data-edition] [data-kicker] + h1,
+  main#main-content[data-edition='journal-slug'] h1 {
+    font-size: clamp(1.85rem, 8.5vw, 2.9rem);
+  }
+  main#main-content[data-edition] [data-kicker] + h1:dir(rtl),
+  main#main-content[data-edition='journal-slug'] h1:dir(rtl) {
+    font-size: clamp(1.6rem, 7.3vw, 2.5rem);
+  }
+  main[data-edition] [data-kicker] {
+    font-size: 0.68rem;
+    gap: 0.55rem;
+    margin-bottom: 0.6rem;
+  }
+}
+
+/* Draw the diagonal arrow independently of the glyphs in the active font. */
+.external-arrow {
+  display: inline-block;
+  flex: none;
+  width: 0.85em;
+  aspect-ratio: 1;
+  background: currentColor;
+  clip-path: polygon(
+    15% 0,
+    100% 0,
+    100% 85%,
+    86% 85%,
+    86% 24%,
+    10% 100%,
+    0 90%,
+    76% 14%,
+    15% 14%
+  );
+}
+.external-arrow:dir(rtl) {
+  scale: -1 1;
+}

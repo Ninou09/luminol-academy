@@ -249,7 +249,9 @@ export default async function SchoolPage({ params }: SchoolPageProps) {
                 {school.name}
               </span>
             </nav>
-            <p className={styles.eyebrow}>{school.eyebrow}</p>
+            <p data-kicker className={styles.eyebrow}>
+              {school.eyebrow}
+            </p>
             <h1 id="school-hero-title" data-editorial-heading="hero">
               {publicSearch[`/schools/${slug}`][locale].heading}
             </h1>

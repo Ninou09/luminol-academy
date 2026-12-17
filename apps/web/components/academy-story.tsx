@@ -11,21 +11,18 @@ export function AcademyStory({ locale }: { locale: Locale }) {
       'Luminol Academy opens in Blida',
       'Today',
       'Explore the three schools',
-      'Archive photographs illustrate academy life. They are not dated records of these events.',
     ],
     fr: [
       'L’académie au fil du temps',
       'Création de Luminol Academy à Blida',
       'Aujourd’hui',
       'Découvrir les trois écoles',
-      'Les photos d’archives illustrent la vie de l’académie sans dater ces événements.',
     ],
     ar: [
       'محطات في مسيرة الأكاديمية',
       'تأسيس أكاديمية لومينول في البليدة',
       'اليوم',
       'استكشف المدارس الثلاث',
-      'صور الأرشيف من حياة الأكاديمية وليست توثيقًا مؤرخًا لهذه الفعاليات.',
     ],
   }[locale];
   const moments = [
@@ -70,12 +67,14 @@ export function AcademyStory({ locale }: { locale: Locale }) {
                 sizes="(max-width:720px) 45vw,22vw"
                 className={styles.memory}
               />
-              <span>{item.title} ↗</span>
+              <span>
+                {item.title}{' '}
+                <span aria-hidden="true">{locale === 'ar' ? '←' : '→'}</span>
+              </span>
             </a>
           </li>
         ))}
       </ol>
-      <p>{copy[4]}</p>
     </section>
   );
 }

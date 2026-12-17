@@ -233,227 +233,233 @@ export function EnquiryForm({
       }}
       onSubmit={submitEnquiry}
     >
-      <div className="form-heading">
-        <p className="eyebrow">{copy.eyebrow}</p>
-        <h2 id={headingId}>{copy.title}</h2>
-        <p>{copy.intro}</p>
-      </div>
+      <div className="enquiry-fields">
+        <div className="form-heading">
+          <p className="eyebrow">{copy.eyebrow}</p>
+          <h2 id={headingId}>{copy.title}</h2>
+          <p>{copy.intro}</p>
+        </div>
 
-      {initialMessage && showInitialMessage ? (
-        <p className="enquiry-context">{initialMessage}</p>
-      ) : null}
+        {initialMessage && showInitialMessage ? (
+          <p className="enquiry-context">{initialMessage}</p>
+        ) : null}
 
-      <div className="form-grid">
-        <label>
-          <span>{copy.fullName}</span>
-          <input
-            autoComplete="name"
-            maxLength={100}
-            minLength={2}
-            aria-invalid={Boolean(errors.name)}
-            aria-describedby={errors.name ? 'error-name' : undefined}
-            name="name"
-            required
-            type="text"
-          />
-          {fieldError('name')}
-        </label>
-        <label>
-          <span>{qualification.preferredContact}</span>
-          <select
-            value={preferredContact}
-            name="preferredContact"
-            onChange={(event) =>
-              setPreferredContact(
-                event.currentTarget.value as ContactPreference,
-              )
-            }
-            required
-          >
-            <option value="WHATSAPP">{qualification.contactWhatsapp}</option>
-            <option value="PHONE">{qualification.contactPhone}</option>
-            <option value="EMAIL">{qualification.contactEmail}</option>
-          </select>
-        </label>
-        {requiresEmail ? (
-          <label>
-            <span>{copy.email}</span>
-            <input
-              key="email"
-              value={contacts.email}
-              onChange={(event) =>
-                setContacts({ ...contacts, email: event.target.value })
-              }
-              autoComplete="email"
-              dir="ltr"
-              maxLength={254}
-              aria-invalid={Boolean(errors.email)}
-              aria-describedby={errors.email ? 'error-email' : undefined}
-              name="email"
-              required
-              type="email"
-            />
-            {fieldError('email')}
-          </label>
-        ) : (
-          <label>
-            <span>{copy.phone}</span>
-            <input
-              key="phone"
-              value={contacts.phone}
-              onChange={(event) =>
-                setContacts({ ...contacts, phone: event.target.value })
-              }
-              autoComplete="tel"
-              dir="ltr"
-              maxLength={30}
-              aria-invalid={Boolean(errors.phone)}
-              aria-describedby={errors.phone ? 'error-phone' : undefined}
-              name="phone"
-              required
-              type="tel"
-            />
-            {fieldError('phone')}
-            <small>{qualification.phoneHint}</small>
-          </label>
-        )}
-        <label>
-          <span>{copy.interest}</span>
-          <select
-            disabled={Boolean(initialProgrammeSlug)}
-            defaultValue={initialSchool}
-            name="school"
-            required
-          >
-            <option value="GENERAL">{copy.choose}</option>
-            <option value="PSYCHOLOGY">{copy.psychology}</option>
-            <option value="LANGUAGES">{copy.languages}</option>
-            <option value="TRAINING">{copy.training}</option>
-          </select>
-        </label>
-      </div>
-
-      <details
-        className="enquiry-details"
-        onInvalidCapture={(event) => {
-          event.currentTarget.open = true;
-        }}
-      >
-        <summary>{qualification.optionalDetails}</summary>
-        <p>{qualification.optionalDetailsHint}</p>
         <div className="form-grid">
-          <label className="message-field">
-            <span>
-              {copy.message} <small>{copy.optional}</small>
-            </span>
-            <textarea
-              defaultValue={initialMessage}
-              maxLength={2000}
-              name="message"
-              rows={3}
-            />
-          </label>
           <label>
-            <span>
-              {qualification.city} <small>{copy.optional}</small>
-            </span>
+            <span>{copy.fullName}</span>
             <input
-              autoComplete="address-level2"
-              maxLength={120}
-              name="city"
+              autoComplete="name"
+              maxLength={100}
+              minLength={2}
+              aria-invalid={Boolean(errors.name)}
+              aria-describedby={errors.name ? 'error-name' : undefined}
+              name="name"
+              required
               type="text"
             />
+            {fieldError('name')}
           </label>
           <label>
-            <span>
-              {qualification.deliveryPreference} <small>{copy.optional}</small>
-            </span>
-            <select defaultValue="" name="deliveryPreference">
-              <option value="">{qualification.chooseDelivery}</option>
-              <option value="IN_PERSON">{qualification.inPerson}</option>
-              <option value="ONLINE">{qualification.online}</option>
-              <option value="FLEXIBLE">{qualification.flexible}</option>
-              <option value="NOT_SURE">{qualification.notSure}</option>
+            <span>{qualification.preferredContact}</span>
+            <select
+              value={preferredContact}
+              name="preferredContact"
+              onChange={(event) =>
+                setPreferredContact(
+                  event.currentTarget.value as ContactPreference,
+                )
+              }
+              required
+            >
+              <option value="WHATSAPP">{qualification.contactWhatsapp}</option>
+              <option value="PHONE">{qualification.contactPhone}</option>
+              <option value="EMAIL">{qualification.contactEmail}</option>
             </select>
           </label>
+          {requiresEmail ? (
+            <label>
+              <span>{copy.email}</span>
+              <input
+                key="email"
+                value={contacts.email}
+                onChange={(event) =>
+                  setContacts({ ...contacts, email: event.target.value })
+                }
+                autoComplete="email"
+                dir="ltr"
+                maxLength={254}
+                aria-invalid={Boolean(errors.email)}
+                aria-describedby={errors.email ? 'error-email' : undefined}
+                name="email"
+                required
+                type="email"
+              />
+              {fieldError('email')}
+            </label>
+          ) : (
+            <label>
+              <span>{copy.phone}</span>
+              <input
+                key="phone"
+                value={contacts.phone}
+                onChange={(event) =>
+                  setContacts({ ...contacts, phone: event.target.value })
+                }
+                autoComplete="tel"
+                dir="ltr"
+                maxLength={30}
+                aria-invalid={Boolean(errors.phone)}
+                aria-describedby={errors.phone ? 'error-phone' : undefined}
+                name="phone"
+                required
+                type="tel"
+              />
+              {fieldError('phone')}
+              <small>{qualification.phoneHint}</small>
+            </label>
+          )}
           <label>
-            <span>
-              {qualification.timingPreference} <small>{copy.optional}</small>
-            </span>
-            <select defaultValue="" name="timingPreference">
-              <option value="">{qualification.chooseTiming}</option>
-              <option value="SOON">{qualification.soon}</option>
-              <option value="WITHIN_MONTH">{qualification.withinMonth}</option>
-              <option value="LATER">{qualification.later}</option>
-              <option value="NOT_SURE">{qualification.notSure}</option>
+            <span>{copy.interest}</span>
+            <select
+              disabled={Boolean(initialProgrammeSlug)}
+              defaultValue={initialSchool}
+              name="school"
+              required
+            >
+              <option value="GENERAL">{copy.choose}</option>
+              <option value="PSYCHOLOGY">{copy.psychology}</option>
+              <option value="LANGUAGES">{copy.languages}</option>
+              <option value="TRAINING">{copy.training}</option>
             </select>
           </label>
         </div>
-      </details>
 
-      <label className="honeypot" aria-hidden="true">
-        Website
-        <input autoComplete="off" name="website" tabIndex={-1} type="text" />
-      </label>
-
-      <TurnstileField key={challenge} locale={locale} />
-
-      <p className="form-note">
-        {
-          {
-            en: 'For a child, a parent or legal guardian should submit this form using their own contact details. Leave out diagnoses, documents and the child’s identifying information.',
-            fr: 'Pour un enfant, le parent ou représentant légal remplit le formulaire avec ses propres coordonnées. Omettez les diagnostics, documents et informations identifiant l’enfant.',
-            ar: 'للطلبات الخاصة بالأطفال، يستخدم الوالد أو الولي القانوني بيانات اتصاله الشخصية. لا تذكر التشخيص أو المستندات أو معلومات تكشف هوية الطفل.',
-          }[locale]
-        }
-      </p>
-      <label className="consent-field">
-        <input
-          aria-invalid={Boolean(errors.consent)}
-          aria-describedby={errors.consent ? 'error-consent' : undefined}
-          name="consent"
-          required
-          type="checkbox"
-        />
-        {fieldError('consent')}
-        <span>
-          {copy.consent}{' '}
-          <a
-            href={localizeHref(locale, '/privacy')}
-            target="_blank"
-            rel="noopener"
-          >
-            {privacyPolicy[locale].linkLabel}
-          </a>
-        </span>
-      </label>
-
-      <p className="form-note">
-        <a href={localizeHref(locale, '/legal/refunds')}>
-          {publicLegal[locale].documents.refunds.title}
-        </a>
-      </p>
-      <p className="form-note">
-        {
-          {
-            en: 'After you send this request, the team will contact you to discuss the next step. A place is confirmed separately.',
-            fr: 'Après l’envoi, l’équipe vous contactera pour préciser la suite. La réservation sera confirmée séparément.',
-            ar: 'بعد الإرسال سيتواصل معك الفريق لتوضيح الخطوة التالية. يتم تأكيد الحجز بشكل منفصل.',
-          }[locale]
-        }
-      </p>
-      <div className="form-actions">
-        <Button disabled={isSubmitting} size="lg" type="submit">
-          {isSubmitting ? copy.sending : copy.submit}
-        </Button>
-        <p
-          className={`form-status form-status-${submission.status}`}
-          role="status"
-          aria-atomic="true"
-          aria-live="polite"
+        <details
+          className="enquiry-details"
+          onInvalidCapture={(event) => {
+            event.currentTarget.open = true;
+          }}
         >
-          {submission.message}
+          <summary>{qualification.optionalDetails}</summary>
+          <p>{qualification.optionalDetailsHint}</p>
+          <div className="form-grid">
+            <label className="message-field">
+              <span>
+                {copy.message} <small>{copy.optional}</small>
+              </span>
+              <textarea
+                defaultValue={initialMessage}
+                maxLength={2000}
+                name="message"
+                rows={3}
+              />
+            </label>
+            <label>
+              <span>
+                {qualification.city} <small>{copy.optional}</small>
+              </span>
+              <input
+                autoComplete="address-level2"
+                maxLength={120}
+                name="city"
+                type="text"
+              />
+            </label>
+            <label>
+              <span>
+                {qualification.deliveryPreference}{' '}
+                <small>{copy.optional}</small>
+              </span>
+              <select defaultValue="" name="deliveryPreference">
+                <option value="">{qualification.chooseDelivery}</option>
+                <option value="IN_PERSON">{qualification.inPerson}</option>
+                <option value="ONLINE">{qualification.online}</option>
+                <option value="FLEXIBLE">{qualification.flexible}</option>
+                <option value="NOT_SURE">{qualification.notSure}</option>
+              </select>
+            </label>
+            <label>
+              <span>
+                {qualification.timingPreference} <small>{copy.optional}</small>
+              </span>
+              <select defaultValue="" name="timingPreference">
+                <option value="">{qualification.chooseTiming}</option>
+                <option value="SOON">{qualification.soon}</option>
+                <option value="WITHIN_MONTH">
+                  {qualification.withinMonth}
+                </option>
+                <option value="LATER">{qualification.later}</option>
+                <option value="NOT_SURE">{qualification.notSure}</option>
+              </select>
+            </label>
+          </div>
+        </details>
+      </div>
+      <div className="enquiry-confirmation">
+        <label className="honeypot" aria-hidden="true">
+          Website
+          <input autoComplete="off" name="website" tabIndex={-1} type="text" />
+        </label>
+
+        <TurnstileField key={challenge} locale={locale} />
+
+        <p className="form-note">
+          {
+            {
+              en: 'For a child, a parent or legal guardian should submit this form using their own contact details. Leave out diagnoses, documents and the child’s identifying information.',
+              fr: 'Pour un enfant, le parent ou représentant légal remplit le formulaire avec ses propres coordonnées. Omettez les diagnostics, documents et informations identifiant l’enfant.',
+              ar: 'للطلبات الخاصة بالأطفال، يستخدم الوالد أو الولي القانوني بيانات اتصاله الشخصية. لا تذكر التشخيص أو المستندات أو معلومات تكشف هوية الطفل.',
+            }[locale]
+          }
         </p>
+        <label className="consent-field">
+          <input
+            aria-invalid={Boolean(errors.consent)}
+            aria-describedby={errors.consent ? 'error-consent' : undefined}
+            name="consent"
+            required
+            type="checkbox"
+          />
+          {fieldError('consent')}
+          <span>
+            {copy.consent}{' '}
+            <a
+              href={localizeHref(locale, '/privacy')}
+              target="_blank"
+              rel="noopener"
+            >
+              {privacyPolicy[locale].linkLabel}
+            </a>
+          </span>
+        </label>
+
+        <p className="form-note">
+          <a href={localizeHref(locale, '/legal/refunds')}>
+            {publicLegal[locale].documents.refunds.title}
+          </a>
+        </p>
+        <p className="form-note">
+          {
+            {
+              en: 'After you send this request, the team will contact you to discuss the next step. A place is confirmed separately.',
+              fr: 'Après l’envoi, l’équipe vous contactera pour préciser la suite. La réservation sera confirmée séparément.',
+              ar: 'بعد الإرسال سيتواصل معك الفريق لتوضيح الخطوة التالية. يتم تأكيد الحجز بشكل منفصل.',
+            }[locale]
+          }
+        </p>
+        <div className="form-actions">
+          <Button disabled={isSubmitting} size="lg" type="submit">
+            {isSubmitting ? copy.sending : copy.submit}
+          </Button>
+          <p
+            className={`form-status form-status-${submission.status}`}
+            role="status"
+            aria-atomic="true"
+            aria-live="polite"
+          >
+            {submission.message}
+          </p>
+        </div>
       </div>
     </form>
   );

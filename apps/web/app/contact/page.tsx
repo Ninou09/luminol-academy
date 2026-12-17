@@ -1,4 +1,3 @@
-import { GoldWeave } from '../../components/gold-weave';
 import { localizeProgrammePublicCopy } from '../../lib/programme-presentation';
 import { localizeHref } from '@luminol/localization';
 import type { Metadata } from 'next';
@@ -152,14 +151,12 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
           data-contact-hero
         >
           <div className={styles.heroCopy} data-reveal>
-            <p className={styles.eyebrow}>
-              <span className={styles.pulse} aria-hidden="true" />
+            <p data-kicker className={styles.eyebrow}>
               {copy.eyebrow}
             </p>
             <h1 id="contact-hero-title" data-editorial-heading="hero">
               {actContact?.title ?? copy.heroTitle}
             </h1>
-            <GoldWeave form="training" />
             <p className={styles.heroBody}>
               {actContact?.intro ?? copy.heroBody}
             </p>
@@ -179,7 +176,8 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
                   target="_blank"
                   rel="noopener"
                 >
-                  {channels.book} <span aria-hidden="true">↗</span>
+                  {channels.book}{' '}
+                  <span className="external-arrow" aria-hidden="true" />
                 </a>
               ) : null}
               {!actContact && whatsappHref ? (
@@ -190,12 +188,14 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
                   rel="noopener"
                   aria-label={channels.whatsappAria}
                 >
-                  {channels.whatsapp} <span aria-hidden="true">↗</span>
+                  {channels.whatsapp}{' '}
+                  <span className="external-arrow" aria-hidden="true" />
                 </a>
               ) : null}
             </div>
           </div>
           <PhotoCard
+            sizes="(max-width: 900px) 94vw, 46vw"
             className={styles.heroStack}
             locale={locale}
             photo={reviewedPhotos.reception}
@@ -297,13 +297,14 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
                 }
               </p>
             </div>
-            <div className={styles.pathGrid} data-stagger>
+            <div className={styles.pathGrid}>
               {contactPaths.map((path) => (
                 <Link
                   className={`${styles.pathCard} ${path.tone}`}
                   href={path.href}
                   key={path.school.slug}
                   aria-labelledby={`contact-path-${path.school.slug}-title`}
+                  data-reveal
                   data-contact-path={path.school.slug}
                 >
                   <span className={styles.pathPhoto}>
@@ -349,7 +350,9 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
           <AddressCard locale={locale} />
           <div className={styles.hoursBand}>
             <div>
-              <p className={styles.eyebrow}>{openingHours.title[locale]}</p>
+              <p data-kicker className={styles.eyebrow}>
+                {openingHours.title[locale]}
+              </p>
               <p className={styles.hoursValue}>
                 <time>{openingHours.label[locale]}</time>
               </p>

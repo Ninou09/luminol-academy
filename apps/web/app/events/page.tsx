@@ -1,12 +1,9 @@
-import { GoldWeave } from '../../components/gold-weave';
-import { GoldAccent } from '../../components/gold-accent';
 import type { Metadata } from 'next';
 
 import { buildPublicMetadata } from '../../lib/public-metadata';
 import { publicSearch } from '../../lib/public-seo';
 
 import { EventsSection } from '../../components/events-section';
-import { FounderGold } from '../../components/founder-gold';
 import { PhotoCard } from '../../components/live-photo';
 import { SiteHeader, SiteFooter } from '../../components/site-shell';
 import { academyArchive } from '../../lib/academy-archive';
@@ -71,20 +68,20 @@ export default async function EventsArchive() {
       >
         <section className={styles.hero} aria-labelledby="events-page-title">
           <div className={styles.heroCopy}>
-            <GoldWeave form="arc" />
             <div className={styles.heroTitle}>
+              <p data-kicker>Luminol Academy</p>
               <h1 id="events-page-title" data-editorial-heading="hero">
                 {text.title}
               </h1>
-              <GoldAccent name="calendar" />
             </div>
             <p>{text.intro}</p>
             <div className={styles.actions}>
-              <a href="#events-recent">{text.recent}</a>
+              <a data-editorial-primary href="#events-recent">
+                {text.recent}
+              </a>
               {workshops.length ? (
                 <a href="#upcoming-workshops">{text.upcoming}</a>
               ) : null}
-              <FounderGold className={styles.scene} />
             </div>
           </div>
           <PhotoCard
@@ -99,6 +96,7 @@ export default async function EventsArchive() {
         <EventsSection locale={locale} schedule={schedule} />
         <WorkshopAgenda locale={locale} workshops={workshops} />
         <section
+          data-reveal
           className={styles.settings}
           aria-labelledby="event-settings-title"
         >
@@ -106,14 +104,20 @@ export default async function EventsArchive() {
             {text.settings}
           </h2>
           <div className={styles.settingsPhotos}>
-            {[brandSeries.online, brandSeries.inperson].map((photo) => (
+            {[brandSeries.online, brandSeries.inperson].map((photo, index) => (
               <PhotoCard
                 key={photo.src}
                 photo={photo}
                 locale={locale}
                 sizes="(max-width: 640px) 92vw, 46vw"
                 className={styles.settingPhoto}
-                caption
+                caption={
+                  {
+                    en: ['Online workshops', 'In-person workshops'],
+                    fr: ['Ateliers en ligne', 'Ateliers en présentiel'],
+                    ar: ['ورش عن بُعد', 'ورش حضورية'],
+                  }[locale][index]!
+                }
               />
             ))}
           </div>

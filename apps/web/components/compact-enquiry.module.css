@@ -34,7 +34,7 @@
   line-height: 1.5;
 }
 
-.compact :global(.enquiry-form > .enquiry-context) {
+.compact :global(.enquiry-form .enquiry-context) {
   padding: 0.3rem 0.7rem;
   font-size: 0.8rem;
   line-height: 1.45;
@@ -155,5 +155,53 @@
   .compact :global(.enquiry-form .form-actions button) {
     inline-size: 100%;
     min-block-size: 44px;
+  }
+}
+.compact :global(.enquiry-form) {
+  row-gap: 0.7rem;
+  border-color: var(--gilt-rule);
+}
+.compact :global(.form-note) {
+  margin: 0;
+  color: var(--color-brand-ink-soft);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+.compact :global(.form-note a) {
+  color: var(--color-editorial-brass-light);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.compact :global(.enquiry-form .enquiry-details) {
+  border-block: 1px solid var(--gilt-rule);
+}
+.compact :global(.enquiry-form .enquiry-details summary) {
+  color: var(--color-editorial-brass-light);
+  cursor: pointer;
+}
+.compact :global(.enquiry-form .consent-field) {
+  align-items: start;
+  line-height: 1.55;
+  font-size: 0.875rem;
+}
+.compact :global(.enquiry-form .consent-field input) {
+  margin-block-start: 0.2rem;
+  accent-color: var(--color-editorial-brass-light);
+}
+@container (min-width:57rem) {
+  .compact :global(.enquiry-form) {
+    grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
+    column-gap: 2rem;
+  }
+  .compact :global(.enquiry-fields),
+  .compact :global(.enquiry-confirmation) {
+    display: grid;
+    align-content: start;
+    gap: 0.9rem;
+    min-width: 0;
+  }
+  .compact :global(.enquiry-confirmation) {
+    padding-inline-start: 1.65rem;
+    border-inline-start: 1px solid var(--gilt-rule);
   }
 }

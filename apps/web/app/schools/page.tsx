@@ -67,7 +67,9 @@ export default async function SchoolsPage() {
         data-editorial-surface
       >
         <section className={styles.hero} aria-labelledby="schools-title">
-          <p className={styles.eyebrow}>{copy.home.schoolsEyebrow}</p>
+          <p data-kicker className={styles.eyebrow}>
+            {copy.home.schoolsEyebrow}
+          </p>
           <h1 id="schools-title" data-editorial-heading="hero">
             {publicSearch['/schools'][locale].heading}
           </h1>

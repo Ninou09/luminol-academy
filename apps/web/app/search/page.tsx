@@ -1,6 +1,7 @@
+import { SearchField } from './search-field';
+import { publicSearch } from '../../lib/public-seo';
 import { brandSeries } from '../../lib/brand-series-photos';
 import { PhotoCard } from '../../components/live-photo';
-import { GoldWeave } from '../../components/gold-weave';
 import { localizeHref } from '@luminol/localization';
 import Link from 'next/link';
 import { SiteHeader, SiteFooter } from '../../components/site-shell';
@@ -12,7 +13,7 @@ import {
 import { comparisonHref, shortlistCopy } from '../../lib/comparison-selection';
 import { getPublicEvents } from '../../lib/public-events';
 import { discoverCopy } from '../../lib/discover-copy';
-import { journalArticles } from '../../lib/journal';
+import { journalArticles, journalCopy } from '../../lib/journal';
 import { localizeProgrammePublicCopy } from '../../lib/programme-presentation';
 import { getRequestLocale } from '../../lib/request-locale';
 import { getPublicProgrammes } from '../../lib/sanity';
@@ -31,6 +32,7 @@ type Result = {
   path: string;
   text?: string;
   programmeSlug?: string;
+  suggestionPath?: string;
 };
 
 export default async function SearchPage({
@@ -45,10 +47,10 @@ export default async function SearchPage({
   const copy = discoverCopy[locale];
   const query =
     typeof params.q === 'string' ? params.q.trim().slice(0, 100) : '';
-  const [publications, events] =
-    query.length >= 2
-      ? await Promise.all([getPublicProgrammes(), getPublicEvents()])
-      : ([null, []] as const);
+  const [publications, events] = await Promise.all([
+    getPublicProgrammes(),
+    getPublicEvents(),
+  ]);
   const groups: { title: string; results: Result[] }[] = [
     {
       title: copy.courses,
@@ -69,6 +71,7 @@ export default async function SearchPage({
           title: entry.title[locale],
           description: entry.summary[locale],
           path: catalogueOutlineHref(entry.slug),
+          suggestionPath: '/psy-library#topic-' + entry.slug,
           text: foldSearch(
             [
               ...Object.values(entry.title),
@@ -115,6 +118,18 @@ export default async function SearchPage({
         text: item.searchText,
       })),
     },
+    {
+      title: {
+        en: 'Academy pages',
+        fr: 'Pages de l’académie',
+        ar: 'صفحات الأكاديمية',
+      }[locale],
+      results: Object.entries(publicSearch).map(([path, labels]) => ({
+        title: labels[locale].title,
+        description: labels[locale].description,
+        path,
+      })),
+    },
   ];
   const folded = foldSearch(query);
   const hits =
@@ -150,9 +165,10 @@ export default async function SearchPage({
       >
         <section className={styles.hero} aria-labelledby="search-title">
           <div className={styles.heroContent}>
-            <p className={styles.eyebrow}>Luminol Academy</p>
-            <h1 id="search-title">{copy.search}</h1>
-            <GoldWeave form="languages" />
+            <p data-kicker>Luminol Academy</p>
+            <h1 id="search-title" data-editorial-heading="hero">
+              {copy.search}
+            </h1>
             <p className={styles.intro}>
               {
                 {
@@ -162,24 +178,33 @@ export default async function SearchPage({
                 }[locale]
               }
             </p>
-            <form
-              className={styles.form}
-              role="search"
-              action={localizeHref(locale, '/search')}
-            >
-              <label>
-                {copy.query}
-                <input
-                  type="search"
-                  name="q"
-                  defaultValue={query}
-                  minLength={2}
-                  maxLength={100}
-                  required
-                />
-              </label>
-              <button type="submit">{copy.submit}</button>
-            </form>
+            <SearchField
+              key={query}
+              locale={locale}
+              query={query}
+              entries={[
+                ...groups.flatMap((group) =>
+                  group.results.map(
+                    ({ title, description, path, suggestionPath }) => ({
+                      title,
+                      group: group.title,
+                      href: localizeHref(locale, suggestionPath ?? path),
+                      text: foldSearch(title + ' ' + description),
+                    }),
+                  ),
+                ),
+                ...journalArticles
+                  .filter((article) => article.draft)
+                  .map((article) => ({
+                    group: copy.journal + ' · ' + journalCopy[locale].draft,
+                    title: article.title[locale],
+                    text: foldSearch(
+                      article.title[locale] + ' ' + article.summary[locale],
+                    ),
+                    href: localizeHref(locale, '/journal/' + article.slug),
+                  })),
+              ]}
+            />
           </div>
           <PhotoCard
             photo={brandSeries.search}

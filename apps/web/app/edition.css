@@ -58,7 +58,7 @@
 [data-edition] {
   --edition-light: 85%;
   background-image: radial-gradient(
-    ellipse 52rem 31rem at var(--edition-light) 0,
+    ellipse min(15%, 28rem) 28rem at var(--edition-light) 0,
     var(--gilt-wash),
     transparent
   );
@@ -83,7 +83,6 @@
 }
 :is(
   [data-edition='legal-document'],
-  [data-edition='search'],
   [data-edition='newsletter-unsubscribe'],
   [data-edition='certificates-verificationId']
 ) {
@@ -385,7 +384,7 @@
     box-shadow: 0 0 16px 3px var(--color-editorial-brass);
   }
   html[data-motion='full'] main[data-edition] h1 {
-    animation: title-arrival 1s var(--luminol-ease-out);
+    animation: title-arrival 520ms var(--luminol-ease-out);
   }
   html[data-motion='full'] .atlas-trails[open] > div {
     animation: title-arrival 0.7s ease-out;
