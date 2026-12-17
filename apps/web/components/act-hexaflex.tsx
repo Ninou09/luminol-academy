@@ -2,7 +2,8 @@ import type { Locale } from '@luminol/localization';
 
 import Image from 'next/image';
 
-import { actPhotos, illustrativePhotoCredit } from '../lib/people-photos';
+import { illustrativePhotoCredit } from '../lib/people-photos';
+import { actPagePhotos } from '../lib/act-page-photos';
 import styles from './act-hexaflex.module.css';
 
 const copy: Record<
@@ -87,11 +88,12 @@ export function ActHexaflex({ locale }: { locale: Locale }) {
           data-media-crop="center-center"
         >
           <Image
-            src={actPhotos.values.src}
-            alt={actPhotos.values.alt[locale]}
-            width={actPhotos.values.width}
-            height={actPhotos.values.height}
+            src={actPagePhotos.flexibility.src}
+            alt={actPagePhotos.flexibility.alt[locale]}
+            width={actPagePhotos.flexibility.width}
+            height={actPagePhotos.flexibility.height}
             sizes="(max-width: 860px) 100vw, 36vw"
+            quality={90}
           />
         </figure>
       </div>

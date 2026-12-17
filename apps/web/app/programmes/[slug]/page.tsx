@@ -16,10 +16,7 @@ import { notFound } from 'next/navigation';
 import { ActHexaflex } from '../../../components/act-hexaflex';
 import { ArchiveGallery } from '../../../components/archive-gallery';
 import { academyArchive } from '../../../lib/academy-archive';
-import {
-  getProgrammeCover,
-  programmeCoverCredit,
-} from '../../../lib/programme-covers';
+import { actPagePhotos } from '../../../lib/act-page-photos';
 import {
   newEditorialPhotos,
   illustrativePhotoCredit,
@@ -239,7 +236,7 @@ export default async function ProgrammeDetailPage({
   const school = schools[programme.school];
   const isWaitlist = isProgrammeWaitlist(programme.slug.current);
   const isAct = programme.slug.current === ACT_SLUG;
-  const actCover = isAct ? getProgrammeCover(ACT_SLUG) : null;
+  const actCover = isAct ? actPagePhotos.hero : null;
   const summary = isAct ? ACT_INTRO[locale] : publicCopy.summary;
   const enquiryCard = (
     <ProgrammeEnquiryCard
@@ -423,16 +420,8 @@ export default async function ProgrammeDetailPage({
                 <figure
                   className={`${styles.mediaFrame} ${styles.coverPhoto}`}
                   data-editorial-frame
-                  data-media-source={
-                    actCover
-                      ? programmeCoverCredit.source
-                      : illustrativePhotoCredit.source
-                  }
-                  data-media-license={
-                    actCover
-                      ? programmeCoverCredit.license
-                      : illustrativePhotoCredit.license
-                  }
+                  data-media-source={illustrativePhotoCredit.source}
+                  data-media-license={illustrativePhotoCredit.license}
                   data-media-crop="center-center"
                 >
                   <Image
@@ -444,6 +433,7 @@ export default async function ProgrammeDetailPage({
                     height={(actCover ?? newEditorialPhotos.actExercise).height}
                     priority
                     sizes="(max-width: 900px) 100vw, 46vw"
+                    quality={90}
                   />
                 </figure>
               ) : null}
