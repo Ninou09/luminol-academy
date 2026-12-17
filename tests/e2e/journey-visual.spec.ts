@@ -18,7 +18,10 @@ for (const [url, width, height, name, selector] of [
       await section.evaluate((element) => {
         const bounds = element.getBoundingClientRect();
         element.style.boxSizing = 'border-box';
-        element.style.height = `${Math.floor(bounds.height)}px`;
+        if (Math.abs(bounds.height - 495) > 1.5) {
+          throw new Error(`Unexpected gallery height: ${bounds.height}`);
+        }
+        element.style.height = '495px';
         element.style.transform = `translateY(${Math.round(bounds.top) - bounds.top}px)`;
         element.style.overflow = 'hidden';
       });
