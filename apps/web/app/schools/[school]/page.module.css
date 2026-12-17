@@ -802,7 +802,7 @@
 .page .hero {
   min-height: 0;
   gap: clamp(1.25rem, 4vw, 4rem);
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
   padding-block: clamp(1.5rem, 4vw, 3.5rem);
 }
 .page .hero h1 {
@@ -812,7 +812,7 @@
 }
 .page .heroVisual {
   min-height: 0;
-  aspect-ratio: 3 / 2;
+  aspect-ratio: 4 / 3;
   margin: 0;
 }
 .page .hero .breadcrumb {
@@ -889,7 +889,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .page .heroVisual {
-    max-height: 24rem;
+    max-height: 30rem;
   }
 }
 @media (max-width: 560px) {
