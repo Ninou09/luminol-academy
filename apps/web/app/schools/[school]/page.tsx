@@ -43,10 +43,10 @@ import { PhotoCard } from '../../../components/live-photo';
 import {
   homeSchoolPhotos,
   illustrativePhotoCredit,
-  newEditorialPhotos,
   programmePhotos,
 } from '../../../lib/people-photos';
 import { schoolPhotos } from '../../../lib/school-photos';
+import { schoolReviewPhotos as reviewed } from '../../../lib/school-review-photos';
 
 type SchoolPageProps = {
   params: Promise<{ school: string }>;
@@ -69,8 +69,8 @@ export async function generateMetadata({
 
 const schoolScenes = {
   psychology: {
-    hero: schoolPhotos['psychology-hero'],
-    promise: schoolPhotos['psychology-academy-space'],
+    hero: reviewed.psychologyHero,
+    promise: reviewed.psychologyPromise,
     audience: schoolPhotos['psychology-who-we-support'],
     journey: [
       schoolPhotos['psychology-listen'],
@@ -79,39 +79,39 @@ const schoolScenes = {
     ],
     programmes: [
       ...programmePhotos.psychology.slice(0, 3),
-      schoolPhotos['psychology-act-workshop'],
+      reviewed.psychologyAct,
     ],
   },
   languages: {
     hero: homeSchoolPhotos.languages,
-    promise: schoolPhotos['languages-online-learning'],
-    audience: schoolPhotos['languages-who-we-support'],
+    promise: reviewed.languagePromise,
+    audience: reviewed.languageAudience,
     journey: [
-      schoolPhotos['languages-know-level'],
-      newEditorialPhotos.listeningPair,
-      newEditorialPhotos.speakingFeedback,
+      reviewed.assessment,
+      reviewed.practice,
+      reviewed.voice,
     ],
     programmes: [
-      schoolPhotos['languages-english-programs'],
-      schoolPhotos['languages-french-programs'],
-      schoolPhotos['languages-level-programmes'],
-      schoolPhotos['languages-speaking-programme'],
+      reviewed.english,
+      reviewed.french,
+      reviewed.levels,
+      reviewed.speaking,
     ],
   },
   training: {
-    hero: homeSchoolPhotos.training,
-    promise: newEditorialPhotos.trainingDebrief,
-    audience: schoolPhotos['training-who-we-support'],
+    hero: reviewed.trainingHero,
+    promise: reviewed.trainingPromise,
+    audience: reviewed.trainingAudience,
     journey: [
-      schoolPhotos['training-define-outcome'],
-      schoolPhotos['training-learn-by-doing'],
-      newEditorialPhotos.digitalTools,
+      reviewed.outcome,
+      reviewed.trainingPractice,
+      reviewed.apply,
     ],
     programmes: [
-      schoolPhotos['training-leadership'],
-      schoolPhotos['training-communication'],
-      schoolPhotos['training-digital-skills'],
-      schoolPhotos['training-corporate-workshop'],
+      reviewed.leadership,
+      reviewed.communication,
+      reviewed.digital,
+      reviewed.workshop,
     ],
   },
 };
@@ -125,7 +125,7 @@ function programmeFallbackAsset(
 ): EditorialMediaAsset | null {
   const photo =
     slug === 'acceptance-commitment-therapy-act'
-      ? schoolPhotos['psychology-act-workshop']
+      ? reviewed.psychologyAct
       : schoolScenes[school].programmes[index];
   return photo
     ? {
