@@ -3,13 +3,13 @@ import type { PeoplePhoto } from './people-photos';
 // AI-assisted editorial course imagery.
 export const actPagePhotos = {
   hero: {
-    src: '/media/brand-series/act-course-hero.webp',
+    src: '/media/brand-series/act-course-books.webp',
     width: 1672,
     height: 941,
     alt: {
-      en: 'An ACT values exercise and psychology handbook in a classroom',
-      fr: 'Un exercice sur les valeurs en ACT et un manuel de psychologie dans une salle',
-      ar: 'تمرين حول القيم في العلاج بالتقبّل والالتزام وكتاب علم النفس في قاعة',
+      en: 'An educator presents an ACT book in a psychology classroom',
+      fr: 'Une formatrice présente un livre sur l’ACT dans une salle de psychologie',
+      ar: 'مدرّبة تعرض كتابًا عن العلاج بالتقبّل والالتزام في قاعة علم النفس',
     },
   },
   flexibility: {
