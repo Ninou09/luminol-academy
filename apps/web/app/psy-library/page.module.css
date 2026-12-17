@@ -287,3 +287,16 @@
 .sectionNav {
   box-shadow: var(--gilt-shadow);
 }
+
+/* Keep the reading and practice scenes visible on wide and small screens. */
+.pathwayPhoto img {
+  aspect-ratio: 2 / 1;
+  min-height: 15rem;
+  max-height: 31rem;
+}
+@media (max-width: 700px) {
+  .pathwayPhoto img {
+    aspect-ratio: 4 / 3;
+    min-height: 0;
+  }
+}

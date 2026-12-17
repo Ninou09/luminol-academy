@@ -813,16 +813,15 @@ main.auth-page {
 }
 .auth-story::before {
   z-index: -2;
-  background: url('/media/portal-evening-study.webp') center 62% / cover
-    no-repeat;
+  background: url('/media/academy-auth.webp') center 55% / cover no-repeat;
 }
 .auth-story::after {
   z-index: -1;
   background: linear-gradient(
     165deg,
-    color-mix(in srgb, var(--auth-night) 94%, transparent),
-    color-mix(in srgb, var(--auth-night) 72%, transparent) 54%,
-    color-mix(in srgb, var(--auth-night) 92%, transparent)
+    color-mix(in srgb, var(--auth-night) 84%, transparent),
+    color-mix(in srgb, var(--auth-night) 58%, transparent) 54%,
+    color-mix(in srgb, var(--auth-night) 82%, transparent)
   );
 }
 .auth-brand {

@@ -1,4 +1,4 @@
-import { studyCircles } from '../../lib/people-photos';
+import { brandSeries } from '../../lib/brand-series-photos';
 import { PhotoCard } from '../../components/live-photo';
 import { GoldWeave } from '../../components/gold-weave';
 import { localizeHref } from '@luminol/localization';
@@ -148,35 +148,47 @@ export default async function SearchPage({
         tabIndex={-1}
         className={styles.main}
       >
-        <h1>{copy.search}</h1>
-        <GoldWeave form="languages" />
-        <form
-          className={styles.form}
-          role="search"
-          action={localizeHref(locale, '/search')}
-        >
-          <label>
-            {copy.query}
-            <input
-              type="search"
-              name="q"
-              defaultValue={query}
-              minLength={2}
-              maxLength={100}
-              required
-            />
-          </label>
-          <button type="submit">{copy.submit}</button>
-        </form>
-        {!query && (
+        <section className={styles.hero} aria-labelledby="search-title">
+          <div className={styles.heroContent}>
+            <p className={styles.eyebrow}>Luminol Academy</p>
+            <h1 id="search-title">{copy.search}</h1>
+            <GoldWeave form="languages" />
+            <p className={styles.intro}>
+              {
+                {
+                  en: 'Explore courses, psychology resources and journal stories across the academy.',
+                  fr: 'Explorez les formations, ressources en psychologie et articles de l’académie.',
+                  ar: 'اكتشف الدورات وموارد علم النفس ومقالات الأكاديمية.',
+                }[locale]
+              }
+            </p>
+            <form
+              className={styles.form}
+              role="search"
+              action={localizeHref(locale, '/search')}
+            >
+              <label>
+                {copy.query}
+                <input
+                  type="search"
+                  name="q"
+                  defaultValue={query}
+                  minLength={2}
+                  maxLength={100}
+                  required
+                />
+              </label>
+              <button type="submit">{copy.submit}</button>
+            </form>
+          </div>
           <PhotoCard
-            photo={studyCircles}
+            photo={brandSeries.search}
             locale={locale}
-            caption
-            sizes="(max-width: 1184px) 96vw, 1184px"
+            sizes="(max-width: 800px) 90vw, 42vw"
             className={styles.searchPhoto}
+            priority
           />
-        )}
+        </section>
         {query.length >= 2 && hits.length === 0 && <p>{copy.empty}</p>}
         {hits.map((group) => (
           <section key={group.title}>

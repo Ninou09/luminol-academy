@@ -1008,3 +1008,12 @@
   border-block-start: 3px double var(--gilt-rule);
   box-shadow: var(--gilt-shadow);
 }
+
+/* Give mission and vision photographs room to retain their context. */
+.page .missionFrame {
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+.missionFrame .missionPhoto {
+  object-position: center 30%;
+}

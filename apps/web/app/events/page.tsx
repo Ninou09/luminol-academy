@@ -10,7 +10,7 @@ import { FounderGold } from '../../components/founder-gold';
 import { PhotoCard } from '../../components/live-photo';
 import { SiteHeader, SiteFooter } from '../../components/site-shell';
 import { academyArchive } from '../../lib/academy-archive';
-import { reviewedPhotos } from '../../lib/reviewed-photos';
+import { brandSeries } from '../../lib/brand-series-photos';
 
 import { getRequestLocale } from '../../lib/request-locale';
 import { getEventSchedule } from '../../lib/public-events';
@@ -106,7 +106,7 @@ export default async function EventsArchive() {
             {text.settings}
           </h2>
           <div className={styles.settingsPhotos}>
-            {[reviewedPhotos.online, reviewedPhotos.inperson].map((photo) => (
+            {[brandSeries.online, brandSeries.inperson].map((photo) => (
               <PhotoCard
                 key={photo.src}
                 photo={photo}

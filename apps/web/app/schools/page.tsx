@@ -102,13 +102,11 @@ export default async function SchoolsPage() {
                   sizes="(max-width: 900px) 100vw, 33vw"
                 />
               </span>
-              <span className="scene-caption">
-                {
-                  (photos[school.slug].credit ?? illustrativePhotoCredit).label[
-                    locale
-                  ]
-                }
-              </span>
+              {photos[school.slug].credit && (
+                <span className="scene-caption">
+                  {photos[school.slug].credit?.label[locale]}
+                </span>
+              )}
               <span className={styles.cardBody}>
                 <span className={styles.number}>{school.number}</span>
                 <span aria-hidden="true" data-school-mark={school.slug} />

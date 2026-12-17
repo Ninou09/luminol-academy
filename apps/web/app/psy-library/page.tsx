@@ -3,7 +3,7 @@ import { EditorialFilm } from '../../components/cinematic-backdrop';
 import { editorialFilms } from '../../lib/editorial-films';
 import { GoldAccent } from '../../components/gold-accent';
 import { PhotoCard } from '../../components/live-photo';
-import { reviewedPhotos } from '../../lib/reviewed-photos';
+import { brandSeries } from '../../lib/brand-series-photos';
 
 import { NeuralBrain } from '../../components/neural-brain';
 import { localizeHref } from '@luminol/localization';
@@ -128,13 +128,13 @@ export default async function PsychologyLibrary() {
       id: 'clinical-pathways',
       title: text.clinical,
       pathways: clinicalPathways,
-      photo: reviewedPhotos.clinical,
+      photo: brandSeries.clinical,
     },
     {
       id: 'family-pathways',
       title: text.family,
       pathways: familyPathways,
-      photo: reviewedPhotos.learning,
+      photo: brandSeries.learning,
     },
   ];
 
@@ -201,7 +201,7 @@ export default async function PsychologyLibrary() {
           </div>
           <div className={styles.toolsLayout}>
             <PhotoCard
-              photo={reviewedPhotos.reading}
+              photo={brandSeries.reading}
               locale={locale}
               sizes="(max-width: 760px) 92vw, 46vw"
               className={styles.toolsPhoto}
@@ -236,13 +236,11 @@ export default async function PsychologyLibrary() {
                   width={photo.width}
                   height={photo.height}
                   sizes="(max-width: 900px) 94vw, (max-width: 1320px) 96vw, 1296px"
+                  quality={90}
                 />
                 {id === 'clinical-pathways' && (
                   <NeuralBrain className={styles.neuralCanvas} />
                 )}
-                <figcaption className="scene-caption">
-                  {illustrativePhotoCredit.label[locale]}
-                </figcaption>
               </figure>
             </div>
             <ul className={styles.pathways}>

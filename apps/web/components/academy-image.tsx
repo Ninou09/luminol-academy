@@ -54,9 +54,11 @@ export function AcademyImage({
           sizes={sizes}
           quality={90}
         />
-        <figcaption className={styles.credit}>
-          <span>{credit.label[locale]}</span>
-        </figcaption>
+        {sceneKind !== 'photo' && (
+          <figcaption className={styles.credit}>
+            <span>{credit.label[locale]}</span>
+          </figcaption>
+        )}
       </figure>
     );
   }
