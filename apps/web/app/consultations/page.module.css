@@ -817,3 +817,11 @@
     aspect-ratio: 1.5;
   }
 }
+
+/* Keep the wall plaque visible on both wide and compact screens. */
+.hero .consultationVisual {
+  border-start-end-radius: var(--luminol-media-radius);
+}
+.page .consultationVisual img {
+  object-position: 85% center;
+}

@@ -1816,3 +1816,9 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
     translate: -1% 0;
   }
 }
+
+/* Show the full academy signage on the school photographs. */
+.schoolCard .schoolMedia {
+  aspect-ratio: 3 / 2;
+  max-block-size: none;
+}
