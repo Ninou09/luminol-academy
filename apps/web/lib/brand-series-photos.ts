@@ -57,10 +57,10 @@ export const brandSeries = {
     'متعلّمون يعملون معًا على تمرين عملي',
   ),
   progress: photo(
-    'approach-progress-v2',
-    'A learning progress notebook on a classroom desk',
-    'Un cahier de progression sur une table de classe',
-    'كراس لمتابعة التقدّم على طاولة في قاعة',
+    'approach-progress-v3',
+    'Completed exercises and a progress plan on a classroom desk',
+    'Des exercices terminés et un plan de progression sur une table de classe',
+    'تمارين مكتملة وخطة للتقدّم على طاولة في قاعة',
   ),
   online: photo(
     'event-online',
