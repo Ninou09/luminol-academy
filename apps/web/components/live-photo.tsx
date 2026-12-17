@@ -107,6 +107,7 @@ export function PhotoCard({
         fill
         sizes={sizes}
         priority={priority}
+        quality={90}
       />
       {caption && (
         <figcaption

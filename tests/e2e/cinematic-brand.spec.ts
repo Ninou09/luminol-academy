@@ -67,9 +67,9 @@ test('hero and school photographs retain their source metadata', async ({
   await expect(hero.locator('img')).toHaveAttribute('alt', /round tables/);
   await expect(page.locator('#top canvas')).toHaveCount(0);
   const schoolPhotos = {
-    psychology: 'school-psychology.webp',
-    languages: 'school-languages.webp',
-    training: 'school-professional-training.webp',
+    psychology: 'home-psych.webp',
+    languages: 'home-languages.webp',
+    training: 'home-training.webp',
   };
   for (const [school, file] of Object.entries(schoolPhotos)) {
     const art = page.locator(`#${school} [data-media-source]`);

@@ -1,7 +1,7 @@
 import type { Locale } from '@luminol/localization';
 import Link from 'next/link';
 
-import { reviewedPhotos } from '../lib/reviewed-photos';
+import { refreshPhotos } from '../lib/refresh-photos';
 import { localizeProgrammeViewAction } from '../lib/programme-presentation';
 import {
   getProgrammeSpotlightPresentation,
@@ -30,7 +30,7 @@ export function ProgrammeSpotlight({
   const { isWaitlist, asset, enquiryAction } = presentation;
   const isAct = programme.slug.current === 'acceptance-commitment-therapy-act';
   const cover = isAct
-    ? reviewedPhotos.act
+    ? refreshPhotos.act
     : !asset
       ? getProgrammeCover(programme.slug.current)
       : null;
