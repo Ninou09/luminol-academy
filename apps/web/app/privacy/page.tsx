@@ -1,4 +1,3 @@
-import { GoldWeave } from '../../components/gold-weave';
 import { localizeHref } from '@luminol/localization';
 import { ButtonLink } from '@luminol/ui';
 import type { Metadata } from 'next';
@@ -8,7 +7,7 @@ import { publicSearch } from '../../lib/public-seo';
 import Image from 'next/image';
 
 import { SiteFooter, SiteHeader } from '../../components/site-shell';
-import { momentPhotos } from '../../lib/people-photos';
+import { illustrativePhotoCredit } from '../../lib/people-photos';
 import { privacyPolicy } from '../../lib/privacy-policy';
 import { getRequestLocale } from '../../lib/request-locale';
 import styles from './page.module.css';
@@ -35,10 +34,16 @@ export default async function PrivacyPage() {
         tabIndex={-1}
         className={styles.page}
       >
-        <section className={styles.hero} aria-labelledby="privacy-title">
+        <section
+          className={styles.hero}
+          aria-labelledby="privacy-title"
+          data-media-source={illustrativePhotoCredit.source}
+          data-media-license={illustrativePhotoCredit.license}
+          data-media-crop="center-center"
+        >
           <Image
             className={styles.heroPhoto}
-            src={momentPhotos.psychologyBooksMacro.src}
+            src="/media/brand-series/privacy-confidentiality.webp"
             alt=""
             fill
             priority
@@ -49,7 +54,6 @@ export default async function PrivacyPage() {
           <h1 id="privacy-title" data-editorial-heading="hero">
             {copy.heroTitle}
           </h1>
-          <GoldWeave form="arc" />
           <p className={styles.lede}>{copy.heroBody}</p>
           <p className={styles.updated}>
             {copy.updatedLabel}:{' '}
