@@ -86,11 +86,7 @@ const schoolScenes = {
     hero: homeSchoolPhotos.languages,
     promise: reviewed.languagePromise,
     audience: reviewed.languageAudience,
-    journey: [
-      reviewed.assessment,
-      reviewed.practice,
-      reviewed.voice,
-    ],
+    journey: [reviewed.assessment, reviewed.practice, reviewed.voice],
     programmes: [
       reviewed.english,
       reviewed.french,
@@ -102,11 +98,7 @@ const schoolScenes = {
     hero: reviewed.trainingHero,
     promise: reviewed.trainingPromise,
     audience: reviewed.trainingAudience,
-    journey: [
-      reviewed.outcome,
-      reviewed.trainingPractice,
-      reviewed.apply,
-    ],
+    journey: [reviewed.outcome, reviewed.trainingPractice, reviewed.apply],
     programmes: [
       reviewed.leadership,
       reviewed.communication,

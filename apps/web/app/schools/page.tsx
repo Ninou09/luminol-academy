@@ -39,7 +39,12 @@ export default async function SchoolsPage() {
   const copy = getPublicCopy(locale);
   const schools = Object.values(getSchools(locale));
   const quiz = schoolQuiz[locale];
-  const photos = { ...homeSchoolPhotos, psychology: academyArchive.classroom, languages: schoolReviewPhotos.overviewLanguage, training: schoolReviewPhotos.trainingHero };
+  const photos = {
+    ...homeSchoolPhotos,
+    psychology: academyArchive.classroom,
+    languages: schoolReviewPhotos.overviewLanguage,
+    training: schoolReviewPhotos.trainingHero,
+  };
   const [published, events] = await Promise.all([
     getPublicProgrammes(),
     getPublicEvents(),
