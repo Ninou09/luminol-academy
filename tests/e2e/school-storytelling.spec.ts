@@ -33,7 +33,7 @@ test('premium school storytelling preserves landmarks and governed media', async
   );
   await expect(
     academyMedia.getByRole('img', {
-      name: 'A psychologist and a visitor talk in the Luminol consultation room',
+      name: 'A trainer leads a psychology lesson',
     }),
   ).toBeVisible();
   await expect(page.locator('[data-founder-media]')).toHaveCount(0);
