@@ -1,0 +1,63 @@
+/* Approved AI-assisted decorative artwork. Content remains semantic HTML. */
+main[data-documentary-home],
+main[data-edition] {
+  --academy-art: url("/media/page-backgrounds/home.webp");
+}
+main[data-edition="about-founder"] {
+  --academy-art: url("/media/page-backgrounds/founder.webp");
+}
+main[data-edition="consultations"],
+main[data-edition="schools-school"]:has([data-school-hero="psychology"]) {
+  --academy-art: url("/media/page-backgrounds/psychology.webp");
+}
+main[data-edition="schools-school"]:has([data-school-hero="languages"]) {
+  --academy-art: url("/media/page-backgrounds/languages.webp");
+}
+main[data-edition="schools-school"]:has([data-school-hero="training"]),
+main[data-edition="programmes"],
+main[data-edition="programmes-slug"],
+main[data-edition="programmes-compare"] {
+  --academy-art: url("/media/page-backgrounds/training.webp");
+}
+main[data-edition="psy-library"],
+main[data-edition="psy-library-visual-resources"],
+main[data-edition="journal"],
+main[data-edition="journal-slug"],
+main[data-edition="search"] {
+  --academy-art: url("/media/page-backgrounds/library.webp");
+}
+main[data-edition="events"] {
+  --academy-art: url("/media/page-backgrounds/events.webp");
+}
+main[data-edition="contact"],
+main[data-edition="privacy"] {
+  --academy-art: url("/media/page-backgrounds/contact.webp");
+}
+main[data-documentary-home],
+main[data-edition] {
+  background-image:
+    linear-gradient(
+      to bottom,
+      var(--color-brand-night) 0%,
+      transparent 14%,
+      transparent 86%,
+      var(--color-brand-night) 100%
+    ),
+    var(--academy-art);
+  background-position: top center;
+  background-repeat: repeat-y;
+  background-size:
+    100% 177.68vw,
+    100% auto;
+}
+/* Keep the existing home section backgrounds, while revealing the artwork
+   behind the shared chapter surface. */
+main[data-documentary-home] > [data-home-chapter] {
+  background: transparent;
+}
+@media print {
+  main[data-edition],
+  main[data-documentary-home] {
+    background-image: none;
+  }
+}
