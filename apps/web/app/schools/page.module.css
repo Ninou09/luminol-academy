@@ -169,6 +169,18 @@
   font-weight: 750;
   text-transform: uppercase;
 }
+@media (min-width: 901px) {
+  .cards {
+    padding-top: 0.7rem;
+  }
+  .card::before {
+    inset-block-start: -0.7rem;
+    height: 0.7rem;
+  }
+  .number {
+    top: -1.55rem;
+  }
+}
 @media (max-width: 900px) {
   .cards,
   .quizSection {
