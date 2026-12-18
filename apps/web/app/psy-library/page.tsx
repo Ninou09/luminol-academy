@@ -1,4 +1,5 @@
-import { GoldWeave } from '../../components/gold-weave';
+import { ReadingShelf } from '../../components/reading-shelf';
+import { HistoryPreference } from '../../components/reading-history';
 import { EditorialFilm } from '../../components/cinematic-backdrop';
 import { editorialFilms } from '../../lib/editorial-films';
 import { GoldAccent } from '../../components/gold-accent';
@@ -154,10 +155,10 @@ export default async function PsychologyLibrary() {
       >
         <section className={styles.hero} aria-labelledby="library-title">
           <div>
+            <p data-kicker>Luminol Academy</p>
             <h1 id="library-title" data-editorial-heading="index">
               {text.title}
             </h1>
-            <GoldWeave form="folio" />
             <p>{text.intro}</p>
             <p className={styles.experience}>
               <strong>
@@ -188,6 +189,8 @@ export default async function PsychologyLibrary() {
             </a>
           ))}
         </nav>
+        <ReadingShelf locale={locale} />
+        <HistoryPreference locale={locale} />
 
         <section
           className={styles.section}
@@ -209,7 +212,12 @@ export default async function PsychologyLibrary() {
             />
             <div className={styles.resources}>
               {resources.map((item) => (
-                <a className={styles.resource} key={item.href} href={item.href}>
+                <a
+                  data-reveal
+                  className={styles.resource}
+                  key={item.href}
+                  href={item.href}
+                >
                   <h3>{item.title}</h3>
                   <p>{item.body}</p>
                   <span aria-hidden="true">{direction}</span>
@@ -221,8 +229,17 @@ export default async function PsychologyLibrary() {
 
         {groups.map(({ id, title, pathways, photo }) => (
           <section key={id} className={styles.section} aria-labelledby={id}>
-            <div className={styles.pathwayHeading}>
-              <h2 id={id}>{title}</h2>
+            <div data-reveal className={styles.pathwayHeading}>
+              <div>
+                <h2 id={id}>{title}</h2>
+                <nav aria-label={title} className={styles.topics}>
+                  {pathways.map((entry) => (
+                    <a key={entry.slug} href={'#topic-' + entry.slug}>
+                      {entry.title[locale]} <span aria-hidden="true">↓</span>
+                    </a>
+                  ))}
+                </nav>
+              </div>
               <figure
                 className={styles.pathwayPhoto}
                 data-media-source={illustrativePhotoCredit.source}
@@ -235,7 +252,7 @@ export default async function PsychologyLibrary() {
                   alt={photo.alt[locale]}
                   width={photo.width}
                   height={photo.height}
-                  sizes="(max-width: 900px) 94vw, (max-width: 1320px) 96vw, 1296px"
+                  sizes="(max-width: 900px) 94vw, 57vw"
                   quality={90}
                 />
                 {id === 'clinical-pathways' && (
@@ -253,7 +270,12 @@ export default async function PsychologyLibrary() {
                     )
                   : `https://luminolacademy.nl/${entry.slug}`;
                 return (
-                  <li className={styles.pathway} key={entry.slug}>
+                  <li
+                    id={'topic-' + entry.slug}
+                    data-reveal
+                    className={styles.pathway}
+                    key={entry.slug}
+                  >
                     <h3>{entry.title[locale]}</h3>
                     <p>{entry.summary[locale]}</p>
                     <a
@@ -261,7 +283,12 @@ export default async function PsychologyLibrary() {
                       aria-label={`${isAct ? text.act : text.outline} — ${entry.title[locale]}`}
                     >
                       {isAct ? text.act : text.outline}{' '}
-                      <span aria-hidden="true">{isAct ? direction : '↗'}</span>
+                      <span
+                        className={isAct ? undefined : 'external-arrow'}
+                        aria-hidden="true"
+                      >
+                        {isAct ? direction : null}
+                      </span>
                     </a>
                   </li>
                 );
@@ -273,7 +300,8 @@ export default async function PsychologyLibrary() {
         <p className={styles.credit}>
           {text.source}{' '}
           <a href={founderProgrammeSource}>
-            {text.personal} <span aria-hidden="true">↗</span>
+            {text.personal}{' '}
+            <span className="external-arrow" aria-hidden="true" />
           </a>
         </p>
       </main>

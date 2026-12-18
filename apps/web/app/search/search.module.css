@@ -1,126 +1,167 @@
-.main {
-  inline-size: min(74rem, calc(100% - var(--luminol-page-gutter) * 2));
-  margin-inline: auto;
-  padding-block: 2rem 4rem;
+main.main {
+  width: min(80rem, 100% - 2 * var(--luminol-page-gutter));
+  margin: auto;
+  padding: clamp(2rem, 5vw, 4rem) 0;
+  border: 0;
+  box-shadow: none;
 }
-.main h1 {
-  margin-block-end: 1.15rem;
-}
-.main a {
-  text-decoration: underline;
-  text-underline-offset: 0.18em;
-}
-.form {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  gap: 0.75rem;
-  margin-block-end: 1.5rem;
-}
-.form label {
-  display: grid;
-  flex: 1 1 14rem;
-  gap: 0.28rem;
-  min-inline-size: 0;
-}
-.form :is(input, select, button) {
-  min-block-size: 44px;
-  padding: 0.5rem 0.8rem;
-  border: 1px solid var(--color-editorial-brass);
-  border-radius: 0.4rem;
-  font: inherit;
-  max-inline-size: 100%;
-}
-.form :is(input, select) {
-  background: var(--color-brand-canvas);
-  color: var(--color-brand-ink);
-}
-.form button {
-  background: var(--color-editorial-cream);
-  color: var(--color-brand-night);
-  cursor: pointer;
-}
-.form :is(input, select, button):focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 3px;
-}
-.results {
-  margin-block-end: 1.5rem;
-}
-.results li {
-  padding-block: 0.6rem;
-}
-.form label {
-  grid-template-columns: minmax(0, 1fr);
-}
-.form input[type='search'] {
-  min-inline-size: 0;
-  inline-size: 100%;
-}
-.main .searchPhoto {
-  width: 100%;
-  margin: 1rem 0;
-  aspect-ratio: 3.3;
-  min-height: 13rem;
-  border-radius: var(--luminol-media-radius);
-}
-.main .searchPhoto img {
-  object-position: center 61%;
-}
-
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
-  gap: clamp(1.5rem, 4vw, 4rem);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   align-items: center;
-  padding: clamp(1.25rem, 4vw, 3rem);
-  border: 1px solid var(--color-brand-line);
-  border-radius: var(--luminol-media-radius);
-  background: var(--color-brand-night);
+  gap: clamp(1.6rem, 5vw, 5rem);
   margin-block-end: 2rem;
 }
 .heroContent {
   min-width: 0;
+  position: relative;
+  z-index: 3;
 }
-.eyebrow {
-  color: var(--color-brand-gold-strong);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  font-size: 0.75rem;
+.main .searchPhoto {
+  width: 100%;
+  aspect-ratio: 1.35;
+  border: 1px solid var(--gilt-rule);
+  border-radius: 1rem;
+  border-start-end-radius: 4rem;
+  box-shadow: var(--gilt-shadow);
 }
-.intro {
-  max-width: 46ch;
-  line-height: 1.65;
-  color: var(--color-brand-ink-soft);
-}
-.main .hero .searchPhoto {
-  margin: 0;
-  aspect-ratio: 4 / 3;
-  min-height: 0;
-}
-.main .hero .searchPhoto img {
+.main .searchPhoto img {
   object-position: center;
 }
-.form button {
-  border-radius: 0.75rem;
-  padding-inline: 1.25rem;
+.intro {
+  max-width: 48ch;
+  color: var(--color-brand-ink-soft);
+  line-height: 1.65;
+}
+.form {
+  margin-block-start: 1.5rem;
+  position: relative;
+}
+.form label {
+  display: block;
+  margin-bottom: 0.6rem;
+  font-weight: 650;
+  font-size: 0.95rem;
+}
+.field {
+  display: flex;
+  gap: 0.45rem;
+  background: var(--color-brand-night);
+  border: 1px solid var(--gilt-rule);
+  padding: 0.4rem;
+  border-radius: 1rem;
+}
+.field:focus-within {
+  border-color: var(--color-editorial-brass-light);
+  box-shadow: 0 0 0 0.25rem var(--gilt-wash);
+}
+main.main:global(#main-content) .field input[type='search'] {
+  min-width: 0;
+  flex: 1;
+  background: transparent;
+  border: 0;
+  padding: 0.65rem;
+  font-size: 1.05rem;
+  border-radius: 0.6rem;
+}
+.field button {
+  padding: 0.6rem 1.15rem;
+  min-height: 48px;
+  cursor: pointer;
+  border-radius: 0.7rem;
+  font-weight: 750;
+}
+.options,
+.empty {
+  position: absolute;
+  inset-inline: 0;
+  top: 100%;
+  margin: 0.4rem 0 0;
+  list-style: none;
+  padding: 0.35rem;
+  border-radius: 1rem;
+  box-shadow: var(--gilt-shadow);
+  background: var(--color-brand-night);
+  border: 1px solid var(--gilt-rule);
+  max-height: min(45svh, 22rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.empty {
+  padding: 1rem;
+}
+.options li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  cursor: pointer;
+  padding: 0.75rem;
+  min-height: 48px;
+  border-radius: 0.6rem;
+  line-height: 1.45;
+}
+.options li:is(:hover, [aria-selected='true']) {
+  background: var(--gilt-wash);
+  outline: 1px solid var(--gilt-rule);
+}
+.options small {
+  color: var(--color-editorial-brass-light);
+  max-width: 34%;
+  flex-shrink: 0;
 }
 .results {
   list-style: none;
   padding: 0;
   display: grid;
-  gap: 0.75rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1rem 0 2rem;
 }
 .results li {
-  padding: 1rem 1.2rem;
+  padding: 1.2rem;
   border: 1px solid var(--color-brand-line);
-  border-radius: 1rem;
+  border-inline-start: 2px solid var(--gilt-rule);
+  border-radius: 0.5rem;
+  background: var(--luminol-card);
+}
+.results li:focus-within,
+.results li:hover {
+  border-color: var(--color-editorial-brass-light);
+}
+.results a {
+  display: inline-block;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  color: var(--color-editorial-brass-light);
+}
+.results a:first-child {
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+.results p {
+  margin-block: 0.65rem;
+  line-height: 1.65;
+}
+.main h2 {
+  font: 500 clamp(1.7rem, 3vw, 2.4rem)/1.3 var(--font-display);
 }
 @media (max-width: 800px) {
-  .hero {
+  .hero,
+  .results {
     grid-template-columns: minmax(0, 1fr);
   }
-  .main .hero .searchPhoto {
-    aspect-ratio: 16 / 10;
+  .main .searchPhoto {
+    aspect-ratio: 1.8;
+  }
+  .field button {
+    padding-inline: 0.7rem;
+  }
+  .options li {
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+  .options small {
+    max-width: 100%;
   }
 }

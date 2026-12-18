@@ -1,7 +1,7 @@
 .section {
   width: min(calc(100% - 2 * var(--luminol-page-gutter, 1.25rem)), 82rem);
   margin: 0 auto;
-  padding-block: clamp(3rem, 7vw, 5rem);
+  padding-block: clamp(2rem, 4vw, 3rem) 1rem;
   color: #f4f8fb;
   text-align: center;
 }
@@ -87,7 +87,7 @@
 /* Keep both participants in view when the photo is cropped on mobile. */
 .photo {
   position: relative;
-  aspect-ratio: 21 / 8;
+  aspect-ratio: 3;
   margin: clamp(1.5rem, 4vw, 2.5rem) 0 0;
   overflow: hidden;
   border: 1px solid rgb(255 255 255 / 0.12);
@@ -95,7 +95,7 @@
 }
 .photo img {
   object-fit: cover;
-  object-position: center 45%;
+  object-position: 45% center;
 }
 .photo::after {
   position: absolute;
@@ -105,6 +105,6 @@
 }
 @media (max-width: 640px) {
   .photo {
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 2;
   }
 }

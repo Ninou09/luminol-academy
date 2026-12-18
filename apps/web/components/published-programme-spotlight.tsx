@@ -1,3 +1,4 @@
+import { ReadingShelf } from './reading-shelf';
 import type { Locale } from '@luminol/localization';
 import Link from 'next/link';
 
@@ -122,7 +123,12 @@ export async function PublishedProgrammeSpotlight({
 }) {
   const programmes = await getPublicProgrammes();
   const programme = selectSpotlightProgramme(programmes);
-  if (!programme) return null;
-
-  return <ProgrammeSpotlight locale={locale} programme={programme} />;
+  return (
+    <>
+      <ReadingShelf locale={locale} programmes={programmes} />
+      {programme && (
+        <ProgrammeSpotlight locale={locale} programme={programme} />
+      )}
+    </>
+  );
 }

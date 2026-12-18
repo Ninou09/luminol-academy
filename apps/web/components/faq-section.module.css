@@ -152,3 +152,42 @@
     padding-inline-start: clamp(1.1rem, 2.5vw, 1.6rem);
   }
 }
+.faq:global(#contact-faq) {
+  gap: clamp(1.25rem, 4vw, 3.25rem);
+  padding-block: clamp(2rem, 4vw, 3.5rem);
+}
+.faq:global(#contact-faq) .list {
+  gap: 0.4rem;
+}
+.faq:global(#contact-faq) .item {
+  border-radius: 0.75rem;
+}
+.faq:global(#contact-faq) .item[open] {
+  border-color: var(--gilt-rule);
+}
+.faq:global(#contact-faq) summary {
+  grid-template-columns: 1.5rem 1fr 2rem;
+  gap: 0.5rem;
+  padding: 0.85rem 1rem;
+}
+.faq:global(#contact-faq) .item p {
+  padding: 0 1rem 1rem;
+  line-height: 1.65;
+}
+@supports (interpolate-size: allow-keywords) {
+  @media (prefers-reduced-motion: no-preference) {
+    .faq:global(#contact-faq) .item {
+      interpolate-size: allow-keywords;
+    }
+    .faq:global(#contact-faq) .item::details-content {
+      block-size: 0;
+      overflow: clip;
+      transition:
+        block-size 240ms ease,
+        content-visibility 240ms allow-discrete;
+    }
+    .faq:global(#contact-faq) .item[open]::details-content {
+      block-size: auto;
+    }
+  }
+}

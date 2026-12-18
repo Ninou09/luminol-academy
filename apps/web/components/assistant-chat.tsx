@@ -1,12 +1,34 @@
 'use client';
 
-import type { Locale } from '@luminol/localization';
+import { localizeHref, type Locale } from '@luminol/localization';
 import Image from 'next/image';
+import { z } from 'zod';
+import { publicSearch } from '../lib/public-seo';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 
 import styles from './assistant-chat.module.css';
 
-type Message = { role: 'user' | 'assistant'; content: string };
+const pageSchema = z
+  .array(
+    z.enum([
+      '/contact',
+      '/consultations',
+      '/programmes',
+      '/psy-library',
+      '/schools',
+      '/schools/languages',
+      '/schools/training',
+      '/about/founder',
+      '/events',
+    ]),
+  )
+  .max(3);
+
+type Message = {
+  role: 'user' | 'assistant';
+  content: string;
+  pages?: z.infer<typeof pageSchema> | undefined;
+};
 
 const copy: Record<
   Locale,
@@ -33,16 +55,16 @@ const copy: Record<
     subtitle: 'Automated helper · answers about the academy',
     consentTitle: 'Before we start',
     consentBody:
-      'I am an AI helper, not a therapist or a crisis service. I answer questions about Luminol from the website and connect you with the team. Please don’t share sensitive medical, financial or identity details. Your messages are sent to our AI provider to create replies and are not stored by Luminol. In an emergency, contact local emergency services.',
+      'I am an AI helper, not a therapist or a crisis service. I answer questions about Luminol from the website and connect you with the team. Please don’t share sensitive medical, financial or identity details. The site processes your message and recent exchanges. It may send them to Anthropic to generate a reply. In an emergency, contact local emergency services.',
     start: 'I understand — start',
-    placeholder: 'Ask about schools, events, hours…',
+    placeholder: 'Ask about Luminol…',
     send: 'Send',
     human: 'Talk to a person',
     greeting: 'Hello! How can I help you find your way at Luminol today?',
     suggestions: [
-      'Which school is right for me?',
-      'What events are coming up?',
-      'How does a first consultation work?',
+      'Which programmes are available?',
+      'Is online study available?',
+      'How do I request a consultation?',
       'Where is the academy?',
     ],
     thinking: 'Writing…',
@@ -55,17 +77,17 @@ const copy: Record<
     subtitle: 'Assistant automatique · questions sur l’académie',
     consentTitle: 'Avant de commencer',
     consentBody:
-      'Je suis un assistant IA, pas un thérapeute ni un service d’urgence. Je réponds aux questions sur Luminol à partir du site et je vous mets en contact avec l’équipe. Ne partagez pas d’informations médicales, financières ou d’identité sensibles. Vos messages sont envoyés à notre fournisseur d’IA pour générer les réponses et ne sont pas conservés par Luminol. En cas d’urgence, contactez les services d’urgence locaux.',
+      'Je suis un assistant IA, pas un thérapeute ni un service d’urgence. Je réponds aux questions sur Luminol à partir du site et je vous mets en contact avec l’équipe. Ne partagez pas d’informations médicales, financières ou d’identité sensibles. Le site traite votre message et les échanges récents. Il peut les transmettre à Anthropic pour générer une réponse. En cas d’urgence, contactez les services d’urgence locaux.',
     start: 'J’ai compris — commencer',
-    placeholder: 'Écoles, événements, horaires…',
+    placeholder: 'Votre question…',
     send: 'Envoyer',
     human: 'Parler à une personne',
     greeting:
       'Bonjour ! Comment puis-je vous aider à trouver votre chemin chez Luminol ?',
     suggestions: [
-      'Quelle école me convient ?',
-      'Quels sont les prochains événements ?',
-      'Comment se passe une première consultation ?',
+      'Quelles formations proposez-vous ?',
+      'Peut-on étudier en ligne ?',
+      'Comment demander une consultation ?',
       'Où se trouve l’académie ?',
     ],
     thinking: 'Rédaction…',
@@ -80,16 +102,16 @@ const copy: Record<
     subtitle: 'مساعد آلي · إجابات حول الأكاديمية',
     consentTitle: 'قبل أن نبدأ',
     consentBody:
-      'أنا مساعد ذكاء اصطناعي، ولست معالجًا ولا خدمة طوارئ. أجيب عن أسئلة لومينول من محتوى الموقع وأوصلك بالفريق. يُرجى عدم مشاركة معلومات طبية أو مالية أو تعريفية حساسة. تُرسل رسائلك إلى مزوّد الذكاء الاصطناعي لإنشاء الردود ولا تحتفظ بها لومينول. في حالة الطوارئ اتصل بخدمات الطوارئ المحلية.',
+      'أنا مساعد ذكاء اصطناعي، ولست معالجًا ولا خدمة طوارئ. أجيب عن أسئلة لومينول من محتوى الموقع وأوصلك بالفريق. يُرجى عدم مشاركة معلومات طبية أو مالية أو تعريفية حساسة. يعالج الموقع رسالتك والمحادثات الأخيرة وقد يرسلها إلى Anthropic لإنشاء الرد. في حالة الطوارئ اتصل بخدمات الطوارئ المحلية.',
     start: 'فهمت، لنبدأ',
-    placeholder: 'اسأل عن المدارس أو الفعاليات أو أوقات العمل…',
+    placeholder: 'اكتب سؤالك هنا…',
     send: 'إرسال',
     human: 'تحدّث مع شخص',
     greeting: 'مرحبًا! كيف يمكنني مساعدتك في لومينول اليوم؟',
     suggestions: [
-      'أي مدرسة تناسبني؟',
-      'ما الفعاليات القادمة؟',
-      'كيف تتم الاستشارة الأولى؟',
+      'ما البرامج المتاحة؟',
+      'هل يوجد تكوين عن بُعد؟',
+      'كيف أحجز استشارة؟',
       'أين تقع الأكاديمية؟',
     ],
     thinking: 'يكتب…',
@@ -183,6 +205,9 @@ export function AssistantChat({
       if (response.status === 429) failure = 'rateLimited';
       if (!response.ok || !response.body)
         throw new Error('Assistant request failed');
+      const pages = pageSchema.safeParse(
+        response.headers.get('X-Luminol-Pages')?.split(','),
+      );
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
       let reply = '';
@@ -194,7 +219,10 @@ export function AssistantChat({
       }
       reply += decoder.decode();
       if (!reply.trim()) throw new Error('Assistant reply was empty');
-      setMessages([...history, { role: 'assistant', content: reply }]);
+      setMessages([
+        ...history,
+        { role: 'assistant', content: reply, pages: pages.data },
+      ]);
     } catch {
       setMessages(messages);
       setInput((draft) => draft || content);
@@ -239,7 +267,7 @@ export function AssistantChat({
       </header>
 
       {!consented ? (
-        <div className={styles.consent}>
+        <div className={styles.consent} data-lenis-prevent>
           <Image
             className={styles.consentArt}
             src="/media/people/assistant-speech-bubble.webp"
@@ -250,6 +278,12 @@ export function AssistantChat({
           />
           <h2>{text.consentTitle}</h2>
           <p>{text.consentBody}</p>
+          <a
+            className={styles.privacy}
+            href={localizeHref(locale, '/privacy#assistant')}
+          >
+            {publicSearch['/privacy'][locale].title}
+          </a>
           <button
             ref={consentRef}
             type="button"
@@ -269,13 +303,22 @@ export function AssistantChat({
           >
             <p className={`${styles.bubble} ${styles.bot}`}>{text.greeting}</p>
             {messages.map((message, index) => (
-              <p
-                key={index}
-                className={`${styles.bubble} ${message.role === 'user' ? styles.me : styles.bot}`}
-                dir="auto"
-              >
-                {message.content || text.thinking}
-              </p>
+              <div key={index} data-turn={message.role} className={styles.turn}>
+                <p
+                  className={`${styles.bubble} ${message.role === 'user' ? styles.me : styles.bot}`}
+                  dir="auto"
+                >
+                  {message.content || text.thinking}
+                </p>
+                {message.pages?.map((path) => (
+                  <a key={path} href={localizeHref(locale, path)}>
+                    {publicSearch[path][locale].title}
+                    <span aria-hidden="true">
+                      {locale === 'ar' ? '←' : '→'}
+                    </span>
+                  </a>
+                ))}
+              </div>
             ))}
             {sendError ? (
               <p className={`${styles.bubble} ${styles.bot}`} role="status">
@@ -288,7 +331,10 @@ export function AssistantChat({
                   <button
                     key={suggestion}
                     type="button"
-                    onClick={() => void ask(suggestion)}
+                    onClick={() => {
+                      inputRef.current?.focus();
+                      void ask(suggestion);
+                    }}
                   >
                     {suggestion}
                   </button>
@@ -325,16 +371,21 @@ export function AssistantChat({
               {text.send}
             </button>
           </form>
-          {whatsappHref ? (
-            <a
-              className={styles.human}
-              href={whatsappHref}
-              target="_blank"
-              rel="noopener"
-            >
-              {text.human} · WhatsApp ↗
+          <div className={styles.handoff}>
+            <a href={localizeHref(locale, '/contact#contact-form')}>
+              {text.human}
             </a>
-          ) : null}
+            {whatsappHref ? (
+              <a
+                className={styles.human}
+                href={whatsappHref}
+                target="_blank"
+                rel="noopener"
+              >
+                WhatsApp
+              </a>
+            ) : null}
+          </div>
         </>
       )}
     </section>

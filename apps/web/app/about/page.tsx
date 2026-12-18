@@ -1,5 +1,4 @@
 import { AcademyStory } from '../../components/academy-story';
-import { GoldWeave } from '../../components/gold-weave';
 import { academyArchive as archive } from '../../lib/academy-archive';
 import {
   localizeHref,
@@ -205,11 +204,12 @@ export default async function AboutPage() {
           data-about-hero
         >
           <div className={styles.heroCopy} data-reveal>
-            <p className={styles.eyebrow}>{copy.heroEyebrow}</p>
+            <p data-kicker className={styles.eyebrow}>
+              {copy.heroEyebrow}
+            </p>
             <h1 id="about-hero-title" data-editorial-heading="hero">
               {publicSearch['/about'][locale].heading}
             </h1>
-            <GoldWeave form="psychology" />
             <p>{introduction}</p>
           </div>
           <EditorialFilm
@@ -226,7 +226,9 @@ export default async function AboutPage() {
           aria-labelledby="about-origin-title"
         >
           <div data-reveal>
-            <p className={styles.eyebrow}>{copy.originEyebrow}</p>
+            <p data-kicker className={styles.eyebrow}>
+              {copy.originEyebrow}
+            </p>
             <h2 id="about-origin-title" data-editorial-heading="section">
               {copy.originTitle}
             </h2>
@@ -267,7 +269,9 @@ export default async function AboutPage() {
           <div className={styles.founderFeature} data-founder-theme>
             <div className={styles.founderFeatureCopy}>
               <div className={styles.founderHeading}>
-                <p className={styles.eyebrow}>{founderAuthority.eyebrow}</p>
+                <p data-kicker className={styles.eyebrow}>
+                  {founderAuthority.eyebrow}
+                </p>
                 <FounderGold className={styles.founderAccent} ornate />
               </div>
               <h2 id="founder-authority-title">{founderCopy[locale].name}</h2>
@@ -363,7 +367,9 @@ export default async function AboutPage() {
         <section className={styles.section} aria-labelledby="values-title">
           <div className={styles.sectionHeading} data-reveal>
             <div>
-              <p className={styles.eyebrow}>{copy.valuesEyebrow}</p>
+              <p data-kicker className={styles.eyebrow}>
+                {copy.valuesEyebrow}
+              </p>
               <h2 id="values-title" data-editorial-heading="section">
                 {copy.valuesTitle}
               </h2>
@@ -392,16 +398,14 @@ export default async function AboutPage() {
         </section>
 
         <aside
+          data-reveal
           className={styles.schoolGuide}
           aria-labelledby="school-guide-title"
         >
           <h2 id="school-guide-title" data-no-split>
             {getPublicCopy(locale).site.nav.schools}
           </h2>
-          <ButtonLink
-            href={localizeHref(locale, '/schools')}
-            variant="secondary"
-          >
+          <ButtonLink href={localizeHref(locale, '/schools')} size="lg">
             {
               {
                 en: 'See all schools',

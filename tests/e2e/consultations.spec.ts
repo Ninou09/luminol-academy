@@ -121,3 +121,31 @@ test('About offers the founder profile on hover and through the keyboard', async
   await founder.click();
   await expect(page).toHaveURL(/\/en\/about\/founder$/);
 });
+
+test('hydration preserves a reader’s position at the founder link', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  let releaseScripts!: () => void;
+  const ready = new Promise<void>((resolve) => {
+    releaseScripts = resolve;
+  });
+  await page.route('**/_next/static/**/*.js*', async (route) => {
+    await ready;
+    await route.continue();
+  });
+  const founder = page.locator('[data-consultation-founder-authority] a');
+  try {
+    await page.goto('/ar/consultations', { waitUntil: 'commit' });
+    await founder.scrollIntoViewIfNeeded();
+    await expect(founder).toBeInViewport();
+  } finally {
+    releaseScripts();
+  }
+  await expect(page.locator('html')).toHaveAttribute(
+    'data-motion-ready',
+    'true',
+  );
+  await page.waitForLoadState('load');
+  await expect(founder).toBeInViewport();
+});

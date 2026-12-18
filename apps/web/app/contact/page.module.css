@@ -436,7 +436,7 @@
 }
 .pathPhoto img {
   object-fit: cover;
-  transition: scale 1.2s var(--luminol-ease-out);
+  transition: scale 500ms var(--luminol-ease-out);
 }
 .pathPhoto::after {
   content: '';
@@ -445,7 +445,7 @@
   background: linear-gradient(180deg, transparent 55%, rgb(7 26 43 / 0.9));
 }
 .pathCard:hover .pathPhoto img {
-  scale: 1.06;
+  scale: 1.025;
 }
 .pathBody {
   position: relative;
@@ -485,9 +485,6 @@
 .page .pathCard:hover b {
   background: var(--path-accent);
   color: #061321;
-}
-.page .pathCard:dir(rtl) b {
-  scale: -1 1;
 }
 
 /* Opening hours and socials. */
@@ -870,4 +867,126 @@
 .page iframe {
   outline: 1px solid var(--gilt-rule);
   outline-offset: 0.4rem;
+}
+.page .hero {
+  width: min(calc(100% - 2 * var(--luminol-page-gutter)), 82rem);
+  margin-block: clamp(1rem, 3vw, 2.4rem) 1rem;
+  border-color: var(--gilt-rule);
+  box-shadow: var(--gilt-shadow);
+  background:
+    radial-gradient(ellipse at 10% 10%, var(--gilt-wash), transparent 75%),
+    var(--color-brand-night);
+}
+.page .heroBody {
+  margin-block: 0;
+  line-height: 1.65;
+  font-size: clamp(1rem, 1.4vw, 1.16rem);
+}
+.page .heroActions {
+  margin-block-start: 1.4rem;
+}
+.page .heroStack {
+  max-width: none;
+  max-height: none;
+  aspect-ratio: 1.4;
+  outline: 1px solid var(--editorial-inlay);
+  outline-offset: -0.75rem;
+}
+.page .heroStack img {
+  object-position: center 32%;
+}
+.page .enquirySection {
+  width: min(calc(100% - 2 * var(--luminol-page-gutter)), 82rem);
+  max-width: 82rem;
+  gap: clamp(1rem, 2.5vw, 2.4rem);
+}
+@media (min-width: 901px) {
+  .page .enquirySection {
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  }
+  .page .timeline {
+    grid-template-columns: minmax(0, 1fr);
+    margin-block: 1.15rem;
+  }
+  .enquiryContext {
+    position: sticky;
+    top: 7rem;
+  }
+  .page .timeline li {
+    padding-block: 0.65rem;
+    column-gap: 1rem;
+  }
+}
+.page .enquiryContext h2 {
+  font-size: clamp(1.85rem, 3vw, 2.85rem);
+}
+.privacyNote {
+  font-size: 0.92rem;
+  border-color: var(--gilt-rule);
+}
+.page .pathCard {
+  border: 1px solid var(--gilt-rule);
+  background: var(--color-brand-night);
+}
+.page .pathCard .pathBody {
+  margin: 0;
+  padding: 1.15rem 1.35rem;
+}
+.page .pathCard h3 {
+  margin: 0 0 0.6rem;
+  color: var(--color-brand-ink);
+}
+.page .pathCard p {
+  font-size: 1rem;
+  font-weight: 450;
+  line-height: 1.6;
+  color: var(--color-brand-ink-soft);
+}
+.page .pathCard b {
+  border-color: var(--gilt-rule);
+  color: var(--color-editorial-brass-light);
+}
+
+.page .pathCard:is(:hover, :focus-visible) b {
+  background: var(--color-editorial-brass-light);
+  color: var(--color-brand-night);
+}
+.page .pathCard:is(:hover, :focus-visible) {
+  translate: 0 -0.2rem;
+  box-shadow: var(--gilt-shadow);
+  border-color: var(--color-editorial-brass-light);
+}
+.pathPhoto {
+  border-bottom: 1px solid var(--gilt-rule);
+}
+.pathPhoto::after {
+  content: none;
+}
+.socials [data-network] {
+  border: 2px solid var(--color-editorial-cream);
+  color: white;
+  box-shadow: 0 0 0 0.2rem var(--gilt-wash);
+}
+.socials [data-network='facebook'] {
+  background: #0866ff;
+}
+.socials [data-network='instagram'] {
+  background: linear-gradient(35deg, #f9ce34, #ee2a7b 52%, #6228d7);
+}
+.socials [data-network] svg {
+  width: 1.85rem;
+  height: 1.85rem;
+}
+.socials [data-network]:is(:focus-visible, :hover) {
+  outline: 2px solid var(--color-editorial-brass-light);
+  outline-offset: 3px;
+}
+@media (min-width: 620px) and (max-width: 900px) {
+  .page .pathCard {
+    grid-template-columns: 40% 1fr;
+    grid-template-rows: auto;
+  }
+  .page .pathPhoto {
+    aspect-ratio: auto;
+  }
 }

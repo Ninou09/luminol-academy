@@ -1,5 +1,4 @@
 import { illustrativePhotoCredit } from '../../../lib/people-photos';
-import { GoldWeave } from '../../../components/gold-weave';
 import {
   buildLanguageAlternates,
   getOpenGraphLocale,
@@ -103,71 +102,119 @@ export default async function JournalArticlePage({ params }: Props) {
         className={styles.page}
       >
         <article className={styles.article} aria-labelledby="article-title">
-          <Link className={styles.back} href={localizeHref(locale, '/journal')}>
-            <span aria-hidden="true">{locale === 'ar' ? '→' : '←'}</span>{' '}
-            {copy.back}
-          </Link>
-          <p className={styles.meta} data-editorial-metadata>
-            {article.draft ? (
-              <span className={styles.draft}>{copy.draft}</span>
-            ) : null}
-            <span>
-              {journalAuthor[locale].label} {journalAuthor[locale].name}
-            </span>
-            <time dateTime={article.date}>{article.date}</time>
-            <span>
-              {article.minutes} {copy.minutes}
-            </span>
-          </p>
-          <h1 id="article-title" data-editorial-heading="index">
-            {article.title[locale]}
-          </h1>
-          <GoldWeave form="river" />
-          <p className={styles.lede}>{article.summary[locale]}</p>
-          <figure
-            data-media-source={
-              (article.articleImage.credit ?? illustrativePhotoCredit).source
-            }
-            data-media-license={
-              (article.articleImage.credit ?? illustrativePhotoCredit).license
-            }
-            data-media-crop={
-              article.articleImage.credit?.crop ?? 'center-center'
-            }
-            className={styles.articleCover}
-            data-editorial-frame
-          >
-            <Image
-              src={article.articleImage.src}
-              alt={article.articleImage.alt[locale]}
-              fill
-              priority
-              sizes="(max-width: 900px) 100vw, 60rem"
-            />
-          </figure>
-          {article.sections.map((section) => (
-            <section key={section.heading.en} className={styles.articleSection}>
-              <h2>{section.heading[locale]}</h2>
-              <p>{section.body[locale]}</p>
-            </section>
-          ))}
-          {article.school === 'psychology' && (
-            <aside className={styles.related} aria-labelledby="article-related">
-              <h2 id="article-related">{resourceCopy[0]}</h2>
+          <header className={styles.articleHeader}>
+            <div>
               <Link
-                href={localizeHref(locale, `/psy-library${resourceSection}`)}
+                className={styles.back}
+                href={localizeHref(locale, '/journal')}
               >
-                {resourceCopy[1]}{' '}
-                <span aria-hidden="true">{locale === 'ar' ? '←' : '→'}</span>
+                <span aria-hidden="true">{locale === 'ar' ? '→' : '←'}</span>{' '}
+                {copy.back}
               </Link>
-            </aside>
-          )}
-          <p className={styles.disclaimer}>{copy.disclaimer}</p>
-          <aside className={styles.cta}>
+              <p className={styles.meta} data-editorial-metadata>
+                {article.draft ? (
+                  <span className={styles.draft}>{copy.draft}</span>
+                ) : null}
+                <span>
+                  {journalAuthor[locale].label} {journalAuthor[locale].name}
+                </span>
+                <time dateTime={article.date}>{article.date}</time>
+                <span>
+                  {article.minutes} {copy.minutes}
+                </span>
+              </p>
+              <h1 id="article-title" data-editorial-heading="index">
+                {article.title[locale]}
+              </h1>
+              <p className={styles.lede}>{article.summary[locale]}</p>
+            </div>
+            <figure
+              data-no-reveal
+              data-media-source={
+                (article.articleImage.credit ?? illustrativePhotoCredit).source
+              }
+              data-media-license={
+                (article.articleImage.credit ?? illustrativePhotoCredit).license
+              }
+              data-media-crop={
+                article.articleImage.credit?.crop ?? 'center-center'
+              }
+              className={styles.articleCover}
+              data-editorial-frame
+            >
+              <Image
+                src={article.articleImage.src}
+                alt={article.articleImage.alt[locale]}
+                fill
+                priority
+                sizes="(max-width: 900px) 100vw, 46vw"
+              />
+            </figure>
+          </header>
+          <div className={styles.reading}>
+            <nav className={styles.contents} aria-labelledby="story-contents">
+              <h2 id="story-contents">
+                {
+                  {
+                    en: 'In this article',
+                    fr: 'Dans cet article',
+                    ar: 'في هذا المقال',
+                  }[locale]
+                }
+              </h2>
+              <ol>
+                {article.sections.map((section, index) => (
+                  <li key={section.heading.en}>
+                    <a href={'#section-' + index}>
+                      <span aria-hidden="true">
+                        {String(index + 1).padStart(2, '0')}
+                      </span>
+                      {section.heading[locale]}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+            <div>
+              {article.sections.map((section, index) => (
+                <section
+                  data-reveal
+                  id={'section-' + index}
+                  key={section.heading.en}
+                  className={styles.articleSection}
+                >
+                  <h2>{section.heading[locale]}</h2>
+                  <p>{section.body[locale]}</p>
+                </section>
+              ))}
+              {article.school === 'psychology' && (
+                <aside
+                  className={styles.related}
+                  aria-labelledby="article-related"
+                >
+                  <h2 id="article-related">{resourceCopy[0]}</h2>
+                  <Link
+                    href={localizeHref(
+                      locale,
+                      `/psy-library${resourceSection}`,
+                    )}
+                  >
+                    {resourceCopy[1]}{' '}
+                    <span aria-hidden="true">
+                      {locale === 'ar' ? '←' : '→'}
+                    </span>
+                  </Link>
+                </aside>
+              )}
+              <p className={styles.disclaimer}>{copy.disclaimer}</p>
+            </div>
+          </div>
+          <aside data-reveal className={styles.cta}>
             <h2>{copy.ctaTitle}</h2>
             <p>{copy.ctaBody}</p>
             <ButtonLink href={localizeHref(locale, '/contact')} size="lg">
-              {copy.ctaButton} <span aria-hidden="true">→</span>
+              {copy.ctaButton}{' '}
+              <span aria-hidden="true">{locale === 'ar' ? '←' : '→'}</span>
             </ButtonLink>
           </aside>
         </article>

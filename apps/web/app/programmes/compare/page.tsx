@@ -1,4 +1,3 @@
-import { GoldWeave } from '../../../components/gold-weave';
 import { localizeHref } from '@luminol/localization';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -201,8 +200,9 @@ export default async function ComparePage({
               <span aria-hidden="true">{locale === 'ar' ? '→' : '←'}</span>{' '}
               {text.browse}
             </Link>
+            <span data-kicker>Luminol Academy</span>
             <h1 id="compare-title">{copy.compare}</h1>
-            <GoldWeave form="languages" />
+
             <p>{text.intro}</p>
           </div>
           <figure className={styles.photo}>
@@ -267,13 +267,50 @@ export default async function ComparePage({
             aria-labelledby="comparison-results-title"
           >
             <h2 id="comparison-results-title">{text.results}</h2>
+            <div className={styles.tools}>
+              {columns.length > 1 && (
+                <label>
+                  <input type="checkbox" />
+                  {
+                    {
+                      en: 'Show differences only',
+                      fr: 'Afficher uniquement les différences',
+                      ar: 'عرض الاختلافات فقط',
+                    }[locale]
+                  }
+                </label>
+              )}
+              <a href={localizeHref(locale, '/contact#contact-form')}>
+                {
+                  {
+                    en: 'Ask the team about fees',
+                    fr: 'Demander les tarifs à l’équipe',
+                    ar: 'استفسر عن الرسوم من الفريق',
+                  }[locale]
+                }
+              </a>
+            </div>
+            {columns.length > 1 && (
+              <div className={styles.jump}>
+                {columns.map((column) => (
+                  <a href={'#compare-' + column.slug} key={column.slug}>
+                    {column.title}
+                  </a>
+                ))}
+              </div>
+            )}
             <div className={styles.cards} data-count={columns.length}>
-              {columns.map((column) => (
+              {columns.map((column, columnIndex) => (
                 <article
                   key={column.slug}
+                  id={'compare-' + column.slug}
                   data-comparison-programme={column.slug}
                 >
                   <div className={styles.cardIntro}>
+                    <span className={styles.label}>
+                      {numberFormat.format(columnIndex + 1)} ·{' '}
+                      {schools[column.school].name}
+                    </span>
                     <h3 dir="auto">{column.title}</h3>
                     {column.summary && <p dir="auto">{column.summary}</p>}
                   </div>
@@ -316,10 +353,29 @@ export default async function ComparePage({
                   const picked = selectedSlugs.has(entry.slug);
                   return (
                     <li key={entry.slug}>
-                      {picked || maximumSelected ? (
+                      {picked ? (
+                        <Link
+                          className={styles.libraryItem}
+                          href={comparisonHref(
+                            locale,
+                            [...selectedSlugs].filter(
+                              (slug) => slug !== entry.slug,
+                            ),
+                          )}
+                          prefetch={false}
+                        >
+                          <bdi>{entry.title}</bdi>
+                          <small>
+                            {
+                              { en: 'Remove', fr: 'Retirer', ar: 'إزالة' }[
+                                locale
+                              ]
+                            }
+                          </small>
+                        </Link>
+                      ) : maximumSelected ? (
                         <span className={styles.libraryItem}>
                           <bdi>{entry.title}</bdi>
-                          {picked && <small>{text.selected}</small>}
                         </span>
                       ) : (
                         <Link

@@ -41,12 +41,7 @@
   align-items: center;
   gap: 0.65rem;
 }
-.scene {
-  width: 3.5rem;
-  height: 2.75rem;
-  align-self: center;
-  pointer-events: none;
-}
+
 .hero .heroPhoto {
   width: 100%;
   min-width: 0;
@@ -61,9 +56,6 @@
 @media (max-width: 760px) {
   .hero {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .scene {
-    display: none;
   }
 }
 .hero h1 {
@@ -239,9 +231,7 @@
   .venue {
     grid-column: 2;
   }
-  .scene {
-    opacity: 0.38;
-  }
+
   .hero h1 {
     max-width: 100%;
   }
@@ -260,4 +250,90 @@
 .agenda .month {
   border-block-start: 1px solid var(--gilt-rule);
   padding-block-start: 1rem;
+}
+.heroTitle {
+  display: block;
+}
+.heroCopy {
+  gap: 0;
+}
+.heroCopy > p {
+  font-size: clamp(1rem, 1.35vw, 1.15rem);
+  line-height: 1.65;
+}
+.hero .heroPhoto {
+  aspect-ratio: 1.68;
+  border-start-end-radius: clamp(1.5rem, 5vw, 5rem);
+}
+.actions {
+  margin-block-start: 1.4rem;
+}
+.actions a {
+  padding: 0.75rem 1.2rem;
+  font-size: 0.95rem;
+  font-weight: 650;
+  border-radius: 2rem;
+}
+.hero .actions a:first-child {
+  background: var(--luminol-editorial-button);
+  color: var(--color-brand-night);
+}
+.hero .actions a:is(:hover, :focus-visible) {
+  border-color: var(--color-editorial-cream);
+}
+.page [data-events-archive] h2 {
+  font: 500 clamp(1.9rem, 3.4vw, 3.1rem)/1.2 var(--font-display);
+  letter-spacing: normal;
+  text-transform: none;
+  margin-block: 1.2rem 0.65rem;
+}
+.page [data-events-archive] li {
+  border-top: 1px solid var(--gilt-rule);
+  padding-block: 1rem;
+}
+.page [data-events-archive] li strong {
+  font-size: 1.04rem;
+  line-height: 1.5;
+}
+.page [data-events-archive] time {
+  color: var(--color-editorial-brass-light);
+}
+.settingsPhotos {
+  gap: 1.25rem;
+}
+.settingsPhotos .settingPhoto {
+  aspect-ratio: 1.66;
+  border-radius: 1rem;
+  border-color: var(--gilt-rule);
+}
+.settingPhoto figcaption {
+  z-index: 3;
+  inset-inline: 0;
+  inset-block-end: 0;
+  width: 100%;
+  max-inline-size: none;
+  border: 0;
+  background: linear-gradient(transparent, var(--color-brand-night));
+  padding: 3rem 1.4rem 1.2rem;
+  font: 550 clamp(1.45rem, 2.5vw, 2.35rem)/1.4 var(--font-display);
+  color: var(--color-editorial-cream);
+}
+@media (min-width: 970px) {
+  .settingsPhotos {
+    grid-template-columns: 1.15fr 1fr;
+  }
+  .settingsPhotos .settingPhoto {
+    aspect-ratio: auto;
+    min-height: min(24vw, 26rem);
+    max-height: 26rem;
+  }
+}
+@media (max-width: 760px) {
+  .settingsPhotos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hero {
+    gap: 1.5rem;
+    padding: 1.2rem;
+  }
 }

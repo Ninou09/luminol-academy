@@ -13,7 +13,12 @@ export function NeuralBrain({ className }: { className?: string | undefined }) {
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!allowMotion || !canvas) return;
+    if (
+      !allowMotion ||
+      !canvas ||
+      window.matchMedia('(max-width: 760px), (pointer: coarse)').matches
+    )
+      return;
 
     let scene: MindScene | null = null;
     const onPointer = (event: PointerEvent) => {

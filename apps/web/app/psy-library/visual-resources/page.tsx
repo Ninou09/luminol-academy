@@ -1,4 +1,10 @@
-import { GoldWeave } from '../../../components/gold-weave';
+import { ReadingShelf } from '../../../components/reading-shelf';
+import { journalArticles, journalCopy } from '../../../lib/journal';
+import {
+  clinicalPathways,
+  familyPathways,
+} from '../../../lib/psychology-library';
+import { getSchools } from '../../../lib/schools';
 import { localizeHref } from '@luminol/localization';
 import type { Metadata } from 'next';
 
@@ -40,8 +46,9 @@ export default async function VisualResourcesPage() {
               <span aria-hidden="true">{locale === 'ar' ? '→' : '←'}</span>{' '}
               {copy.library}
             </a>
+            <span data-kicker>Luminol Academy</span>
             <h1 data-editorial-heading="index">{copy.title}</h1>
-            <GoldWeave form="bloom" />
+
             <p>{copy.description}</p>
             <p className={styles.review}>{copy.review}</p>
             <div className={styles.plate} aria-hidden="true">
@@ -52,7 +59,36 @@ export default async function VisualResourcesPage() {
               </span>
             </div>
           </header>
-          <Atlas locale={locale} resources={getVisualResources(locale)} />
+          <ReadingShelf locale={locale} />
+          <Atlas
+            locale={locale}
+            resources={getVisualResources(locale)}
+            links={[
+              ...journalArticles.map((article) => ({
+                id: article.slug,
+                title: article.title[locale],
+                description: article.summary[locale],
+                label: article.draft
+                  ? journalCopy[locale].draft
+                  : journalCopy[locale].title,
+                href: localizeHref(locale, '/journal/' + article.slug),
+              })),
+              ...[...clinicalPathways, ...familyPathways].map((item) => ({
+                id: item.slug,
+                title: item.title[locale],
+                description: item.summary[locale],
+                label: copy.library,
+                href: localizeHref(locale, '/psy-library#topic-' + item.slug),
+              })),
+              ...Object.values(getSchools(locale)).map((item) => ({
+                id: item.slug,
+                title: item.name,
+                description: item.promise,
+                label: 'Luminol Academy',
+                href: localizeHref(locale, '/schools/' + item.slug),
+              })),
+            ]}
+          />
         </div>
       </main>
       <SiteFooter />

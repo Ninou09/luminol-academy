@@ -1,19 +1,20 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { useEffect, useLayoutEffect } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 
 type LenisLike = { stop: () => void; scrollTo: (target: number) => void };
 
 /** New pages start at the beginning; intentional section links keep their target. */
 export function PageNavigation() {
   const pathname = usePathname();
+  const previousPath = useRef(pathname);
 
   useEffect(() => {
     const previous = window.history.scrollRestoration;
     window.history.scrollRestoration = 'manual';
-    const resetRestoredPage = () => {
-      if (!window.location.hash)
+    const resetRestoredPage = (event: PageTransitionEvent) => {
+      if (event.persisted && !window.location.hash)
         window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     };
     window.addEventListener('pageshow', resetRestoredPage);
@@ -48,6 +49,10 @@ export function PageNavigation() {
   }, []);
 
   useLayoutEffect(() => {
+    // The browser already positioned a fresh document. Hydration can finish
+    // after the visitor has scrolled to a link or even started pressing it.
+    if (previousPath.current === pathname) return;
+    previousPath.current = pathname;
     if (window.location.hash) return;
     const reset = () =>
       window.scrollTo({ top: 0, left: 0, behavior: 'instant' });

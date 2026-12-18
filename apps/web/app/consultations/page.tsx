@@ -1,4 +1,3 @@
-import { GoldWeave } from '../../components/gold-weave';
 import { localizeHref, type Locale } from '@luminol/localization';
 import { ButtonLink } from '@luminol/ui';
 
@@ -11,6 +10,7 @@ import enquiryStyles from '../../components/compact-enquiry.module.css';
 import { EnquiryForm } from '../../components/enquiry-form';
 import Image from 'next/image';
 
+import { privacyPolicy } from '../../lib/privacy-policy';
 import { FirstConsultation } from '../../components/first-consultation';
 
 import { PageBreadcrumbJsonLd } from '../../components/page-breadcrumb-json-ld';
@@ -225,29 +225,33 @@ export default async function ConsultationsPage() {
       >
         <section className={styles.hero} aria-labelledby="consultation-title">
           <div className={styles.heroCopy}>
-            <p className={styles.eyebrow}>{copy.eyebrow as string}</p>
+            <p data-kicker className={styles.eyebrow}>
+              {copy.eyebrow as string}
+            </p>
             <h1 id="consultation-title" data-editorial-heading="hero">
               {copy.heroTitle as string}
             </h1>
-            <GoldWeave form="bloom" />
             <p className={styles.lede}>{copy.heroBody as string}</p>
             <div className={styles.heroActions}>
               <ButtonLink href="#consultation-enquiry">
                 {copy.primaryAction}
+                <span aria-hidden="true">↓</span>
               </ButtonLink>
-            </div>
-            <p className={styles.consultationLocation}>
-              <a href={officialAddress.directionsHref}>
+              <a
+                className={styles.consultationLocation}
+                href={officialAddress.directionsHref}
+              >
                 {addressCopy[locale].directions}
+                <span className="external-arrow" aria-hidden="true" />
               </a>
-            </p>
+            </div>
             <p className={styles.feesNote}>{copy.feesNote as string}</p>
           </div>
           <PhotoCard
             photo={refreshPhotos.consultHero}
             locale={locale}
             className={styles.consultationVisual ?? ''}
-            sizes="(max-width: 900px) 92vw, 47vw"
+            sizes="(max-width: 900px) 96vw, 55vw"
             priority
           />
         </section>
@@ -269,7 +273,7 @@ export default async function ConsultationsPage() {
               src={refreshPhotos.consultHero.src}
               alt=""
               fill
-              sizes="(max-width: 720px) 100vw, 49rem"
+              sizes="(max-width: 720px) 100vw, 76rem"
             />
           </div>
           <div className={`${styles.formSurface} ${enquiryStyles.compact}`}>
@@ -292,7 +296,9 @@ export default async function ConsultationsPage() {
         <section className={styles.routing} aria-labelledby="routing-title">
           <div className={styles.routingHeader} data-reveal>
             <div>
-              <p className={styles.eyebrow}>{copy.routingEyebrow as string}</p>
+              <p data-kicker className={styles.eyebrow}>
+                {copy.routingEyebrow as string}
+              </p>
               <h2 id="routing-title" data-editorial-heading="section">
                 {copy.routingTitle as string}
               </h2>
@@ -309,7 +315,11 @@ export default async function ConsultationsPage() {
           </div>
           <div className={styles.pathGrid}>
             {paths.map((path, index) => (
-              <article className={styles.pathCard} key={path.number}>
+              <article
+                data-reveal
+                className={styles.pathCard}
+                key={path.number}
+              >
                 <div
                   className={styles.pathPhoto}
                   data-media-source={illustrativePhotoCredit.source}
@@ -355,7 +365,9 @@ export default async function ConsultationsPage() {
             </figure>
           </div>
           <div className={styles.authorityText} data-reveal>
-            <p className={styles.eyebrow}>{copy.authorityEyebrow as string}</p>
+            <p data-kicker className={styles.eyebrow}>
+              {copy.authorityEyebrow as string}
+            </p>
             <h2 id="consultation-authority-title">
               <bdi>{founderExperience}</bdi> {copy.authorityTitle}
             </h2>
@@ -384,18 +396,21 @@ export default async function ConsultationsPage() {
         </section>
 
         <FirstConsultation locale={locale} />
-        <p className="study-path">
-          <a href={localizeHref(locale, '/privacy')}>
+        <aside className={styles.privacy} data-reveal>
+          <p>
             {
               {
-                en: 'For your first message, share only how to reach you. Discuss personal details privately with the specialist. Read our privacy policy',
-                fr: 'Au premier contact, indiquez simplement vos coordonnées. Réservez les détails personnels à un échange privé avec le spécialiste. Lire la politique de confidentialité',
-                ar: 'في الرسالة الأولى، يكفي ذكر وسيلة التواصل. ناقش التفاصيل الشخصية مع المختص على انفراد. اقرأ سياسة الخصوصية',
+                en: 'For your first message, share only how to reach you. Discuss personal details privately with the specialist.',
+                fr: 'Au premier contact, indiquez simplement vos coordonnées. Réservez les détails personnels à un échange privé avec le spécialiste.',
+                ar: 'في الرسالة الأولى، يكفي ذكر وسيلة التواصل. ناقش التفاصيل الشخصية مع المختص على انفراد.',
               }[locale]
-            }{' '}
-            ↗
-          </a>
-        </p>
+            }
+          </p>
+          <ButtonLink href={localizeHref(locale, '/privacy')}>
+            {privacyPolicy[locale].linkLabel}
+            <span aria-hidden="true">{locale === 'ar' ? '←' : '→'}</span>
+          </ButtonLink>
+        </aside>
       </main>
       <SiteFooter />
     </>

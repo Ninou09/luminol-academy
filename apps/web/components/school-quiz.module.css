@@ -202,3 +202,53 @@
 .actions .back {
   margin: 0;
 }
+.quiz {
+  border-color: var(--gilt-rule);
+  border-radius: 0.9rem;
+  scroll-margin-block: 6rem;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+.quiz:focus-visible {
+  outline: 2px solid var(--color-editorial-brass-light);
+  outline-offset: 3px;
+}
+.quiz .panel,
+.quiz .result {
+  animation-duration: 240ms;
+}
+:global(html[data-motion='reduced']) .quiz :is(.panel, .result) {
+  animation: none;
+}
+.navigation,
+.suggestion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.suggestion,
+.selection {
+  color: var(--color-editorial-brass-light);
+}
+.suggestion {
+  min-height: 44px;
+  border-bottom: 1px solid var(--gilt-rule);
+  padding-block: 0.65rem;
+}
+.navigation .back {
+  min-height: 44px;
+  margin-top: 0.55rem;
+  color: var(--color-brand-ink-soft);
+}
+.quiz:dir(rtl) :is(legend, h3) {
+  font-family: var(--font-arabic);
+  line-height: 1.55;
+}
+.panel legend {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.quiz .option {
+  min-height: 3.1rem;
+  border-radius: 0.55rem;
+}

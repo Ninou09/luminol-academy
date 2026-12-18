@@ -118,7 +118,7 @@ export function PublicMotionController() {
             observer?.unobserve(target);
           }
         },
-        { rootMargin: '0px 0px -8% 0px', threshold: 0.12 },
+        { rootMargin: '0px 0px -8% 0px', threshold: 0.01 },
       );
 
       for (const element of elements) {

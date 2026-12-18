@@ -1,4 +1,3 @@
-import { GoldWeave } from '../../components/gold-weave';
 import { localizeHref } from '@luminol/localization';
 import type { Metadata } from 'next';
 
@@ -37,17 +36,16 @@ export default async function JournalPage() {
         className={styles.page}
       >
         <section className={styles.hero} aria-labelledby="journal-title">
-          <p className={styles.eyebrow}>{copy.eyebrow}</p>
+          <p data-kicker>{copy.eyebrow}</p>
           <h1 id="journal-title" data-editorial-heading="index">
             {publicSearch['/journal'][locale].heading}
           </h1>
-          <GoldWeave form="folio" />
           <p className={styles.lede}>{copy.heroBody}</p>
         </section>
 
         <StoryRail locale={locale}>
           {journalArticles.map((article) => (
-            <li key={article.slug}>
+            <li data-reveal key={article.slug}>
               <Link
                 href={localizeHref(locale, `/journal/${article.slug}`)}
                 className={styles.card}
@@ -66,7 +64,7 @@ export default async function JournalPage() {
                     src={article.cover}
                     alt={article.coverAlt[locale]}
                     fill
-                    sizes="(max-width: 700px) 86vw, (max-width: 1080px) 46vw, (max-width: 1280px) 30vw, 400px"
+                    sizes="(max-width: 700px) 91vw, (max-width: 1100px) 46vw, 340px"
                   />
                 </span>
                 <div className={styles.storyBody}>

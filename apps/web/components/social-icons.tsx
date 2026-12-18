@@ -20,6 +20,7 @@ export function SocialIcons({
       {socialLinks.map((link) => (
         <li key={link.id}>
           <a
+            data-network={link.id}
             href={link.href}
             target="_blank"
             rel="noopener"

@@ -276,7 +276,7 @@
 
 .sectionHeading {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(20rem, 34rem);
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
   gap: 3rem;
   align-items: end;
   margin-bottom: clamp(2.5rem, 6vw, 5rem);
@@ -1049,4 +1049,144 @@
 .programGrid .programCard {
   box-shadow: var(--gilt-shadow);
   border-block-start: 2px solid var(--gilt-rule);
+}
+.page .hero {
+  max-width: 84rem;
+  gap: clamp(2rem, 4vw, 3.75rem);
+}
+.page .heroVisual {
+  border: 1px solid var(--gilt-rule);
+  box-shadow: var(--gilt-shadow);
+}
+.hero .breadcrumb {
+  flex-wrap: wrap;
+  line-height: 1.55;
+}
+.heroCopy .heroLede {
+  line-height: 1.6;
+  max-width: 54ch;
+}
+.hero .heroActions {
+  gap: 0.65rem;
+}
+.pathways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.1rem;
+  margin-top: 1rem;
+  border-top: 1px solid var(--gilt-rule);
+}
+.pathways a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  color: var(--color-brand-ink);
+  font-size: 0.87rem;
+  font-weight: 650;
+  text-underline-offset: 0.35rem;
+}
+.pathways a::before {
+  content: '';
+  width: 0.38rem;
+  height: 0.38rem;
+  background: var(--school-accent);
+  rotate: 45deg;
+  flex: none;
+}
+.pathways a:hover {
+  color: var(--color-editorial-brass-light);
+  text-decoration: underline;
+}
+.programGrid .programCard {
+  position: relative;
+  border-radius: 0.75rem;
+  min-inline-size: 0;
+  background:
+    linear-gradient(160deg, var(--school-soft), transparent 80%),
+    var(--color-brand-night);
+}
+.programCard .index {
+  position: absolute;
+  inset-inline-start: 1.65rem;
+  top: 1.7rem;
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  aspect-ratio: 1;
+  border: 1px solid var(--gilt-rule);
+  background: var(--color-brand-night);
+  color: var(--color-editorial-brass-light);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+.psychology .index {
+  border-radius: 50%;
+}
+.languages .index {
+  border-end-end-radius: 50%;
+}
+.programGrid .programCard h3 {
+  scroll-margin-block-start: 8rem;
+  text-wrap: balance;
+}
+.programGrid .programCard:has(:target),
+.programGrid .programCard:focus-within {
+  outline: 2px solid var(--school-accent);
+  outline-offset: 3px;
+}
+.programGrid .programCard > a {
+  margin-top: auto;
+  border-radius: 0.4rem;
+  min-height: 44px;
+}
+.page .method li {
+  border-block-start: 2px solid var(--school-accent);
+}
+@media (max-width: 900px) {
+  .page .hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+  .page .heroVisual {
+    width: 100%;
+    max-width: 40rem;
+    justify-self: center;
+    aspect-ratio: 1.7;
+  }
+}
+@media (max-width: 560px) {
+  .page .heroActions > a {
+    flex: auto;
+  }
+  .page .heroVisual {
+    aspect-ratio: 1.4;
+  }
+  .pathways a {
+    font-size: 0.82rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .programCard:hover {
+    transform: none;
+  }
+}
+.sectionHeading .catalogueLink {
+  justify-self: end;
+}
+@media (max-width: 900px) {
+  .page .sectionHeading {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sectionHeading .catalogueLink {
+    justify-self: start;
+  }
+}
+.page .promiseBand::after {
+  background: linear-gradient(
+    0deg,
+    color-mix(in srgb, var(--color-brand-night) 94%, transparent),
+    color-mix(in srgb, var(--color-brand-night) 55%, transparent) 63%,
+    transparent
+  );
 }

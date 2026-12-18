@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { answerFromSite, normaliseQuestion } from './assistant-offline';
+import {
+  answerFromSite,
+  normaliseQuestion,
+  assistantPages,
+} from './assistant-offline';
 
 describe('assistant answers from site facts', () => {
   it('answers opening hours in English, French, Arabic and Darja', () => {
@@ -65,5 +69,34 @@ describe('assistant answers from site facts', () => {
   it('normalises accents and Arabic diacritics', () => {
     expect(normaliseQuestion('Éducation')).toBe('education');
     expect(normaliseQuestion('الدَّورة')).toBe('الدوره');
+  });
+});
+
+describe('public assistant guidance', () => {
+  it('returns a clear boundary for personal treatment requests in every language', () => {
+    expect(answerFromSite('What medication should I take?', 'en')).toContain(
+      'qualified health professional',
+    );
+    expect(answerFromSite('Pouvez-vous me diagnostiquer ?', 'fr')).toContain(
+      'professionnel de santé',
+    );
+    expect(answerFromSite('أريد وصفة طبية', 'ar')).toContain('مختص صحي');
+  });
+  it('links quick questions to the relevant public routes', () => {
+    expect(assistantPages('Which programmes are available?')).toEqual([
+      '/programmes',
+      '/psy-library',
+    ]);
+    expect(assistantPages('Comment demander une consultation ?')).toContain(
+      '/consultations',
+    );
+    const online = 'هل يوجد تكوين عن بُعد؟';
+    expect(assistantPages(online)).toEqual(['/programmes', '/consultations']);
+    expect(answerFromSite(online, 'ar')).toContain('عن بُعد');
+    expect(answerFromSite(online, 'ar')).not.toContain('شارع');
+    expect(assistantPages('وين راكم؟')).toEqual(['/contact']);
+    expect(assistantPages('كيف أحجز استشارة؟')).toEqual(['/consultations']);
+    expect(assistantPages('أين تقع الأكاديمية؟')).toEqual(['/contact']);
+    expect(assistantPages('zzzx')).toEqual(['/contact']);
   });
 });

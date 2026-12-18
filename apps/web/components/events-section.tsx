@@ -247,7 +247,7 @@ export function EventsSection({
           <h2 className={styles.groupTitle}>{copy.upcoming}</h2>
           <ol className={styles.past}>
             {confirmed.map((event) => (
-              <li id={`event-${event.id}`} key={event.id}>
+              <li data-reveal id={`event-${event.id}`} key={event.id}>
                 <time dateTime={event.nextDate}>
                   {formatDate(event.nextDate, locale)}
                 </time>
@@ -282,7 +282,7 @@ export function EventsSection({
           <h2 className={styles.groupTitle}>{text.updates}</h2>
           <ol className={styles.past}>
             {updates.map((event) => (
-              <li id={`event-${event.id}`} key={event.id}>
+              <li data-reveal id={`event-${event.id}`} key={event.id}>
                 {event.date && (
                   <time dateTime={event.date}>
                     {formatDate(event.date, locale)}
@@ -316,7 +316,7 @@ export function EventsSection({
             .filter(Boolean)
             .join(' · ');
           return (
-            <li id={`event-${event.id}`} key={event.id}>
+            <li data-reveal id={`event-${event.id}`} key={event.id}>
               <time dateTime={date}>{formatDate(date, locale)}</time>
               <div>
                 <strong dir="auto">{event.title[locale]}</strong>

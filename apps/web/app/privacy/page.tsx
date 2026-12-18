@@ -50,7 +50,9 @@ export default async function PrivacyPage() {
             sizes="100vw"
             aria-hidden="true"
           />
-          <p className={styles.eyebrow}>{copy.eyebrow}</p>
+          <p data-kicker className={styles.eyebrow}>
+            {copy.eyebrow}
+          </p>
           <h1 id="privacy-title" data-editorial-heading="hero">
             {copy.heroTitle}
           </h1>

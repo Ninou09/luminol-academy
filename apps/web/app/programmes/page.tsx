@@ -1,7 +1,8 @@
+import { ReadingShelf } from '../../components/reading-shelf';
+import { HistoryPreference } from '../../components/reading-history';
 import { StudyLink } from '../../components/study-link';
 import { FilterToggle } from './filter-toggle';
 import { academyArchive } from '../../lib/academy-archive';
-import { GoldWeave } from '../../components/gold-weave';
 import { recordSearchTelemetry, SearchSurface } from '@luminol/database';
 import { localizeHref } from '@luminol/localization';
 import type { Metadata } from 'next';
@@ -270,6 +271,7 @@ export default async function ProgrammesPage({
       (dedicatedCover ? programmeCoverCredit : illustrativePhotoCredit);
     return (
       <article
+        data-reveal
         className={styles.card}
         key={programme._id}
         aria-labelledby={titleId}
@@ -473,6 +475,7 @@ export default async function ProgrammesPage({
           aria-labelledby="programmes-hero-title"
         >
           <div className={styles.heroCopy}>
+            <p data-kicker>Luminol Academy</p>
             <h1 id="programmes-hero-title" data-editorial-heading="hero">
               {
                 {
@@ -482,11 +485,11 @@ export default async function ProgrammesPage({
                 }[locale]
               }
             </h1>
-            <GoldWeave form="folio" />
             <p>{copy.heroBody}</p>
-            <p>
+            <p className={styles.compare}>
               <Link href={localizeHref(locale, '/programmes/compare')}>
-                {discoverCopy[locale].compare}
+                {discoverCopy[locale].compare}{' '}
+                <span aria-hidden="true">{locale === 'ar' ? '←' : '→'}</span>
               </Link>
             </p>
             <form
@@ -597,6 +600,7 @@ export default async function ProgrammesPage({
         </section>
 
         <section className={styles.catalogueResults}>
+          <ReadingShelf locale={locale} programmes={sourceProgrammes} />
           <ShortlistTray entries={availableForComparison} locale={locale} />
           {resultCount > 0 ? (
             results
@@ -613,7 +617,8 @@ export default async function ProgrammesPage({
                   {copy.exploreSchools}
                 </Link>
                 <Link href={localizeHref(locale, '/contact')}>
-                  {copy.askLuminol} <span aria-hidden="true">→</span>
+                  {copy.askLuminol}{' '}
+                  <span aria-hidden="true">{locale === 'ar' ? '←' : '→'}</span>
                 </Link>
               </div>
             </div>
@@ -639,6 +644,7 @@ export default async function ProgrammesPage({
             now={now}
           />
         )}
+        <HistoryPreference locale={locale} />
       </main>
       <SiteFooter />
     </>
