@@ -5,6 +5,7 @@ import {
   officialContacts,
   openingHours,
 } from './contact-channels';
+import { clinicalPathways } from './psychology-library';
 import { getUpcomingEvents } from './events';
 import { getUpcomingWorkshops } from './workshop-plan';
 import {
@@ -20,6 +21,7 @@ import type { PublicCmsProgramme } from './sanity';
  */
 
 type Intent =
+  | 'schools'
   | 'greeting'
   | 'hours'
   | 'address'
@@ -53,9 +55,10 @@ export function normaliseQuestion(text: string): string {
 
 /** Keywords per intent in English, French, Arabic and Algerian Darja. */
 const keywords: Record<Intent, readonly string[]> = {
+  schools: ['school', 'ecole', 'مدرسه', 'مدارس'],
   greeting: [
     'hello',
-    'hi',
+    '=hi',
     'bonjour',
     'salut',
     'salam',
@@ -105,15 +108,18 @@ const keywords: Record<Intent, readonly string[]> = {
     'directions',
     'blida',
     'adresse',
-    'ou se',
+    'ou se trouve',
     'situe',
     'itineraire',
     'trouver',
     'عنوان',
     'العنوان',
     '=اين',
-    'وين',
-    'فين',
+    // Match the Darja question word, never the end of تكوين (training).
+    '=وين',
+    '=وينكم',
+    '=فين',
+    '=فينكم',
     'خريطه',
     'موقع',
     'البليده',
@@ -170,7 +176,6 @@ const keywords: Record<Intent, readonly string[]> = {
   courses: [
     'course',
     'program',
-    'programme',
     'training course',
     'formation',
     'cours',
@@ -182,7 +187,7 @@ const keywords: Record<Intent, readonly string[]> = {
     'تكوين',
     'cbt',
     'eft',
-    'act',
+    '=act',
     'schema',
     'تعلم',
     'ساعه تكوين',
@@ -262,7 +267,7 @@ const keywords: Record<Intent, readonly string[]> = {
     'enroll',
     'sign up',
     'join',
-    'book',
+    '=book',
     'reserve',
     'inscri',
     'reserver',
@@ -396,6 +401,10 @@ function catalogueAnswer(
   locale: Locale,
   programmes: readonly PublicCmsProgramme[] | null,
 ) {
+  const examples = clinicalPathways
+    .slice(0, 3)
+    .map((item) => item.title[locale])
+    .join(' · ');
   const titles = programmes
     ?.slice(0, 5)
     .map((programme) => {
@@ -412,17 +421,25 @@ function catalogueAnswer(
   return {
     en: titles
       ? `Published programmes: ${titles}. Open Programmes for details and the enquiry link.`
-      : 'See Programmes for current listings and the Psychology Library for the founder’s teaching topics.',
+      : `The Psychology Library has course outlines including ${examples}. See Programmes for current listings. Please check dates and places with the team.`,
     fr: titles
       ? `Formations publiées : ${titles}. La page Programmes donne les détails et permet de se renseigner.`
-      : 'Consultez Programmes pour les formations publiées et la Bibliothèque de psychologie pour les thèmes enseignés.',
+      : `La Bibliothèque de psychologie propose des présentations de cours, dont ${examples}. Consultez le catalogue et vérifiez les dates et les places avec l’équipe.`,
     ar: titles
       ? `البرامج المنشورة: ${titles}. اطّلع على صفحة البرامج للتفاصيل والاستفسار.`
-      : 'اطّلع على صفحة البرامج للعروض المنشورة وعلى المكتبة النفسية لموضوعات التكوين.',
+      : `تجد في المكتبة النفسية محاور دورات منها ${examples}. اطّلع على دليل البرامج وتأكد من المواعيد والمقاعد مع الفريق.`,
   }[locale];
 }
 
 const answers: Record<Intent, Record<Locale, () => string>> = {
+  schools: {
+    en: () =>
+      'Explore Psychology, Languages and Professional Training. The school guide can help you choose where to begin.',
+    fr: () =>
+      'Découvrez la psychologie, les langues et la formation professionnelle. Le guide des écoles vous aide à choisir une première étape.',
+    ar: () =>
+      'اكتشف علم النفس واللغات والتكوين المهني. يساعدك دليل المدارس على اختيار نقطة البداية.',
+  },
   greeting: {
     en: () =>
       'Hello and welcome to Luminol Academy. I can help with our schools, courses, consultations, opening hours, address and how to register. What would you like to know?',
@@ -457,11 +474,11 @@ const answers: Record<Intent, Record<Locale, () => string>> = {
   },
   fees: {
     en: () =>
-      `Our fees are accessible, and the team explains them personally so you get the right option for your situation. Message us on WhatsApp ${whatsapp} or call ${reception} for every detail, with no commitment.`,
+      `I don’t have a confirmed fee for your request. Message us on WhatsApp ${whatsapp} or call ${reception} for every detail, with no commitment.`,
     fr: () =>
-      `Nos tarifs sont accessibles, et l’équipe les présente de vive voix pour vous proposer la formule adaptée. Écrivez-nous sur WhatsApp ${whatsapp} ou appelez le ${reception} pour tous les détails, sans engagement.`,
+      `Je n’ai pas de tarif confirmé pour votre demande. Écrivez-nous sur WhatsApp ${whatsapp} ou appelez le ${reception} pour tous les détails, sans engagement.`,
     ar: () =>
-      `أسعارنا في متناول الجميع، ويشرحها لك الفريق شخصيًا لاقتراح الصيغة الأنسب لوضعك. راسلنا عبر واتساب ${whatsapp} أو اتصل على ${reception} لمعرفة كل التفاصيل دون أي التزام.`,
+      `لا تتوفر لديّ رسوم مؤكدة لهذا الطلب. راسلنا عبر واتساب ${whatsapp} أو اتصل على ${reception} لمعرفة كل التفاصيل دون أي التزام.`,
   },
   courses: {
     en: () => catalogueAnswer('en', null),
@@ -478,11 +495,11 @@ const answers: Record<Intent, Record<Locale, () => string>> = {
   },
   languages: {
     en: () =>
-      'Our School of Languages offers English and French, with level programmes from beginner to advanced and a speaking programme. Classes are in person in Blida or online, and registration is open.',
+      'Our School of Languages offers English and French, with level programmes from beginner to advanced and a speaking programme. Classes are in person in Blida or online, with availability confirmed by the team.',
     fr: () =>
-      'Notre École des langues propose l’anglais et le français, avec des programmes par niveaux du débutant à l’avancé et un programme d’expression orale. En présentiel à Blida ou en ligne ; les inscriptions sont ouvertes.',
+      'Notre École des langues propose l’anglais et le français, avec des programmes par niveaux du débutant à l’avancé et un programme d’expression orale. En présentiel à Blida ou en ligne. L’équipe confirme les disponibilités.',
     ar: () =>
-      'تقدّم مدرسة اللغات الإنجليزية والفرنسية، ببرامج مستويات من المبتدئ إلى المتقدّم وبرنامج للمحادثة، حضوريًا في البليدة أو عن بُعد، والتسجيل مفتوح.',
+      'تقدّم مدرسة اللغات الإنجليزية والفرنسية، ببرامج مستويات من المبتدئ إلى المتقدّم وبرنامج للمحادثة، حضوريًا في البليدة أو عن بُعد، ويؤكد الفريق التوافر.',
   },
   training: {
     en: () =>
@@ -502,11 +519,11 @@ const answers: Record<Intent, Record<Locale, () => string>> = {
   },
   online: {
     en: () =>
-      'Yes. Courses and consultations are available in person at the academy in Blida or online, as you prefer. Many awareness sessions take place on Zoom.',
+      'Yes. Online consultations are available. For courses, select the online format in the catalogue and confirm dates with the team.',
     fr: () =>
-      'Oui. Les formations et consultations sont proposées en présentiel à Blida ou en ligne, selon votre choix. Beaucoup de séances de sensibilisation ont lieu sur Zoom.',
+      'Oui. Les consultations sont proposées en ligne. Pour les formations, choisissez le format en ligne dans le catalogue et confirmez les dates avec l’équipe.',
     ar: () =>
-      'نعم، الدورات والاستشارات متاحة حضوريًا في الأكاديمية بالبليدة أو عن بُعد حسب اختيارك، وكثير من جلسات التوعية تكون عبر زوم.',
+      'نعم، تتوفر استشارات عن بُعد. اختر صيغة التكوين عن بُعد في دليل البرامج وتأكد من المواعيد مع الفريق.',
   },
   certificate: {
     en: () =>
@@ -552,10 +569,64 @@ const answers: Record<Intent, Record<Locale, () => string>> = {
 };
 
 const fallback: Record<Locale, string> = {
-  en: `I can answer questions about our schools, psychology courses, consultations, fees, opening hours, address, events and how to register. For anything else, the team will gladly help on WhatsApp ${whatsapp} or at reception ${reception}.`,
-  fr: `Je peux répondre sur nos écoles, formations en psychologie, consultations, tarifs, horaires, adresse, rencontres et inscriptions. Pour toute autre question, l’équipe vous répond sur WhatsApp ${whatsapp} ou à l’accueil au ${reception}.`,
-  ar: `يمكنني الإجابة عن المدارس ودورات علم النفس والاستشارات والأسعار وأوقات العمل والعنوان والفعاليات وطريقة التسجيل. ولأي سؤال آخر يسعد الفريق بمساعدتك عبر واتساب ${whatsapp} أو الاستقبال ${reception}.`,
+  en: `I couldn’t verify that from the academy’s published information. I can answer questions about our schools, psychology courses, consultations, fees, opening hours, address, events and how to register. For anything else, the team will gladly help on WhatsApp ${whatsapp} or at reception ${reception}.`,
+  fr: `Je n’ai pas trouvé cette information sur le site. Je peux répondre sur nos écoles, formations en psychologie, consultations, tarifs, horaires, adresse, rencontres et inscriptions. Pour toute autre question, l’équipe vous répond sur WhatsApp ${whatsapp} ou à l’accueil au ${reception}.`,
+  ar: `لم أجد هذه المعلومة في الموقع. يمكنني الإجابة عن المدارس ودورات علم النفس والاستشارات والأسعار وأوقات العمل والعنوان والفعاليات وطريقة التسجيل. ولأي سؤال آخر يسعد الفريق بمساعدتك عبر واتساب ${whatsapp} أو الاستقبال ${reception}.`,
 };
+
+function questionTopics(question: string) {
+  const topics = detectIntents(question);
+  return topics.filter(
+    (intent, index, all) =>
+      // A greeting or thanks only stands alone when nothing else was asked.
+      !((intent === 'greeting' || intent === 'thanks') && all.length > 1) &&
+      !(intent === 'register' && all.includes('consultations')) &&
+      !(intent === 'courses' && all.includes('online')) &&
+      all.indexOf(intent) === index,
+  );
+}
+
+const pages: Record<Intent, string> = {
+  schools: '/schools',
+  greeting: '/schools',
+  hours: '/contact',
+  address: '/contact',
+  contact: '/contact',
+  fees: '/contact',
+  courses: '/programmes',
+  consultations: '/consultations',
+  languages: '/schools/languages',
+  training: '/schools/training',
+  register: '/contact',
+  online: '/programmes',
+  certificate: '/programmes',
+  events: '/events',
+  founder: '/about/founder',
+  thanks: '/contact',
+};
+
+export function assistantPages(question: string) {
+  const topics = questionTopics(question).slice(0, 2);
+  const paths = topics.map((key) => pages[key]);
+  if (topics.includes('courses')) paths.push('/psy-library');
+  if (topics.includes('online')) paths.push('/consultations');
+  return paths.length ? [...new Set(paths)].slice(0, 3) : ['/contact'];
+}
+
+export function medicalBoundary(question: string, locale: Locale) {
+  const text = normaliseQuestion(question);
+  if (
+    !/diagnos|prescri|medication|dosage|what (treatment|medicine)|should i take|my symptoms|mes symptomes|medicament|quel traitement|ordonnance|تشخيصي|شخصني|شخص حالتي|ما علاج|وصفه طبيه|دواء|جرعه|اعراضي/u.test(
+      text,
+    )
+  )
+    return null;
+  return {
+    en: 'I can help with academy information only. I can’t assess symptoms, diagnose or recommend treatment. Please consult a qualified health professional and keep personal medical details out of this chat.',
+    fr: 'Je peux vous renseigner sur l’académie. Je ne peux pas évaluer des symptômes, poser un diagnostic ni proposer de traitement. Consultez un professionnel de santé qualifié et ne partagez pas de données médicales ici.',
+    ar: 'دوري تقديم معلومات عن الأكاديمية فقط. لا أستطيع تقييم الأعراض أو التشخيص أو اقتراح علاج. يُرجى مراجعة مختص صحي مؤهل وعدم مشاركة تفاصيل طبية شخصية هنا.',
+  }[locale];
+}
 
 /** Answers a visitor question from site facts; combines up to two topics. */
 export function answerFromSite(
@@ -563,12 +634,9 @@ export function answerFromSite(
   locale: Locale,
   programmes: readonly PublicCmsProgramme[] | null = null,
 ): string {
-  const intents = detectIntents(question).filter(
-    (intent, index, all) =>
-      // A greeting or thanks only stands alone when nothing else was asked.
-      !((intent === 'greeting' || intent === 'thanks') && all.length > 1) &&
-      all.indexOf(intent) === index,
-  );
+  const boundary = medicalBoundary(question, locale);
+  if (boundary) return boundary;
+  const intents = questionTopics(question);
   if (intents.length === 0) return fallback[locale];
   return intents
     .slice(0, 2)

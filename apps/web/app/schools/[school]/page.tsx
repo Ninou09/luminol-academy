@@ -1,5 +1,5 @@
 import { StudyLink } from '../../../components/study-link';
-import { GoldWeave } from '../../../components/gold-weave';
+
 import { localizeHref, type Locale } from '@luminol/localization';
 import { ButtonLink } from '@luminol/ui';
 import type { Metadata } from 'next';
@@ -255,20 +255,53 @@ export default async function SchoolPage({ params }: SchoolPageProps) {
             <h1 id="school-hero-title" data-editorial-heading="hero">
               {publicSearch[`/schools/${slug}`][locale].heading}
             </h1>
-            <GoldWeave form={slug} />
-            <span aria-hidden="true" data-school-mark={school.slug} />
+
             <p className={styles.heroLede}>{school.introduction}</p>
             <div className={styles.heroActions}>
               <ButtonLink href="#programs" size="lg">
-                {copy.explorePrograms} <span aria-hidden="true">↘</span>
+                {copy.explorePrograms} <span aria-hidden="true">↓</span>
               </ButtonLink>
               <ButtonLink
-                href={localizeHref(locale, '/contact')}
+                href={localizeHref(
+                  locale,
+                  slug === 'psychology'
+                    ? '/consultations'
+                    : '/contact?school=' + slug + '#contact-form',
+                )}
                 size="lg"
                 variant="secondary"
               >
-                {copy.startJourney}
+                {slug === 'psychology'
+                  ? {
+                      en: 'Consultations',
+                      fr: 'Consultations',
+                      ar: 'الاستشارات',
+                    }[locale]
+                  : copy.startJourney}
               </ButtonLink>
+            </div>
+            <div className={styles.pathways}>
+              {slug === 'psychology' ? (
+                <a href={localizeHref(locale, '/psy-library')}>
+                  {
+                    {
+                      en: 'Psychology Library',
+                      fr: 'Bibliothèque de psychologie',
+                      ar: 'المكتبة النفسية',
+                    }[locale]
+                  }{' '}
+                  {locale === 'ar' ? '←' : '→'}
+                </a>
+              ) : (
+                programmes.map((p, i) => (
+                  <a
+                    key={p.id}
+                    href={'#school-programme-' + (i + 1) + '-title'}
+                  >
+                    {p.title}
+                  </a>
+                ))
+              )}
             </div>
           </div>
 
@@ -313,7 +346,9 @@ export default async function SchoolPage({ params }: SchoolPageProps) {
         >
           <div className={styles.sectionHeading} data-reveal>
             <div>
-              <p className={styles.eyebrow}>{copy.programsEyebrow}</p>
+              <p data-kicker className={styles.eyebrow}>
+                {copy.programsEyebrow}
+              </p>
               <h2 id="school-programmes-title" data-editorial-heading="section">
                 {copy.programsTitle}
               </h2>
@@ -361,6 +396,9 @@ export default async function SchoolPage({ params }: SchoolPageProps) {
                     )
                   }
                 />
+                <span className={styles.index} aria-hidden="true">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
                 <h3 id={`school-programme-${index + 1}-title`} dir="auto">
                   {program.slug ? (
                     <Link

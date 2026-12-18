@@ -1,3 +1,4 @@
+import { HistoryPreference } from '../../../components/reading-history';
 import { GoldWeave } from '../../../components/gold-weave';
 import { discoverCopy } from '../../../lib/discover-copy';
 import {
@@ -493,6 +494,10 @@ export default async function ProgrammeDetailPage({
               </Link>
             </p>
           )}
+        <HistoryPreference
+          locale={locale}
+          current={'p:' + programme.slug.current}
+        />
         <section id="programme-outline" className={styles.content}>
           <div className={styles.contentInner}>
             {bodyParagraphs.length > 0 ? (

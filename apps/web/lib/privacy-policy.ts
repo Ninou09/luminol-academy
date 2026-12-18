@@ -77,7 +77,7 @@ export const privacyPolicy: Record<Locale, PrivacyCopy> = {
         id: 'assistant',
         title: 'Luminol Assistant',
         body: [
-          'The website assistant is an automated AI helper. When you chat with it, your messages are sent to our AI provider (Anthropic) only to generate the replies. Luminol does not store these conversations.',
+          'The website assistant is an automated AI helper. The site processes your message and recent exchanges. It may send them to Anthropic to generate a reply.',
           'The assistant is not a therapist or a crisis service. Please do not share sensitive medical, financial or identity information with it.',
         ],
       },
@@ -171,7 +171,7 @@ export const privacyPolicy: Record<Locale, PrivacyCopy> = {
         id: 'assistant',
         title: 'Assistant Luminol',
         body: [
-          'L’assistant du site est une aide automatique basée sur l’IA. Lorsque vous l’utilisez, vos messages sont envoyés à notre fournisseur d’IA (Anthropic) uniquement pour générer les réponses. Luminol ne conserve pas ces conversations.',
+          'L’assistant du site est une aide automatique basée sur l’IA. Le site traite votre message et les échanges récents. Il peut les transmettre à Anthropic pour générer une réponse.',
           'L’assistant n’est ni un thérapeute ni un service d’urgence. Ne lui communiquez pas d’informations médicales, financières ou d’identité sensibles.',
         ],
       },
@@ -265,7 +265,7 @@ export const privacyPolicy: Record<Locale, PrivacyCopy> = {
         id: 'assistant',
         title: 'مساعد لومينول',
         body: [
-          'مساعد الموقع أداة آلية تعمل بالذكاء الاصطناعي. عند استخدامه تُرسل رسائلك إلى مزوّد الذكاء الاصطناعي (Anthropic) فقط لإنشاء الردود، ولا تحتفظ لومينول بهذه المحادثات.',
+          'مساعد الموقع أداة آلية تعمل بالذكاء الاصطناعي. يعالج الموقع رسالتك والمحادثات الأخيرة وقد يرسلها إلى Anthropic لإنشاء الرد.',
           'المساعد ليس معالجًا ولا خدمة طوارئ، يُرجى عدم مشاركة معلومات طبية أو مالية أو تعريفية حساسة معه.',
         ],
       },

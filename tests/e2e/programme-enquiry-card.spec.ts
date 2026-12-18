@@ -133,3 +133,27 @@ for (const locale of ['ar', 'fr', 'en'] as const) {
     await expect(page.locator('[data-contact-form] form')).toBeVisible();
   });
 }
+
+test('reading history remembers a public course by ID only and can be disabled', async ({
+  page,
+}) => {
+  await page.goto(
+    '/en/programmes/' + slug + '?source=example#programme-outline',
+  );
+  await page.locator('html[data-motion-ready]').waitFor({ state: 'attached' });
+  const preference = page.locator('[data-reading-preference] input');
+  await preference.check();
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem('luminol-reading-v1')))
+    .toBe(JSON.stringify(['p:' + slug]));
+  await page.goto('/fr/programmes');
+  await expect(page.locator('[data-recent] a')).toHaveAttribute(
+    'href',
+    '/fr/programmes/' + slug,
+  );
+  await preference.uncheck();
+  await expect(page.locator('[data-recent]')).toHaveCount(0);
+  expect(
+    await page.evaluate(() => localStorage.getItem('luminol-reading-v1')),
+  ).toBeNull();
+});

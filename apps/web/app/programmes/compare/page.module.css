@@ -354,3 +354,123 @@ a.libraryItem:hover {
   padding-inline-start: 0.75rem;
   background: var(--gilt-wash);
 }
+.main .hero {
+  border-radius: 0.7rem;
+  padding: clamp(1rem, 2.4vw, 2rem);
+}
+.hero .photo {
+  min-block-size: clamp(12rem, 20vw, 17.5rem);
+  border-radius: 0.55rem;
+  border-start-end-radius: 3rem;
+}
+.heroCopy {
+  gap: 0.6rem;
+  min-width: 0;
+}
+.heroCopy [data-kicker] {
+  margin: 0;
+}
+.main .picker {
+  border-radius: 0.7rem;
+  padding: clamp(1rem, 2vw, 1.65rem);
+}
+.main:global(#main-content) .picker :is(h2, p, label, a),
+.main:global(#main-content) .cards article :is(h3, p, dd, dt) {
+  color: var(--compare-night);
+  text-shadow: none;
+}
+.main:global(#main-content) .form select {
+  min-width: 0;
+  max-width: 100%;
+  background: var(--color-brand-surface);
+  color: var(--compare-night);
+  border: 1px solid var(--color-editorial-brass);
+}
+.main:global(#main-content)
+  :is(.picker, .cards)
+  :is(a, select, button):focus-visible {
+  outline: 2px solid var(--compare-night);
+  outline-offset: 3px;
+}
+.tools,
+.tools label,
+.jump,
+.tools a {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.tools {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+.tools label,
+.tools a {
+  cursor: pointer;
+  min-height: 44px;
+  font-size: 0.95rem;
+}
+.tools a,
+.jump a {
+  color: var(--color-editorial-brass-light);
+  text-decoration: underline;
+  text-underline-offset: 0.25rem;
+}
+.tools input {
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--color-editorial-brass-light);
+}
+.results:has(.tools input:checked) .cards dl div:not([data-difference]) {
+  display: none;
+}
+.results article {
+  scroll-margin-block-start: 6rem;
+}
+.label {
+  display: block;
+  font: 700 0.8rem/1.5 var(--font-sans);
+  margin-bottom: 0.75rem;
+  border-bottom: 1px solid var(--compare-rule);
+  padding-bottom: 0.65rem;
+}
+.cards dl [data-difference] {
+  background: color-mix(in srgb, var(--color-editorial-brass) 18%, transparent);
+  padding-inline: 0.75rem;
+}
+.jump {
+  display: none;
+}
+.libraryItem:has(small) {
+  background: var(--gilt-wash);
+  border-color: var(--color-editorial-brass-light);
+}
+.libraryItem small {
+  text-decoration: underline;
+}
+@media (max-width: 720px) {
+  .jump {
+    display: grid;
+    gap: 0.2rem;
+    margin-bottom: 1rem;
+  }
+  .jump a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 0.92rem;
+  }
+  .main .hero {
+    gap: 0.9rem;
+  }
+  .hero .photo {
+    min-height: clamp(9rem, 39vw, 14rem);
+  }
+  .cards article {
+    padding: 1rem;
+  }
+  .tools {
+    gap: 0;
+  }
+}

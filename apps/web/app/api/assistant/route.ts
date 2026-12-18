@@ -10,13 +10,16 @@ import { z } from 'zod';
 
 import { buildAssistantSystemPrompt } from '../../../lib/assistant-knowledge.server';
 import { getPublicProgrammes } from '../../../lib/sanity';
-import { answerFromSite } from '../../../lib/assistant-offline';
+import {
+  answerFromSite,
+  assistantPages,
+  medicalBoundary,
+} from '../../../lib/assistant-offline';
 import { crisisReply, looksLikeCrisis } from '../../../lib/assistant-safety';
 
 /**
  * Luminol Assistant: answers questions about the academy from the site's
- * own facts and hands visitors over to a person. Conversations are not
- * stored by Luminol. With ANTHROPIC_API_KEY set it answers with Claude;
+ * own facts and hands visitors over to a person. With ANTHROPIC_API_KEY set it answers with Claude;
  * otherwise, or if Claude fails, it answers from built-in site facts.
  */
 export const runtime = 'nodejs';
@@ -92,6 +95,12 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   const question = messages.at(-1)!.content;
+  const boundary = medicalBoundary(question, locale);
+  if (boundary) {
+    headers.set('X-Luminol-Pages', '/consultations');
+    return textStream(boundary);
+  }
+  headers.set('X-Luminol-Pages', assistantPages(question).join(','));
   const programmes = await getPublicProgrammes();
   const offline = () => answerFromSite(question, locale, programmes);
   const anthropic = limit ? null : getClient();

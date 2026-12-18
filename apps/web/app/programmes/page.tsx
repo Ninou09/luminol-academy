@@ -1,3 +1,5 @@
+import { ReadingShelf } from '../../components/reading-shelf';
+import { HistoryPreference } from '../../components/reading-history';
 import { StudyLink } from '../../components/study-link';
 import { FilterToggle } from './filter-toggle';
 import { academyArchive } from '../../lib/academy-archive';
@@ -598,6 +600,7 @@ export default async function ProgrammesPage({
         </section>
 
         <section className={styles.catalogueResults}>
+          <ReadingShelf locale={locale} programmes={sourceProgrammes} />
           <ShortlistTray entries={availableForComparison} locale={locale} />
           {resultCount > 0 ? (
             results
@@ -641,6 +644,7 @@ export default async function ProgrammesPage({
             now={now}
           />
         )}
+        <HistoryPreference locale={locale} />
       </main>
       <SiteFooter />
     </>

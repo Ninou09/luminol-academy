@@ -1,239 +1,205 @@
 .page {
-  color: #f4f8fb;
+  color: var(--color-brand-ink);
   overflow: clip;
 }
-.eyebrow {
-  margin: 0;
-  color: #f0cf8e;
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+.hero,
+.cards,
+.quizSection {
+  width: min(calc(100% - 2 * var(--luminol-page-gutter)), 82rem);
+  margin-inline: auto;
 }
 .hero {
-  width: min(calc(100% - 2 * var(--luminol-page-gutter, 1.25rem)), 60rem);
-  margin-inline: auto;
-  padding-block: 1.4rem 2.4rem;
   text-align: center;
+  padding-block: clamp(1.7rem, 3vw, 3rem) 1.3rem;
 }
-.hero h1 {
-  margin: 1rem 0 0;
-  font-family: var(--font-display);
-  font-size: clamp(2.25rem, 4vw, 4rem);
-  font-weight: 500;
-  letter-spacing: -0.04em;
-  line-height: var(--luminol-display-leading);
-  text-wrap: balance;
+.lede,
+.quizIntro p {
+  line-height: 1.6;
+  color: var(--color-brand-ink-soft);
 }
-.lede {
-  max-width: 42rem;
-  margin: 1.5rem auto 0;
-  color: rgb(212 229 238 / 0.85);
-  font-size: clamp(1rem, 1.5vw, 1.2rem);
-  line-height: 1.8;
+.hero .lede {
+  margin: 0.6rem auto;
+  max-width: 62ch;
 }
-
-/* Three tall cards that expand on hover like doors to each school. */
-.cards {
-  display: flex;
+.guide,
+.visit {
+  display: inline-flex;
+  align-items: center;
   gap: 1rem;
-  width: min(calc(100% - 2 * var(--luminol-page-gutter, 1.25rem)), 84rem);
-  min-height: clamp(25rem, 33vw, 32rem);
-  margin: 0 auto;
+  min-height: 44px;
+  color: var(--color-editorial-brass-light);
+  font-weight: 700;
 }
-.card {
-  --accent: #8bdeef;
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 2vw, 2rem);
   position: relative;
-  isolation: isolate;
-  flex: 1;
+  padding-top: 1.6rem;
+}
+.cards::before,
+.card::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 16% 16%;
+  border-top: 1px solid var(--gilt-rule);
+}
+.card::before {
+  inset-inline-start: 50%;
+  inset-block-start: -1.6rem;
+  height: 1.6rem;
+  width: 1px;
+  background: var(--color-editorial-brass);
+}
+.cards .card {
+  position: relative;
   display: flex;
-  align-items: flex-end;
-  overflow: hidden;
-  border: 1px solid rgb(255 255 255 / 0.14);
-  border-radius: clamp(1.25rem, 2.5vw, 2rem);
-  color: #fff;
-  text-decoration: none;
-  transition:
-    flex 800ms var(--luminol-ease-out),
-    border-color 400ms ease,
-    box-shadow 600ms ease;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--gilt-rule);
+  border-radius: 0.7rem;
+  background: var(--color-brand-night);
+  --accent: var(--color-school-training);
 }
-.card:hover,
-.card:focus-visible {
-  flex: 1.6;
-  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
-  box-shadow:
-    0 2.5rem 5rem -2rem rgb(0 0 0 / 0.7),
-    0 0 3rem -1rem var(--accent);
+.cards .psychology {
+  --accent: var(--color-school-psychology);
 }
-.card:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 4px;
-}
-.psychology {
-  --accent: var(--color-school-psychology, #4fd1c5);
-}
-.languages {
-  --accent: var(--color-school-languages, #7aa2ff);
-}
-.training {
-  --accent: #f3d48f;
+.cards .languages {
+  --accent: var(--color-school-languages);
 }
 .cardPhoto {
-  position: absolute;
-  z-index: -2;
-  inset: 0;
+  position: relative;
+  display: block;
+  aspect-ratio: 1.95;
+  overflow: hidden;
+  border-radius: 0.65rem 0.65rem 0 0;
+  border-bottom: 2px solid var(--accent);
 }
 .cardPhoto img {
   object-fit: cover;
-}
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  :global(html[data-motion='full']) .cardPhoto img {
-    transition: scale 650ms var(--luminol-ease-out);
-  }
-  :global(html[data-motion='full'])
-    .card:is(:hover, :focus-within)
-    .cardPhoto
-    img {
-    scale: 1.04;
-  }
-}
-.card::after {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgb(4 15 27 / 0.1) 20%,
-    rgb(4 15 27 / 0.7) 55%,
-    rgb(4 15 27 / 0.96)
-  );
+  object-position: center 36%;
 }
 .cardBody {
-  display: grid;
-  gap: 0.6rem;
-  width: 100%;
-  padding: clamp(1.25rem, 2.5vw, 2rem);
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: clamp(1rem, 1.8vw, 1.6rem);
+  gap: 0.65rem;
+}
+.cardBody h2,
+.quizIntro h2 {
+  margin: 0;
+  font: 500 clamp(1.85rem, 2.5vw, 2.65rem)/1.1 var(--font-display);
+  text-wrap: balance;
 }
 .number {
-  width: fit-content;
-  padding: 0.3rem 0.65rem;
-  border-radius: 999px;
-  background: var(--accent);
-  color: #061321;
-  font-size: 0.72rem;
-  font-weight: 800;
-}
-.cardBody h2 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(2rem, 3.2vw, 3rem);
-  font-weight: 500;
-  line-height: var(--luminol-display-leading);
-}
-.promise {
-  color: rgb(212 229 238 / 0.9);
-  line-height: 1.6;
-}
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-}
-.tags span {
-  padding: 0.3rem 0.7rem;
-  border: 1px solid rgb(255 255 255 / 0.2);
-  border-radius: 999px;
-  background: rgb(4 15 27 / 0.4);
-  font-size: 0.75rem;
-}
-.go {
-  justify-self: end;
+  position: absolute;
+  top: -2.45rem;
+  inset-inline-start: calc(50% - 0.95rem);
+  width: 1.9rem;
+  aspect-ratio: 1;
   display: grid;
   place-items: center;
-  width: 2.75rem;
-  aspect-ratio: 1;
+  font-size: 0.75rem;
   border-radius: 50%;
-  background: var(--accent);
-  color: #061321;
-  transition: rotate 500ms var(--luminol-ease-out);
+  border: 1px solid var(--gilt-rule);
+  background: var(--color-brand-night);
+  color: var(--color-editorial-brass-light);
 }
-.card:hover .go {
-  rotate: -45deg;
+.promise {
+  flex: 1;
+  color: var(--color-brand-ink-soft);
+  line-height: 1.58;
 }
-.card:dir(rtl) .go {
-  scale: -1 1;
+.cardBody [data-school-mark] {
+  color: var(--accent);
 }
-
-/* Quiz */
+.preview summary,
+.visit {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.55rem;
+  border-top: 1px solid var(--color-brand-line);
+  font-size: 0.92rem;
+}
+.preview summary::after {
+  content: '+';
+  font-size: 1.45rem;
+  color: var(--accent);
+}
+.preview[open] summary::after {
+  content: '−';
+}
+.tags {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.88rem;
+  color: var(--color-brand-ink-soft);
+  padding-inline-start: 1rem;
+  border-inline-start: 1px solid var(--accent);
+  margin-bottom: 1rem;
+}
+.visit {
+  padding-top: 0.6rem;
+}
+.cards .card:is(:hover, :focus-within) {
+  border-color: var(--accent);
+}
 .quizSection {
   display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-  gap: clamp(1.5rem, 5vw, 4rem);
-  align-items: center;
-  width: min(calc(100% - 2 * var(--luminol-page-gutter, 1.25rem)), 84rem);
-  margin: 0 auto;
-  padding-block: clamp(4rem, 9vw, 7rem);
-  scroll-margin-top: 6rem;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  align-items: start;
+  gap: clamp(1.5rem, 5vw, 5rem);
+  padding-block: clamp(2rem, 4vw, 4rem);
+  margin-block-start: 3rem;
+  border-top: 1px solid var(--gilt-rule);
+  scroll-margin-top: 5.5rem;
 }
 .quizIntro h2 {
-  margin: 0.9rem 0;
-  font-family: var(--font-display);
-  font-size: clamp(2.2rem, 4.4vw, 4rem);
-  font-weight: 500;
-  letter-spacing: -0.03em;
-  line-height: var(--luminol-display-leading);
+  margin-block: 1rem;
+  font-size: clamp(2rem, 3.8vw, 3.75rem);
 }
-.quizIntro > p:last-child {
-  margin: 0;
-  color: rgb(212 229 238 / 0.8);
-  line-height: 1.8;
+.quizIntro .eyebrow {
+  font-size: 0.8rem;
+  color: var(--color-editorial-brass-light);
+  font-weight: 750;
+  text-transform: uppercase;
 }
-
 @media (max-width: 900px) {
-  .cards {
-    flex-direction: column;
-    min-height: 0;
-  }
-  .card {
-    min-height: 22rem;
-  }
-  .card:hover {
-    flex: 1;
-  }
+  .cards,
   .quizSection {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cards {
+    padding-top: 0;
+    padding-inline-start: 1.45rem;
+  }
+  .cards::before {
+    inset-inline-start: 0.35rem;
+    inset-block: 0;
+    width: 1px;
+    background: var(--gilt-rule);
+  }
+  .card::before {
+    display: none;
+  }
+  .number {
+    inset-inline-start: -2.1rem;
+    top: 1.1rem;
+  }
+  .cardPhoto {
+    aspect-ratio: 2.35;
   }
 }
-
-.cardBody [data-school-mark] {
-  margin-block: 0.25rem 0.4rem;
-  color: inherit;
-}
-
-.card {
-  box-shadow:
-    inset 0 0 0 1px var(--editorial-inlay),
-    0 1.3rem 2rem -1.65rem var(--color-brand-night);
-}
-
-.cards .card {
-  border-radius: clamp(3rem, 12vw, 14rem) clamp(3rem, 12vw, 14rem) 1rem 1rem;
-  border: 1px solid var(--gilt-rule);
-}
-.hero .lede {
-  margin-top: 0.5rem;
-  line-height: 1.45;
-}
-.page .hero :global(.gold-seal) {
-  height: 2rem;
-  margin-block: 0.35rem;
-}
-.cards .cardBody {
-  gap: 0.4rem;
-  padding: 1.2rem;
-}
-.cards .cardBody h2 {
-  font-size: clamp(1.8rem, 2.7vw, 2.6rem);
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  :global(html[data-motion='full']) .cardPhoto img {
+    transition: scale 420ms ease;
+  }
+  :global(html[data-motion='full']) .card:is(:hover, :focus-within) img {
+    scale: 1.035;
+  }
 }

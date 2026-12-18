@@ -19,7 +19,7 @@ import {
   foldSearch,
   resourceSearchScore,
 } from '../../../lib/visual-resources/search';
-import { discoverCopy } from '../../../lib/discover-copy';
+import { HistoryPreference } from '../../../components/reading-history';
 import { ResourceFigure } from './resource-figure';
 import styles from './atlas.module.css';
 
@@ -60,9 +60,17 @@ function resourceHref(locale: Locale, id: string) {
 export function Atlas({
   locale,
   resources,
+  links,
 }: {
   locale: Locale;
   resources: VisualResource[];
+  links: {
+    id: string;
+    title: string;
+    description: string;
+    href: string;
+    label: string;
+  }[];
 }) {
   const copy = visualResourcesCopy[locale];
   const search = useSearchParams();
@@ -73,7 +81,7 @@ export function Atlas({
     resources.find(
       (item) => item.topicId === current.topicId && item.id !== current.id,
     );
-  const relatedCopy = discoverCopy[locale];
+
   const dialog = useRef<HTMLDialogElement>(null);
   const scrollArea = useRef<HTMLDivElement>(null);
   const openedFromCatalogue = useRef(false);
@@ -82,6 +90,17 @@ export function Atlas({
   const [topic, setTopic] = useState('');
   const [onlyFavourites, showFavourites] = useState(false);
   const [feedback, setFeedback] = useState('');
+  const [manualLink, setManualLink] = useState('');
+  const more = {
+    en: 'Explore this topic',
+    fr: 'Pour aller plus loin',
+    ar: 'تعمّق في هذا الموضوع',
+  }[locale];
+  const manual = {
+    en: 'Select and copy this link',
+    fr: 'Sélectionnez et copiez ce lien',
+    ar: 'حدّد الرابط وانسخه',
+  }[locale];
   const saved = useSyncExternalStore(
     subscribeToFavourites,
     getFavourites,
@@ -113,29 +132,61 @@ export function Atlas({
   const trails = [
     {
       ids: ['m01', 'm03', 'c01', 'w01'],
+      further: [
+        'breathing-through-anxiety',
+        'cbt-techniques-course',
+        'psychology',
+      ],
       en: 'Thoughts and anxiety',
       fr: 'Pensées et anxiété',
       ar: 'الأفكار والقلق',
     },
     {
       ids: ['m02', 'w02'],
+      further: ['act-therapy-techniques-course', 'psychology'],
       en: 'Values in action',
       fr: 'Les valeurs en pratique',
       ar: 'القيم في الممارسة',
     },
     {
       ids: ['m14', 'm20', 'c02', 'w04'],
+      further: [
+        'small-rituals-with-teenagers',
+        'family-counselor-course',
+        'psychology',
+      ],
       en: 'Family conversations',
       fr: 'Dialogue en famille',
       ar: 'الحوار الأسري',
     },
     {
       ids: ['m19', 'w03'],
+      further: ['a-gentler-evening-for-better-sleep', 'psychology'],
       en: 'Sleep diary',
       fr: 'Journal du sommeil',
       ar: 'يوميات النوم',
     },
+    {
+      ids: ['m17', 'm16', 'c03'],
+      further: ['training', 'psychology'],
+      en: 'Stress at work',
+      fr: 'Stress au travail',
+      ar: 'ضغط العمل',
+    },
+    {
+      ids: ['m09', 'm06', 'c04'],
+      further: ['learning-difficulties-course', 'languages'],
+      en: 'Learning habits',
+      fr: 'Habitudes d’apprentissage',
+      ar: 'عادات التعلّم',
+    },
   ];
+  const path = trails.find((trail) => id && trail.ids.includes(id));
+  const nextRelated = path?.ids.find((key) => key !== id);
+  const relatedVisual = resources.find((r) => r.id === nextRelated) ?? related;
+  const further = (path?.further ?? ['psychology']).flatMap((key) =>
+    links.filter((link) => link.id === key),
+  );
   const active = trails.find(
     (t) => t.ids[0] === search.get('trail') && id && t.ids.includes(id),
   );
@@ -161,6 +212,7 @@ export function Atlas({
 
   function open(id: string, push = false, trail?: string) {
     setFeedback('');
+    setManualLink('');
     if (push) openedFromCatalogue.current = true;
     const url = new URL(window.location.href);
     url.searchParams.set('resource', id);
@@ -172,6 +224,8 @@ export function Atlas({
   }
 
   function close() {
+    setFeedback('');
+    setManualLink('');
     if (openedFromCatalogue.current) {
       openedFromCatalogue.current = false;
       window.history.back();
@@ -211,33 +265,13 @@ export function Atlas({
   return (
     <>
       <div className={styles.catalogue}>
-        <details className="atlas-trails">
-          <summary>
-            {
-              {
-                en: 'Guided reading paths',
-                fr: 'Parcours de lecture',
-                ar: 'مسارات القراءة',
-              }[locale]
-            }
-          </summary>
-          <div>
-            {trails.map((t) => (
-              <button
-                type="button"
-                key={t.en}
-                onClick={() => open(t.ids[0]!, true, t.ids[0])}
-              >
-                {t[locale]} · {number.format(t.ids.length)}
-              </button>
-            ))}
-          </div>
-        </details>
-        <div className={styles.controls}>
+        <div className={styles.controls} role="search" aria-label={copy.title}>
           <label>
             {copy.search}
             <input
               type="search"
+              dir="auto"
+              maxLength={140}
               value={query}
               placeholder={copy.placeholder}
               onChange={(event) => setQuery(event.target.value)}
@@ -264,7 +298,14 @@ export function Atlas({
             onClick={() => showFavourites(!onlyFavourites)}
           >
             <span aria-hidden="true">{onlyFavourites ? '★' : '☆'}</span>{' '}
-            {copy.favourites}
+            {copy.favourites}{' '}
+            <b aria-hidden="true">
+              {' '}
+              ·{' '}
+              {number.format(
+                resources.filter((r) => favourites.has(r.id)).length,
+              )}
+            </b>
           </button>
           <details className={styles.topics}>
             <summary>
@@ -289,6 +330,42 @@ export function Atlas({
             </label>
           </details>
         </div>
+        <details
+          className={styles.trails}
+          open={!query && !format && !topic && !onlyFavourites}
+        >
+          <summary>
+            {
+              {
+                en: 'Guided reading paths',
+                fr: 'Parcours de lecture',
+                ar: 'مسارات القراءة',
+              }[locale]
+            }
+          </summary>
+          <div>
+            {trails.map((t, i) => (
+              <button
+                type="button"
+                key={t.en}
+                onClick={() => open(t.ids[0]!, true, t.ids[0])}
+              >
+                <span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                <strong>{t[locale]}</strong>
+                <small>
+                  {number.format(t.ids.length)} ·{' '}
+                  {[
+                    ...new Set(
+                      resources
+                        .filter((item) => t.ids.includes(item.id))
+                        .map((item) => copy[item.format]),
+                    ),
+                  ].join(' · ')}
+                </small>
+              </button>
+            ))}
+          </div>
+        </details>
         <div className={styles.results}>
           <p role="status">
             {copy.results} · {number.format(results.length)} /{' '}
@@ -376,6 +453,7 @@ export function Atlas({
             </article>
           ))}
         </div>
+        <HistoryPreference locale={locale} />
         <p className={styles.notice}>{copy.notice}</p>
       </div>
       <dialog
@@ -388,7 +466,13 @@ export function Atlas({
           close();
         }}
         onKeyDown={(event) => {
-          if (event.altKey || event.ctrlKey || event.metaKey) return;
+          if (
+            event.altKey ||
+            event.ctrlKey ||
+            event.metaKey ||
+            event.target instanceof HTMLInputElement
+          )
+            return;
           if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
             event.preventDefault();
             goTo(
@@ -406,28 +490,34 @@ export function Atlas({
                 {SUPPORTED_LOCALES.map((target) => (
                   <a
                     key={target}
-                    href={resourceHref(target, current.id)}
+                    href={
+                      resourceHref(target, current.id) +
+                      (active ? '&trail=' + active.ids[0] : '')
+                    }
                     hrefLang={target}
                     lang={target}
                     aria-label={LOCALE_DEFINITIONS[target].nativeLabel}
                     aria-current={target === locale ? 'page' : undefined}
                   >
-                    {target.toUpperCase()}
+                    {LOCALE_DEFINITIONS[target].nativeLabel}
                   </a>
                 ))}
               </nav>
               <button
                 type="button"
-                onClick={() => {
-                  void navigator.clipboard
-                    ?.writeText(
-                      new URL(
-                        resourceHref(locale, current.id),
-                        window.location.origin,
-                      ).href,
-                    )
-                    .then(() => setFeedback(copy.copied))
-                    .catch(() => undefined);
+                onClick={async () => {
+                  const url = new URL(
+                    resourceHref(locale, current.id),
+                    window.location.origin,
+                  ).href;
+                  try {
+                    await navigator.clipboard.writeText(url);
+                    setManualLink('');
+                    setFeedback(copy.copied);
+                  } catch {
+                    setFeedback(manual);
+                    setManualLink(url);
+                  }
                 }}
               >
                 {copy.copy}
@@ -441,15 +531,49 @@ export function Atlas({
               <span className={styles.feedback} role="status">
                 {feedback}
               </span>
+              {manualLink && (
+                <input
+                  className={styles.manualLink}
+                  readOnly
+                  aria-label={manual}
+                  value={manualLink}
+                  dir="ltr"
+                  onFocus={(e) => e.currentTarget.select()}
+                />
+              )}
             </div>
-            <div className={styles.readerScroll} ref={scrollArea}>
+            <div
+              className={styles.readerScroll}
+              ref={scrollArea}
+              data-lenis-prevent
+            >
               <article
                 className={styles.paper}
                 data-resource-paper={current.id}
               >
-                <p className={styles.paperMeta}>
-                  Luminol Academy · {copy[current.format]} · {current.topic}
-                </p>
+                <div className={styles.paperHead}>
+                  <p className={styles.paperMeta}>
+                    Luminol Academy · {copy[current.format]} · {current.topic}
+                  </p>
+                  <button
+                    type="button"
+                    className={styles.bookmark}
+                    aria-pressed={favourites.has(current.id)}
+                    aria-label={copy.favourite}
+                    onClick={() => toggleFavourite(current.id)}
+                  >
+                    <span aria-hidden="true">
+                      {favourites.has(current.id) ? '★' : '☆'}
+                    </span>{' '}
+                    {copy.favourite}
+                  </button>
+                </div>
+                {active && (
+                  <strong className={styles.trailName}>
+                    {active[locale]} · {number.format(index + 1)} /{' '}
+                    {number.format(sequence.length)}
+                  </strong>
+                )}
                 <h2 id="atlas-reader-title" tabIndex={-1}>
                   {current.title}
                 </h2>
@@ -471,15 +595,29 @@ export function Atlas({
                   {copy.review} · {copy.notice}
                 </p>
                 <div className={styles.resourceLinks}>
-                  {related && (
-                    <button type="button" onClick={() => open(related.id)}>
-                      {relatedCopy.next} · {related.title}
+                  <strong>{more}</strong>
+                  {relatedVisual && (
+                    <button
+                      type="button"
+                      onClick={() => open(relatedVisual.id)}
+                    >
+                      <small>{copy[relatedVisual.format]}</small>
+                      <b>{relatedVisual.title}</b>
+                      <span>{relatedVisual.subtitle}</span>
                     </button>
                   )}
-                  <a href={localizeHref(locale, '/schools/psychology')}>
-                    {relatedCopy.courses}
-                  </a>
+                  {further.map((link) => (
+                    <a href={link.href} key={link.href}>
+                      <small>{link.label}</small>
+                      <b>{link.title}</b>
+                      <span>{link.description}</span>
+                    </a>
+                  ))}
                 </div>
+                <HistoryPreference
+                  locale={locale}
+                  current={'r:' + current.id}
+                />
               </article>
             </div>
             <div className={styles.readerNav}>
@@ -491,6 +629,7 @@ export function Atlas({
                 {locale === 'ar' ? '→' : '←'} {copy.previous}
               </button>
               <p role="status">
+                <span className="sr-only">{current.title}</span>
                 {number.format(index + 1)} / {number.format(sequence.length)}
               </p>
               <button

@@ -245,7 +245,13 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
               copy={publicCopy.form}
               initialSchool={
                 enquiryDefaults?.school ??
-                (params.school === 'languages' ? 'LANGUAGES' : undefined)
+                (params.school === 'languages'
+                  ? 'LANGUAGES'
+                  : params.school === 'psychology'
+                    ? 'PSYCHOLOGY'
+                    : params.school === 'training'
+                      ? 'TRAINING'
+                      : undefined)
               }
               initialMessage={enquiryDefaults?.message}
               showInitialMessage={!programme}

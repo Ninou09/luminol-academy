@@ -1,9 +1,17 @@
 import { getPublicEvents } from '../../lib/public-events';
-import { getPaidTrainingRows } from '../../lib/catalogue-entries';
+import {
+  getCatalogueOutlines,
+  getPaidTrainingRows,
+} from '../../lib/catalogue-entries';
 import { getPublicProgrammes } from '../../lib/sanity';
-import { localizeProgrammePublicCopy } from '../../lib/programme-presentation';
+import { getOutlineVariants, trainingFormat } from '../../lib/catalogue-facts';
+import {
+  isProgrammeWaitlist,
+  normalizeProgrammeDelivery,
+  localizeProgrammePublicCopy,
+} from '../../lib/programme-presentation';
 import { academyArchive } from '../../lib/academy-archive';
-import { GoldWeave } from '../../components/gold-weave';
+
 import { localizeHref } from '@luminol/localization';
 import type { Metadata } from 'next';
 
@@ -73,15 +81,19 @@ export default async function SchoolsPage() {
           <h1 id="schools-title" data-editorial-heading="hero">
             {publicSearch['/schools'][locale].heading}
           </h1>
-          <GoldWeave form="training" />
+
           <p className={styles.lede}>{copy.home.schoolsIntro}</p>
+          <a className={styles.guide} href="#school-quiz">
+            {quiz.title} <span aria-hidden="true">↓</span>
+          </a>
         </section>
 
         <div className={styles.cards}>
           {schools.map((school) => (
-            <Link
+            <article
+              data-reveal
               key={school.slug}
-              href={localizeHref(locale, `/schools/${school.slug}`)}
+              aria-labelledby={`schools-card-${school.slug}`}
               className={`${styles.card} ${styles[school.slug] ?? ''}`}
             >
               <span
@@ -109,21 +121,37 @@ export default async function SchoolsPage() {
                   {photos[school.slug].credit?.label[locale]}
                 </span>
               )}
-              <span className={styles.cardBody}>
+              <div className={styles.cardBody}>
                 <span className={styles.number}>{school.number}</span>
                 <span aria-hidden="true" data-school-mark={school.slug} />
                 <h2 id={`schools-card-${school.slug}`}>{school.name}</h2>
                 <span className={styles.promise}>{school.promise}</span>
-                <span className={styles.tags}>
-                  {school.programs.slice(0, 3).map((program) => (
-                    <span key={program.title}>{program.title}</span>
-                  ))}
-                </span>
-                <b className={styles.go} aria-hidden="true">
-                  →
-                </b>
-              </span>
-            </Link>
+                <details className={styles.preview}>
+                  <summary>
+                    {
+                      {
+                        en: 'Study areas',
+                        fr: 'Domaines d’étude',
+                        ar: 'مجالات الدراسة',
+                      }[locale]
+                    }
+                  </summary>
+                  <span className={styles.tags}>
+                    {school.programs.map((program) => (
+                      <span key={program.title}>{program.title}</span>
+                    ))}
+                  </span>
+                </details>
+                <Link
+                  href={localizeHref(locale, `/schools/${school.slug}`)}
+                  className={styles.visit}
+                  aria-label={quiz.openSchool + ' · ' + school.name}
+                >
+                  {quiz.openSchool}
+                  <span aria-hidden="true">{locale === 'ar' ? '←' : '→'}</span>
+                </Link>
+              </div>
+            </article>
           ))}
         </div>
 
@@ -140,8 +168,7 @@ export default async function SchoolsPage() {
             <p>{quiz.intro}</p>
           </div>
           <SchoolQuiz
-            copy={quiz}
-            contactHref={localizeHref(locale, '/contact')}
+            locale={locale}
             schools={schools.map((school) => ({
               slug: school.slug,
               name: school.name,
@@ -151,20 +178,29 @@ export default async function SchoolsPage() {
                   .filter((p) => p.school === school.slug)
                   .map((p) => ({
                     title: localizeProgrammePublicCopy(locale, p).title,
-                    href: localizeHref(locale, '/programmes/' + p.slug.current),
+                    path: '/programmes/' + p.slug.current,
+                    formats: isProgrammeWaitlist(p.slug.current)
+                      ? []
+                      : [normalizeProgrammeDelivery(p.delivery) ?? ''],
                   })),
                 ...training
                   .filter((row) => row.school === school.slug)
                   .map(({ event }) => ({
                     title: event.title[locale],
-                    href: localizeHref(
-                      locale,
-                      event.pageHref ?? '/programmes?school=' + school.slug,
-                    ),
+                    path: event.pageHref ?? '/programmes?school=' + school.slug,
+                    formats: [trainingFormat(event) ?? ''],
                   })),
-              ].slice(0, 2),
-
-              href: localizeHref(locale, `/schools/${school.slug}`),
+                ...getCatalogueOutlines(
+                  { school: school.slug, query: '' },
+                  published,
+                ).map((entry) => ({
+                  title: entry.title[locale],
+                  path: '/psy-library#topic-' + entry.slug,
+                  formats: getOutlineVariants(entry.slug, locale).map(
+                    (v) => v.mode,
+                  ),
+                })),
+              ],
             }))}
           />
         </section>

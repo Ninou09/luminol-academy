@@ -1,3 +1,5 @@
+import { ReadingShelf } from '../../components/reading-shelf';
+import { HistoryPreference } from '../../components/reading-history';
 import { EditorialFilm } from '../../components/cinematic-backdrop';
 import { editorialFilms } from '../../lib/editorial-films';
 import { GoldAccent } from '../../components/gold-accent';
@@ -187,6 +189,8 @@ export default async function PsychologyLibrary() {
             </a>
           ))}
         </nav>
+        <ReadingShelf locale={locale} />
+        <HistoryPreference locale={locale} />
 
         <section
           className={styles.section}
