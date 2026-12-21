@@ -1823,7 +1823,6 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
   max-block-size: none;
 }
 
-
 /* Premium homepage preview: existing editorial palette and archive media. */
 .page {
   --premium-edge: color-mix(
