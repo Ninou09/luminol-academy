@@ -63,7 +63,7 @@ test('Arabic mobile hero keeps RTL content and controls', async ({ page }) => {
   await expect(slideControls.first()).toHaveAttribute('aria-pressed', 'true');
   await slideControls.nth(1).click();
   await expect(slide).toHaveAttribute('data-slide', '1');
-  await slideControls.nth(1).toHaveAttribute('aria-pressed', 'true');
+  await expect(slideControls.nth(1)).toHaveAttribute('aria-pressed', 'true');
 
   const dimensions = await hero.evaluate((element) => ({
     width: element.getBoundingClientRect().width,
