@@ -126,7 +126,9 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: public-browser-diagnostics
-          path: browser-tests.log
+          path: |
+            browser-tests.log
+            test-results/
           if-no-files-found: ignore
       - name: Check authenticated smoke configuration
         id: authenticated-smoke
