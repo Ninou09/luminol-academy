@@ -58,9 +58,7 @@ test('Arabic mobile hero keeps RTL content and controls', async ({ page }) => {
   await expect(photo).toBeVisible();
   await photo.evaluate((image) => (image as HTMLImageElement).decode());
 
-  const slideControls = hero.locator(
-    '[data-home-orbit] [role="group"] button',
-  );
+  const slideControls = hero.locator('[data-home-orbit] [role="group"] button');
   await expect(slideControls).toHaveCount(3);
   await expect(slideControls.first()).toHaveAttribute('aria-pressed', 'true');
   await slideControls.nth(1).click();
