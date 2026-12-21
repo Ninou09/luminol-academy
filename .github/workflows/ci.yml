@@ -71,6 +71,11 @@ jobs:
       - name: Check documentation links, workspace commands and routes
         run: python3 scripts/check-docs.py
       - run: pnpm lint
+      - name: Print canonical Playwright test formatting for patch review
+        run: |
+          echo "__PRETTIER_FORMAT_BEGIN__"
+          pnpm exec prettier tests/e2e/journey-visual.spec.ts
+          echo "__PRETTIER_FORMAT_END__"
       - name: Check repository formatting
         run: pnpm format:check
       - name: Run typecheck
