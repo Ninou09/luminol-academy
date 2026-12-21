@@ -2,7 +2,6 @@ import { expect, test } from '@playwright/test';
 
 for (const [url, width, height, name, selector] of [
   ['/fr', 1366, 650, 'fr-compact', '[data-home-hero]'],
-  ['/ar', 390, 844, 'ar-phone', '[data-home-hero]'],
   ['/en', 1280, 900, 'en-gallery', '[data-gallery-staggered]'],
 ] as const) {
   test('Visual reference ' + name, async ({ page }) => {
@@ -36,6 +35,48 @@ for (const [url, width, height, name, selector] of [
     });
   });
 }
+
+test('Arabic mobile hero keeps RTL content and controls', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/ar');
+  await page.evaluate(() => document.fonts.ready);
+
+  const hero = page.locator('[data-home-hero]');
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await expect(hero).toBeVisible();
+  await expect(hero.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(
+    hero.getByText('Luminol Academy', { exact: true }),
+  ).toBeVisible();
+  await expect(hero.locator('a[href*="/consultations"]')).toBeVisible();
+  await expect(hero.locator('a[href*="/programmes"]')).toBeVisible();
+
+  const slide = hero.locator('[data-home-orbit] [data-slide]');
+  await expect(slide).toHaveAttribute('data-slide', '0');
+  const photo = slide.locator('img').first();
+  await expect(photo).toBeVisible();
+  await photo.evaluate((image) => (image as HTMLImageElement).decode());
+
+  const slideControls = hero.locator('[data-home-orbit] [role="group"] button');
+  await expect(slideControls).toHaveCount(3);
+  await expect(slideControls.first()).toHaveAttribute('aria-pressed', 'true');
+  await slideControls.nth(1).click();
+  await expect(slide).toHaveAttribute('data-slide', '1');
+  await expect(slideControls.nth(1)).toHaveAttribute('aria-pressed', 'true');
+
+  const dimensions = await hero.evaluate((element) => ({
+    width: element.getBoundingClientRect().width,
+    height: element.getBoundingClientRect().height,
+  }));
+  expect(dimensions.width).toBeCloseTo(390, 0);
+  expect(dimensions.height).toBeGreaterThan(500);
+
+  const pageOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(pageOverflow).toBeLessThanOrEqual(1);
+});
 
 test('Compact catalogue keeps the submitted school and allows reset', async ({
   page,
