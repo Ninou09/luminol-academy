@@ -36,9 +36,7 @@ for (const [url, width, height, name, selector] of [
   });
 }
 
-test(
-  'Arabic mobile homepage preserves its RTL hero and working visual controls',
-  async ({ page }) => {
+test('Arabic mobile hero keeps RTL content and controls', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/ar');
@@ -80,8 +78,7 @@ test(
     dimensions.clientWidth + 1,
   );
   expect(dimensions.height).toBeGreaterThan(500);
-  },
-);
+});
 
 test('Compact catalogue keeps the submitted school and allows reset', async ({
   page,
