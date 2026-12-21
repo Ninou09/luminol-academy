@@ -67,15 +67,15 @@ test('Arabic mobile hero keeps RTL content and controls', async ({ page }) => {
 
   const dimensions = await hero.evaluate((element) => ({
     width: element.getBoundingClientRect().width,
-    clientWidth: element.clientWidth,
-    scrollWidth: element.scrollWidth,
     height: element.getBoundingClientRect().height,
   }));
   expect(dimensions.width).toBeCloseTo(390, 0);
-  expect(dimensions.scrollWidth).toBeLessThanOrEqual(
-    dimensions.clientWidth + 1,
-  );
   expect(dimensions.height).toBeGreaterThan(500);
+
+  const pageOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(pageOverflow).toBeLessThanOrEqual(1);
 });
 
 test('Compact catalogue keeps the submitted school and allows reset', async ({
