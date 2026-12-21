@@ -36,9 +36,9 @@ for (const [url, width, height, name, selector] of [
   });
 }
 
-test('Arabic mobile homepage preserves its RTL hero and working visual controls', async ({
-  page,
-}) => {
+test(
+  'Arabic mobile homepage preserves its RTL hero and working visual controls',
+  async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/ar');
@@ -48,7 +48,9 @@ test('Arabic mobile homepage preserves its RTL hero and working visual controls'
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect(hero).toBeVisible();
   await expect(hero.getByRole('heading', { level: 1 })).toBeVisible();
-  await expect(hero.getByText('Luminol Academy', { exact: true })).toBeVisible();
+  await expect(
+    hero.getByText('Luminol Academy', { exact: true }),
+  ).toBeVisible();
   await expect(hero.locator('a[href*="/consultations"]')).toBeVisible();
   await expect(hero.locator('a[href*="/programmes"]')).toBeVisible();
 
@@ -58,7 +60,9 @@ test('Arabic mobile homepage preserves its RTL hero and working visual controls'
   await expect(photo).toBeVisible();
   await photo.evaluate((image) => (image as HTMLImageElement).decode());
 
-  const slideControls = hero.locator('[data-home-orbit] [role="group"] button');
+  const slideControls = hero.locator(
+    '[data-home-orbit] [role="group"] button',
+  );
   await expect(slideControls).toHaveCount(3);
   await expect(slideControls.first()).toHaveAttribute('aria-pressed', 'true');
   await slideControls.nth(1).click();
@@ -72,9 +76,12 @@ test('Arabic mobile homepage preserves its RTL hero and working visual controls'
     height: element.getBoundingClientRect().height,
   }));
   expect(dimensions.width).toBeCloseTo(390, 0);
-  expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.clientWidth + 1);
+  expect(dimensions.scrollWidth).toBeLessThanOrEqual(
+    dimensions.clientWidth + 1,
+  );
   expect(dimensions.height).toBeGreaterThan(500);
-});
+  },
+);
 
 test('Compact catalogue keeps the submitted school and allows reset', async ({
   page,
