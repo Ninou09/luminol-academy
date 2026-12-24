@@ -41,7 +41,8 @@ for (const [route, art, width] of routes) {
     );
     expect(background.sizes).toHaveLength(2);
     expect(background.sizes[0]).toMatch(/^100% [\d.]+px$/);
-    expect(background.sizes[1]).toBe('100% auto');
+    // CSSOM may omit the implicit `auto` second value. Both preserve aspect ratio.
+    expect(background.sizes[1]).toMatch(/^100%(?: auto)?$/);
     await expect(page.locator('html')).toHaveAttribute(
       'dir',
       route.startsWith('/ar') ? 'rtl' : 'ltr',

@@ -5,7 +5,7 @@ import {
   SUPPORTED_LOCALES,
   type Locale,
 } from '@luminol/localization';
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { buildSchoolContactHref } from '../lib/programme-contact';
 import {
   schoolQuiz,
@@ -24,6 +24,12 @@ export function SchoolQuiz({
   const copy = schoolQuiz[locale];
   const [answers, setAnswers] = useState<string[]>([]);
   const panel = useRef<HTMLDivElement>(null);
+  const focusAfterMove = useRef(false);
+  useLayoutEffect(() => {
+    if (!focusAfterMove.current) return;
+    focusAfterMove.current = false;
+    panel.current?.focus();
+  }, [answers]);
   const [subject, goal] = answers;
   const school = schools.find((item) => item.slug === subject);
   const psychology = subject === 'psychology';
@@ -85,8 +91,8 @@ export function SchoolQuiz({
           ]
         : courses;
   function move(next: string[]) {
+    focusAfterMove.current = true;
     setAnswers(next);
-    requestAnimationFrame(() => panel.current?.focus());
   }
   return (
     <div
