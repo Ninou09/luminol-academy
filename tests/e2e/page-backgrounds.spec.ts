@@ -236,6 +236,29 @@ for (const [locale, width, reducedMotion] of [
       expect(motion).toBe('none');
     } else {
       expect(motion).toContain('event-cover-arrival');
+      await expect(frame).toHaveCSS('animation-duration', '2.7s');
+      const presentation = await frame.evaluate((el) => {
+        const animation = el
+          .getAnimations()
+          .find(
+            (item) =>
+              item instanceof CSSAnimation &&
+              item.animationName.includes('event-cover-arrival'),
+          );
+        if (!animation) return null;
+        animation.pause();
+        animation.currentTime = 850;
+        const intermediate = getComputedStyle(el).transform;
+        animation.currentTime = 2700;
+        const final = getComputedStyle(el).transform;
+        animation.play();
+        return { intermediate, final };
+      });
+      expect(presentation?.intermediate).not.toBe('none');
+      expect(['none', 'matrix(1, 0, 0, 1, 0, 0)']).toContain(
+        presentation?.final,
+      );
+      expect(presentation?.intermediate).not.toEqual(presentation?.final);
       await expect(frame).toHaveCSS('opacity', '1');
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await expect(page.locator('html')).toHaveAttribute(
