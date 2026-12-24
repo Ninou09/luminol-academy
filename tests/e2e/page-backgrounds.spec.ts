@@ -42,6 +42,7 @@ for (const [route, art, width] of routes) {
       const styles = getComputedStyle(element);
       return {
         image: styles.backgroundImage,
+        position: styles.backgroundPositionY,
         display: styles.display,
         rect: {
           left: element.getBoundingClientRect().left,
@@ -61,15 +62,17 @@ for (const [route, art, width] of routes) {
           .map((repeat) => repeat.trim()),
       };
     });
-    expect(background.image).toContain(`/media/page-backgrounds/${art}.webp`);
+    expect(background.image).toContain(
+      `/media/page-backgrounds/continuous/${art}.svg`,
+    );
     expect(background.repeats.every((repeat) => repeat === 'repeat-y')).toBe(
       true,
     );
-    expect(background.sizes).toHaveLength(2);
+    expect(background.sizes).toHaveLength(1);
     const [tileWidth, tileHeight] =
       background.sizes[0]!.split(' ').map(parseFloat);
-    expect(background.sizes[1]).toBe(background.sizes[0]);
-    expect(tileHeight! / tileWidth!).toBeCloseTo(1672 / 941, 3);
+    expect(parseFloat(background.position)).toBeLessThan(0);
+    expect(tileHeight! / tileWidth!).toBeCloseTo(3344 / 941, 3);
     expect(tileWidth).toBeGreaterThanOrEqual(background.viewport);
     expect(background.display).toBe('flow-root');
     expect(Math.abs(background.rect.left)).toBeLessThanOrEqual(1);

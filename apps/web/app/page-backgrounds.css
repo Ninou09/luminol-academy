@@ -1,37 +1,37 @@
 /* Approved AI-assisted decorative artwork. Content remains semantic HTML. */
 main[data-documentary-home],
 main[data-edition] {
-  --academy-art: url('/media/page-backgrounds/home.webp');
+  --academy-art: url('/media/page-backgrounds/continuous/home.svg');
 }
 main[data-edition='about-founder'] {
-  --academy-art: url('/media/page-backgrounds/founder.webp');
+  --academy-art: url('/media/page-backgrounds/continuous/founder.svg');
 }
 main[data-edition='consultations'],
 main[data-edition='schools-school']:has([data-school-hero='psychology']) {
-  --academy-art: url('/media/page-backgrounds/psychology.webp');
+  --academy-art: url('/media/page-backgrounds/continuous/psychology.svg');
 }
 main[data-edition='schools-school']:has([data-school-hero='languages']) {
-  --academy-art: url('/media/page-backgrounds/languages.webp');
+  --academy-art: url('/media/page-backgrounds/continuous/languages.svg');
 }
 main[data-edition='schools-school']:has([data-school-hero='training']),
 main[data-edition='programmes'],
 main[data-edition='programmes-slug'],
 main[data-edition='programmes-compare'] {
-  --academy-art: url('/media/page-backgrounds/training.webp');
+  --academy-art: url('/media/page-backgrounds/continuous/training.svg');
 }
 main[data-edition='psy-library'],
 main[data-edition='psy-library-visual-resources'],
 main[data-edition='journal'],
 main[data-edition='journal-slug'],
 main[data-edition='search'] {
-  --academy-art: url('/media/page-backgrounds/library.webp');
+  --academy-art: url('/media/page-backgrounds/continuous/library.svg');
 }
 main[data-edition='events'] {
-  --academy-art: url('/media/page-backgrounds/events.webp');
+  --academy-art: url('/media/page-backgrounds/continuous/events.svg');
 }
 main[data-edition='contact'],
 main[data-edition='privacy'] {
-  --academy-art: url('/media/page-backgrounds/contact.webp');
+  --academy-art: url('/media/page-backgrounds/continuous/contact.svg');
 }
 /* Keep the content widths exactly as before, but paint the background on
    the full viewport. A flow root contains first/last child margins so there
@@ -39,33 +39,18 @@ main[data-edition='privacy'] {
 main[data-documentary-home],
 main[data-edition] {
   display: flow-root;
-  --academy-art-height: calc(100vw * 1672 / 941);
-  --academy-seam-gold: color-mix(
-    in srgb,
-    var(--color-brand-night) 94%,
-    var(--color-editorial-brass)
-  );
+  --academy-art-height: calc(100vw * 3344 / 941);
+  --academy-art-lift: clamp(2rem, 3.5vw, 4.5rem);
   background-color: var(--color-brand-night);
-  background-image:
-    linear-gradient(
-      to bottom,
-      var(--color-brand-night) 0%,
-      var(--academy-seam-gold) 2%,
-      transparent 14%,
-      transparent 86%,
-      var(--academy-seam-gold) 98%,
-      var(--color-brand-night) 100%
-    ),
-    var(--academy-art);
-  background-position: center top;
+  background-image: var(--academy-art);
+  background-position: center calc(-1 * var(--academy-art-lift));
   background-repeat: repeat-y;
-  /* Both layers repeat at the same native 941:1672 ratio. Using viewport
-     width crops only the scrollbar sliver rather than distorting the art. */
-  background-size:
-    100vw var(--academy-art-height),
-    100vw var(--academy-art-height);
+  background-size: 100vw var(--academy-art-height);
 }
 
+/* Each continuous SVG is a lossless pair of the approved original artwork
+   and its vertical reflection. Identical edge pixels meet inside the SVG and
+   at each repeat; no extra shade, unpainted strip or subpixel layer seam. */
 /* The original centered editorial content widths remain unchanged. */
 main#main-content[data-edition='approach'] {
   width: 100%;

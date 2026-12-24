@@ -398,39 +398,52 @@ export default async function ConsultationsPage() {
         <FirstConsultation locale={locale} />
         <aside
           className={styles.privacy}
-          aria-label={privacyPolicy[locale].linkLabel}
+          aria-labelledby="consultation-privacy-title"
           data-reveal
         >
-          <span className={styles.privacyMark} aria-hidden="true">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              focusable="false"
-            >
-              <rect x="5" y="10" width="14" height="11" rx="2" />
-              <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3" />
-            </svg>
-          </span>
-          <p>
-            {
+          <div className={styles.privacyContent}>
+            <span className={styles.privacyMark} aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                focusable="false"
+              >
+                <rect x="5" y="10" width="14" height="11" rx="2" />
+                <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3" />
+              </svg>
+            </span>
+            <h2 className={styles.privacyTitle} id="consultation-privacy-title">
               {
-                en: 'For your first message, share only how to reach you. Discuss personal details privately with the specialist.',
-                fr: 'Au premier contact, indiquez simplement vos coordonnées. Réservez les détails personnels à un échange privé avec le spécialiste.',
-                ar: 'في الرسالة الأولى، يكفي ذكر وسيلة التواصل. ناقش التفاصيل الشخصية مع المختص على انفراد.',
-              }[locale]
-            }
-          </p>
-          <a
-            className={styles.privacyAction}
-            href={localizeHref(locale, '/privacy')}
-          >
-            {privacyPolicy[locale].linkLabel}
-            <span aria-hidden="true">{locale === 'ar' ? '←' : '→'}</span>
-          </a>
+                {
+                  en: 'Your privacy matters',
+                  fr: 'Votre vie privée compte',
+                  ar: 'خصوصيتك تهمّنا',
+                }[locale]
+              }
+            </h2>
+            <p>
+              {
+                {
+                  en: 'For your first message, share only how to reach you. Discuss personal details privately with the specialist.',
+                  fr: 'Au premier contact, indiquez simplement vos coordonnées. Réservez les détails personnels à un échange privé avec le spécialiste.',
+                  ar: 'في الرسالة الأولى، يكفي ذكر وسيلة التواصل. ناقش التفاصيل الشخصية مع المختص على انفراد.',
+                }[locale]
+              }
+            </p>
+          </div>
+          <div className={styles.privacyActionArea}>
+            <a
+              className={styles.privacyAction}
+              href={localizeHref(locale, '/privacy')}
+            >
+              {privacyPolicy[locale].linkLabel}
+              <span aria-hidden="true">{locale === 'ar' ? '←' : '→'}</span>
+            </a>
+          </div>
         </aside>
       </main>
       <SiteFooter />
