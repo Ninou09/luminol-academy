@@ -344,3 +344,29 @@ test('full-width hero moves at rest and the four archive photographs align', asy
   );
   await expect(page.locator('[data-brain-visual] canvas')).toBeHidden();
 });
+
+test('gold ornament motion follows calm mode and the breathing photograph spans the viewport', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/en');
+  const tree = page.locator('[data-tree-frame]');
+  await tree.scrollIntoViewIfNeeded();
+  await expect(tree).toBeVisible();
+  await expect(page.locator('[data-brain-visual]')).toHaveCSS(
+    'box-shadow',
+    'none',
+  );
+  const exercise = page.locator('[data-breathing]');
+  await expect(exercise).toHaveCSS('width', '1440px');
+  await expect(exercise.locator('img')).toHaveCSS('width', '1440px');
+  const star = page.locator('[data-founder-stars] svg').first();
+  await page.locator('#home-founder').scrollIntoViewIfNeeded();
+  await expect
+    .poll(() => star.evaluate((el) => getComputedStyle(el).animationDuration))
+    .toContain('3s');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(star).toHaveCSS('animation-name', 'none');
+  await expect(tree.locator('g').first()).toHaveCSS('animation-name', 'none');
+});

@@ -619,3 +619,87 @@
   :is(.outerPetal, .innerPetal, .petalVein, .flowerHeart) {
   transform: none;
 }
+
+/* Let the photograph occupy the full chapter. Fade only its top/bottom edges
+   into the page background; no inset rectangle or harsh horizontal crop. */
+:global(main[data-cosmos]) .space {
+  background: none;
+  padding-block: clamp(1.5rem, 4vw, 4rem);
+}
+.space .photo {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 19%,
+    #000 81%,
+    transparent
+  );
+  opacity: 0.58;
+  filter: saturate(0.95) brightness(0.72);
+  object-position: center 42%;
+}
+.space[data-breathing='inhale'] .photo,
+.space[data-breathing='hold'] .photo {
+  opacity: 0.58;
+}
+.space .photoVeil {
+  background: radial-gradient(
+    ellipse at 21% 50%,
+    color-mix(in srgb, var(--color-brand-night) 90%, transparent) 6%,
+    color-mix(in srgb, var(--color-brand-night) 46%, transparent) 45%,
+    transparent 72%
+  );
+}
+.space .copy {
+  text-shadow:
+    0 2px 5px var(--color-brand-night),
+    0 0 1.2rem var(--color-brand-night);
+}
+.space .body,
+.space .note,
+.space .meta {
+  color: var(--color-editorial-cream);
+}
+.space .control {
+  text-shadow: none;
+}
+:global(main[data-cosmos]) .orb {
+  width: min(100%, clamp(15rem, 32vw, 27.5rem));
+}
+.flowerOrbitFine {
+  fill: none;
+  stroke: var(--color-editorial-brass-light);
+  stroke-width: 0.6;
+  opacity: 0.55;
+}
+.bloomOrbit {
+  fill: var(--color-editorial-brass-light);
+  stroke: var(--color-editorial-brass-light);
+  stroke-width: 0.35;
+  transform-origin: 120px 120px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global(html[data-motion='full']) .bloomOrbit {
+    animation: bloom-orbit 36s linear infinite;
+  }
+}
+@keyframes bloom-orbit {
+  to {
+    rotate: 1turn;
+  }
+}
+@media (max-width: 800px) {
+  :global(main[data-cosmos]) .orb {
+    width: min(100%, 19rem);
+  }
+  .space .photo {
+    opacity: 0.44;
+  }
+  .space .photoVeil {
+    background: linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--color-brand-night) 80%, transparent),
+      transparent 75%
+    );
+  }
+}

@@ -17,10 +17,12 @@ for (const [url, width, height, name, selector] of [
       await section.evaluate((element) => {
         const bounds = element.getBoundingClientRect();
         element.style.boxSizing = 'border-box';
-        if (Math.abs(bounds.height - 495) > 1.5) {
+        // The redesigned open editorial gallery has no enclosing card. Its
+        // height is content-driven; check that it stays compact and complete.
+        if (bounds.height < 360 || bounds.height > 620) {
           throw new Error(`Unexpected gallery height: ${bounds.height}`);
         }
-        element.style.height = '495px';
+        element.style.height = `${Math.ceil(bounds.height)}px`;
         element.style.transform = `translateY(${Math.round(bounds.top) - bounds.top}px)`;
         element.style.overflow = 'hidden';
       });

@@ -408,3 +408,20 @@
     inline-size: 100%;
   }
 }
+
+/* A tighter closing invitation, with enough room for copy in all languages. */
+.contactInner {
+  min-block-size: clamp(16rem, 22vw, 24rem);
+  padding-block: clamp(2rem, 4vw, 4.3rem);
+}
+.sequence .contact h2 {
+  font-size: clamp(2.45rem, 4.45vw, 5rem);
+}
+.sequence .contact h2:dir(rtl) {
+  font-size: clamp(2rem, 3.8vw, 4rem);
+}
+@media (max-width: 440px) {
+  .contactInner {
+    padding-block: 2rem;
+  }
+}

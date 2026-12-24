@@ -2482,12 +2482,6 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
       animation-range: entry 0% entry 100%;
     }
   }
-  :global(html[data-motion='full'])
-    .founder:hover
-    .founderFloral
-    [data-floral-bloom] {
-    animation: founder-bloom 1.8s var(--luminol-ease-out) both;
-  }
 }
 @keyframes founder-engrave {
   from {
@@ -2551,4 +2545,134 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
   border-radius: 0;
   box-shadow: none;
   background: none;
+}
+
+/* Preserve the Approach panel at its original measure. The breathing photo
+   is a full-bleed chapter, so its horizontal edges cannot create a card seam. */
+.practice {
+  width: 100%;
+}
+.approach {
+  width: var(--home-width);
+  margin-inline: auto;
+}
+.page .experiences > section:has([data-tree-frame]) {
+  width: var(--home-width);
+}
+.page .experiences [data-breathing] {
+  width: 100%;
+  padding-inline: max(var(--luminol-page-gutter), calc((100% - 84rem) / 2));
+}
+.experiences .lightThread {
+  display: none;
+}
+.founderStars {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  color: var(--color-editorial-brass-light);
+}
+.founderStars svg {
+  position: absolute;
+  inset-inline-start: var(--star-x);
+  inset-block-start: var(--star-y);
+  width: var(--star-size);
+  height: var(--star-size);
+  opacity: 0.5;
+  fill: currentColor;
+  filter: drop-shadow(0 0 0.25rem currentColor);
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global(html[data-motion='full']) .founderStars svg {
+    animation:
+      gold-stardust 3s ease-in-out infinite var(--star-delay),
+      gold-star-turn 12s linear infinite;
+  }
+  :global(html[data-motion='full']) .founderFloral [data-floral-bloom] {
+    animation:
+      gold-stardust 3s ease-in-out infinite,
+      gold-star-turn 18s linear infinite;
+  }
+  :global(html[data-motion='full'])
+    .founderFloral[data-corner='bottom']
+    [data-floral-bloom] {
+    animation-delay:
+      -1.5s,
+      -5s;
+  }
+}
+@keyframes gold-stardust {
+  0%,
+  100% {
+    opacity: 0.28;
+    scale: 0.78;
+  }
+  50% {
+    opacity: 0.93;
+    scale: 1.12;
+  }
+}
+@keyframes gold-star-turn {
+  to {
+    rotate: 1turn;
+  }
+}
+@media (max-width: 640px) {
+  .founderStars svg:nth-child(3n) {
+    display: none;
+  }
+}
+
+/* The archive keeps its open layout; the heading gets its own soft contrast
+   and a gold engraved rule without a rectangular backing. */
+.journal [data-editorial-gallery] > :is(h2, p) {
+  position: relative;
+  isolation: isolate;
+  text-shadow:
+    0 2px 5px var(--color-brand-night),
+    0 0 1.3rem var(--color-brand-night);
+}
+.journal [data-editorial-gallery] > h2 {
+  font-size: clamp(2.2rem, 4.8vw, 4.65rem);
+  color: var(--color-editorial-cream);
+  margin-block-end: 0.7rem;
+}
+.journal [data-editorial-gallery] > h2:dir(rtl) {
+  font-size: clamp(1.9rem, 4.1vw, 3.8rem);
+}
+.journal [data-editorial-gallery] > h2::after {
+  content: '';
+  display: block;
+  inline-size: min(14rem, 55%);
+  block-size: 0.8rem;
+  margin-block-start: 0.55rem;
+  background:
+    linear-gradient(90deg, var(--color-editorial-brass-light), transparent)
+      center / 100% 1px no-repeat,
+    radial-gradient(
+        ellipse,
+        var(--color-editorial-brass-light) 0 32%,
+        transparent 42%
+      )
+      0 center / 0.65rem 0.65rem no-repeat;
+}
+.journal [data-editorial-gallery] > h2:dir(rtl)::after {
+  transform: scaleX(-1);
+}
+.journal [data-editorial-gallery] > :is(h2, p)::before {
+  position: absolute;
+  content: '';
+  inset: -0.65rem 0;
+  z-index: -1;
+  background: radial-gradient(
+    ellipse at 20% 50%,
+    color-mix(in srgb, var(--color-brand-night) 78%, transparent),
+    transparent 78%
+  );
+  pointer-events: none;
+}
+.journal [data-editorial-gallery] > :is(h2, p):dir(rtl)::before {
+  transform: scaleX(-1);
 }

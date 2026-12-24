@@ -205,6 +205,20 @@ export function BreathingSpace({ locale }: { locale: Locale }) {
               </radialGradient>
             </defs>
             <circle className={styles.flowerOrbit} cx="120" cy="120" r="109" />
+            <circle
+              className={styles.flowerOrbitFine}
+              cx="120"
+              cy="120"
+              r="115"
+            />
+            <g className={styles.bloomOrbit} data-bloom-orbit="">
+              {Array.from({ length: 8 }, (_, i) => (
+                <g key={i} transform={`rotate(${i * 45} 120 120)`}>
+                  <path d="M120 2L122.5 8L129 10L122.5 12L120 18L117.5 12L111 10L117.5 8Z" />
+                  <circle cx="120" cy="23" r="1.1" />
+                </g>
+              ))}
+            </g>
             {Array.from({ length: 12 }, (_, i) => (
               <g key={i} transform={`rotate(${i * 30} 120 120)`}>
                 <path

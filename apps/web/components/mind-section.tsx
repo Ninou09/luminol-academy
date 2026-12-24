@@ -80,6 +80,26 @@ export function MindSection({ locale }: { locale: Locale }) {
           sizes="(max-width: 760px) 90vw, 45vw"
           selection={selection}
         >
+          <svg
+            className={styles.treeFrame}
+            viewBox="0 0 400 400"
+            aria-hidden="true"
+            data-tree-frame=""
+          >
+            <circle className={styles.frameOuter} cx="200" cy="200" r="185" />
+            <circle className={styles.frameInner} cx="200" cy="200" r="169" />
+            <g className={styles.frameOrbit}>
+              {[0, 60, 120, 180, 240, 300].map((angle) => (
+                <g key={angle} transform={`rotate(${angle} 200 200)`}>
+                  <path d="M200 7l4 9-4 9-4-9Z" />
+                  <circle cx="200" cy="31" r="1.7" />
+                </g>
+              ))}
+            </g>
+            <g className={styles.frameArc}>
+              <path d="M31 200a169 169 0 0 1 169-169M369 200a169 169 0 0 1-169 169" />
+            </g>
+          </svg>
           {text.labels.map((label, i) => (
             <button
               type="button"

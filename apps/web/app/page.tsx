@@ -512,6 +512,47 @@ export default async function Page() {
                   <circle cx="19" cy="46" r="1.4" />
                 </svg>
               ))}
+              <div
+                className={styles.founderStars}
+                aria-hidden="true"
+                data-founder-stars=""
+              >
+                {[
+                  [5, 6],
+                  [21, 4],
+                  [39, 5],
+                  [63, 5],
+                  [82, 8],
+                  [95, 21],
+                  [96, 52],
+                  [94, 78],
+                  [82, 94],
+                  [59, 96],
+                  [38, 95],
+                  [13, 93],
+                  [4, 76],
+                  [4, 42],
+                ].map(([x, y], i) => (
+                  <svg
+                    key={i}
+                    viewBox="0 0 24 24"
+                    style={
+                      {
+                        '--star-x': `${x}%`,
+                        '--star-y': `${y}%`,
+                        '--star-delay': `${(i % 7) * -0.43}s`,
+                        '--star-size': `${i % 3 === 0 ? 16 : 10}px`,
+                      } as CSSProperties
+                    }
+                  >
+                    {i % 3 === 0 ? (
+                      <path d="M12 1C13 8 16 11 23 12C16 13 13 16 12 23C11 16 8 13 1 12C8 11 11 8 12 1Z" />
+                    ) : (
+                      <path d="M12 4C16 0 20 4 17 9C24 10 24 16 17 16C18 23 11 24 10 18C4 22 0 16 6 13C0 8 6 3 10 8Z" />
+                    )}
+                  </svg>
+                ))}
+              </div>
               <div className={styles.founderFrame} data-tilt="5">
                 <PhotoCard
                   photo={homeFounderPortrait}
