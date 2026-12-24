@@ -65,13 +65,11 @@ for (const [route, art, width] of routes) {
     expect(background.image).toContain(
       `/media/page-backgrounds/continuous/${art}.svg`,
     );
-    expect(background.repeats.every((repeat) => repeat === 'repeat-y')).toBe(
-      true,
-    );
-    expect(background.sizes).toHaveLength(1);
+    expect(background.repeats).toEqual(['no-repeat', 'repeat-y']);
+    expect(background.sizes).toHaveLength(2);
     const [tileWidth, tileHeight] =
-      background.sizes[0]!.split(' ').map(parseFloat);
-    expect(parseFloat(background.position)).toBeLessThan(0);
+      background.sizes[1]!.split(' ').map(parseFloat);
+    expect(parseFloat(background.position.split(',')[1]!)).toBeLessThan(0);
     expect(tileHeight! / tileWidth!).toBeCloseTo(3344 / 941, 3);
     expect(tileWidth).toBeGreaterThanOrEqual(background.viewport);
     expect(background.display).toBe('flow-root');
@@ -92,5 +90,32 @@ for (const [route, art, width] of routes) {
     );
     await page.emulateMedia({ media: 'print' });
     await expect(main).toHaveCSS('background-image', 'none');
+  });
+}
+
+for (const route of ['/en/search', '/fr/approach', '/ar/contact'] as const) {
+  test(`${route} protects exposed headings and keeps the art beneath the header`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(route);
+    const heading = page.getByRole('main').getByRole('heading', { level: 1 });
+    await expect(heading).toBeVisible();
+    const result = await heading.evaluate((el) => {
+      const style = getComputedStyle(el);
+      const halo = getComputedStyle(el, '::after');
+      const main = getComputedStyle(el.closest('main')!);
+      return {
+        shadow: style.textShadow,
+        halo: halo.backgroundImage,
+        position: main.backgroundPositionY,
+        veil: main.getPropertyValue('--academy-art-veil').trim(),
+      };
+    });
+    expect(result.shadow).not.toBe('none');
+    expect(result.halo).toContain('radial-gradient');
+    expect(result.veil).toBe('30%');
+    expect(parseFloat(result.position.split(',')[1]!)).toBeLessThan(0);
   });
 }
