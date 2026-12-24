@@ -872,31 +872,112 @@
   line-height: 1.75;
   text-wrap: balance;
 }
+/* A sculpted champagne-gold action: a satin finish and a dark inset arrow. */
 .privacyAction {
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 0.7rem;
-  min-block-size: 48px;
+  justify-content: space-between;
+  gap: clamp(0.7rem, 1.5vw, 1.15rem);
+  min-block-size: 56px;
   max-inline-size: 100%;
-  padding: 0.65rem 1.1rem;
-  border: 1px solid var(--color-brand-night);
-  border-radius: 0.45rem;
-  background: var(--color-brand-night);
-  color: var(--color-editorial-cream);
-  font-size: 0.9rem;
-  font-weight: 700;
+  padding-block: 0.45rem;
+  padding-inline: 1.4rem 0.45rem;
+  overflow: hidden;
+  border: 1px solid var(--color-editorial-brass);
+  border-radius: var(--radius-pill);
+  background: linear-gradient(
+    124deg,
+    var(--color-editorial-cream) 0%,
+    var(--color-editorial-brass-light) 42%,
+    color-mix(
+        in srgb,
+        var(--color-editorial-brass-light) 80%,
+        var(--color-editorial-brass)
+      )
+      100%
+  );
+  box-shadow:
+    inset 0 1px 0 var(--color-editorial-cream),
+    inset 0 0 0 3px
+      color-mix(in srgb, var(--color-editorial-cream) 52%, transparent),
+    0 0.55rem 1rem -0.5rem var(--color-editorial-brass);
+  color: var(--color-brand-night);
+  font-size: 0.91rem;
+  font-weight: 800;
   line-height: 1.5;
-  text-align: center;
+  text-align: start;
   text-decoration: none;
 }
 .privacyAction > span {
+  display: grid;
   flex: none;
-  color: var(--color-editorial-brass-light);
+  place-items: center;
+  inline-size: 2.45rem;
+  aspect-ratio: 1;
+  border: 1px solid var(--color-editorial-brass);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 30% 20%,
+    color-mix(
+      in srgb,
+      var(--color-brand-night) 72%,
+      var(--color-editorial-brass)
+    ),
+    var(--color-brand-night) 70%
+  );
+  color: var(--color-editorial-cream);
+  box-shadow: inset 0 0 0 2px
+    color-mix(in srgb, var(--color-editorial-brass) 52%, transparent);
+  font-size: 1.05rem;
+}
+.privacyAction::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 30%,
+    color-mix(in srgb, white 50%, transparent) 48%,
+    transparent 66%
+  );
+  background-size: 250% 100%;
+  background-position: 110% 0;
+  background-repeat: no-repeat;
+  opacity: 0;
+  pointer-events: none;
 }
 .privacyAction:is(:hover, :focus-visible) {
   text-decoration: underline;
   text-underline-offset: 0.22em;
+  box-shadow:
+    inset 0 1px 0 var(--color-editorial-cream),
+    0 0.7rem 1.5rem -0.5rem var(--color-editorial-brass);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .privacyAction {
+    transition:
+      box-shadow 250ms ease,
+      transform 250ms ease;
+  }
+  .privacyAction:hover {
+    transform: translateY(-2px);
+  }
+  .privacyAction:hover::before {
+    background-position: -10% 0;
+    opacity: 1;
+    transition:
+      background-position 650ms ease,
+      opacity 200ms ease;
+  }
+  .privacyAction:dir(rtl)::before {
+    background-position: -10% 0;
+  }
+  .privacyAction:dir(rtl):hover::before {
+    background-position: 110% 0;
+  }
 }
 .page .privacy .privacyAction:focus-visible {
   outline: 2px solid var(--color-brand-night);
