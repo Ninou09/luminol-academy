@@ -31,23 +31,6 @@ export function DocumentaryScroll() {
     motion.add(
       '(prefers-reduced-motion: no-preference)',
       () => {
-        const thread = home.querySelector<HTMLElement>('[data-journey-thread]');
-        if (thread) {
-          gsap.fromTo(
-            thread,
-            { '--journey-progress': 0 },
-            {
-              '--journey-progress': 1,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: home,
-                start: 'top 50%',
-                end: 'bottom 50%',
-                scrub: true,
-              },
-            },
-          );
-        }
         for (const selector of [
           '[data-school-card] figure',
           '[data-gallery-staggered] figure',

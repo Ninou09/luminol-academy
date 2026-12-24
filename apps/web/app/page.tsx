@@ -153,15 +153,6 @@ export default async function Page() {
         data-cosmos
         data-documentary-home
       >
-        <div
-          className={styles.journeyThread}
-          aria-hidden="true"
-          data-journey-thread=""
-        >
-          <span className={styles.journeyThreadTrack} />
-          <span className={styles.journeyThreadFill} />
-          <span className={styles.journeyThreadLight} />
-        </div>
         <div className={styles.chapter} data-home-chapter>
           <section
             id="top"
