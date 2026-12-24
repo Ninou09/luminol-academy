@@ -28,3 +28,12 @@ describe('assistant crisis check', () => {
     }
   });
 });
+
+describe('assistant disclosure and danger checks', () => {
+  it.each(['I no longer want to live', 'Il me frappe', 'لا أريد أن أعيش'])(
+    'recognizes the immediate risk cue "%s"',
+    (message) => {
+      expect(looksLikeCrisis(message)).toBe(true);
+    },
+  );
+});

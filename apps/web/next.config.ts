@@ -32,7 +32,18 @@ const nextConfig: NextConfig = {
     ];
   },
   async headers() {
-    return [{ source: '/(.*)', headers: publicWebsiteSecurityHeaders }];
+    return [
+      {
+        source: '/(.*)',
+        headers: [
+          ...publicWebsiteSecurityHeaders,
+          ...(process.env.VERCEL_ENV === 'preview' ||
+          process.env.LUMINOL_PUBLIC_NOINDEX === '1'
+            ? [{ key: 'X-Robots-Tag', value: 'noindex, follow' }]
+            : []),
+        ],
+      },
+    ];
   },
 };
 export default nextConfig;

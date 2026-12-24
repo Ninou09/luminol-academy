@@ -24,7 +24,10 @@ import {
   trainingFormat,
 } from '../../lib/catalogue-facts';
 import { SiteFooter, SiteHeader } from '../../components/site-shell';
-import { buildProgrammeContactHref } from '../../lib/programme-contact';
+import {
+  buildProgrammeContactHref,
+  buildSchoolContactHref,
+} from '../../lib/programme-contact';
 import {
   isProgrammeWaitlist,
   localizeProgrammeDelivery,
@@ -616,7 +619,7 @@ export default async function ProgrammesPage({
                 <Link href={localizeHref(locale, '/schools')}>
                   {copy.exploreSchools}
                 </Link>
-                <Link href={localizeHref(locale, '/contact')}>
+                <Link href={buildSchoolContactHref(locale, filters.school)}>
                   {copy.askLuminol}{' '}
                   <span aria-hidden="true">{locale === 'ar' ? '←' : '→'}</span>
                 </Link>

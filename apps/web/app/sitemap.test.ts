@@ -22,6 +22,21 @@ afterEach(() => {
 });
 
 describe('public sitemap localization', () => {
+  it.each(['VERCEL_ENV', 'LUMINOL_PUBLIC_NOINDEX'])(
+    'omits URLs from staging (%s)',
+    async (key) => {
+      vi.stubEnv(key, key === 'VERCEL_ENV' ? 'preview' : '1');
+      expect(await sitemap()).toEqual([]);
+      expect(getPublicProgrammesMock).not.toHaveBeenCalled();
+    },
+  );
+
+  it('does not silently replace programme URLs with a partial sitemap during an upstream outage', async () => {
+    getPublicProgrammesMock.mockRejectedValue(new Error('CMS unavailable'));
+    await expect(sitemap()).rejects.toThrow('CMS unavailable');
+    expect(getPublicProgrammesMock).toHaveBeenCalledWith(undefined, true);
+  });
+
   it('cross-references every supported language with absolute URLs', async () => {
     vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'https://academy.example.com/path');
 

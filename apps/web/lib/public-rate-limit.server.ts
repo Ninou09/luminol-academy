@@ -1,5 +1,6 @@
 import { createHmac } from 'node:crypto';
 import { db } from '@luminol/database';
+import { publicRateLimitFailure } from './public-rate-limit-failure';
 
 const limits = {
   enquiries: { max: 5, seconds: 900 },
@@ -12,20 +13,41 @@ export async function consumePublicRateLimit(
   address: string | null,
   requestId: string | null,
 ): Promise<{ retryAfter: number } | { unavailable: true } | null> {
-  if (process.env.NODE_ENV !== 'production' && process.env.VERCEL !== '1') {
+  if (
+    process.env.NODE_ENV !== 'production' &&
+    process.env.VERCEL !== '1' &&
+    !process.env.LUMINOL_TRUSTED_PROXY_SECRET
+  ) {
     return null;
   }
 
-  // Local production builds do not have a trusted source-IP header. Hosted
-  // requests with missing edge metadata share a bucket instead of bypassing it.
+  // Without a verified edge address, requests share a bucket instead of
+  // bypassing the cap. A dedicated HMAC secret is recommended per environment.
   const secret =
     process.env.PUBLIC_API_RATE_LIMIT_SECRET?.trim() ||
     process.env.CLERK_SECRET_KEY?.trim() ||
     process.env.DATABASE_URL?.trim();
   const { max, seconds } = limits[route];
+  const unavailable = (
+    reason:
+      | ReturnType<typeof publicRateLimitFailure>
+      | 'database_url_missing'
+      | 'empty_result',
+  ) => {
+    console.error(
+      JSON.stringify({
+        event: 'public_rate_limit_unavailable',
+        route,
+        requestId,
+        reason,
+      }),
+    );
+    return { unavailable: true } as const;
+  };
+  if (!process.env.DATABASE_URL?.trim() || !secret)
+    return unavailable('database_url_missing');
 
   try {
-    if (!secret) throw new Error('Missing rate limit secret');
     const digest = createHmac('sha256', secret)
       .update(address ?? 'unattributed')
       .digest('hex');
@@ -46,19 +68,14 @@ export async function consumePublicRateLimit(
         ("windowEnd" - statement_timestamp()))))::int AS "retryAfter"
       `;
       },
-      { maxWait: 500, timeout: 1_000 },
+      // Pool acquisition is a separate budget from work after BEGIN. A cold
+      // connection can exceed 500 ms even when the upsert itself is healthy.
+      { maxWait: 1_500, timeout: 1_000 },
     );
     const bucket = rows[0];
-    if (!bucket) throw new Error('Missing rate limit bucket');
+    if (!bucket) return unavailable('empty_result');
     return bucket.count > max ? { retryAfter: bucket.retryAfter } : null;
-  } catch {
-    console.error(
-      JSON.stringify({
-        event: 'public_rate_limit_unavailable',
-        route,
-        requestId,
-      }),
-    );
-    return { unavailable: true };
+  } catch (error) {
+    return unavailable(publicRateLimitFailure(error));
   }
 }

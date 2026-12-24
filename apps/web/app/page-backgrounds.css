@@ -1,54 +1,114 @@
 /* Approved AI-assisted decorative artwork. Content remains semantic HTML. */
 main[data-documentary-home],
 main[data-edition] {
-  --academy-art: url('/media/page-backgrounds/home.webp');
+  --academy-art: url('/media/page-backgrounds/continuous/home.svg');
 }
 main[data-edition='about-founder'] {
-  --academy-art: url('/media/page-backgrounds/founder.webp');
+  --academy-art: url('/media/page-backgrounds/continuous/founder.svg');
 }
 main[data-edition='consultations'],
 main[data-edition='schools-school']:has([data-school-hero='psychology']) {
-  --academy-art: url('/media/page-backgrounds/psychology.webp');
+  --academy-art: url('/media/page-backgrounds/continuous/psychology.svg');
 }
 main[data-edition='schools-school']:has([data-school-hero='languages']) {
-  --academy-art: url('/media/page-backgrounds/languages.webp');
+  --academy-art: url('/media/page-backgrounds/continuous/languages.svg');
 }
 main[data-edition='schools-school']:has([data-school-hero='training']),
 main[data-edition='programmes'],
 main[data-edition='programmes-slug'],
 main[data-edition='programmes-compare'] {
-  --academy-art: url('/media/page-backgrounds/training.webp');
+  --academy-art: url('/media/page-backgrounds/continuous/training.svg');
 }
 main[data-edition='psy-library'],
 main[data-edition='psy-library-visual-resources'],
 main[data-edition='journal'],
 main[data-edition='journal-slug'],
 main[data-edition='search'] {
-  --academy-art: url('/media/page-backgrounds/library.webp');
+  --academy-art: url('/media/page-backgrounds/continuous/library.svg');
 }
 main[data-edition='events'] {
-  --academy-art: url('/media/page-backgrounds/events.webp');
+  --academy-art: url('/media/page-backgrounds/continuous/events.svg');
 }
 main[data-edition='contact'],
 main[data-edition='privacy'] {
-  --academy-art: url('/media/page-backgrounds/contact.webp');
+  --academy-art: url('/media/page-backgrounds/continuous/contact.svg');
 }
+/* Keep the content widths exactly as before, but paint the background on
+   the full viewport. A flow root contains first/last child margins so there
+   is no unpainted strip between the header, page and footer. */
 main[data-documentary-home],
 main[data-edition] {
+  display: flow-root;
+  --academy-art-height: calc(100vw * 3344 / 941);
+  --academy-art-lift: clamp(2rem, 3.5vw, 4.5rem);
+  background-color: var(--color-brand-night);
+}
+
+/* A constant veil settles the brightest gold ornament without introducing
+   any top/bottom band or changing the continuous tile geometry. */
+main[data-edition],
+main[data-documentary-home] {
+  --academy-art-veil: 30%;
+  --academy-art-shade: color-mix(
+    in srgb,
+    var(--color-brand-night) var(--academy-art-veil),
+    transparent
+  );
   background-image:
-    linear-gradient(
-      to bottom,
-      var(--color-brand-night) 0%,
-      transparent 14%,
-      transparent 86%,
-      var(--color-brand-night) 100%
-    ),
+    linear-gradient(var(--academy-art-shade), var(--academy-art-shade)),
     var(--academy-art);
-  background-position: top center;
-  background-repeat: repeat-y;
   background-size:
-    100% 177.68vw,
-    100% auto;
+    100% 100%,
+    100vw var(--academy-art-height);
+  background-position:
+    center top,
+    center calc(-1 * var(--academy-art-lift));
+  background-repeat: no-repeat, repeat-y;
+}
+main[data-edition='about-founder'],
+main[data-documentary-home] {
+  --academy-art-veil: 20%;
+}
+
+/* A restrained shadow is reserved for headings or supporting copy laid
+   directly over the more ornate hero artwork. No shadows on cards, forms,
+   body-wide paragraphs or the already protected Founder and Journal surfaces. */
+main#main-content:is(
+    [data-edition='about'],
+    [data-edition='contact'],
+    [data-edition='consultations'],
+    [data-edition='schools-school'],
+    [data-edition='search'],
+    [data-edition='approach']
+  )
+  :is(div:has(> h1), div[data-reveal]:has(> h2), section:has(> h1))
+  > :is(h1, h2, p):not(
+    :where(article *, aside *, form *, [data-founder-theme] *, [data-kicker])
+  ) {
+  text-shadow: 0 1px 3px
+    color-mix(in srgb, var(--color-brand-night) 72%, transparent);
+}
+/* Each continuous SVG is a lossless pair of the approved original artwork
+   and its vertical reflection. Identical edge pixels meet inside the SVG and
+   at each repeat; no extra shade, unpainted strip or subpixel layer seam. */
+/* The original centered editorial content widths remain unchanged. */
+main#main-content[data-edition='approach'] {
+  width: 100%;
+  padding-inline: max(var(--luminol-page-gutter), (100% - 78rem) / 2);
+}
+main#main-content:is([data-edition='events'], [data-edition='psy-library']) {
+  width: 100%;
+  padding-inline: max(var(--luminol-page-gutter), (100% - 82rem) / 2);
+}
+main#main-content[data-edition='search'] {
+  width: 100%;
+  padding-inline: max(var(--luminol-page-gutter), (100% - 80rem) / 2);
+}
+main#main-content[data-edition='programmes-compare'] {
+  max-inline-size: none;
+  padding-inline: calc(
+    var(--luminol-page-gutter) + max(0px, (100% - 80rem) / 2)
+  );
 }
 /* Keep the existing home section backgrounds, while revealing the artwork
    behind the shared chapter surface. */
@@ -59,5 +119,6 @@ main[data-documentary-home] > [data-home-chapter] {
   main[data-edition],
   main[data-documentary-home] {
     background-image: none;
+    background-color: transparent;
   }
 }

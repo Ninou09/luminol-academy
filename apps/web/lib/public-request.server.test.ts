@@ -105,3 +105,72 @@ it('accepts the externally visible host when Next.js uses an internal URL', () =
     validateJsonRequest(makeRequest('https://unrelated.example')),
   ).toMatchObject({ status: 403 });
 });
+
+const proxyFixture = 'local_test_fixture_only_32_characters';
+function customProxyRequest(overrides: Record<string, string> = {}) {
+  vi.stubEnv('VERCEL', '');
+  vi.stubEnv('LUMINOL_TRUSTED_PROXY_SECRET', proxyFixture);
+  vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'https://academy.example');
+  return new Request('http://internal.test/api/assistant', {
+    headers: {
+      origin: 'https://academy.example',
+      host: 'internal.test',
+      'content-type': 'application/json',
+      'x-forwarded-host': 'unrelated.example',
+      'x-forwarded-proto': 'http',
+      'x-forwarded-for': '192.0.2.23',
+      'x-luminol-proxy-token': proxyFixture,
+      'x-luminol-client-ip': '2001:0db8:0:0::1',
+      ...overrides,
+    },
+  });
+}
+
+it('uses the pinned HTTPS origin and one real peer delivered by the authenticated proxy', () => {
+  const request = customProxyRequest();
+  expect(validateJsonRequest(request)).toBeNull();
+  expect(trustedClientAddress(request)).toBe('2001:db8::1');
+  expect(
+    validateJsonRequest(
+      customProxyRequest({ origin: 'https://unrelated.example' }),
+    ),
+  ).toMatchObject({ status: 403 });
+  expect(
+    validateJsonRequest(customProxyRequest({ 'sec-fetch-site': 'cross-site' })),
+  ).toMatchObject({ status: 403 });
+  expect(
+    trustedClientAddress(
+      customProxyRequest({ 'x-luminol-client-ip': '192.0.2.1,192.0.2.2' }),
+    ),
+  ).toBeNull();
+});
+
+it.each(['', 'incorrect', 'wrong_test_fixture_only_32_characters'])(
+  'denies a request without the correct private intermediary proof',
+  (token) => {
+    const request = customProxyRequest({ 'x-luminol-proxy-token': token });
+    expect(validateJsonRequest(request)).toMatchObject({ status: 403 });
+    expect(trustedClientAddress(request)).toBeNull();
+  },
+);
+
+it.each([
+  '',
+  'http://academy.example',
+  'https://u@academy.example',
+  'https://academy.example/path',
+])('fails closed on an invalid custom HTTPS origin', (origin) => {
+  const request = customProxyRequest();
+  vi.stubEnv('NEXT_PUBLIC_SITE_URL', origin);
+  expect(validateJsonRequest(request)).toMatchObject({ status: 403 });
+  expect(trustedClientAddress(request)).toBeNull();
+});
+
+it('fails closed with a malformed configured proxy secret and does not trust custom headers when unset', () => {
+  const request = customProxyRequest();
+  vi.stubEnv('LUMINOL_TRUSTED_PROXY_SECRET', 'bad');
+  expect(validateJsonRequest(request)).toMatchObject({ status: 403 });
+  vi.stubEnv('LUMINOL_TRUSTED_PROXY_SECRET', '');
+  expect(trustedClientAddress(request)).toBeNull();
+  expect(validateJsonRequest(request)).toMatchObject({ status: 403 });
+});

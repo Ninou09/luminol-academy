@@ -1,6 +1,6 @@
-import { localizeHref, type Locale } from '@luminol/localization';
+import type { Locale } from '@luminol/localization';
 
-const website = 'https://luminol-academy-web.vercel.app';
+import { getWebsiteHref } from '../lib/website-url';
 
 const copy = {
   en: {
@@ -40,13 +40,9 @@ export function PortalPrivacyLinks({
   return (
     <div className="portal-privacy">
       {signUp && <p>{text.guardian}</p>}
-      <a href={new URL(localizeHref(locale, '/privacy'), website).href}>
-        {text.privacy}
-      </a>
+      <a href={getWebsiteHref(locale, '/privacy')}>{text.privacy}</a>
       {' · '}
-      <a href={new URL(localizeHref(locale, '/legal/terms'), website).href}>
-        {text.terms}
-      </a>
+      <a href={getWebsiteHref(locale, '/legal/terms')}>{text.terms}</a>
       {' · '}
       <a
         href={`mailto:luminolacademy09@gmail.com?subject=${encodeURIComponent(text.subject)}`}

@@ -52,20 +52,21 @@ const copy: Record<
   en: {
     close: 'Close the assistant',
     title: 'Luminol Assistant',
-    subtitle: 'Automated helper · answers about the academy',
+    subtitle: 'Academy information · learning guidance',
     consentTitle: 'Before we start',
     consentBody:
-      'I am an AI helper, not a therapist or a crisis service. I answer questions about Luminol from the website and connect you with the team. Please don’t share sensitive medical, financial or identity details. The site processes your message and recent exchanges. It may send them to Anthropic to generate a reply. In an emergency, contact local emergency services.',
+      'I am an AI helper, not a therapist or a crisis service. I answer questions about Luminol from the website, offer general educational guidance and connect you with the team. Please don’t share sensitive medical, financial, identity or credential details. The site processes your message and recent exchanges. It may send them to Anthropic to generate a reply. In an emergency, contact local emergency services.',
     start: 'I understand — start',
-    placeholder: 'Ask about Luminol…',
+    placeholder: 'Ask about Luminol or learning…',
     send: 'Send',
     human: 'Talk to a person',
-    greeting: 'Hello! How can I help you find your way at Luminol today?',
+    greeting: 'Hello! Ask me about Luminol or a general learning question.',
     suggestions: [
       'Which programmes are available?',
       'Is online study available?',
       'How do I request a consultation?',
       'Where is the academy?',
+      'How can I study more effectively?',
     ],
     thinking: 'Writing…',
     error: 'Your message could not be sent. Try again or contact reception.',
@@ -74,21 +75,22 @@ const copy: Record<
   fr: {
     close: 'Fermer l’assistant',
     title: 'Assistant Luminol',
-    subtitle: 'Assistant automatique · questions sur l’académie',
+    subtitle: 'Informations sur l’académie · aide à l’apprentissage',
     consentTitle: 'Avant de commencer',
     consentBody:
-      'Je suis un assistant IA, pas un thérapeute ni un service d’urgence. Je réponds aux questions sur Luminol à partir du site et je vous mets en contact avec l’équipe. Ne partagez pas d’informations médicales, financières ou d’identité sensibles. Le site traite votre message et les échanges récents. Il peut les transmettre à Anthropic pour générer une réponse. En cas d’urgence, contactez les services d’urgence locaux.',
+      'Je suis un assistant IA, pas un thérapeute ni un service d’urgence. Je réponds aux questions sur Luminol à partir du site, je propose une aide générale à l’apprentissage et je vous mets en contact avec l’équipe. Ne partagez pas d’informations médicales, financières ou d’identité sensibles, ni de mots de passe. Le site traite votre message et les échanges récents. Il peut les transmettre à Anthropic pour générer une réponse. En cas d’urgence, contactez les services d’urgence locaux.',
     start: 'J’ai compris — commencer',
     placeholder: 'Votre question…',
     send: 'Envoyer',
     human: 'Parler à une personne',
     greeting:
-      'Bonjour ! Comment puis-je vous aider à trouver votre chemin chez Luminol ?',
+      'Bonjour ! Posez-moi une question sur Luminol ou sur l’apprentissage.',
     suggestions: [
       'Quelles formations proposez-vous ?',
       'Peut-on étudier en ligne ?',
       'Comment demander une consultation ?',
       'Où se trouve l’académie ?',
+      'Comment étudier plus efficacement ?',
     ],
     thinking: 'Rédaction…',
     error:
@@ -99,20 +101,21 @@ const copy: Record<
   ar: {
     close: 'إغلاق المساعد',
     title: 'مساعد لومينول',
-    subtitle: 'مساعد آلي · إجابات حول الأكاديمية',
+    subtitle: 'معلومات عن الأكاديمية · إرشاد تعليمي',
     consentTitle: 'قبل أن نبدأ',
     consentBody:
-      'أنا مساعد ذكاء اصطناعي، ولست معالجًا ولا خدمة طوارئ. أجيب عن أسئلة لومينول من محتوى الموقع وأوصلك بالفريق. يُرجى عدم مشاركة معلومات طبية أو مالية أو تعريفية حساسة. يعالج الموقع رسالتك والمحادثات الأخيرة وقد يرسلها إلى Anthropic لإنشاء الرد. في حالة الطوارئ اتصل بخدمات الطوارئ المحلية.',
+      'أنا مساعد ذكاء اصطناعي، ولست معالجًا ولا خدمة طوارئ. أجيب عن أسئلة لومينول من محتوى الموقع وأقدّم إرشادات تعليمية عامة وأوصلك بالفريق. يُرجى عدم مشاركة معلومات طبية أو مالية أو تعريفية حساسة أو كلمات المرور. يعالج الموقع رسالتك والمحادثات الأخيرة وقد يرسلها إلى Anthropic لإنشاء الرد. في حالة الطوارئ اتصل بخدمات الطوارئ المحلية.',
     start: 'فهمت، لنبدأ',
     placeholder: 'اكتب سؤالك هنا…',
     send: 'إرسال',
     human: 'تحدّث مع شخص',
-    greeting: 'مرحبًا! كيف يمكنني مساعدتك في لومينول اليوم؟',
+    greeting: 'مرحبًا! اسألني عن لومينول أو اطرح سؤالًا تعليميًا عامًا.',
     suggestions: [
       'ما البرامج المتاحة؟',
       'هل يوجد تكوين عن بُعد؟',
       'كيف أحجز استشارة؟',
       'أين تقع الأكاديمية؟',
+      'كيف أدرس بفاعلية أكبر؟',
     ],
     thinking: 'يكتب…',
     error: 'تعذّر إرسال رسالتك. حاول مجددًا أو اتصل بالاستقبال.',
@@ -122,7 +125,7 @@ const copy: Record<
 
 const CONSENT_KEY = 'luminol-assistant-consent';
 
-/** Floating Luminol Assistant: consent first, streamed answers, human handoff. */
+/** Floating Luminol Assistant: consent first, bounded history, human handoff. */
 export function AssistantChat({
   locale,
   whatsappHref,
@@ -139,6 +142,7 @@ export function AssistantChat({
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
+  const inFlight = useRef(false);
   const [sendError, setSendError] = useState<'error' | 'rateLimited' | null>(
     null,
   );
@@ -180,7 +184,8 @@ export function AssistantChat({
 
   async function ask(question: string) {
     const content = question.trim();
-    if (!content || busy) return;
+    if (!content || inFlight.current) return;
+    inFlight.current = true;
     const history: Message[] = [...messages, { role: 'user', content }];
     setMessages([...history, { role: 'assistant', content: '' }]);
     setInput('');
@@ -215,7 +220,6 @@ export function AssistantChat({
         const { done, value } = await reader.read();
         if (done) break;
         reply += decoder.decode(value, { stream: true });
-        setMessages([...history, { role: 'assistant', content: reply }]);
       }
       reply += decoder.decode();
       if (!reply.trim()) throw new Error('Assistant reply was empty');
@@ -228,6 +232,7 @@ export function AssistantChat({
       setInput((draft) => draft || content);
       setSendError(failure);
     } finally {
+      inFlight.current = false;
       setBusy(false);
     }
   }

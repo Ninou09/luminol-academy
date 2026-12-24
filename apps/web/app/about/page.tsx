@@ -190,7 +190,7 @@ export default async function AboutPage() {
       <FounderJsonLd
         name={founderName}
         description={founderAuthority.body}
-        href={localizePathname(locale, '/about')}
+        href={localizePathname(locale, founderPath)}
       />
       <main
         data-edition="about"

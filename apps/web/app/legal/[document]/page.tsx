@@ -12,6 +12,7 @@ import {
   dataMailto,
 } from '../../../lib/public-legal';
 import { getRequestLocale } from '../../../lib/request-locale';
+import { buildPublicMetadata } from '../../../lib/public-metadata';
 import styles from './page.module.css';
 
 type Props = { params: Promise<{ document: string }> };
@@ -24,8 +25,11 @@ async function getDocument(params: Props['params']) {
 }
 
 export async function generateMetadata({ params }: Props) {
-  const { policy } = await getDocument(params);
-  return { title: policy.title, description: policy.paragraphs[0] };
+  const { slug, locale, policy } = await getDocument(params);
+  return buildPublicMetadata(locale, `/legal/${slug}`, {
+    title: policy.title,
+    description: policy.paragraphs[0] ?? policy.title,
+  });
 }
 
 export default async function LegalPage({ params }: Props) {

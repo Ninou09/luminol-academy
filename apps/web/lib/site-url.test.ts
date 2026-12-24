@@ -10,13 +10,22 @@ afterEach(() => {
 });
 
 describe('public site URL resolution', () => {
-  it('preserves a configured metadata base while exposing its origin', () => {
+  it('uses a single origin for metadata and the sitemap', () => {
     vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'https://academy.example.com/base/');
 
     expect(resolvePublicSiteUrl().toString()).toBe(
-      'https://academy.example.com/base/',
+      'https://academy.example.com/',
     );
     expect(resolvePublicSiteOrigin()).toBe('https://academy.example.com');
+  });
+
+  it.each([
+    'file:///tmp/site',
+    'javascript:alert(1)',
+    'https://user:pass@academy.example.com',
+  ])('rejects invalid public identity %s', (url) => {
+    vi.stubEnv('NEXT_PUBLIC_SITE_URL', url);
+    expect(resolvePublicSiteOrigin()).toBe(FALLBACK_PUBLIC_SITE_URL);
   });
 
   it('falls back safely when the configured URL is malformed', () => {

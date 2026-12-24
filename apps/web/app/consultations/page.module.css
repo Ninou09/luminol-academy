@@ -799,22 +799,280 @@
   border-inline-start: 2px solid var(--color-editorial-brass-light);
   border-block: 0;
 }
+/* A compact editorial card: warm paper, a gilt seal and a distinct action. */
 .privacy {
-  display: flex;
+  --privacy-light: var(--color-editorial-cream);
+  --privacy-warm: color-mix(
+    in srgb,
+    var(--color-editorial-cream) 69%,
+    var(--color-editorial-brass-light)
+  );
+  --privacy-edge: color-mix(
+    in srgb,
+    var(--color-editorial-brass) 56%,
+    var(--color-editorial-cream)
+  );
+  --privacy-angle: 112deg;
+  --privacy-glow: left top;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 1rem 2rem;
-  width: min(calc(100% - var(--luminol-page-gutter) * 2), 82rem);
-  margin: 0 auto 2.5rem;
-  padding: clamp(1rem, 3vw, 2rem);
-  background: var(--color-brand-night);
-  border: 1px solid var(--gilt-rule);
+  gap: clamp(1.05rem, 2.4vw, 1.75rem);
+  width: min(calc(100% - var(--luminol-page-gutter) * 2), 56rem);
+  margin: clamp(0.7rem, 1.5vw, 1.25rem) auto clamp(2.5rem, 5vw, 4rem);
+  padding: clamp(1.2rem, 2.6vw, 1.9rem);
+  color: var(--color-brand-night);
+  background:
+    radial-gradient(
+      ellipse at var(--privacy-glow),
+      var(--privacy-light) 0%,
+      transparent 58%
+    ),
+    linear-gradient(
+      var(--privacy-angle),
+      var(--privacy-light),
+      var(--privacy-warm)
+    );
+  border: 1px solid var(--privacy-edge);
   border-radius: 1rem;
 }
-.privacy p {
-  flex: 1 1 32rem;
+/* Keep this light card independent of the site's dark glass aside treatment. */
+:global(main#main-content) .privacy[data-reveal] {
+  border-color: var(--privacy-edge);
+  box-shadow:
+    0 1.2rem 2.4rem -1.15rem var(--color-brand-night),
+    inset 0 1px 0 var(--privacy-light);
+}
+.privacy:dir(rtl) {
+  --privacy-angle: 248deg;
+  --privacy-glow: right top;
+}
+.privacy::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 1px solid color-mix(in srgb, var(--privacy-edge) 70%, transparent);
+  border-radius: 0.7rem;
+  pointer-events: none;
+}
+.privacyContent {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    'seal title'
+    'seal notice';
+  align-items: start;
+  gap: 0.4rem 1rem;
+  min-width: 0;
+}
+.privacyMark {
+  grid-area: seal;
+  display: grid;
+  place-items: center;
+  inline-size: clamp(2.65rem, 4.3vw, 3.35rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid var(--color-editorial-brass);
+  background: linear-gradient(
+    145deg,
+    var(--privacy-light),
+    color-mix(
+      in srgb,
+      var(--privacy-light) 45%,
+      var(--color-editorial-brass-light)
+    )
+  );
+  box-shadow:
+    inset 0 0 0 3px var(--privacy-light),
+    inset 0 0 0 4px var(--privacy-edge),
+    0 0.35rem 0.8rem -0.5rem var(--color-editorial-brass);
+}
+.privacyMark svg {
+  inline-size: 1.65rem;
+  block-size: 1.65rem;
+}
+.privacyTitle {
+  grid-area: title;
+  align-self: center;
   margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.55rem, 2.3vw, 2.05rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+/* The global cosmic heading treatment uses white text and a cyan glow. */
+:global(main#main-content) .privacyTitle {
+  color: var(--color-brand-night);
+  text-shadow: none;
+}
+.privacyTitle:dir(rtl) {
+  font-size: clamp(1.25rem, 2.1vw, 1.75rem);
+  letter-spacing: normal;
+  font-weight: 700;
+}
+.privacyContent p {
+  grid-area: notice;
+  max-inline-size: 49ch;
+  margin: 0;
+  color: var(--color-brand-night);
+  font-size: clamp(1rem, 1.15vw, 1.08rem);
+  font-weight: 500;
   line-height: 1.7;
+  text-wrap: pretty;
+}
+.privacyActionArea {
+  display: grid;
+  align-self: stretch;
+  align-content: center;
+  justify-items: end;
+  min-width: 0;
+  padding-inline-start: clamp(1rem, 2vw, 1.5rem);
+  border-inline-start: 1px solid var(--privacy-edge);
+}
+/* A sculpted champagne-gold action: a satin finish and a dark inset arrow. */
+.privacyAction {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(0.7rem, 1.5vw, 1.15rem);
+  min-block-size: 56px;
+  max-inline-size: 100%;
+  padding-block: 0.45rem;
+  padding-inline: 1.4rem 0.45rem;
+  overflow: hidden;
+  border: 1px solid var(--color-editorial-brass);
+  border-radius: var(--radius-pill);
+  background: linear-gradient(
+    124deg,
+    var(--color-editorial-cream) 0%,
+    var(--color-editorial-brass-light) 42%,
+    color-mix(
+        in srgb,
+        var(--color-editorial-brass-light) 80%,
+        var(--color-editorial-brass)
+      )
+      100%
+  );
+  box-shadow:
+    inset 0 1px 0 var(--color-editorial-cream),
+    inset 0 0 0 3px
+      color-mix(in srgb, var(--color-editorial-cream) 52%, transparent),
+    0 0.55rem 1rem -0.5rem var(--color-editorial-brass);
+  color: var(--color-brand-night);
+  font-size: 0.91rem;
+  font-weight: 800;
+  line-height: 1.5;
+  text-align: start;
+  text-decoration: none;
+}
+.privacyAction > span {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 2.45rem;
+  aspect-ratio: 1;
+  border: 1px solid var(--color-editorial-brass);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 30% 20%,
+    color-mix(
+      in srgb,
+      var(--color-brand-night) 72%,
+      var(--color-editorial-brass)
+    ),
+    var(--color-brand-night) 70%
+  );
+  color: var(--color-editorial-cream);
+  box-shadow: inset 0 0 0 2px
+    color-mix(in srgb, var(--color-editorial-brass) 52%, transparent);
+  font-size: 1.05rem;
+}
+.privacyAction::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 30%,
+    color-mix(in srgb, white 50%, transparent) 48%,
+    transparent 66%
+  );
+  background-size: 250% 100%;
+  background-position: 110% 0;
+  background-repeat: no-repeat;
+  opacity: 0;
+  pointer-events: none;
+}
+.privacyAction:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+  box-shadow:
+    inset 0 1px 0 var(--color-editorial-cream),
+    0 0.7rem 1.5rem -0.5rem var(--color-editorial-brass);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .privacyAction {
+    transition:
+      box-shadow 250ms ease,
+      transform 250ms ease;
+  }
+  .privacyAction:hover {
+    transform: translateY(-2px);
+  }
+  .privacyAction:hover::before {
+    background-position: -10% 0;
+    opacity: 1;
+    transition:
+      background-position 650ms ease,
+      opacity 200ms ease;
+  }
+  .privacyAction:dir(rtl)::before {
+    background-position: -10% 0;
+  }
+  .privacyAction:dir(rtl):hover::before {
+    background-position: 110% 0;
+  }
+}
+.page .privacy .privacyAction:focus-visible {
+  outline: 2px solid var(--color-brand-night);
+  outline-offset: 4px;
+}
+@media (max-width: 740px) {
+  .privacy {
+    grid-template-columns: minmax(0, 1fr);
+    max-inline-size: 35rem;
+  }
+  .privacyActionArea {
+    justify-items: start;
+    padding-inline-start: 0;
+    padding-block-start: 1rem;
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--privacy-edge);
+  }
+}
+@media (max-width: 520px) {
+  .privacy {
+    gap: 1rem;
+  }
+  .privacyContent {
+    grid-template-areas:
+      'seal title'
+      'notice notice';
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .privacyActionArea {
+    justify-items: stretch;
+  }
+  .privacyAction {
+    inline-size: 100%;
+  }
 }
 @media (max-width: 900px) {
   .page .hero {
@@ -826,4 +1084,26 @@
     aspect-ratio: 1.7;
     outline-offset: 0.25rem;
   }
+}
+
+/* Feather every edge of the local contrast layer; its geometry follows the
+   actual translated text, rather than a fixed desktop panel. */
+.page .heroCopy {
+  position: relative;
+  isolation: isolate;
+}
+.page .heroCopy::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset-block: calc(-1 * clamp(3rem, 8vw, 8rem));
+  inset-inline: calc(-1 * clamp(3rem, 10vw, 12rem));
+  background: radial-gradient(
+    ellipse closest-side,
+    color-mix(in srgb, var(--color-brand-night) 68%, transparent) 0%,
+    color-mix(in srgb, var(--color-brand-night) 53%, transparent) 55%,
+    color-mix(in srgb, var(--color-brand-night) 25%, transparent) 78%,
+    transparent 100%
+  );
 }

@@ -41,7 +41,7 @@ Consultation, programme and contact forms share one enquiry pipeline (see [Archi
 
 ### AI assistant
 
-A floating assistant answers questions about schools, programmes, consultations, opening hours and contacts. It asks for consent before the first message, refuses to give diagnosis or treatment, and answers crisis messages with emergency and human contacts without calling the model. Configure it with `ANTHROPIC_API_KEY`; without the key it shows the academy's contact channels. See [Configuration](CONFIGURATION.md#public-website-appsweb).
+A floating assistant answers questions about schools, programmes, consultations, opening hours and contacts using published academy facts. With AI enabled, it also provides clearly distinguished general educational guidance. It asks for consent before the first message, refuses to give diagnosis or treatment, and answers crisis messages with emergency and human contacts without calling the model. Configure it with `ANTHROPIC_API_KEY`; without the key, or if the provider or rate-limit storage fails, it uses published site facts and limited study guidance. See [Configuration](CONFIGURATION.md#public-website-appsweb).
 
 ### Search
 

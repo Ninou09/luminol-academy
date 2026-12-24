@@ -716,11 +716,7 @@ header .contactLink:focus-visible,
 
 .header[data-founder-theme] .headerInner {
   border-color: var(--founder-line);
-  background: linear-gradient(
-    112deg,
-    color-mix(in srgb, var(--founder-panel) 89%, transparent),
-    color-mix(in srgb, var(--founder-deep) 94%, transparent)
-  );
+  background: transparent;
 }
 
 .header[data-founder-theme] .nav a[aria-current='page'] {
@@ -771,7 +767,12 @@ header .contactLink:focus-visible,
 
 /* The violet surface continues up through the top gutter of the founder page. */
 :global(html) .header[data-founder-theme] {
-  background: var(--founder-deep) !important;
+  /* Paint across the full header, including the logo-side page gutter. */
+  background: linear-gradient(
+    112deg,
+    color-mix(in srgb, var(--founder-panel) 89%, var(--founder-deep)),
+    var(--founder-deep)
+  ) !important;
 }
 .header[data-founder-theme] .contactLink,
 .footer[data-founder-theme] .footerCta {
@@ -1093,4 +1094,38 @@ header .contactLink:focus-visible,
   text-decoration: underline;
   text-decoration-color: var(--color-editorial-brass-light);
   text-underline-offset: 0.36em;
+}
+
+/* Keep the official destinations and accessible names; use familiar
+   Instagram and Facebook brand colours on the shared footer controls. */
+.footer .socials a[data-network='instagram'] {
+  background: radial-gradient(
+    circle at 26% 95%,
+    #ffdc80,
+    #f77737 29%,
+    #e1306c 56%,
+    #833ab4 84%,
+    #405de6
+  );
+  color: #fff;
+}
+.footer .socials a[data-network='facebook'] {
+  background: #0866ff;
+  color: #fff;
+}
+.footer .socials a[data-network] {
+  border-color: color-mix(
+    in srgb,
+    var(--color-editorial-cream) 60%,
+    transparent
+  );
+}
+.footer .socials a[data-network] svg {
+  width: 1.65rem;
+  height: 1.65rem;
+}
+.footer .socials a[data-network]:is(:hover, :focus-visible) {
+  color: #fff;
+  outline: 2px solid var(--color-editorial-brass-light);
+  outline-offset: 3px;
 }

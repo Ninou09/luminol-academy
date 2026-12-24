@@ -30,20 +30,24 @@ This guide groups settings by service and explains how changes reach production.
 
 ## Public website (`apps/web`)
 
-| Variable                                                  | Required            | Purpose                                                                                                                             |
-| --------------------------------------------------------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SITE_URL`                                    | Recommended         | Canonical site origin for metadata, sitemap and Open Graph URLs                                                                     |
-| `NEXT_PUBLIC_PORTAL_URL`                                  | Optional            | Learner portal origin for the **My account** link. Defaults to the production portal                                                |
-| `ANTHROPIC_API_KEY`                                       | For the assistant   | Enables AI answers in the public assistant. Without it the assistant shows contact channels                                         |
-| `LUMINOL_ASSISTANT_MODEL`                                 | Optional            | Claude model for the assistant. Default `claude-haiku-5-5`                                                                          |
-| `LUMINOL_ASSISTANT_DISABLED`                              | Optional            | Set to `1` to hide the assistant entirely                                                                                           |
-| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY` | Optional, as a pair | Cloudflare Turnstile spam protection on enquiry forms. Without it, a honeypot field and per-address rate limiting protect the forms |
-| `PUBLIC_API_RATE_LIMIT_SECRET`                            | Recommended         | Dedicated random server-only HMAC key for the public API rate limiter. Set the same value on all web instances in one environment.  |
-| `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID`                 | Optional, as a pair | Instant Telegram alert to staff for each new enquiry                                                                                |
-| `NEXT_PUBLIC_WHATSAPP_NUMBER`                             | Optional            | WhatsApp number in international digits. Defaults to the academy's official number                                                  |
-| `NEXT_PUBLIC_BOOKING_URL`                                 | Optional            | HTTPS scheduling link (for example Cal.com) shown next to the consultation form                                                     |
-| `NEXT_PUBLIC_ENABLE_VERCEL_ANALYTICS`                     | Optional            | Set to `1` after enabling Vercel Web Analytics on the project                                                                       |
-| `RESEND_API_KEY` / `NOTIFICATION_FROM_EMAIL`              | Optional, as a pair | Sends an acknowledgement email for email-first enquiries                                                                            |
+| Variable                                                  | Required            | Purpose                                                                                                                                     |
+| --------------------------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SITE_URL`                                    | Recommended         | Canonical site origin for metadata, sitemap and Open Graph URLs                                                                             |
+| `NEXT_PUBLIC_PORTAL_URL`                                  | Optional            | Learner portal origin for the **My account** link. Defaults to the production portal                                                        |
+| `ANTHROPIC_API_KEY`                                       | For the assistant   | Enables AI answers about the academy and general education. Without it, the assistant uses published site facts and limited study guidance. |
+| `LUMINOL_ASSISTANT_MODEL`                                 | Optional            | Claude model for the assistant. Default `claude-haiku-5-5`                                                                                  |
+| `LUMINOL_ASSISTANT_DISABLED`                              | Optional            | Set to `1` to hide the UI and close its API before accessing any dependency                                                                 |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY` | Optional, as a pair | Cloudflare Turnstile spam protection on enquiry forms. Without it, a honeypot field and per-address rate limiting protect the forms         |
+| `PUBLIC_API_RATE_LIMIT_SECRET`                            | Recommended         | Dedicated random server-only HMAC key for the public API rate limiter. Set the same value on all web instances in one environment.          |
+| `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID`                 | Optional, as a pair | Instant Telegram alert to staff for each new enquiry                                                                                        |
+| `NEXT_PUBLIC_WHATSAPP_NUMBER`                             | Optional            | WhatsApp number in international digits. Defaults to the academy's official number                                                          |
+| `NEXT_PUBLIC_BOOKING_URL`                                 | Optional            | HTTPS scheduling link (for example Cal.com) shown next to the consultation form                                                             |
+| `NEXT_PUBLIC_ENABLE_VERCEL_ANALYTICS`                     | Optional            | Set to `1` after enabling Vercel Web Analytics on the project                                                                               |
+| `RESEND_API_KEY` / `NOTIFICATION_FROM_EMAIL`              | Optional, as a pair | Sends an acknowledgement email for email-first enquiries                                                                                    |
+
+For public, non-production staging, set `LUMINOL_PUBLIC_NOINDEX=1` before building. This also applies automatically on Vercel Preview deployments. The website sends an X-Robots-Tag noindex header and omits the sitemap; crawling is allowed so crawlers can see the tag. Confidential previews still require authentication. Do not set this flag on production.
+
+Set `NEXT_PUBLIC_SITE_URL` to the final HTTPS origin (without a path) in both web and portal. The portal uses it for links to the public site, legal documents and certificates; the former `NEXT_PUBLIC_APP_URL` is a compatibility fallback. Set `NEXT_PUBLIC_PORTAL_URL` in the web project to the learner portal origin. For the scheduled GitHub monitoring workflow, configure repository variables `LUMINOL_WEB_URL`, `LUMINOL_PORTAL_URL`, and `LUMINOL_ADMIN_URL` with the final HTTPS origins; Lighthouse uses the same web origin. At a domain move, preserve URL paths and redirect the former host directly to their equivalents before submitting the new sitemap in Search Console.
 
 ## Administration (`apps/admin`)
 
@@ -112,6 +116,10 @@ Database migrations reach production through the dedicated **production migratio
 - [ ] Clerk **Production** instance created, and its `pk_live_…` and `sk_live_…` keys set on portal and admin
 - [ ] `DATABASE_URL` points to the production database, and migrations are applied
 - [ ] `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_APP_URL` and `NEXT_PUBLIC_PORTAL_URL` set to the final domains
-- [ ] `ANTHROPIC_API_KEY` set on the web project, if the assistant should answer
+- [ ] `ANTHROPIC_API_KEY` set on the web project, if AI-generated educational answers are desired (the local academy fallback works without it)
 - [ ] Turnstile, Telegram and Resend pairs set, if those features are wanted
 - [ ] Each project redeployed after its variables changed
+
+### Public assistant and limiter checks
+
+Use the [read-only readiness procedure](public-runtime-readiness.md) before enabling the model, switching database connections, or testing the public APIs behind a non-Vercel reverse proxy.

@@ -76,7 +76,10 @@ test('localized About pages expose the verified founder identity without invente
 
     expect(founderJsonLd['@type']).toBe('Person');
     expect(founderJsonLd['@id']).toBe(`${origin}/#founder-kheddaoui-fettouma`);
-    expect(founderJsonLd.url).toBe(canonicalHref);
+    expect(founderJsonLd.url).toBe(`${origin}/${locale}/about/founder`);
+    expect(founderJsonLd.alternateName).toEqual(
+      expect.arrayContaining(['فطومة خداوي']),
+    );
     expect(founderJsonLd.worksFor).toEqual({
       '@type': 'EducationalOrganization',
       '@id': `${origin}/#organization`,

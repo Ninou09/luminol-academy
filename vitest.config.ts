@@ -12,6 +12,7 @@ export default defineConfig({
   },
   test: {
     include: [
+      'tests/integration/**/*.test.ts',
       'packages/**/*.test.ts',
       'apps/web/**/*.test.ts',
       'apps/portal/**/*.test.ts',

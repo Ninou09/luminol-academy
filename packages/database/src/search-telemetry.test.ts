@@ -26,6 +26,17 @@ describe('Prisma PostgreSQL connection hardening', () => {
     },
   );
 
+  it('accepts the postgres URI alias without weakening TLS or altering encoded credentials', () => {
+    const url = new URL(
+      normalizePrismaPostgresConnectionString(
+        'postgres://fixture:a%2Fb@db.example.test/academy?sslmode=require',
+      ),
+    );
+    expect(url.protocol).toBe('postgresql:');
+    expect(url.password).toBe('a%2Fb');
+    expect(url.searchParams.get('sslmode')).toBe('verify-full');
+  });
+
   it('validates the database URL with the governed PostgreSQL schema first', () => {
     expect(() =>
       normalizePrismaPostgresConnectionString(

@@ -5,6 +5,17 @@ import {
   socialLinks,
 } from './contact-channels';
 import { resolvePublicSiteOrigin } from './site-url';
+import {
+  founderCopy,
+  founderEditorialPortrait,
+  founderWebsite,
+} from './founder';
+
+const academyAlternateNames = [
+  'أكاديمية لومينول',
+  'Luminol Academy Psy',
+] as const;
+const founderId = 'founder-kheddaoui-fettouma';
 
 type BreadcrumbItem = {
   name: string;
@@ -38,7 +49,16 @@ export function buildOrganizationJsonLd(description: string) {
     '@type': 'EducationalOrganization',
     '@id': `${origin}/#organization`,
     name: 'Luminol Academy',
+    alternateName: academyAlternateNames,
     url: origin,
+    logo: `${origin}/apple-touch-icon.png`,
+    foundingDate: '2019',
+    founder: {
+      '@id': `${origin}/#${founderId}`,
+      '@type': 'Person',
+      name: founderCopy.en.name,
+      alternateName: ['فطومة خداوي', 'خداوي فطومة'],
+    },
     description,
     telephone: officialContacts.phone,
     address: {
@@ -68,6 +88,7 @@ export function buildWebsiteJsonLd(description: string) {
     '@type': 'WebSite',
     '@id': `${origin}/#website`,
     name: 'Luminol Academy',
+    alternateName: academyAlternateNames,
     url: origin,
     description,
     inLanguage: ['ar-DZ', 'fr-DZ', 'en-DZ'],
@@ -87,9 +108,14 @@ export function buildFounderJsonLd({
   return {
     '@context': 'https://schema.org',
     '@type': 'Person',
-    '@id': `${origin}/#founder-kheddaoui-fettouma`,
+    '@id': `${origin}/#${founderId}`,
     name,
+    alternateName: ['Kheddaoui Fettouma', 'فطومة خداوي', 'خداوي فطومة'].filter(
+      (alias) => alias !== name,
+    ),
     description,
+    image: new URL(founderEditorialPortrait.src, origin).href,
+    sameAs: [founderWebsite],
     url: new URL(href, `${origin}/`).toString(),
     worksFor: {
       '@type': 'EducationalOrganization',

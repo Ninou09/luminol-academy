@@ -14,13 +14,24 @@ test('a keyboard visitor can revise the school guide and open the preferred lang
   await school.locator('summary').press('Enter');
   await expect(school.locator('details')).toHaveAttribute('open', '');
   const quiz = page.locator('#school-quiz');
-  for (const name of [
+  const panel = quiz.locator('div[role=group][tabindex="-1"]');
+  for (const [index, name] of [
     'Psychology',
     'Request a consultation',
     'Online',
     'Français',
-  ]) {
-    await quiz.getByRole('button', { name, exact: true }).press('Enter');
+  ].entries()) {
+    const choice = quiz.getByRole('button', { name, exact: true });
+    await expect(choice).toBeVisible();
+    await choice.press('Enter');
+    // The guide intentionally moves keyboard focus to the new step. Wait for
+    // that transition before focusing the next choice.
+    await expect(panel).toBeFocused();
+    if (index < 3) {
+      await expect(quiz.locator('legend')).toContainText(
+        `Question ${index + 2}/4`,
+      );
+    }
   }
   await expect(
     quiz.getByRole('link', { name: 'Request a consultation' }),
