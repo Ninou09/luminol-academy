@@ -144,3 +144,163 @@
     padding-block: 2rem;
   }
 }
+
+/* A restrained, engraved academy seal gives this recovery page its own
+   visual identity without photographic decoration or a heavy overlay. */
+.page {
+  position: relative;
+  isolation: isolate;
+  background: radial-gradient(
+    ellipse at 50% 34%,
+    color-mix(
+      in srgb,
+      var(--color-editorial-brass) 10%,
+      var(--color-brand-night)
+    ),
+    var(--color-brand-night) 62%
+  );
+  padding: clamp(2.4rem, 5vw, 4.5rem) max(var(--luminol-page-gutter), 1.5rem);
+}
+.page::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: clamp(0.65rem, 2.4vw, 2rem);
+  pointer-events: none;
+  border: 1px solid
+    color-mix(in srgb, var(--color-editorial-brass-light) 25%, transparent);
+  background:
+    linear-gradient(
+        var(--color-editorial-brass-light),
+        var(--color-editorial-brass-light)
+      )
+      0 0 / 3rem 1px no-repeat,
+    linear-gradient(
+        var(--color-editorial-brass-light),
+        var(--color-editorial-brass-light)
+      )
+      0 0 / 1px 3rem no-repeat,
+    linear-gradient(
+        var(--color-editorial-brass-light),
+        var(--color-editorial-brass-light)
+      )
+      100% 100% / 3rem 1px no-repeat,
+    linear-gradient(
+        var(--color-editorial-brass-light),
+        var(--color-editorial-brass-light)
+      )
+      100% 100% / 1px 3rem no-repeat;
+}
+.content {
+  gap: clamp(0.6rem, 1.2vw, 1rem);
+  inline-size: min(100%, 42rem);
+}
+.brand {
+  letter-spacing: 0.26em;
+  font-size: 0.78rem;
+}
+.numberSeal {
+  display: grid;
+  place-items: center;
+  position: relative;
+  isolation: isolate;
+  inline-size: min(100%, 25rem);
+  min-block-size: clamp(10rem, 23vw, 18rem);
+  margin-block: 0.35rem 0;
+  padding: 1.5rem 1rem 1.1rem;
+}
+.numberSeal::before,
+.numberSeal::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 7%;
+  border: 1px solid
+    color-mix(in srgb, var(--color-editorial-brass-light) 45%, transparent);
+  border-radius: 50% 50% 0.75rem 0.75rem / 62% 62% 0.75rem 0.75rem;
+  mask-image: linear-gradient(black, black 62%, transparent 98%);
+}
+.numberSeal::after {
+  inset: 0.55rem 9%;
+  opacity: 0.5;
+}
+.sealCrown,
+.sealBase {
+  position: absolute;
+  inline-size: 0.55rem;
+  block-size: 0.55rem;
+  transform: rotate(45deg);
+  background: var(--color-brand-night);
+  border: 1px solid var(--color-editorial-brass-light);
+}
+.sealCrown {
+  inset-block-start: -0.25rem;
+}
+.sealBase {
+  inset-block-end: 0.1rem;
+  opacity: 0.75;
+}
+.code {
+  font-size: clamp(6.7rem, 15vw, 12.6rem);
+  line-height: 0.95;
+  margin: 0;
+  color: var(--color-editorial-brass-light);
+  background: linear-gradient(
+    165deg,
+    var(--color-editorial-cream) 0%,
+    var(--color-editorial-brass-light) 42%,
+    var(--color-editorial-brass) 78%,
+    var(--color-editorial-brass-light) 100%
+  );
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.rule {
+  inline-size: min(14rem, 70%);
+  margin-block: 0.2rem;
+}
+.content h1 {
+  font-size: clamp(2.15rem, 4.8vw, 3.9rem);
+}
+.body {
+  max-inline-size: 42ch;
+}
+.actions {
+  margin-block-start: 1.15rem;
+}
+.actions a {
+  min-block-size: 50px;
+}
+.primary {
+  box-shadow: var(--luminol-editorial-shadow);
+}
+@media (max-width: 440px) {
+  .page {
+    padding-block: 2rem;
+  }
+  .numberSeal {
+    min-block-size: 9.5rem;
+    inline-size: min(100%, 16rem);
+    padding-block: 1.15rem 0.75rem;
+  }
+  .code {
+    font-size: clamp(5.8rem, 25vw, 8rem);
+  }
+  .actions {
+    margin-block-start: 0.6rem;
+  }
+  .brand {
+    letter-spacing: 0.18em;
+  }
+}
+@media (forced-colors: active) {
+  .code {
+    background: none;
+    -webkit-text-fill-color: currentColor;
+  }
+  .page::before,
+  .numberSeal::before,
+  .numberSeal::after {
+    display: none;
+  }
+}

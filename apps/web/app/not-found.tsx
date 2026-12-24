@@ -51,9 +51,13 @@ export default async function NotFound() {
           <Link className={styles.brand} href={localizeHref(locale, '/')}>
             <bdi dir="ltr">Luminol Academy</bdi>
           </Link>
-          <span className={styles.code} aria-hidden="true" dir="ltr">
-            404
-          </span>
+          <div className={styles.numberSeal} aria-hidden="true">
+            <span className={styles.sealCrown} />
+            <span className={styles.code} dir="ltr">
+              404
+            </span>
+            <span className={styles.sealBase} />
+          </div>
           <div className={styles.rule} aria-hidden="true">
             <span />
           </div>
