@@ -395,21 +395,6 @@ export default async function ProgrammesPage({
     );
   };
 
-  const contactAction = (
-    <Link href={buildSchoolContactHref(locale, filters.school)}>
-      <span>
-        {copy.askLuminol}
-        {filters.school && (
-          <>
-            {' '}
-            · <bdi>{schools[filters.school].name}</bdi>
-          </>
-        )}
-      </span>
-      <span aria-hidden="true">{locale === 'ar' ? '←' : '→'}</span>
-    </Link>
-  );
-
   const results =
     resultCount > 0 ? (
       <section aria-labelledby="programme-results-title">
@@ -634,23 +619,23 @@ export default async function ProgrammesPage({
                 <Link href={localizeHref(locale, '/schools')}>
                   {copy.exploreSchools}
                 </Link>
-                {contactAction}
+                <Link href={buildSchoolContactHref(locale, filters.school)}>
+                  {copy.askLuminol}{' '}
+                  <span aria-hidden="true">{locale === 'ar' ? '←' : '→'}</span>
+                </Link>
               </div>
             </div>
           ) : (
             <div className={styles.emptyState} aria-live="polite">
               <h2>{copy.emptyTitle}</h2>
               <p>{copy.emptyBody}</p>
-              <div className={styles.emptyActions}>
-                <Link href={localizeHref(locale, '/programmes')}>
-                  {copy.reset}
-                </Link>
-                {contactAction}
-              </div>
+              <Link href={localizeHref(locale, '/programmes')}>
+                {copy.reset}
+              </Link>
             </div>
           )}
         </section>
-        {filters.school === 'languages' && resultCount > 0 && (
+        {filters.school === 'languages' && (
           <StudyLink locale={locale} language />
         )}
         <StudyLink locale={locale} />

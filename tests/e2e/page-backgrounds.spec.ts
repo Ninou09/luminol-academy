@@ -17,7 +17,7 @@ const routes = [
 ] as const;
 
 for (const [route, art, width] of routes) {
-  test(`${route} uses proportional, seam-free decorative artwork`, async ({
+  test(`${route} preserves the original approved decorative background`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 844 });
@@ -33,25 +33,19 @@ for (const [route, art, width] of routes) {
         repeats: styles.backgroundRepeat
           .split(',')
           .map((repeat) => repeat.trim()),
-        color: styles.backgroundColor,
       };
     });
     expect(background.image).toContain(`/media/page-backgrounds/${art}.webp`);
-    expect(background.repeats.every((repeat) => repeat === 'no-repeat')).toBe(
+    expect(background.repeats.every((repeat) => repeat === 'repeat-y')).toBe(
       true,
     );
-    expect(background.sizes[0]).toBe(background.sizes[1]);
-    expect(background.sizes[1]).toBe(background.sizes[2]);
-    const size = background.sizes[2]!.split(' ').map(parseFloat);
-    expect(size[0]).toBeLessThanOrEqual(941);
-    expect(size[1]! / size[0]!).toBeCloseTo(1672 / 941, 2);
+    expect(background.sizes).toHaveLength(2);
+    expect(background.sizes[0]).toMatch(/^100% [\d.]+px$/);
+    expect(background.sizes[1]).toBe('100% auto');
     await expect(page.locator('html')).toHaveAttribute(
       'dir',
       route.startsWith('/ar') ? 'rtl' : 'ltr',
     );
-    if (art === 'founder') {
-      expect(background.color).toBe('rgb(32, 20, 44)');
-    }
     await page.emulateMedia({ media: 'print' });
     await expect(main).toHaveCSS('background-image', 'none');
   });

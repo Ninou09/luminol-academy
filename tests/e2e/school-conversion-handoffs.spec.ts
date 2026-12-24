@@ -62,7 +62,7 @@ for (const journey of [
     target: 'fr',
   },
 ] as const) {
-  test(`${journey.locale}: the guide puts the requested enrolment action first, in the chosen language`, async ({
+  test(`${journey.locale}: the original guide preserves the selected enrolment destination language`, async ({
     page,
   }) => {
     await page.goto(`/${journey.locale}/schools#school-quiz`);
@@ -70,8 +70,7 @@ for (const journey of [
     for (const name of [journey.school, journey.ask, journey.language]) {
       await quiz.getByRole('button', { name, exact: true }).press('Enter');
     }
-    const action = quiz.getByRole('link').first();
-    await expect(action).toHaveAccessibleName(journey.ask);
+    const action = quiz.locator('a[href*="/contact?school="]');
     await expect(action).toHaveAttribute('hreflang', journey.target);
     await action.press('Enter');
     await expect(page).toHaveURL(

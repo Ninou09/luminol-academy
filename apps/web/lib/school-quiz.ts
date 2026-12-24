@@ -13,7 +13,7 @@ export const schoolQuiz = {
     eyebrow: 'Find your school',
     title: 'Find your path at Luminol',
     intro:
-      'Choose a subject and a goal. We’ll show you where to begin, using the academy’s published information. Choosing an answer doesn’t send an enquiry.',
+      'Choose a subject and a goal. We’ll show you where to begin, using the academy’s published information. Your choices stay on this page.',
     questions: [
       'What interests you?',
       'What would you like to do?',
@@ -42,7 +42,7 @@ export const schoolQuiz = {
     eyebrow: 'Trouvez votre école',
     title: 'Trouvez votre voie à Luminol',
     intro:
-      'Choisissez un domaine et un objectif. Nous vous orienterons à partir des informations publiées par l’académie. Répondre à ces questions n’envoie pas de demande à l’académie.',
+      'Choisissez un domaine et un objectif. Nous vous orienterons à partir des informations publiées par l’académie. Vos choix restent sur cette page.',
     questions: [
       'Quel domaine vous intéresse ?',
       'Que souhaitez-vous faire ?',
@@ -71,7 +71,7 @@ export const schoolQuiz = {
     eyebrow: 'اعثر على مدرستك',
     title: 'اكتشف مسارك في لومينول',
     intro:
-      'اختر المجال والهدف لنقترح عليك نقطة بداية بناءً على المعلومات المنشورة في الأكاديمية. لا يُرسَل أي طلب إلى الأكاديمية بمجرد الإجابة عن هذه الأسئلة.',
+      'اختر المجال والهدف لنقترح عليك نقطة بداية بناءً على المعلومات المنشورة في الأكاديمية. تبقى اختياراتك في هذه الصفحة.',
     questions: [
       'ما المجال الذي يهمك؟',
       'ماذا تريد أن تفعل؟',

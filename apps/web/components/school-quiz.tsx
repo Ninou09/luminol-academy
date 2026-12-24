@@ -43,8 +43,9 @@ export function SchoolQuiz({
         ['read', copy.read],
       ],
     },
-    ...(!goal || goal === 'study'
-      ? [
+    ...(goal === 'read' || goal === 'ask'
+      ? []
+      : [
           {
             prompt: copy.questions[2],
             choices: [
@@ -53,8 +54,7 @@ export function SchoolQuiz({
               ['either', copy.either],
             ] as const,
           },
-        ]
-      : []),
+        ]),
     {
       prompt: copy.questions[3],
       choices: SUPPORTED_LOCALES.map(
@@ -71,34 +71,19 @@ export function SchoolQuiz({
     school && goal === 'study'
       ? suggestedCourses(school, answers[2] ?? 'either')
       : [];
-  const openSchool = {
-    href: localizeHref(target, schoolPath),
-    title: copy.openSchool,
-  };
-  const askTeam = { href: teamHref, title: copy.talk };
-  // Put the visitor's chosen next step first, including in the keyboard order.
-  const primary =
-    goal === 'ask'
-      ? { href: teamHref, title: copy.ask }
-      : goal === 'consult'
-        ? {
-            href: localizeHref(target, '/consultations#consultation-enquiry'),
-            title: copy.consult,
-          }
-        : goal === 'read'
-          ? {
-              href: localizeHref(
-                target,
-                psychology
-                  ? '/psy-library/visual-resources'
-                  : schoolPath + '#school-journey-title',
-              ),
+  const links =
+    goal === 'consult'
+      ? [{ path: '/consultations#consultation-enquiry', title: copy.consult }]
+      : goal === 'read'
+        ? [
+            {
+              path: psychology
+                ? '/psy-library/visual-resources'
+                : schoolPath + '#school-journey-title',
               title: psychology ? copy.library : copy.resources,
-            }
-          : courses.length
-            ? openSchool
-            : askTeam;
-  const secondary = primary.href === openSchool.href ? askTeam : openSchool;
+            },
+          ]
+        : courses;
   function move(next: string[]) {
     setAnswers(next);
     requestAnimationFrame(() => panel.current?.focus());
@@ -121,8 +106,7 @@ export function SchoolQuiz({
         <fieldset key={answers.length} className={styles.panel}>
           <legend id="path-question">
             <span className={styles.count}>
-              {copy.progress} {answers.length + 1}
-              {goal ? `/${steps.length}` : ''}
+              {copy.progress} {answers.length + 1}/{steps.length}
             </span>
             {step.prompt}
           </legend>
@@ -155,7 +139,7 @@ export function SchoolQuiz({
           </p>
           <p className={styles.promise}>{school.promise}</p>
           {goal === 'study' && !courses.length ? <p>{copy.none}</p> : null}
-          {courses.map(({ path, title }) => (
+          {links.map(({ path, title }) => (
             <a
               className={styles.suggestion}
               key={path}
@@ -168,11 +152,15 @@ export function SchoolQuiz({
           ))}
           <p className={styles.note}>{copy.note}</p>
           <div className={styles.actions}>
-            <a className={styles.primary} href={primary.href} hrefLang={target}>
-              {primary.title}
+            <a
+              className={styles.primary}
+              href={localizeHref(target, schoolPath)}
+              hrefLang={target}
+            >
+              {copy.openSchool}
             </a>
-            <a href={secondary.href} hrefLang={target}>
-              {secondary.title}
+            <a href={teamHref} hrefLang={target}>
+              {copy.talk}
             </a>
           </div>
         </div>

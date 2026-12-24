@@ -1,6 +1,5 @@
 import { localizeHref, type Locale } from '@luminol/localization';
 import Link from 'next/link';
-import { buildSchoolContactHref } from '../lib/programme-contact';
 
 export function StudyLink({
   locale,
@@ -16,18 +15,19 @@ export function StudyLink({
         ar: 'استفسر عن المجموعة اللغوية المقبلة',
       }
     : {
-        en: 'Which school fits your goals? Try the school guide',
-        fr: 'Quelle école choisir ? Suivez le guide',
-        ar: 'أي مدرسة تناسب أهدافك؟ جرّب دليل اختيار المدرسة',
+        en: 'Which school fits your goals? Take the four-question quiz',
+        fr: 'Quelle école choisir ? Répondez à quatre questions',
+        ar: 'أي مدرسة تناسب أهدافك؟ أجب عن أربعة أسئلة',
       };
   return (
     <p className="study-path">
       <Link
-        href={
+        href={localizeHref(
+          locale,
           language
-            ? buildSchoolContactHref(locale, 'languages')
-            : localizeHref(locale, '/schools#school-quiz')
-        }
+            ? '/contact?school=languages#contact-form'
+            : '/schools#school-quiz',
+        )}
       >
         {title[locale]} <span aria-hidden="true">↗</span>
       </Link>
