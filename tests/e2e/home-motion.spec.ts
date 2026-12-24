@@ -370,3 +370,25 @@ test('gold ornament motion follows calm mode and the breathing photograph spans 
   await expect(star).toHaveCSS('animation-name', 'none');
   await expect(tree.locator('g').first()).toHaveCSS('animation-name', 'none');
 });
+
+test('school connectors animate without disturbing the mobile layout', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/en');
+  const schools = page.locator('#schools');
+  await schools.scrollIntoViewIfNeeded();
+  const signals = schools.locator('[data-branch-light]');
+  await expect(signals).toHaveCount(3);
+  await expect
+    .poll(() =>
+      signals.first().evaluate((el) => getComputedStyle(el).animationDuration),
+    )
+    .toBe('4s');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(signals.first()).toHaveCSS('animation-name', 'none');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(schools.locator('[data-school-branches]')).toBeHidden();
+  await expect(schools.locator('[data-school-card]')).toHaveCount(3);
+});

@@ -443,3 +443,41 @@
     height: 96%;
   }
 }
+
+/* Fade the local contrast veil completely before its rectangular bounds. */
+.intro::before {
+  inset: -3rem -2rem;
+  background: color-mix(in srgb, var(--color-brand-night) 72%, transparent);
+  mask-image: radial-gradient(
+    ellipse closest-side,
+    #000 12%,
+    rgb(0 0 0 / 0.8) 44%,
+    transparent 100%
+  );
+  filter: blur(1rem);
+}
+.intro {
+  text-shadow:
+    0 2px 6px var(--color-brand-night),
+    0 0 1.2rem var(--color-brand-night);
+}
+.visual {
+  align-self: center;
+}
+.visual :is(img, canvas, .treeFrame) {
+  translate: 0 -3%;
+}
+@media (min-width: 761px) {
+  .visual {
+    align-self: stretch;
+  }
+  .visual :is(img, canvas, .treeFrame) {
+    translate: 0 -6%;
+  }
+}
+@media (max-width: 760px) {
+  .intro::before {
+    inset: -1.5rem -0.5rem;
+    filter: blur(0.65rem);
+  }
+}

@@ -2676,3 +2676,139 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
 .journal [data-editorial-gallery] > :is(h2, p):dir(rtl)::before {
   transform: scaleX(-1);
 }
+
+/* Three streams, one academy: a delicate threshold and a travelling golden
+   signal on each connector. The real photographs and responsive grid stay. */
+.schools .schoolTrace {
+  block-size: clamp(0.8rem, 1.3vw, 1.45rem);
+  opacity: 0.42;
+}
+.schoolTraceEdge {
+  stroke-width: 2;
+}
+.schoolTraceLight {
+  stroke-width: 1.2;
+}
+.schoolTraceSpark {
+  stroke-width: 2;
+}
+.schoolHeading {
+  border-block-end-color: color-mix(
+    in srgb,
+    var(--home-paper-brass) 20%,
+    transparent
+  );
+}
+.schools [data-school-branches] {
+  stroke: none;
+}
+.schools [data-school-branches] g {
+  opacity: 0.9;
+  stroke: none;
+}
+.branchBase {
+  stroke: var(--home-paper-brass);
+  stroke-width: 1.2;
+  opacity: 0.66;
+}
+.branchLight {
+  stroke: var(--color-editorial-cream);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-dasharray: 0.12 0.88;
+  stroke-dashoffset: 0.12;
+  opacity: 0;
+}
+.branchJewel {
+  stroke: var(--home-paper-brass);
+  fill: var(--color-editorial-cream);
+  stroke-width: 0.9;
+}
+.schools [data-school-branches] g:nth-child(2) .branchLight {
+  animation-delay: -1s;
+}
+.schools [data-school-branches] g:nth-child(3) .branchLight {
+  animation-delay: -2s;
+}
+.schoolBody {
+  position: relative;
+  isolation: isolate;
+}
+.schoolFiligree {
+  position: absolute;
+  inset-block-start: 0.6rem;
+  inset-inline-end: 0.6rem;
+  inline-size: clamp(2.1rem, 4vw, 3.65rem);
+  stroke: var(--home-paper-brass);
+  stroke-width: 0.8;
+  opacity: 0.45;
+  pointer-events: none;
+  z-index: -1;
+}
+.schoolFiligree:dir(rtl) {
+  scale: -1 1;
+}
+.schoolBody h3 {
+  padding-inline-end: 0.8rem;
+}
+.schoolGrid .schoolCard:is(:hover, :focus-within) .schoolFiligree {
+  opacity: 0.9;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global(html[data-motion='full']) .branchLight {
+    animation: branch-travel 4s ease-in-out infinite;
+  }
+  :global(html[data-motion='full']) .schoolFiligree {
+    transition: opacity 400ms ease;
+  }
+  :global(html[data-motion='full'])
+    .schoolGrid
+    .schoolCard:is(:hover, :focus-within)
+    .schoolFiligree
+    path {
+    animation: school-ornament 1.5s ease both;
+  }
+}
+@keyframes branch-travel {
+  0% {
+    stroke-dashoffset: 0.12;
+    opacity: 0;
+  }
+  16%,
+  70% {
+    opacity: 1;
+  }
+  90%,
+  100% {
+    stroke-dashoffset: -0.92;
+    opacity: 0;
+  }
+}
+@keyframes school-ornament {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (max-width: 700px) {
+  .schoolFiligree {
+    opacity: 0.4;
+  }
+}
+.schools:has(#psychology:is(:hover, :focus-within))
+  [data-school-branches]
+  g:nth-child(1)
+  .branchBase,
+.schools:has(#languages:is(:hover, :focus-within))
+  [data-school-branches]
+  g:nth-child(2)
+  .branchBase,
+.schools:has(#training:is(:hover, :focus-within))
+  [data-school-branches]
+  g:nth-child(3)
+  .branchBase {
+  stroke-width: 2;
+  opacity: 1;
+}

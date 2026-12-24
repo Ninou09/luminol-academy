@@ -130,8 +130,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return buildPublicMetadata(locale, '/', publicSearch['/'][locale]);
 }
 
-const schoolTrace =
-  'M1176 7C1106 68 1035 76 965 56S836 12 758 25C666 40 583 91 487 89S341 39 252 42S128 70 32 102';
+const schoolTrace = 'M0 19C180 65 329 13 450 40S700 65 830 30S1060 12 1200 41';
 
 export default async function Page() {
   const locale = await getRequestLocale();
@@ -295,13 +294,20 @@ export default async function Page() {
                 {[150, 450, 750].map((x) => (
                   <g key={x}>
                     <path
-                      d={`M450 0 C450 30 ${x} 14 ${x} 49`}
+                      className={styles.branchBase}
+                      d={`M450 6 C450 30 ${x} 18 ${x} 51`}
                       vectorEffect="non-scaling-stroke"
                     />
-                    <circle
-                      cx={x}
-                      cy="50"
-                      r="3"
+                    <path
+                      className={styles.branchLight}
+                      data-branch-light=""
+                      d={`M450 6 C450 30 ${x} 18 ${x} 51`}
+                      pathLength="1"
+                      vectorEffect="non-scaling-stroke"
+                    />
+                    <path
+                      className={styles.branchJewel}
+                      d={`M${x} 47l3 5-3 5-3-5Z`}
                       vectorEffect="non-scaling-stroke"
                     />
                   </g>
@@ -329,6 +335,16 @@ export default async function Page() {
                         sizes="(max-width: 700px) 95vw, (max-width: 1900px) 32vw, 610px"
                       />
                       <div className={styles.schoolBody}>
+                        <svg
+                          className={styles.schoolFiligree}
+                          aria-hidden="true"
+                          viewBox="0 0 64 64"
+                          fill="none"
+                        >
+                          <path d="M4 4h56v56M60 4C35 7 28 20 24 33C40 30 55 17 60 4ZM60 4C57 30 44 38 32 40C34 24 47 10 60 4ZM60 4C48 9 44 18 42 22M60 4C57 22 60 34 48 48" />
+                          <path d="M16 8l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" />
+                          <circle cx="49" cy="53" r="1.7" />
+                        </svg>
                         <span
                           aria-hidden="true"
                           data-school-mark={school.slug}
