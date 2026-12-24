@@ -392,3 +392,28 @@ test('school connectors animate without disturbing the mobile layout', async ({
   await expect(schools.locator('[data-school-branches]')).toBeHidden();
   await expect(schools.locator('[data-school-card]')).toHaveCount(3);
 });
+
+test('the gold journey thread follows scroll and stops in calm mode', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/en');
+  const thread = page.locator('[data-journey-thread]');
+  await expect(thread).toBeVisible();
+  const progress = () =>
+    thread.evaluate((el) =>
+      Number.parseFloat(el.style.getPropertyValue('--journey-progress')),
+    );
+  await expect.poll(progress).toBeGreaterThanOrEqual(0);
+  const initial = await progress();
+  await page
+    .locator('#home-founder')
+    .evaluate((el) =>
+      el.scrollIntoView({ behavior: 'instant', block: 'center' }),
+    );
+  await expect.poll(progress).toBeGreaterThan(initial + 0.1);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(thread).toBeHidden();
+  await expect(page.locator('#home-founder img')).toBeVisible();
+});

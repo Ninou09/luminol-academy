@@ -31,7 +31,23 @@ export function DocumentaryScroll() {
     motion.add(
       '(prefers-reduced-motion: no-preference)',
       () => {
-        const rtl = home.matches(':dir(rtl)') ? -1 : 1;
+        const thread = home.querySelector<HTMLElement>('[data-journey-thread]');
+        if (thread) {
+          gsap.fromTo(
+            thread,
+            { '--journey-progress': 0 },
+            {
+              '--journey-progress': 1,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: home,
+                start: 'top 50%',
+                end: 'bottom 50%',
+                scrub: true,
+              },
+            },
+          );
+        }
         for (const selector of [
           '[data-school-card] figure',
           '[data-gallery-staggered] figure',
@@ -40,37 +56,24 @@ export function DocumentaryScroll() {
         ]) {
           const photos = home.querySelectorAll<HTMLElement>(selector);
           photos.forEach((photo, index) => {
-            const column =
-              photos.length === 1
-                ? selector.includes('film')
-                  ? 2
-                  : 0
-                : index % 3;
-            const horizontal = (column - 1) * rtl;
+            const surface = photo.querySelector<HTMLElement>('img') ?? photo;
             gsap.fromTo(
-              photo,
+              surface,
+              { y: 8, clipPath: 'inset(0 0 9% 0)', opacity: 0.72 },
               {
-                xPercent: horizontal * 24,
-                yPercent: horizontal ? 8 : -28,
-                scale: 0.9,
-                rotation: horizontal * 3.5,
-                opacity: 0.16,
-              },
-              {
-                xPercent: 0,
-                yPercent: 0,
-                scale: 1,
-                rotation: 0,
+                y: 0,
+                clipPath: 'inset(0 0 0% 0)',
                 opacity: 1,
-                duration: 2.1,
-                delay: index * 0.24,
-                ease: 'power3.out',
+                duration: 1.65,
+                delay: Math.min(index, 3) * 0.13,
+                ease: 'power2.out',
                 scrollTrigger: {
                   trigger: photo,
-                  start: 'top 94%',
-                  toggleActions: 'play none none reset',
+                  start: 'top 90%',
+                  toggleActions: 'play none none none',
+                  once: true,
                 },
-                clearProps: 'transform,opacity',
+                clearProps: 'transform,opacity,clipPath',
               },
             );
           });

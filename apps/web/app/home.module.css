@@ -2812,3 +2812,85 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
   stroke-width: 2;
   opacity: 1;
 }
+
+/* A fine continuous thread connects the entire story, with a luminous point
+   following the reader's scroll. It never occupies layout or captures input. */
+.page {
+  position: relative;
+}
+.journeyThread {
+  --journey-progress: 0;
+  position: absolute;
+  z-index: 4;
+  pointer-events: none;
+  inset-block: clamp(5rem, 11vw, 9rem) clamp(2rem, 4vw, 3.5rem);
+  inset-inline-start: clamp(4px, 0.8vw, 13px);
+  inline-size: 13px;
+  display: none;
+}
+.journeyThreadTrack,
+.journeyThreadFill {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 6px;
+  inline-size: 1px;
+  border-radius: 100%;
+}
+.journeyThreadTrack {
+  background: linear-gradient(
+    transparent,
+    var(--color-editorial-brass) 5%,
+    var(--color-editorial-brass-light) 96%,
+    transparent
+  );
+  opacity: 0.43;
+}
+.journeyThreadFill {
+  background: linear-gradient(
+    to bottom,
+    var(--color-editorial-brass),
+    var(--color-editorial-cream)
+  );
+  transform-origin: top;
+  scale: 1 var(--journey-progress);
+  opacity: 0.85;
+}
+.journeyThreadLight {
+  position: absolute;
+  inset-inline-start: 3px;
+  inset-block-start: calc(var(--journey-progress) * 100%);
+  inline-size: 7px;
+  block-size: 7px;
+  transform: translateY(-50%) rotate(45deg);
+  border: 1px solid var(--color-editorial-cream);
+  background: var(--color-editorial-brass-light);
+  box-shadow: 0 0 0.65rem 0.12rem var(--color-editorial-brass-light);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global(html[data-motion='full']) .journeyThread {
+    display: block;
+  }
+}
+@media (max-width: 700px) {
+  .journeyThread {
+    inset-inline-start: 1px;
+    opacity: 0.6;
+  }
+}
+/* Small chapter flourishes inherit the palette and never cover text. */
+@media (prefers-reduced-motion: no-preference) {
+  :global(html[data-motion='full']) .schoolFiligree,
+  :global(html[data-motion='full']) .founderCrest svg {
+    animation: editorial-gold-lustre 4.8s ease-in-out infinite;
+  }
+}
+@keyframes editorial-gold-lustre {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.35)
+      drop-shadow(0 0 0.15rem var(--color-editorial-brass));
+  }
+}
