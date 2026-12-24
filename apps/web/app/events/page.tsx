@@ -6,7 +6,7 @@ import { publicSearch } from '../../lib/public-seo';
 import { EventsSection } from '../../components/events-section';
 import { PhotoCard } from '../../components/live-photo';
 import { SiteHeader, SiteFooter } from '../../components/site-shell';
-import { academyArchive } from '../../lib/academy-archive';
+import { academyArchive, academyArchiveLabel } from '../../lib/academy-archive';
 import { brandSeries } from '../../lib/brand-series-photos';
 
 import { getRequestLocale } from '../../lib/request-locale';
@@ -17,7 +17,6 @@ import styles from './page.module.css';
 
 const copy = {
   en: {
-    title: 'Events & workshops',
     titleLead: 'Events &',
     titleAccent: 'workshops',
     intro:
@@ -27,7 +26,6 @@ const copy = {
     upcoming: 'Upcoming workshops',
   },
   fr: {
-    title: 'Événements et ateliers',
     titleLead: 'Événements',
     titleAccent: 'et ateliers',
     intro:
@@ -37,7 +35,6 @@ const copy = {
     upcoming: 'Ateliers à venir',
   },
   ar: {
-    title: 'الفعاليات والورش',
     titleLead: 'الفعاليات',
     titleAccent: 'والورش',
     intro:
@@ -81,6 +78,14 @@ export default async function EventsArchive() {
                 <span className={styles.titleAccent}>{text.titleAccent}</span>
               </h1>
             </div>
+            <div className={styles.titleRule} aria-hidden="true">
+              <span />
+              <svg viewBox="0 0 64 28" fill="none">
+                <path d="M0 14h13l9-9 10 9 10-9 9 9h13M13 14l9 9 10-9 10 9 9-9M32 2v24" />
+                <path d="M32 6l8 8-8 8-8-8z" />
+              </svg>
+              <span />
+            </div>
             <p>{text.intro}</p>
             <div className={styles.actions}>
               <a data-editorial-primary href="#events-recent">
@@ -91,16 +96,23 @@ export default async function EventsArchive() {
               ) : null}
             </div>
           </div>
-          <div className={styles.heroFrame}>
-            <PhotoCard
-              className={styles.heroPhoto}
-              photo={academyArchive.seminar}
-              locale={locale}
-              sizes="(max-width: 760px) 90vw, (max-width: 1320px) 42vw, 560px"
-              caption
-              priority
-            />
-            <span className={styles.frameOrnament} aria-hidden="true" />
+          <div className={styles.heroShowcase}>
+            <div className={styles.heroFrame} data-events-photo-arrival>
+              <PhotoCard
+                className={styles.heroPhoto}
+                photo={academyArchive.seminar}
+                locale={locale}
+                sizes="(max-width: 760px) 90vw, (max-width: 1320px) 42vw, 560px"
+                caption
+                priority
+              />
+              <span className={styles.frameOrnament} aria-hidden="true" />
+            </div>
+            <div className={styles.photoCredit}>
+              <span aria-hidden="true" />
+              {academyArchiveLabel[locale]}
+              <span aria-hidden="true" />
+            </div>
           </div>
         </section>
         <EventsSection locale={locale} schedule={schedule} />

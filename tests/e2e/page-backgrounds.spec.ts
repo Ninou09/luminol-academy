@@ -211,3 +211,46 @@ for (const [locale, width] of [
     ).toBeLessThanOrEqual(1);
   });
 }
+
+for (const [locale, width, reducedMotion] of [
+  ['en', 1440, 'no-preference'],
+  ['ar', 390, 'no-preference'],
+  ['fr', 320, 'reduce'],
+] as const) {
+  test(`${locale} event photo entrance respects motion preferences at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ reducedMotion });
+    await page.goto(`/${locale}/events`);
+    const frame = page.locator('[data-events-photo-arrival]');
+    await expect(frame).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-motion',
+      reducedMotion === 'reduce' ? 'reduced' : 'full',
+    );
+    const motion = await frame.evaluate(
+      (el) => getComputedStyle(el).animationName,
+    );
+    if (reducedMotion === 'reduce') {
+      expect(motion).toBe('none');
+    } else {
+      expect(motion).toContain('event-cover-arrival');
+      await expect(frame).toHaveCSS('opacity', '1');
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await expect(page.locator('html')).toHaveAttribute(
+        'data-motion',
+        'reduced',
+      );
+      await expect(frame).toHaveCSS('animation-name', 'none');
+    }
+    await expect(frame.getByRole('img')).toBeVisible();
+    expect(
+      await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth -
+          document.documentElement.clientWidth,
+      ),
+    ).toBeLessThanOrEqual(1);
+  });
+}
