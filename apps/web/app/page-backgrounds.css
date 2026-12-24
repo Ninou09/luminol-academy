@@ -13,26 +13,45 @@ main[data-edition='schools-school']:has([data-school-hero='psychology']) {
 main[data-edition='schools-school']:has([data-school-hero='languages']) {
   --academy-art: url('/media/page-backgrounds/continuous/languages.svg');
 }
-main[data-edition='schools-school']:has([data-school-hero='training']),
-main[data-edition='programmes'],
-main[data-edition='programmes-slug'],
-main[data-edition='programmes-compare'] {
+main[data-edition='schools-school']:has([data-school-hero='training']) {
   --academy-art: url('/media/page-backgrounds/continuous/training.svg');
 }
 main[data-edition='psy-library'],
-main[data-edition='psy-library-visual-resources'],
-main[data-edition='journal'],
-main[data-edition='journal-slug'],
-main[data-edition='search'] {
+main[data-edition='psy-library-visual-resources'] {
   --academy-art: url('/media/page-backgrounds/continuous/library.svg');
 }
 main[data-edition='events'] {
   --academy-art: url('/media/page-backgrounds/continuous/events.svg');
 }
-main[data-edition='contact'],
-main[data-edition='privacy'] {
+main[data-edition='contact'] {
   --academy-art: url('/media/page-backgrounds/continuous/contact.svg');
 }
+/* Individually approved chapter artwork; existing school artwork stays intact. */
+main[data-edition='about'] {
+  --academy-art: url('/media/page-backgrounds/continuous/about.svg');
+}
+main[data-edition='approach'] {
+  --academy-art: url('/media/page-backgrounds/continuous/our-approach.svg');
+}
+main[data-edition='journal'],
+main[data-edition='journal-slug'] {
+  --academy-art: url('/media/page-backgrounds/continuous/journal.svg');
+}
+main[data-edition='privacy'] {
+  --academy-art: url('/media/page-backgrounds/continuous/privacy.svg');
+}
+main[data-edition='search'] {
+  --academy-art: url('/media/page-backgrounds/continuous/search.svg');
+}
+main[data-edition='programmes'],
+main[data-edition='programmes-slug'],
+main[data-edition='programmes-compare'] {
+  --academy-art: url('/media/page-backgrounds/continuous/programmes.svg');
+}
+main[data-edition='schools'] {
+  --academy-art: url('/media/page-backgrounds/continuous/schools.svg');
+}
+
 /* Keep the content widths exactly as before, but paint the background on
    the full viewport. A flow root contains first/last child margins so there
    is no unpainted strip between the header, page and footer. */
