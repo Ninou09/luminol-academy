@@ -317,7 +317,7 @@ export default async function Page() {
                         photo={homePhotos.schools[school.slug]}
                         locale={locale}
                         className={styles.schoolMedia}
-                        sizes="(max-width: 700px) 92vw, (max-width: 1800px) 30vw, 550px"
+                        sizes="(max-width: 700px) 92vw, (max-width: 1360px) 30vw, 430px"
                       />
                       <div className={styles.schoolBody}>
                         <span
@@ -473,6 +473,12 @@ export default async function Page() {
                 >
                   {founder.name}
                 </h2>
+                <div className={styles.founderCrest} aria-hidden="true">
+                  <svg viewBox="0 0 48 24" fill="none">
+                    <path d="M0 12h10l7-7 7 7 7-7 7 7h10M10 12l7 7 7-7 7 7 7-7M24 2v20" />
+                    <path d="M24 7l5 5-5 5-5-5z" />
+                  </svg>
+                </div>
                 <p>{text.founderBio}</p>
                 <dl className={styles.founderMilestone}>
                   <dt>{text.founderMilestone}</dt>

@@ -159,3 +159,53 @@ test('mobile training and consultation links work without JavaScript', async ({
     await context.close();
   }
 });
+
+for (const [locale, width, height] of [
+  ['en', 1920, 900],
+  ['fr', 1366, 650],
+  ['ar', 390, 844],
+] as const) {
+  test(`${locale} school chapter and founder card keep artwork visible at ${width}×${height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(`/${locale}`);
+    const schools = page.locator('#schools');
+    await schools.scrollIntoViewIfNeeded();
+    const cards = schools.locator('[data-school-card]');
+    await expect(cards).toHaveCount(3);
+    for (const card of await cards.all()) {
+      await expect(card.locator('img')).toHaveCSS('object-fit', 'contain');
+      await expect(card.locator('h3')).toBeVisible();
+      const dimensions = await card.evaluate((el) => {
+        const rect = el.getBoundingClientRect();
+        return {
+          width: rect.width,
+          height: rect.height,
+          clientWidth: document.documentElement.clientWidth,
+        };
+      });
+      expect(dimensions.width).toBeLessThanOrEqual(width > 1000 ? 450 : width);
+      if (width > 1000)
+        expect(dimensions.height).toBeLessThanOrEqual(height * 0.78);
+    }
+    const about = page.locator('#about');
+    const background = await about.evaluate((el) => ({
+      wrapper: getComputedStyle(el.parentElement!.parentElement!)
+        .backgroundImage,
+      main: getComputedStyle(el.closest('main')!).backgroundImage,
+    }));
+    expect(background.wrapper).toBe('none');
+    expect(background.main).toContain(
+      '/media/page-backgrounds/continuous/home.svg',
+    );
+    const founder = page.locator('#home-founder');
+    await expect(founder.locator('img')).toHaveCSS('object-fit', 'contain');
+    await expect(founder.locator('a')).toHaveAttribute(
+      'href',
+      `/${locale}/about/founder`,
+    );
+    await expect(founder.locator('h2')).toBeVisible();
+  });
+}
