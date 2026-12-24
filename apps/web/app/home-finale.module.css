@@ -386,3 +386,25 @@
   background: var(--color-editorial-cream);
   color: var(--color-brand-night);
 }
+
+/* Keep the action beside the message, rather than floating over the photo's
+   opposite edge. The original photograph remains the full-width backdrop. */
+.contactInner {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+}
+.contactInner > div {
+  max-inline-size: min(100%, 48rem);
+}
+.contactInner .contactButton {
+  display: inline-flex;
+  margin-block-start: clamp(1.05rem, 2.4vw, 1.8rem);
+  align-items: center;
+  gap: 1.1rem;
+  min-block-size: 3.55rem;
+}
+@media (max-width: 440px) {
+  .contactInner .contactButton {
+    inline-size: 100%;
+  }
+}

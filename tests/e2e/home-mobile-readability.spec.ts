@@ -186,9 +186,35 @@ for (const [locale, width, height] of [
           clientWidth: document.documentElement.clientWidth,
         };
       });
-      expect(dimensions.width).toBeLessThanOrEqual(width > 1000 ? 450 : width);
+      expect(dimensions.width).toBeLessThanOrEqual(width > 1000 ? 515 : width);
       if (width > 1000)
-        expect(dimensions.height).toBeLessThanOrEqual(height * 0.78);
+        expect(dimensions.height).toBeLessThanOrEqual(height * 0.82);
+    }
+    if (width > 700) {
+      const alignment = await schools
+        .locator('[data-school-branches]')
+        .evaluate((svg) => {
+          const box = svg.getBoundingClientRect();
+          const cards = Array.from(
+            svg.parentElement!.querySelectorAll('[data-school-card]'),
+          ).map((card) => card.getBoundingClientRect());
+          return {
+            width: box.width,
+            centers: cards.map((card, index) =>
+              Math.abs(
+                card.x +
+                  card.width / 2 -
+                  (box.x +
+                    (box.width *
+                      ((svg.matches(':dir(rtl)') ? 2 - index : index) * 2 +
+                        1)) /
+                      6),
+              ),
+            ),
+          };
+        });
+      expect(alignment.width).toBeGreaterThan(width * 0.65);
+      expect(Math.max(...alignment.centers)).toBeLessThan(12);
     }
     const about = page.locator('#about');
     const background = await about.evaluate((el) => ({
@@ -207,5 +233,12 @@ for (const [locale, width, height] of [
       `/${locale}/about/founder`,
     );
     await expect(founder.locator('h2')).toBeVisible();
+    await expect(founder.locator('svg[data-corner]')).toHaveCount(2);
+    const contact = page.locator('#contact');
+    const action = contact.locator('a[href$="/contact"]');
+    await expect(action).toBeVisible();
+    expect(
+      await action.evaluate((el) => el.parentElement?.querySelector('h2')?.id),
+    ).toBe('home-contact-title');
   });
 }

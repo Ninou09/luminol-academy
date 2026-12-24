@@ -289,12 +289,21 @@ export default async function Page() {
                 aria-hidden="true"
                 data-school-branches=""
                 viewBox="0 0 900 60"
+                preserveAspectRatio="none"
                 fill="none"
               >
                 {[150, 450, 750].map((x) => (
                   <g key={x}>
-                    <path d={`M450 0 C450 32 ${x} 12 ${x} 49`} />
-                    <circle cx={x} cy="50" r="5" />
+                    <path
+                      d={`M450 0 C450 30 ${x} 14 ${x} 49`}
+                      vectorEffect="non-scaling-stroke"
+                    />
+                    <circle
+                      cx={x}
+                      cy="50"
+                      r="3"
+                      vectorEffect="non-scaling-stroke"
+                    />
                   </g>
                 ))}
               </svg>
@@ -317,7 +326,7 @@ export default async function Page() {
                         photo={homePhotos.schools[school.slug]}
                         locale={locale}
                         className={styles.schoolMedia}
-                        sizes="(max-width: 700px) 92vw, (max-width: 1360px) 30vw, 430px"
+                        sizes="(max-width: 700px) 92vw, (max-width: 1600px) 30vw, 510px"
                       />
                       <div className={styles.schoolBody}>
                         <span
@@ -456,6 +465,22 @@ export default async function Page() {
               data-founder-theme
               data-spotlight
             >
+              {['top', 'bottom'].map((corner) => (
+                <svg
+                  key={corner}
+                  className={styles.founderFloral}
+                  data-corner={corner}
+                  viewBox="0 0 120 120"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path d="M4 116C18 62 47 26 116 4M9 96C33 91 39 64 40 56C19 60 11 76 9 96ZM27 70C48 70 59 45 60 39C40 41 29 54 27 70ZM49 47C68 48 86 31 88 22C70 21 55 31 49 47ZM71 29C88 36 105 22 110 12C92 11 79 16 71 29ZM14 106C43 110 49 90 53 80C32 80 20 90 14 106ZM38 62C34 44 14 34 8 33C9 50 21 64 38 62ZM69 35C65 18 49 9 40 7C40 24 53 34 69 35Z" />
+                  <path d="M5 116C26 99 50 104 74 116M116 5C99 26 104 50 116 74M74 116C83 106 88 106 97 116M116 74C106 83 106 88 116 97" />
+                  <circle cx="46" cy="72" r="1.8" />
+                  <circle cx="78" cy="46" r="1.8" />
+                  <circle cx="19" cy="46" r="1.4" />
+                </svg>
+              ))}
               <div className={styles.founderFrame} data-tilt="5">
                 <PhotoCard
                   photo={homeFounderPortrait}
@@ -590,14 +615,15 @@ export default async function Page() {
                   {copy.ctaTitle}
                 </h2>
                 <p className={styles.lede}>{copy.ctaBody}</p>
+                <ButtonLink
+                  href={localizeHref(locale, '/contact')}
+                  className={finale.contactButton}
+                  size="lg"
+                >
+                  {copy.startConversation}{' '}
+                  <span aria-hidden="true">{arrow}</span>
+                </ButtonLink>
               </div>
-              <ButtonLink
-                href={localizeHref(locale, '/contact')}
-                className={finale.contactButton}
-                size="lg"
-              >
-                {copy.startConversation} <span aria-hidden="true">{arrow}</span>
-              </ButtonLink>
             </div>
           </section>
         </div>
