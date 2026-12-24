@@ -94,3 +94,28 @@ test('study navigation opens and returns focus with the keyboard', async ({
   await expect(study).toBeFocused();
   await expect(study).toHaveAttribute('aria-expanded', 'false');
 });
+
+for (const [url, label, parent] of [
+  ['/en/consultations', 'Consultations', '/en/schools/psychology'],
+  ['/fr/about/founder', 'Fondatrice', '/fr/about'],
+  ['/ar/psy-library/visual-resources', 'الموارد البصرية', '/ar/psy-library'],
+  ['/en/schools/psychology', 'Psychology', '/en/schools'],
+] as const) {
+  test(`${url} has one localized page location trail`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(url);
+    const trail = page.locator('[data-site-location]');
+    await expect(trail).toHaveCount(1);
+    await expect(trail.locator('[aria-current="page"]')).toHaveText(label);
+    await expect(trail.locator(`a[href="${parent}"]`)).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(391);
+    await expect(page).toHaveTitle(/Luminol Academy/);
+  });
+}
+
+test('home does not repeat the location trail', async ({ page }) => {
+  await page.goto('/en');
+  await expect(page.locator('[data-site-location]')).toHaveCount(0);
+});

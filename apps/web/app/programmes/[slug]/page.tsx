@@ -300,7 +300,13 @@ export default async function ProgrammeDetailPage({
 
   return (
     <>
-      <SiteHeader />
+      <SiteHeader
+        locationDetail={[
+          { href: '/programmes', label: copy.catalogue },
+          { href: `/schools/${programme.school}`, label: school.name },
+          { href: programmePathname, label: publicCopy.title },
+        ]}
+      />
       <script
         type="application/ld+json"
         data-breadcrumb-jsonld
@@ -324,25 +330,6 @@ export default async function ProgrammeDetailPage({
           aria-labelledby="programme-detail-title"
           data-programme-detail-region="hero"
         >
-          <nav className={styles.breadcrumbs} aria-label={copy.catalogue}>
-            <Link href={localizeHref(locale, '/programmes')}>
-              {copy.catalogue}
-            </Link>
-            <span aria-hidden="true">/</span>
-            <Link
-              href={localizeHref(
-                locale,
-                `/schools/${programme.school}#programs`,
-              )}
-            >
-              {school.name}
-            </Link>
-            <span aria-hidden="true">/</span>
-            <span aria-current="page" dir="auto">
-              {publicCopy.title}
-            </span>
-          </nav>
-
           <div className={styles.heroGrid}>
             <div className={styles.heroCopy}>
               <p className="eyebrow">{waitlistLabel ?? copy.eyebrow}</p>

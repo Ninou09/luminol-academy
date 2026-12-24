@@ -26,6 +26,7 @@ test('English keyboard users can skip the sticky public navigation', async ({
   await page.goto('/en/about');
 
   const skipLink = page.getByRole('link', { name: 'Skip to main content' });
+  await expect(skipLink).toHaveCount(1);
   const beforeFocus = await skipLink.boundingBox();
 
   expect(beforeFocus).not.toBeNull();

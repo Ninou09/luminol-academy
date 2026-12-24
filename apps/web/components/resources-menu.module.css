@@ -141,3 +141,12 @@
   height: 0.6rem;
   content: '';
 }
+.trigger[data-current] {
+  color: var(--color-editorial-cream);
+  background: color-mix(in srgb, var(--color-editorial-brass) 12%, transparent);
+  box-shadow: inset 0 -2px 0 var(--color-editorial-brass-light);
+}
+.root .panel a[aria-current='page'] {
+  color: var(--color-editorial-brass-light);
+  background: color-mix(in srgb, var(--color-editorial-brass) 14%, transparent);
+}

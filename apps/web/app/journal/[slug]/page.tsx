@@ -94,7 +94,15 @@ export default async function JournalArticlePage({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
-      <SiteHeader />
+      <SiteHeader
+        locationDetail={[
+          {
+            href: '/journal',
+            label: { en: 'Journal', fr: 'Journal', ar: 'المجلة' }[locale],
+          },
+          { href: `/journal/${article.slug}`, label: article.title[locale] },
+        ]}
+      />
       <main
         data-edition="journal-slug"
         id="main-content"

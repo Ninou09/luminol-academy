@@ -37,7 +37,9 @@ export default async function LegalPage({ params }: Props) {
   const links = publicLegal[locale];
   return (
     <>
-      <SiteHeader />
+      <SiteHeader
+        locationDetail={[{ href: `/legal/${slug}`, label: policy.title }]}
+      />
       <main
         data-edition="legal-document"
         id="main-content"
