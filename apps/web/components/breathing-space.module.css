@@ -482,3 +482,140 @@
 .space[data-breathing='idle'] .core::after {
   animation: none;
 }
+
+/* Original lightweight botanical visual: its petals unfold with the exercise
+   rather than an unrelated continuously rendering WebGL effect. */
+:global(main[data-cosmos]) .space {
+  border: 0;
+  border-radius: 0;
+  background: radial-gradient(
+    ellipse at 70% 50%,
+    color-mix(in srgb, var(--color-editorial-brass) 13%, transparent),
+    transparent 60%
+  );
+  isolation: isolate;
+}
+.space .photo {
+  mask-image: radial-gradient(ellipse at center, #000 12%, transparent 76%);
+  opacity: 0.38;
+  scale: 1;
+  transition: none;
+}
+.space .photoVeil {
+  background: none;
+}
+.space[data-breathing='inhale'] .photo,
+.space[data-breathing='hold'] .photo {
+  opacity: 0.38;
+  scale: 1;
+}
+:global(main[data-cosmos]) .orb {
+  width: min(100%, clamp(13rem, 29vw, 23rem));
+  isolation: isolate;
+}
+.orb::before {
+  content: '';
+  position: absolute;
+  inset: -10%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--color-editorial-brass-light) 19%, transparent),
+    transparent 66%
+  );
+  pointer-events: none;
+}
+.flower {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.petalTip {
+  stop-color: var(--color-editorial-cream);
+  stop-opacity: 0.86;
+}
+.petalMid {
+  stop-color: var(--color-editorial-brass-light);
+  stop-opacity: 0.3;
+}
+.petalBase {
+  stop-color: var(--color-brand-cyan-deep);
+  stop-opacity: 0.38;
+}
+.heartLight {
+  stop-color: var(--color-editorial-cream);
+}
+.heartEdge {
+  stop-color: var(--color-editorial-brass);
+}
+.flowerOrbit,
+.flowerHeartRing,
+.petalVein {
+  fill: none;
+  stroke: var(--color-editorial-brass-light);
+  stroke-width: 0.65;
+}
+.flowerOrbit {
+  opacity: 0.35;
+  stroke-dasharray: 1 5;
+}
+.flowerHeartRing {
+  opacity: 0.7;
+}
+.outerPetal,
+.petalVein,
+.innerPetal {
+  transform-origin: 120px 120px;
+  stroke: var(--color-editorial-brass-light);
+  stroke-width: 0.75;
+}
+.outerPetal,
+.petalVein {
+  transform: scale(
+    calc(0.52 + var(--breath) * 0.48),
+    calc(0.7 + var(--breath) * 0.3)
+  );
+}
+.petalVein {
+  opacity: 0.62;
+}
+.innerPetal {
+  transform: scale(calc(0.68 + var(--breath) * 0.32));
+  stroke-width: 1;
+}
+.flowerHeart {
+  transform-origin: 120px 120px;
+  transform: scale(calc(0.88 + var(--breath) * 0.12));
+}
+.space .ring circle:last-child {
+  stroke: var(--color-editorial-brass-light);
+}
+:global(main[data-cosmos]) .control {
+  background: var(--luminol-editorial-button);
+  color: var(--color-brand-night);
+}
+:global(main[data-cosmos]) .control:hover {
+  background: var(--color-editorial-cream);
+}
+.space .eyebrow,
+.space .count {
+  color: var(--color-editorial-brass-light);
+}
+@media (max-width: 800px) {
+  :global(main[data-cosmos]) .orb {
+    width: min(100%, 16rem);
+  }
+  .space .photo {
+    opacity: 0.23;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flower :is(.outerPetal, .innerPetal, .petalVein, .flowerHeart) {
+    transform: none;
+  }
+}
+:global(html[data-motion='reduced'])
+  .flower
+  :is(.outerPetal, .innerPetal, .petalVein, .flowerHeart) {
+  transform: none;
+}

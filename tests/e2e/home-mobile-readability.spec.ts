@@ -176,7 +176,7 @@ for (const [locale, width, height] of [
     const cards = schools.locator('[data-school-card]');
     await expect(cards).toHaveCount(3);
     for (const card of await cards.all()) {
-      await expect(card.locator('img')).toHaveCSS('object-fit', 'contain');
+      await expect(card.locator('img')).toHaveCSS('object-fit', 'cover');
       await expect(card.locator('h3')).toBeVisible();
       const dimensions = await card.evaluate((el) => {
         const rect = el.getBoundingClientRect();
@@ -186,7 +186,9 @@ for (const [locale, width, height] of [
           clientWidth: document.documentElement.clientWidth,
         };
       });
-      expect(dimensions.width).toBeLessThanOrEqual(width > 1000 ? 515 : width);
+      expect(dimensions.width).toBeLessThanOrEqual(
+        width > 1000 ? width / 3 : width,
+      );
       if (width > 1000)
         expect(dimensions.height).toBeLessThanOrEqual(height * 0.82);
     }
@@ -213,7 +215,7 @@ for (const [locale, width, height] of [
             ),
           };
         });
-      expect(alignment.width).toBeGreaterThan(width * 0.65);
+      expect(alignment.width).toBeGreaterThan(width * 0.92);
       expect(Math.max(...alignment.centers)).toBeLessThan(12);
     }
     const about = page.locator('#about');

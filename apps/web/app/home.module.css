@@ -2431,3 +2431,124 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
     inset-inline-end: 0.7rem;
   }
 }
+
+/* The schools are a panoramic chapter, with useful gutters rather than wide
+   blank side panels. Keep the approved photos edge-to-edge within the cards. */
+.schools .shell {
+  width: min(calc(100% - 2 * clamp(0.9rem, 2.5vw, 2.5rem)), 116rem);
+  max-inline-size: none;
+}
+.schoolCard .schoolMedia {
+  aspect-ratio: 1.65;
+}
+.schoolCard .schoolMedia img {
+  object-fit: cover;
+  object-position: center;
+}
+@media (min-width: 1040px) and (max-height: 800px) {
+  .schoolCard .schoolMedia {
+    aspect-ratio: 1.72;
+  }
+}
+@media (max-width: 700px) {
+  .schoolCard .schoolMedia {
+    aspect-ratio: 1.55;
+  }
+}
+
+/* A quietly illuminated botanical engraving, not another layer of content. */
+.founderFloral {
+  color: var(--color-editorial-brass-light);
+  stroke-width: 1;
+  opacity: 0.88;
+}
+.founderFloral [data-floral-leaf] {
+  fill: color-mix(in srgb, currentColor 13%, transparent);
+}
+.founderFloral [data-floral-bloom] {
+  fill: color-mix(in srgb, currentColor 22%, transparent);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global(html[data-motion='full']) .founderFloral path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+  @supports (animation-timeline: view()) {
+    :global(html[data-motion='full']) .founderFloral path {
+      animation: founder-engrave linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+  }
+  :global(html[data-motion='full'])
+    .founder:hover
+    .founderFloral
+    [data-floral-bloom] {
+    animation: founder-bloom 1.8s var(--luminol-ease-out) both;
+  }
+}
+@keyframes founder-engrave {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0.4;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+@keyframes founder-bloom {
+  from {
+    scale: 0.82;
+    opacity: 0.65;
+  }
+  55% {
+    scale: 1.14;
+    filter: drop-shadow(0 0 0.2rem currentColor);
+  }
+  to {
+    scale: 1;
+    opacity: 1;
+  }
+}
+@media (max-width: 860px) {
+  .founderFloral {
+    opacity: 0.58;
+  }
+}
+
+/* Open editorial chapters: preserve Approach as a distinct panel and let the
+   tree, breath, and archive retain the uninterrupted page artwork. */
+.practice {
+  padding-block-end: clamp(0.9rem, 2vw, 1.8rem);
+}
+.experiences {
+  gap: clamp(0.6rem, 1.6vw, 1.2rem);
+}
+.page .experiences > section {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  animation: none;
+}
+.page .experiences [data-breathing] {
+  padding: clamp(1.05rem, 3.2vw, 3rem);
+}
+.academy {
+  padding-block-start: clamp(1.15rem, 2.8vw, 2.5rem);
+  padding-block-end: clamp(1.5rem, 3vw, 2.8rem);
+  border-block: 0;
+}
+.journal {
+  padding-block-start: 0;
+}
+.journal [data-editorial-gallery],
+.journal [data-editorial-gallery]:dir(rtl) {
+  padding: clamp(0.5rem, 2vw, 1.8rem) 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: none;
+}

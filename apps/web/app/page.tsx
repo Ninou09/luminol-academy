@@ -326,7 +326,7 @@ export default async function Page() {
                         photo={homePhotos.schools[school.slug]}
                         locale={locale}
                         className={styles.schoolMedia}
-                        sizes="(max-width: 700px) 92vw, (max-width: 1600px) 30vw, 510px"
+                        sizes="(max-width: 700px) 95vw, (max-width: 1900px) 32vw, 610px"
                       />
                       <div className={styles.schoolBody}>
                         <span
@@ -474,10 +474,41 @@ export default async function Page() {
                   fill="none"
                   aria-hidden="true"
                 >
-                  <path d="M4 116C18 62 47 26 116 4M9 96C33 91 39 64 40 56C19 60 11 76 9 96ZM27 70C48 70 59 45 60 39C40 41 29 54 27 70ZM49 47C68 48 86 31 88 22C70 21 55 31 49 47ZM71 29C88 36 105 22 110 12C92 11 79 16 71 29ZM14 106C43 110 49 90 53 80C32 80 20 90 14 106ZM38 62C34 44 14 34 8 33C9 50 21 64 38 62ZM69 35C65 18 49 9 40 7C40 24 53 34 69 35Z" />
-                  <path d="M5 116C26 99 50 104 74 116M116 5C99 26 104 50 116 74M74 116C83 106 88 106 97 116M116 74C106 83 106 88 116 97" />
-                  <circle cx="46" cy="72" r="1.8" />
-                  <circle cx="78" cy="46" r="1.8" />
+                  <path
+                    data-floral-leaf=""
+                    pathLength="1"
+                    d="M4 116C18 62 47 26 116 4M9 96C33 91 39 64 40 56C19 60 11 76 9 96ZM27 70C48 70 59 45 60 39C40 41 29 54 27 70ZM49 47C68 48 86 31 88 22C70 21 55 31 49 47ZM71 29C88 36 105 22 110 12C92 11 79 16 71 29ZM14 106C43 110 49 90 53 80C32 80 20 90 14 106ZM38 62C34 44 14 34 8 33C9 50 21 64 38 62ZM69 35C65 18 49 9 40 7C40 24 53 34 69 35Z"
+                  />
+                  <path
+                    pathLength="1"
+                    d="M5 116C26 99 50 104 74 116M116 5C99 26 104 50 116 74M74 116C83 106 88 106 97 116M116 74C106 83 106 88 116 97"
+                  />
+                  <g data-floral-bloom="">
+                    {[0, 60, 120, 180, 240, 300].map((angle) => (
+                      <ellipse
+                        key={angle}
+                        cx="46"
+                        cy="64"
+                        rx="3.2"
+                        ry="7.8"
+                        transform={`rotate(${angle} 46 72)`}
+                      />
+                    ))}
+                    <circle cx="46" cy="72" r="2.5" />
+                  </g>
+                  <g data-floral-bloom="">
+                    {[0, 72, 144, 216, 288].map((angle) => (
+                      <ellipse
+                        key={angle}
+                        cx="78"
+                        cy="40"
+                        rx="2.3"
+                        ry="5.6"
+                        transform={`rotate(${angle} 78 46)`}
+                      />
+                    ))}
+                    <circle cx="78" cy="46" r="2" />
+                  </g>
                   <circle cx="19" cy="46" r="1.4" />
                 </svg>
               ))}

@@ -285,10 +285,32 @@ test('the compact breathing exercise is idle until requested', async ({
   await expect(exercise).toHaveAttribute('data-breathing', 'idle');
   await exercise.getByRole('button', { name: 'Start breathing' }).click();
   await expect(exercise).not.toHaveAttribute('data-breathing', 'idle');
-  await expect(exercise.locator('canvas')).toBeVisible();
+  const flower = exercise.locator('[data-breath-flower]');
+  await expect(flower).toBeVisible();
+  await expect(flower.locator('[data-flower-petal]')).toHaveCount(20);
+  await expect(exercise.locator('canvas')).toHaveCount(0);
   await exercise.getByRole('button', { name: /pause/i }).click();
   await expect(exercise).toHaveAttribute('data-breathing', 'idle');
-  await expect(exercise.locator('canvas')).toHaveCount(0);
+  await expect(flower).toBeVisible();
+});
+
+test('breathing petals follow the exercise and remain static in reduced motion', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/en');
+  const exercise = page.locator('[data-breathing]');
+  const petal = exercise.locator('[data-flower-petal]').first();
+  const before = await petal.evaluate((el) => getComputedStyle(el).transform);
+  await exercise.getByRole('button', { name: 'Start breathing' }).click();
+  await expect
+    .poll(() => petal.evaluate((el) => getComputedStyle(el).transform))
+    .not.toBe(before);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(petal).toHaveCSS('transform', 'none');
+  await expect(exercise.locator('[aria-live]')).toContainText(
+    /Breathe in|Hold|Breathe out/,
+  );
 });
 
 test('full-width hero moves at rest and the four archive photographs align', async ({

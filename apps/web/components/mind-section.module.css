@@ -329,3 +329,27 @@
     min-block-size: 0;
   }
 }
+
+/* The tree belongs to the continuous home backdrop; only the actionable
+   accordion controls retain their contained surfaces. */
+.mind {
+  background: radial-gradient(
+    ellipse at var(--mind-light-position) 45%,
+    color-mix(in srgb, var(--color-brand-cyan-deep) 36%, transparent),
+    transparent 65%
+  );
+  border: 0;
+  border-radius: 0;
+}
+.stage {
+  padding-inline: clamp(0.65rem, 2.6vw, 2.7rem);
+}
+.visual {
+  border: 0;
+  border-radius: 0;
+  background: radial-gradient(
+    ellipse at 50% 62%,
+    color-mix(in srgb, var(--color-brand-cyan-deep) 36%, transparent),
+    transparent 66%
+  );
+}
