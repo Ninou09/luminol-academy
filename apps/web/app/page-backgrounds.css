@@ -33,22 +33,57 @@ main[data-edition='contact'],
 main[data-edition='privacy'] {
   --academy-art: url('/media/page-backgrounds/contact.webp');
 }
+/* Keep the content widths exactly as before, but paint the background on
+   the full viewport. A flow root contains first/last child margins so there
+   is no unpainted strip between the header, page and footer. */
 main[data-documentary-home],
 main[data-edition] {
+  display: flow-root;
+  --academy-art-height: calc(100vw * 1672 / 941);
+  --academy-seam-gold: color-mix(
+    in srgb,
+    var(--color-brand-night) 94%,
+    var(--color-editorial-brass)
+  );
+  background-color: var(--color-brand-night);
   background-image:
     linear-gradient(
       to bottom,
       var(--color-brand-night) 0%,
+      var(--academy-seam-gold) 2%,
       transparent 14%,
       transparent 86%,
+      var(--academy-seam-gold) 98%,
       var(--color-brand-night) 100%
     ),
     var(--academy-art);
-  background-position: top center;
+  background-position: center top;
   background-repeat: repeat-y;
+  /* Both layers repeat at the same native 941:1672 ratio. Using viewport
+     width crops only the scrollbar sliver rather than distorting the art. */
   background-size:
-    100% 177.68vw,
-    100% auto;
+    100vw var(--academy-art-height),
+    100vw var(--academy-art-height);
+}
+
+/* The original centered editorial content widths remain unchanged. */
+main#main-content[data-edition='approach'] {
+  width: 100%;
+  padding-inline: max(var(--luminol-page-gutter), (100% - 78rem) / 2);
+}
+main#main-content:is([data-edition='events'], [data-edition='psy-library']) {
+  width: 100%;
+  padding-inline: max(var(--luminol-page-gutter), (100% - 82rem) / 2);
+}
+main#main-content[data-edition='search'] {
+  width: 100%;
+  padding-inline: max(var(--luminol-page-gutter), (100% - 80rem) / 2);
+}
+main#main-content[data-edition='programmes-compare'] {
+  max-inline-size: none;
+  padding-inline: calc(
+    var(--luminol-page-gutter) + max(0px, (100% - 80rem) / 2)
+  );
 }
 /* Keep the existing home section backgrounds, while revealing the artwork
    behind the shared chapter surface. */
@@ -59,5 +94,6 @@ main[data-documentary-home] > [data-home-chapter] {
   main[data-edition],
   main[data-documentary-home] {
     background-image: none;
+    background-color: transparent;
   }
 }

@@ -546,3 +546,28 @@ main.page:global(#main-content) .article {
     aspect-ratio: 1.7;
   }
 }
+
+/* A fine champagne-gold accent, keeping the original photography and cards. */
+.page .hero {
+  box-shadow:
+    0 1px 0 var(--gilt-rule),
+    0 1.2rem 2.4rem -1.7rem var(--color-editorial-brass);
+}
+.storiesTitle::after {
+  border: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    var(--color-editorial-brass-light),
+    var(--gilt-rule) 35%,
+    transparent
+  );
+}
+.storiesTitle:dir(rtl)::after {
+  background: linear-gradient(
+    270deg,
+    var(--color-editorial-brass-light),
+    var(--gilt-rule) 35%,
+    transparent
+  );
+}

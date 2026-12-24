@@ -14,10 +14,23 @@ const routes = [
   ['/fr/contact', 'contact', 390],
   ['/en/privacy', 'contact', 1440],
   ['/ar/consultations', 'psychology', 390],
+  ['/en/about', 'home', 1920],
+  ['/fr/approach', 'home', 1920],
+  ['/en/events', 'events', 1920],
+  ['/ar/psy-library', 'library', 1920],
+  ['/en/search', 'library', 1920],
+  ['/fr/journal', 'library', 1920],
+  ['/en/consultations', 'psychology', 1920],
+  ['/fr/schools/psychology', 'psychology', 1920],
+  ['/en/schools/languages', 'languages', 1920],
+  ['/ar/schools/training', 'training', 1920],
+  ['/en/contact', 'contact', 1920],
+  ['/ar/approach', 'home', 320],
+  ['/ar/search', 'library', 320],
 ] as const;
 
 for (const [route, art, width] of routes) {
-  test(`${route} preserves the original approved decorative background`, async ({
+  test(`${route} at ${width}px preserves the original approved decorative background`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 844 });
@@ -29,6 +42,19 @@ for (const [route, art, width] of routes) {
       const styles = getComputedStyle(element);
       return {
         image: styles.backgroundImage,
+        display: styles.display,
+        rect: {
+          left: element.getBoundingClientRect().left,
+          right: element.getBoundingClientRect().right,
+          top: element.getBoundingClientRect().top,
+          bottom: element.getBoundingClientRect().bottom,
+        },
+        viewport: document.documentElement.clientWidth,
+        scrollWidth: document.documentElement.scrollWidth,
+        headerBottom: document.querySelector('header')?.getBoundingClientRect()
+          .bottom,
+        footerTop: document.querySelector('footer')?.getBoundingClientRect()
+          .top,
         sizes: styles.backgroundSize.split(',').map((size) => size.trim()),
         repeats: styles.backgroundRepeat
           .split(',')
@@ -40,9 +66,23 @@ for (const [route, art, width] of routes) {
       true,
     );
     expect(background.sizes).toHaveLength(2);
-    expect(background.sizes[0]).toMatch(/^100% [\d.]+px$/);
-    // CSSOM may omit the implicit `auto` second value. Both preserve aspect ratio.
-    expect(background.sizes[1]).toMatch(/^100%(?: auto)?$/);
+    const [tileWidth, tileHeight] =
+      background.sizes[0]!.split(' ').map(parseFloat);
+    expect(background.sizes[1]).toBe(background.sizes[0]);
+    expect(tileHeight! / tileWidth!).toBeCloseTo(1672 / 941, 3);
+    expect(tileWidth).toBeGreaterThanOrEqual(background.viewport);
+    expect(background.display).toBe('flow-root');
+    expect(Math.abs(background.rect.left)).toBeLessThanOrEqual(1);
+    expect(
+      Math.abs(background.rect.right - background.viewport),
+    ).toBeLessThanOrEqual(1);
+    expect(
+      Math.abs(background.rect.top - background.headerBottom!),
+    ).toBeLessThanOrEqual(1);
+    expect(
+      Math.abs(background.rect.bottom - background.footerTop!),
+    ).toBeLessThanOrEqual(1);
+    expect(background.scrollWidth - background.viewport).toBeLessThanOrEqual(1);
     await expect(page.locator('html')).toHaveAttribute(
       'dir',
       route.startsWith('/ar') ? 'rtl' : 'ltr',
