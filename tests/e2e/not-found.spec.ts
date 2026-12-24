@@ -3,26 +3,26 @@ import { expect, test } from '@playwright/test';
 const localeCases = [
   {
     locale: 'en',
-    heading: 'This path ends here.',
+    heading: 'Page not found',
     home: 'Return home',
     programmes: 'Explore programmes',
-    noteTitle: 'You are still inside Luminol.',
+    search: 'Search the academy',
     direction: 'ltr',
   },
   {
     locale: 'fr',
-    heading: 'Cette page s’arrête ici.',
+    heading: 'Page introuvable',
     home: 'Retour à l’accueil',
     programmes: 'Voir les programmes',
-    noteTitle: 'Vous êtes toujours chez Luminol.',
+    search: 'Rechercher sur le site',
     direction: 'ltr',
   },
   {
     locale: 'ar',
-    heading: 'هذا المسار ينتهي هنا.',
+    heading: 'الصفحة غير موجودة',
     home: 'العودة إلى الرئيسية',
     programmes: 'استكشف البرامج',
-    noteTitle: 'ما زلت داخل Luminol.',
+    search: 'ابحث في الأكاديمية',
     direction: 'rtl',
   },
 ] as const;
@@ -44,19 +44,18 @@ for (const localeCase of localeCases) {
       'dir',
       localeCase.direction,
     );
-    await expect(page.getByRole('banner')).toBeVisible();
+    await expect(page.getByRole('banner')).toHaveCount(0);
     await expect(page.getByRole('main')).toBeVisible();
-    await expect(page.getByRole('contentinfo')).toBeVisible();
+    await expect(page.getByRole('contentinfo')).toHaveCount(0);
+    await expect(page.locator('[data-site-dock]')).toBeHidden();
+    await expect(page.locator('main img')).toHaveCount(0);
     await expect(page.locator('[data-not-found]')).toBeVisible();
     await expect(
       page.getByRole('heading', { level: 1, name: localeCase.heading }),
     ).toBeVisible();
     await expect(
-      page.getByRole('complementary', { name: localeCase.noteTitle }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole('heading', { level: 2, name: localeCase.noteTitle }),
-    ).toBeVisible();
+      page.getByRole('link', { name: localeCase.search }),
+    ).toHaveAttribute('href', `/${localeCase.locale}/search`);
     await expect(
       page.getByRole('link', { name: localeCase.home }),
     ).toHaveAttribute('href', `/${localeCase.locale}`);

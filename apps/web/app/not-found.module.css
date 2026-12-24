@@ -1,255 +1,146 @@
+/* An intentionally quiet recovery page. The error code is typography, not
+   artwork; the only actions lead to valid localized public pages. */
 .page {
-  overflow: clip;
-  background:
-    radial-gradient(
-      circle at 15% 20%,
-      color-mix(in srgb, var(--color-brand-gold) 10%, transparent),
-      transparent 30rem
-    ),
-    var(--color-brand-canvas);
-  color: var(--color-brand-ink);
-}
-
-.hero {
-  position: relative;
-  width: min(calc(100% - (2 * var(--luminol-page-gutter))), 92rem);
-  min-height: calc(100svh - 5.5rem);
-  margin-inline: auto;
-  padding-block: clamp(4rem, 9vw, 8rem);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(22rem, 0.82fr);
-  gap: clamp(3rem, 8vw, 8rem);
-  align-items: center;
-}
-
-.copy {
-  position: relative;
-  z-index: 2;
-  max-width: 48rem;
-}
-
-.eyebrow {
-  margin: 0 0 1.25rem;
-  color: var(--color-brand-gold-strong);
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-
-.copy h1 {
-  max-width: 10ch;
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(4rem, 8vw, 8.25rem);
-  font-weight: 500;
-  letter-spacing: -0.055em;
-  line-height: var(--luminol-display-leading);
-}
-
-.body {
-  max-width: 38rem;
-  margin: 2rem 0 0;
-  color: var(--color-brand-ink-soft);
-  font-size: clamp(1rem, 1.5vw, 1.2rem);
-  line-height: 1.8;
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.8rem;
-  margin-top: 2rem;
-}
-
-.visual {
-  position: relative;
-  min-height: 31rem;
-  border: 1px solid var(--color-brand-line);
-  border-radius: clamp(1.5rem, 4vw, 3rem);
-  background: color-mix(
-    in srgb,
-    var(--luminol-card, var(--color-brand-surface)) 82%,
-    transparent
-  );
-  box-shadow: 0 2rem 6rem
-    color-mix(in srgb, var(--color-brand-ink) 12%, transparent);
-  overflow: hidden;
+  min-block-size: 100svh;
   display: grid;
   place-items: center;
-  isolation: isolate;
+  padding: clamp(2rem, 7vw, 5rem) var(--luminol-page-gutter);
+  background: var(--color-brand-night);
+  color: var(--color-editorial-cream);
+  text-align: center;
+  overflow: clip;
 }
-
-.visual::before,
-.visual::after {
-  content: '';
-  position: absolute;
-  border-radius: 50%;
-  pointer-events: none;
+.page:focus {
+  outline: none;
 }
-
-.visual::before {
-  width: 24rem;
-  aspect-ratio: 1;
-  inset: 50% auto auto 50%;
-  translate: -50% -58%;
-  border: 1px solid color-mix(in srgb, var(--color-brand-gold) 40%, transparent);
-  box-shadow:
-    0 0 0 3rem color-mix(in srgb, var(--color-brand-gold) 4%, transparent),
-    0 0 0 7rem color-mix(in srgb, var(--color-brand-gold) 2%, transparent);
+.content {
+  display: grid;
+  justify-items: center;
+  inline-size: min(100%, 38rem);
+  gap: clamp(0.65rem, 1.4vw, 1.1rem);
 }
-
-.visual::after {
-  width: 16rem;
-  aspect-ratio: 1;
-  inset-inline-end: -6rem;
-  inset-block-start: -5rem;
-  background: color-mix(in srgb, var(--color-brand-gold) 12%, transparent);
-  filter: blur(3rem);
+.brand {
+  color: var(--color-editorial-brass-light);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-decoration: none;
 }
-
-.orbit {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: 0.08em;
-  font-family: var(--font-display);
-  font-size: clamp(6rem, 12vw, 11rem);
-  font-weight: 500;
-  line-height: 0.8;
-  letter-spacing: -0.08em;
-}
-
-.orbit span:nth-child(2) {
-  color: var(--color-brand-gold-strong);
-  font-style: italic;
-  font-weight: 400;
-}
-
-.note {
-  position: absolute;
-  z-index: 3;
-  inset-inline: clamp(1.25rem, 4vw, 2.25rem);
-  inset-block-end: clamp(1.25rem, 4vw, 2.25rem);
-  padding-top: 1rem;
-  border-top: 1px solid var(--color-brand-line);
-}
-
-.note h2 {
-  margin: 0;
-  font-size: inherit;
-  font-weight: 800;
-}
-
-.note span {
+.code {
   display: block;
-  max-width: 30rem;
-  margin-top: 0.35rem;
-  color: var(--color-brand-ink-soft);
-  line-height: 1.6;
+  color: var(--color-editorial-brass-light);
+  font: 500 clamp(6rem, 17vw, 13rem)/0.88 var(--font-display);
+  letter-spacing: -0.07em;
+  padding-inline-end: 0.07em;
+  margin-block: 0.55rem 0.75rem;
+  font-variant-numeric: lining-nums;
 }
-
-:global(html[dir='rtl']) .eyebrow {
-  letter-spacing: 0;
+.rule {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.65rem;
+  inline-size: min(12rem, 75%);
+  color: var(--color-editorial-brass-light);
+  margin-block: 0.4rem;
 }
-
-:global(html[dir='rtl']) .copy h1,
-:global(html[lang='ar']) .orbit {
+.rule::before,
+.rule::after {
+  content: '';
+  block-size: 1px;
+  background: currentColor;
+  opacity: 0.55;
+}
+.rule span {
+  inline-size: 0.4rem;
+  block-size: 0.4rem;
+  rotate: 45deg;
+  border: 1px solid currentColor;
+}
+.content h1 {
+  margin: 0;
+  font: 500 clamp(2rem, 4.5vw, 3.6rem)/1.16 var(--font-display);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.content h1:dir(rtl) {
+  font-family: var(--font-arabic);
+  font-size: clamp(1.7rem, 4vw, 2.85rem);
+  line-height: 1.55;
   letter-spacing: normal;
+  font-weight: 600;
 }
-
-@media (max-width: 900px) {
-  .hero {
-    grid-template-columns: 1fr;
-    min-height: auto;
-  }
-
-  .copy h1 {
-    max-width: 12ch;
-  }
-
-  .visual {
-    min-height: 25rem;
-  }
+.body {
+  max-inline-size: 37ch;
+  margin: 0;
+  color: var(--color-brand-ink-soft);
+  font-size: clamp(1rem, 1.35vw, 1.1rem);
+  line-height: 1.75;
 }
-
-@media (max-width: 520px) {
-  .hero {
-    padding-block: 3.5rem;
-    gap: 2.5rem;
-  }
-
-  .copy h1 {
-    font-size: clamp(3.4rem, 18vw, 5rem);
-  }
-
+.actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-block-start: 1rem;
+  inline-size: 100%;
+}
+.actions a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  min-block-size: 48px;
+  padding: 0.8rem 1.35rem;
+  border: 1px solid var(--color-editorial-brass-light);
+  border-radius: 999px;
+  font-weight: 650;
+  text-decoration: none;
+}
+.primary {
+  background: var(--luminol-editorial-button);
+  color: var(--color-brand-night);
+}
+.primary:hover {
+  background: var(--luminol-editorial-button-hover);
+}
+.secondary {
+  color: var(--color-editorial-cream);
+  background: transparent;
+}
+.secondary:hover {
+  background: color-mix(
+    in srgb,
+    var(--color-editorial-brass-light) 14%,
+    transparent
+  );
+}
+.textLink {
+  color: var(--color-editorial-brass-light);
+  font-size: 0.95rem;
+  text-underline-offset: 0.25em;
+  padding-block: 0.55rem;
+}
+.content a:focus-visible {
+  outline: 2px solid var(--color-editorial-brass-light);
+  outline-offset: 4px;
+}
+/* The global floating controls are not useful on this deliberately minimal
+   error surface. Normal pages and certificate-specific recovery are unchanged. */
+:global(body:has([data-not-found]) [data-site-dock]),
+:global(body:has([data-not-found]) .scroll-progress),
+:global(body:has([data-not-found]) .route-curtain) {
+  display: none;
+}
+@media (max-width: 440px) {
   .actions {
     display: grid;
   }
-
-  .actions > * {
-    width: 100%;
+  .actions a {
+    inline-size: 100%;
   }
-
-  .visual {
-    min-height: 20rem;
+  .page {
+    padding-block: 2rem;
   }
-
-  .visual::before {
-    width: 18rem;
-  }
-
-  .orbit {
-    font-size: clamp(5rem, 26vw, 7rem);
-  }
-}
-
-/* A traveller finding his way: the 404 card becomes a living photo. */
-.visualPhoto {
-  z-index: 0;
-  object-fit: cover;
-  object-position: 60% 40%;
-}
-.visual::after {
-  z-index: 1;
-}
-.visual > :not(.visualPhoto) {
-  position: relative;
-  z-index: 2;
-}
-.visual:has(.visualPhoto) {
-  background: var(--color-brand-night);
-}
-.visual:has(.visualPhoto)::before {
-  z-index: 1;
-  inset: 0;
-  width: auto;
-  translate: none;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-  background: linear-gradient(
-    180deg,
-    rgb(4 15 27 / 0.15) 30%,
-    rgb(4 15 27 / 0.85)
-  );
-}
-/* Keep the face clear: the 404 numerals move to the top corner. */
-.visual:has(.visualPhoto) .orbit {
-  position: absolute;
-  z-index: 2;
-  inset-block-start: clamp(1rem, 3vw, 1.75rem);
-  inset-inline-end: clamp(1.25rem, 3vw, 2rem);
-  font-size: clamp(3.5rem, 6vw, 5.5rem);
-  text-shadow: 0 0.5rem 2rem rgb(0 0 0 / 0.5);
-}
-.visual .visualPhoto {
-  object-position: 22% 40%;
-}
-.visual:has(.visualPhoto) > .note {
-  position: absolute;
-  z-index: 3;
-  border-top-color: rgb(255 255 255 / 0.25);
 }
