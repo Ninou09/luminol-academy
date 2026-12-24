@@ -18,6 +18,8 @@ import styles from './page.module.css';
 const copy = {
   en: {
     title: 'Events & workshops',
+    titleLead: 'Events &',
+    titleAccent: 'workshops',
     intro:
       'Explore Luminol’s recent psychology sessions and the proposed schedule for upcoming workshops.',
     recent: 'Recent sessions',
@@ -26,6 +28,8 @@ const copy = {
   },
   fr: {
     title: 'Événements et ateliers',
+    titleLead: 'Événements',
+    titleAccent: 'et ateliers',
     intro:
       'Découvrez les rencontres récentes en psychologie et le calendrier prévisionnel des prochains ateliers.',
     recent: 'Rencontres récentes',
@@ -34,6 +38,8 @@ const copy = {
   },
   ar: {
     title: 'الفعاليات والورش',
+    titleLead: 'الفعاليات',
+    titleAccent: 'والورش',
     intro:
       'تعرّف على لقاءات لومينول النفسية الأخيرة والجدول المقترح للورش القادمة.',
     recent: 'اللقاءات الأخيرة',
@@ -71,7 +77,8 @@ export default async function EventsArchive() {
             <div className={styles.heroTitle}>
               <p data-kicker>Luminol Academy</p>
               <h1 id="events-page-title" data-editorial-heading="hero">
-                {text.title}
+                <span>{text.titleLead}</span>{' '}
+                <span className={styles.titleAccent}>{text.titleAccent}</span>
               </h1>
             </div>
             <p>{text.intro}</p>
@@ -84,14 +91,17 @@ export default async function EventsArchive() {
               ) : null}
             </div>
           </div>
-          <PhotoCard
-            className={styles.heroPhoto}
-            photo={academyArchive.seminar}
-            locale={locale}
-            sizes="(max-width: 760px) 90vw, (max-width: 1320px) 42vw, 560px"
-            caption
-            priority
-          />
+          <div className={styles.heroFrame}>
+            <PhotoCard
+              className={styles.heroPhoto}
+              photo={academyArchive.seminar}
+              locale={locale}
+              sizes="(max-width: 760px) 90vw, (max-width: 1320px) 42vw, 560px"
+              caption
+              priority
+            />
+            <span className={styles.frameOrnament} aria-hidden="true" />
+          </div>
         </section>
         <EventsSection locale={locale} schedule={schedule} />
         <WorkshopAgenda locale={locale} workshops={workshops} />

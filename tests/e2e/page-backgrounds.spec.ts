@@ -121,8 +121,11 @@ for (const route of ['/en/search', '/fr/approach', '/ar/contact'] as const) {
 }
 
 for (const [locale, width] of [
-  ['en', 1440],
+  ['en', 1920],
+  ['en', 1024],
+  ['fr', 768],
   ['fr', 390],
+  ['ar', 1440],
   ['ar', 320],
 ] as const) {
   test(`${locale} consultation hero contrast and editorial events introduction at ${width}px`, async ({
@@ -135,9 +138,13 @@ for (const [locale, width] of [
     await expect(consultationTitle).toBeVisible();
     const contrast = await consultationTitle.evaluate((heading) => {
       const section = heading.closest('section')!;
+      const copy = heading.parentElement!;
       return {
-        gradient: getComputedStyle(section, '::before').backgroundImage,
-        position: getComputedStyle(section, '::before').position,
+        gradient: getComputedStyle(copy, '::before').backgroundImage,
+        position: getComputedStyle(copy, '::before').position,
+        inlineInset: parseFloat(
+          getComputedStyle(copy, '::before').insetInlineStart,
+        ),
         otherSection: getComputedStyle(section.nextElementSibling!, '::before')
           .backgroundImage,
         overflow:
@@ -145,7 +152,9 @@ for (const [locale, width] of [
           document.documentElement.clientWidth,
       };
     });
-    expect(contrast.gradient).toContain('linear-gradient');
+    expect(contrast.gradient).toContain('radial-gradient');
+    expect(contrast.gradient).toContain('100%');
+    expect(contrast.inlineInset).toBeLessThan(0);
     expect(contrast.position).toBe('absolute');
     expect(contrast.otherSection).not.toEqual(contrast.gradient);
     expect(contrast.overflow).toBeLessThanOrEqual(1);
@@ -156,6 +165,17 @@ for (const [locale, width] of [
     await expect(hero).toHaveCSS('background-image', 'none');
     await expect(hero).toHaveCSS('border-top-width', '0px');
     await expect(hero.getByRole('img')).toBeVisible();
+    expect(
+      await title
+        .locator('span')
+        .last()
+        .evaluate((el) => getComputedStyle(el).color),
+    ).not.toEqual(
+      await title
+        .locator('span')
+        .first()
+        .evaluate((el) => getComputedStyle(el).color),
+    );
     await expect(hero.locator('a[href="#events-recent"]')).toBeVisible();
     const footer = page.locator('footer');
     for (const [network, href] of [

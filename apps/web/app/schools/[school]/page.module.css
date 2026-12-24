@@ -36,13 +36,13 @@
 .hero::before {
   content: '';
   position: absolute;
-  width: 38rem;
-  aspect-ratio: 1;
-  inset-inline-start: -19rem;
-  inset-block-start: -19rem;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--school-accent) 12%, transparent);
-  filter: blur(7rem);
+  inset: -10% -12%;
+  background: radial-gradient(
+    ellipse closest-side at 30% 42%,
+    color-mix(in srgb, var(--color-brand-night) 48%, transparent),
+    color-mix(in srgb, var(--color-brand-night) 24%, transparent) 60%,
+    transparent 100%
+  );
   pointer-events: none;
 }
 
@@ -1189,4 +1189,8 @@
     color-mix(in srgb, var(--color-brand-night) 55%, transparent) 63%,
     transparent
   );
+}
+
+.hero:dir(rtl)::before {
+  transform: scaleX(-1);
 }
