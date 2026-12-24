@@ -70,37 +70,9 @@ main[data-documentary-home] {
   --academy-art-veil: 20%;
 }
 
-/* Protect text that actually sits on artwork, not text in paper cards,
-   buttons or forms. Dark, feathered shadows follow the text rather than
-   covering the original art with rectangular panels. */
-main#main-content:is([data-edition], [data-documentary-home])
-  :is(
-    [data-kicker],
-    [data-editorial-heading],
-    section > h2,
-    section > h2 + p,
-    [data-kicker] + h1 + p,
-    [data-editorial-heading] + p,
-    [data-editorial-heading] + p + p,
-    [data-reveal]:has(> h2) > :is(h2, p, ul),
-    [data-reveal]:has(> h1) > :is(h1, p)
-  ):not(
-    :where(
-      aside *,
-      article *,
-      form *,
-      [data-founder-theme] *,
-      [data-resource-paper] *
-    )
-  ) {
-  text-shadow:
-    0 1px 2px var(--color-brand-night),
-    0 0 5px var(--color-brand-night),
-    0 0 14px var(--color-brand-night),
-    0 0 28px color-mix(in srgb, var(--color-brand-night) 85%, transparent);
-}
-/* A discreet local ink halo directly behind unboxed hero copy and
-   approach/FAQ text. The feathered edge never forms a horizontal strip. */
+/* A restrained shadow is reserved for headings or supporting copy laid
+   directly over the more ornate hero artwork. No shadows on cards, forms,
+   body-wide paragraphs or the already protected Founder and Journal surfaces. */
 main#main-content:is(
     [data-edition='about'],
     [data-edition='contact'],
@@ -110,36 +82,11 @@ main#main-content:is(
     [data-edition='approach']
   )
   :is(div:has(> h1), div[data-reveal]:has(> h2), section:has(> h1))
-  > :where(h1, h2, p:not([data-kicker]), ul):not(
-    :where(article *, aside *, form *, [data-founder-theme] *)
+  > :is(h1, h2, p):not(
+    :where(article *, aside *, form *, [data-founder-theme] *, [data-kicker])
   ) {
-  position: relative;
-  z-index: 0;
-}
-main#main-content:is(
-    [data-edition='about'],
-    [data-edition='contact'],
-    [data-edition='consultations'],
-    [data-edition='schools-school'],
-    [data-edition='search'],
-    [data-edition='approach']
-  )
-  :is(div:has(> h1), div[data-reveal]:has(> h2), section:has(> h1))
-  > :where(h1, h2, p:not([data-kicker]), ul):not(
-    :where(article *, aside *, form *, [data-founder-theme] *)
-  )::after {
-  /* Local halo is restricted to the text's visual field. */
-  content: '';
-  position: absolute;
-  inset: -0.5rem -0.7rem;
-  z-index: -1;
-  pointer-events: none;
-  background: radial-gradient(
-    ellipse at center,
-    color-mix(in srgb, var(--color-brand-night) 72%, transparent) 0%,
-    transparent 76%
-  );
-  border-radius: 50%;
+  text-shadow: 0 1px 3px
+    color-mix(in srgb, var(--color-brand-night) 72%, transparent);
 }
 /* Each continuous SVG is a lossless pair of the approved original artwork
    and its vertical reflection. Identical edge pixels meet inside the SVG and

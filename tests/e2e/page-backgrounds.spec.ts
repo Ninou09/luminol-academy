@@ -114,7 +114,7 @@ for (const route of ['/en/search', '/fr/approach', '/ar/contact'] as const) {
       };
     });
     expect(result.shadow).not.toBe('none');
-    expect(result.halo).toContain('radial-gradient');
+    expect(result.halo).not.toContain('radial-gradient');
     expect(result.veil).toBe('30%');
     expect(parseFloat(result.position.split(',')[1]!)).toBeLessThan(0);
   });
