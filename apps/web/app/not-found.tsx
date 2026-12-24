@@ -1,55 +1,36 @@
-import { GoldWeave } from '../components/gold-weave';
 import { localizeHref, type Locale } from '@luminol/localization';
-import { ButtonLink } from '@luminol/ui';
+import Link from 'next/link';
 
-import { SiteFooter, SiteHeader } from '../components/site-shell';
 import { getRequestLocale } from '../lib/request-locale';
 import styles from './not-found.module.css';
-import { ImmersiveBand } from '../components/psychology-art';
-import { NeuralBrain } from '../components/neural-brain';
-import Image from 'next/image';
-import { peoplePhotos } from '../lib/people-photos';
+import shellStyles from '../components/site-shell.module.css';
 
-type NotFoundCopy = {
-  eyebrow: string;
-  title: string;
-  body: string;
-  home: string;
-  programmes: string;
-  noteTitle: string;
-  noteBody: string;
-};
-
-const NOT_FOUND_COPY: Record<Locale, NotFoundCopy> = {
+const NOT_FOUND_COPY = {
   en: {
-    eyebrow: '404 · Page not found',
-    title: 'This path ends here.',
-    body: 'The page you tried to open does not exist, may have moved, or is no longer available.',
+    title: 'Page not found',
+    body: 'The page you’re looking for may have moved or is no longer available. Let’s help you find your way.',
     home: 'Return home',
     programmes: 'Explore programmes',
-    noteTitle: 'You are still inside Luminol.',
-    noteBody: 'Use the navigation above or choose a clear next step below.',
+    search: 'Search the academy',
+    skip: 'Skip to main content',
   },
   fr: {
-    eyebrow: '404 · Page introuvable',
-    title: 'Cette page s’arrête ici.',
-    body: 'La page que vous cherchez n’existe pas, a peut-être été déplacée ou n’est plus disponible.',
+    title: 'Page introuvable',
+    body: 'La page que vous recherchez a peut-être été déplacée ou n’est plus disponible. Nous vous aidons à retrouver votre chemin.',
     home: 'Retour à l’accueil',
     programmes: 'Voir les programmes',
-    noteTitle: 'Vous êtes toujours chez Luminol.',
-    noteBody:
-      'Utilisez la navigation ci-dessus ou choisissez une prochaine étape.',
+    search: 'Rechercher sur le site',
+    skip: 'Aller au contenu principal',
   },
   ar: {
-    eyebrow: '404 · الصفحة غير موجودة',
-    title: 'هذا المسار ينتهي هنا.',
-    body: 'الصفحة التي تحاول فتحها غير موجودة، أو ربما تم نقلها، أو لم تعد متاحة.',
+    title: 'الصفحة غير موجودة',
+    body: 'قد تكون الصفحة التي تبحث عنها قد نُقلت أو لم تعد متاحة. يسعدنا مساعدتك في الوصول إلى ما تبحث عنه.',
     home: 'العودة إلى الرئيسية',
     programmes: 'استكشف البرامج',
-    noteTitle: 'ما زلت داخل Luminol.',
-    noteBody: 'استخدم شريط التنقل أعلاه أو اختر خطوتك التالية.',
+    search: 'ابحث في الأكاديمية',
+    skip: 'انتقل إلى المحتوى الرئيسي',
   },
-};
+} as const satisfies Record<Locale, Record<string, string>>;
 
 export default async function NotFound() {
   const locale = await getRequestLocale();
@@ -57,61 +38,51 @@ export default async function NotFound() {
 
   return (
     <>
-      <SiteHeader />
+      <a className={shellStyles.skipLink} href="#main-content">
+        {copy.skip}
+      </a>
       <main
-        data-edition="lost"
         id="main-content"
         tabIndex={-1}
         className={styles.page}
         data-not-found
       >
-        <section className={styles.hero} aria-labelledby="not-found-title">
-          <NeuralBrain className="hero-brain" />
-          <div className={styles.copy}>
-            <p className={styles.eyebrow}>{copy.eyebrow}</p>
-            <h1 id="not-found-title">{copy.title}</h1>
-            <GoldWeave form="river" />
-            <p className={styles.body}>{copy.body}</p>
-            <div className={styles.actions}>
-              <ButtonLink href={localizeHref(locale, '/')} size="lg">
-                {copy.home} <span aria-hidden="true">→</span>
-              </ButtonLink>
-              <ButtonLink
-                href={localizeHref(locale, '/programmes')}
-                size="lg"
-                variant="secondary"
-              >
-                {copy.programmes}
-              </ButtonLink>
-            </div>
+        <section className={styles.content} aria-labelledby="not-found-title">
+          <Link className={styles.brand} href={localizeHref(locale, '/')}>
+            <bdi dir="ltr">Luminol Academy</bdi>
+          </Link>
+          <div className={styles.numberSeal} aria-hidden="true">
+            <span className={styles.sealCrown} />
+            <span className={styles.code} dir="ltr">
+              404
+            </span>
+            <span className={styles.sealBase} />
           </div>
-
-          <aside
-            className={styles.visual}
-            aria-labelledby="not-found-note-title"
+          <div className={styles.rule} aria-hidden="true">
+            <span />
+          </div>
+          <h1 id="not-found-title">{copy.title}</h1>
+          <p className={styles.body}>{copy.body}</p>
+          <div className={styles.actions}>
+            <Link className={styles.primary} href={localizeHref(locale, '/')}>
+              {copy.home}
+              <span aria-hidden="true">{locale === 'ar' ? '←' : '→'}</span>
+            </Link>
+            <Link
+              className={styles.secondary}
+              href={localizeHref(locale, '/search')}
+            >
+              {copy.search}
+            </Link>
+          </div>
+          <Link
+            className={styles.textLink}
+            href={localizeHref(locale, '/programmes')}
           >
-            <Image
-              className={styles.visualPhoto}
-              src={peoplePhotos.page404.src}
-              alt={peoplePhotos.page404.alt[locale]}
-              fill
-              sizes="(max-width: 900px) 100vw, 45vw"
-            />
-            <div className={styles.orbit} aria-hidden="true">
-              <span>4</span>
-              <span>0</span>
-              <span>4</span>
-            </div>
-            <div className={styles.note}>
-              <h2 id="not-found-note-title">{copy.noteTitle}</h2>
-              <span>{copy.noteBody}</span>
-            </div>
-          </aside>
+            {copy.programmes}
+          </Link>
         </section>
-
-        <ImmersiveBand art="lostPath" locale={locale} />
       </main>
-      <SiteFooter />
     </>
   );
 }
