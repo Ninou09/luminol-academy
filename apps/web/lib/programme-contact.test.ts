@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { buildProgrammeContactHref } from './programme-contact';
+import {
+  buildProgrammeContactHref,
+  buildSchoolContactHref,
+} from './programme-contact';
 
 describe('programme contact hrefs', () => {
   it('preserves the programme slug across localized contact routes', () => {
@@ -20,4 +23,20 @@ describe('programme contact hrefs', () => {
       '/en/contact?programme=programme+%26+cohort',
     );
   });
+});
+
+describe('school enquiry links', () => {
+  it.each(['ar', 'en', 'fr'] as const)(
+    'leads directly to the %s form, including without a selected school',
+    (locale) => {
+      expect(buildSchoolContactHref(locale)).toBe(
+        `/${locale}/contact#contact-form`,
+      );
+      for (const school of ['psychology', 'languages', 'training'] as const) {
+        expect(buildSchoolContactHref(locale, school)).toBe(
+          `/${locale}/contact?school=${school}#contact-form`,
+        );
+      }
+    },
+  );
 });

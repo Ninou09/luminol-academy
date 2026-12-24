@@ -167,7 +167,7 @@ export async function generateMetadata({
   params,
 }: ProgrammeDetailPageProps): Promise<Metadata> {
   const [{ slug }, locale] = await Promise.all([params, getRequestLocale()]);
-  const programme = await getPublicProgrammeBySlug(slug);
+  const programme = await getPublicProgrammeBySlug(slug, false, true);
   const copy = DETAIL_COPY[locale];
 
   if (!programme) {
@@ -228,7 +228,7 @@ export default async function ProgrammeDetailPage({
   params,
 }: ProgrammeDetailPageProps) {
   const [{ slug }, locale] = await Promise.all([params, getRequestLocale()]);
-  const programme = await getPublicProgrammeBySlug(slug);
+  const programme = await getPublicProgrammeBySlug(slug, false, true);
   if (!programme) notFound();
 
   const copy = DETAIL_COPY[locale];

@@ -1,13 +1,13 @@
 import { readJsonBody } from '@luminol/validation/http-body';
+import Anthropic from '@anthropic-ai/sdk';
+import { z } from 'zod';
+
 import {
   responseHeaders,
   trustedClientAddress,
   validateJsonRequest,
 } from '../../../lib/public-request.server';
 import { consumePublicRateLimit } from '../../../lib/public-rate-limit.server';
-import Anthropic from '@anthropic-ai/sdk';
-import { z } from 'zod';
-
 import { buildAssistantSystemPrompt } from '../../../lib/assistant-knowledge.server';
 import { getPublicProgrammes } from '../../../lib/sanity';
 import {
@@ -15,17 +15,23 @@ import {
   assistantPages,
   medicalBoundary,
 } from '../../../lib/assistant-offline';
-import { crisisReply, looksLikeCrisis } from '../../../lib/assistant-safety';
+import {
+  crisisReply,
+  disclosureReply,
+  looksLikeCrisis,
+  looksLikeSensitiveDisclosure,
+} from '../../../lib/assistant-safety';
 
 /**
- * Luminol Assistant: answers questions about the academy from the site's
- * own facts and hands visitors over to a person. With ANTHROPIC_API_KEY set it answers with Claude;
- * otherwise, or if Claude fails, it answers from built-in site facts.
+ * Luminol Assistant: academy facts plus general educational guidance.
+ * If the provider or abuse protection is unavailable, the deterministic
+ * academy fallback still works without sending visitor data to a provider.
  */
 export const runtime = 'nodejs';
 
 const MAX_BODY_BYTES = 72_000;
-const MODEL = process.env.LUMINOL_ASSISTANT_MODEL?.trim() || 'claude-haiku-5-5';
+const CMS_TIMEOUT_MS = 2_500;
+const PROVIDER_TIMEOUT_MS = 17_000;
 const requestSchema = z.object({
   locale: z.enum(['en', 'fr', 'ar']).default('en'),
   messages: z
@@ -38,47 +44,88 @@ const requestSchema = z.object({
     .min(1)
     .max(16)
     .refine(
-      (messages) => messages[0]?.role === 'user',
-      'Must start with the visitor',
-    )
-    .refine(
-      (messages) => messages.at(-1)?.role === 'user',
-      'Must end with the visitor',
+      (messages) =>
+        messages.length % 2 === 1 &&
+        messages.every(
+          ({ role }, index) =>
+            role === (index % 2 === 0 ? 'user' : 'assistant'),
+        ),
+      'Messages must alternate and end on the visitor turn',
     ),
 });
 
-const unavailable: Record<'en' | 'fr' | 'ar', string> = {
-  en: 'The assistant is not available right now. Please message us on WhatsApp (+213 553 14 02 93) or call reception (+213 777 07 71 97).',
-  fr: 'L’assistant n’est pas disponible pour le moment. Écrivez-nous sur WhatsApp (+213 553 14 02 93) ou appelez l’accueil (+213 777 07 71 97).',
-  ar: 'المساعد غير متاح حاليًا. راسلنا على واتساب ‎(+213 553 14 02 93) أو اتصل بالاستقبال ‎(+213 777 07 71 97).',
-};
+type AssistantRequest = z.infer<typeof requestSchema>;
 
-let client: Anthropic | null = null;
-function getClient(): Anthropic | null {
-  if (!process.env.ANTHROPIC_API_KEY?.trim()) return null;
-  client ??= new Anthropic({ maxRetries: 0, timeout: 15_000 });
-  return client;
+function safeHistory({
+  messages,
+  locale,
+}: AssistantRequest): AssistantRequest['messages'] {
+  // Do not resend a previous crisis, personal medical disclosure or explicit
+  // credential disclosure. Discard its associated assistant turn as well.
+  let start = 0;
+  for (let index = 0; index < messages.length - 1; index += 2) {
+    const turn = messages.slice(index, index + 2);
+    if (
+      turn.some(
+        ({ content }) =>
+          looksLikeCrisis(content) ||
+          looksLikeSensitiveDisclosure(content) ||
+          medicalBoundary(content, locale),
+      )
+    ) {
+      start = index + 2;
+    }
+  }
+  return messages.slice(start);
+}
+
+function hasUnapprovedLink(text: string): boolean {
+  // Only server-selected routes may become navigation links. Reject provider
+  // responses that contain URLs instead of exposing an unverified destination.
+  return /(?:(?:https?|ftp):\/\/|www\.|(?:^|\s)[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|org|net|dz|fr|edu|io|invalid)\b|\]\(|(?:^|\s)\/(?:[a-z][\w-]*\/)*[a-z][\w-]*(?:\b|$))/i.test(
+    text,
+  );
 }
 
 export async function POST(request: Request): Promise<Response> {
   const headers = responseHeaders();
   headers.set('Content-Type', 'text/plain; charset=utf-8');
-  const textStream = (text: string, status = 200) =>
+  const textResponse = (text: string, status = 200) =>
     new Response(text, { status, headers });
 
+  const replyWith = (mode: 'local' | 'provider', text: string) => {
+    // Distinguishes a working provider from a graceful local HTTP 200 without
+    // revealing keys, storage state, model names, or visitor content.
+    headers.set('X-Luminol-Assistant-Mode', mode);
+    return textResponse(text);
+  };
+  if (process.env.LUMINOL_ASSISTANT_DISABLED === '1') {
+    return textResponse('Not found', 404);
+  }
+
   const failure = validateJsonRequest(request);
-  if (failure) return textStream(failure.error, failure.status);
+  if (failure) return textResponse(failure.error, failure.status);
 
   const payload = await readJsonBody(request, MAX_BODY_BYTES);
-  if ('status' in payload) return textStream(payload.error, payload.status);
+  if ('status' in payload) return textResponse(payload.error, payload.status);
 
   const result = requestSchema.safeParse(payload.body);
-  if (!result.success) return textStream('Invalid request', 400);
+  if (!result.success) return textResponse('Invalid request', 400);
   const { locale, messages } = result.data;
+  const question = messages.at(-1)!.content;
 
-  // Safety first: crisis messages get human contacts without the model.
-  if (looksLikeCrisis(messages.at(-1)!.content)) {
-    return textStream(crisisReply[locale]);
+  // Safety first: these requests do not go to CMS, rate-limit storage or AI.
+  if (looksLikeCrisis(question)) {
+    return replyWith('local', crisisReply[locale]);
+  }
+  if (looksLikeSensitiveDisclosure(question)) {
+    headers.set('X-Luminol-Pages', '/contact');
+    return replyWith('local', disclosureReply[locale]);
+  }
+  const boundary = medicalBoundary(question, locale);
+  if (boundary) {
+    headers.set('X-Luminol-Pages', '/consultations');
+    return replyWith('local', boundary);
   }
 
   const limit = await consumePublicRateLimit(
@@ -88,86 +135,85 @@ export async function POST(request: Request): Promise<Response> {
   );
   if (limit && 'retryAfter' in limit) {
     headers.set('Retry-After', String(limit.retryAfter));
-    return textStream(
+    return textResponse(
       'Too many messages. Please try again in a few minutes.',
       429,
     );
   }
 
-  const question = messages.at(-1)!.content;
-  const boundary = medicalBoundary(question, locale);
-  if (boundary) {
-    headers.set('X-Luminol-Pages', '/consultations');
-    return textStream(boundary);
+  const pages = assistantPages(question);
+  if (pages.length) headers.set('X-Luminol-Pages', pages.join(','));
+  // An unavailable guard must not cause unmetered calls to either external
+  // service. The static academy guide still works without the CMS or model.
+  if (limit || request.signal.aborted) {
+    return replyWith('local', answerFromSite(question, locale, null));
   }
-  headers.set('X-Luminol-Pages', assistantPages(question).join(','));
-  const programmes = await getPublicProgrammes();
+  const programmes = await getPublicProgrammes(
+    AbortSignal.any([request.signal, AbortSignal.timeout(CMS_TIMEOUT_MS)]),
+  ).catch(() => null);
   const offline = () => answerFromSite(question, locale, programmes);
-  const anthropic = limit ? null : getClient();
-  if (!anthropic) return textStream(offline());
 
-  const stream = anthropic.messages.stream(
-    {
-      model: MODEL,
-      max_tokens: 1_024,
-      output_config: { effort: 'low' },
-      system: [
-        {
-          type: 'text',
-          text: buildAssistantSystemPrompt(programmes),
-          cache_control: { type: 'ephemeral' },
-        },
-      ],
-      messages,
-    },
-    { signal: AbortSignal.any([request.signal, AbortSignal.timeout(17_000)]) },
-  );
+  const apiKey = process.env.ANTHROPIC_API_KEY?.trim();
+  if (!apiKey || request.signal.aborted) {
+    return replyWith('local', offline());
+  }
 
-  const encoder = new TextEncoder();
-  let cancelled = false;
-  const body = new ReadableStream<Uint8Array>({
-    async start(controller) {
-      let wrote = false;
-      try {
-        for await (const event of stream) {
-          if (
-            !cancelled &&
-            event.type === 'content_block_delta' &&
-            event.delta.type === 'text_delta'
-          ) {
-            wrote = true;
-            controller.enqueue(encoder.encode(event.delta.text));
-          }
-        }
-        const final = await stream.finalMessage();
-        if (cancelled) return;
-        if (final.stop_reason === 'refusal' || !wrote) {
-          controller.enqueue(
-            encoder.encode(wrote ? `\n\n${unavailable[locale]}` : offline()),
-          );
-        }
-      } catch (error) {
-        if (cancelled || request.signal.aborted) return;
-        console.error(
-          JSON.stringify({
-            event: 'assistant_provider_failed',
-            requestId: headers.get('X-Request-Id'),
-            status:
-              error instanceof Anthropic.APIError ? error.status : undefined,
-          }),
-        );
-        controller.enqueue(
-          encoder.encode(wrote ? `\n\n${unavailable[locale]}` : offline()),
-        );
-      } finally {
-        if (!cancelled) controller.close();
-      }
-    },
-    cancel() {
-      cancelled = true;
-      stream.abort();
-    },
-  });
-
-  return new Response(body, { headers });
+  try {
+    const anthropic = new Anthropic({
+      apiKey,
+      maxRetries: 0,
+      timeout: PROVIDER_TIMEOUT_MS,
+    });
+    const answer = await anthropic.messages.create(
+      {
+        model:
+          process.env.LUMINOL_ASSISTANT_MODEL?.trim() || 'claude-haiku-5-5',
+        max_tokens: 1_024,
+        system: [
+          {
+            type: 'text',
+            text: buildAssistantSystemPrompt(programmes),
+            cache_control: { type: 'ephemeral' },
+          },
+          {
+            type: 'text',
+            text: `The selected interface locale is ${locale}. Reply in the visitor's language, using that locale when the language is ambiguous.`,
+          },
+        ],
+        messages: safeHistory(result.data),
+      },
+      {
+        signal: AbortSignal.any([
+          request.signal,
+          AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
+        ]),
+      },
+    );
+    const reply = answer.content
+      .map((block) => (block.type === 'text' ? block.text : ''))
+      .join('\n')
+      .trim();
+    // Return only a complete reply. In particular, a failed/refused or
+    // truncated generation must not leave a partial answer in the chat.
+    if (
+      answer.stop_reason !== 'end_turn' ||
+      !reply ||
+      hasUnapprovedLink(reply)
+    ) {
+      return replyWith('local', offline());
+    }
+    return replyWith('provider', reply);
+  } catch (error) {
+    if (!request.signal.aborted) {
+      console.error(
+        JSON.stringify({
+          event: 'assistant_provider_failed',
+          requestId: headers.get('X-Request-Id'),
+          status:
+            error instanceof Anthropic.APIError ? error.status : undefined,
+        }),
+      );
+    }
+    return replyWith('local', offline());
+  }
 }

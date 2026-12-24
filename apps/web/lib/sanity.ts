@@ -367,9 +367,10 @@ export async function getProgrammesForSchool(
   }
 }
 
-export async function getPublicProgrammes(): Promise<
-  PublicCmsProgramme[] | null
-> {
+export async function getPublicProgrammes(
+  signal?: AbortSignal,
+  throwOnUnavailable = false,
+): Promise<PublicCmsProgramme[] | null> {
   const config = getSanityConfig();
   if (!config) return null;
 
@@ -416,19 +417,24 @@ export async function getPublicProgrammes(): Promise<
 
   try {
     const response = await fetch(endpoint, {
+      ...(signal ? { signal } : {}),
       next: { revalidate: 300, tags: [SANITY_PUBLIC_CONTENT_TAG] },
     });
-    if (!response.ok) return null;
+    if (!response.ok) throw new Error('Public programme catalogue unavailable');
 
     const payload: unknown = await response.json();
     const result = z.object({ result: z.unknown() }).safeParse(payload);
-    if (!result.success) return null;
+    if (!result.success) throw new Error('Invalid public programme catalogue');
 
     const programmes = publicCmsProgrammeListSchema.safeParse(
       result.data.result,
     );
-    return programmes.success ? programmes.data : null;
+    if (!programmes.success)
+      throw new Error('Invalid public programme catalogue');
+    return programmes.data;
   } catch {
+    if (throwOnUnavailable)
+      throw new Error('Public programme catalogue unavailable');
     return null;
   }
 }

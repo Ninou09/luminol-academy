@@ -14,12 +14,7 @@ test('a keyboard visitor can revise the school guide and open the preferred lang
   await school.locator('summary').press('Enter');
   await expect(school.locator('details')).toHaveAttribute('open', '');
   const quiz = page.locator('#school-quiz');
-  for (const name of [
-    'Psychology',
-    'Request a consultation',
-    'Online',
-    'Français',
-  ]) {
+  for (const name of ['Psychology', 'Request a consultation', 'Français']) {
     await quiz.getByRole('button', { name, exact: true }).press('Enter');
   }
   await expect(

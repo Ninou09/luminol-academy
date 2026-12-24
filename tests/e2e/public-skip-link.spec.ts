@@ -56,7 +56,7 @@ test('shared public shell uses explicit keyboard focus rings', async ({
     .getByRole('link')
     .first();
   const contactLink = page.getByRole('banner').getByRole('link', {
-    name: 'Start your journey',
+    name: 'Contact the school',
   });
   const footerLink = page.locator('footer nav a').first();
 

@@ -17,7 +17,7 @@ import { getPortalArrow } from '../lib/portal-direction';
 import { getPortalRequestLocale } from '../lib/request-locale';
 import { setCertificateVisibility } from './certificates/actions';
 
-const fallbackWebsiteUrl = 'https://luminol-academy-web.vercel.app';
+import { resolveWebsiteOrigin } from '../lib/website-url';
 
 const dashboardExtras = {
   en: {
@@ -77,16 +77,6 @@ const dashboardExtras = {
   }
 >;
 
-function resolveWebsiteUrl() {
-  const configured = process.env.NEXT_PUBLIC_APP_URL?.trim();
-
-  try {
-    return new URL(configured || fallbackWebsiteUrl).origin;
-  } catch {
-    return fallbackWebsiteUrl;
-  }
-}
-
 export default async function Page() {
   const user = await requireUser();
   const locale = await getPortalRequestLocale();
@@ -94,7 +84,7 @@ export default async function Page() {
   const extras = dashboardExtras[locale];
   const dashboard = await getLearnerDashboard(user.id);
   const firstName = user.firstName?.trim();
-  const websiteUrl = resolveWebsiteUrl();
+  const websiteUrl = resolveWebsiteOrigin();
   const number = (value: number) => formatLocalizedNumber(value, locale);
   const date = (value: Date) => formatLocalizedDate(value, locale);
 

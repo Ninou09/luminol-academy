@@ -24,7 +24,10 @@ import {
   trainingFormat,
 } from '../../lib/catalogue-facts';
 import { SiteFooter, SiteHeader } from '../../components/site-shell';
-import { buildProgrammeContactHref } from '../../lib/programme-contact';
+import {
+  buildProgrammeContactHref,
+  buildSchoolContactHref,
+} from '../../lib/programme-contact';
 import {
   isProgrammeWaitlist,
   localizeProgrammeDelivery,
@@ -392,6 +395,21 @@ export default async function ProgrammesPage({
     );
   };
 
+  const contactAction = (
+    <Link href={buildSchoolContactHref(locale, filters.school)}>
+      <span>
+        {copy.askLuminol}
+        {filters.school && (
+          <>
+            {' '}
+            · <bdi>{schools[filters.school].name}</bdi>
+          </>
+        )}
+      </span>
+      <span aria-hidden="true">{locale === 'ar' ? '←' : '→'}</span>
+    </Link>
+  );
+
   const results =
     resultCount > 0 ? (
       <section aria-labelledby="programme-results-title">
@@ -616,23 +634,23 @@ export default async function ProgrammesPage({
                 <Link href={localizeHref(locale, '/schools')}>
                   {copy.exploreSchools}
                 </Link>
-                <Link href={localizeHref(locale, '/contact')}>
-                  {copy.askLuminol}{' '}
-                  <span aria-hidden="true">{locale === 'ar' ? '←' : '→'}</span>
-                </Link>
+                {contactAction}
               </div>
             </div>
           ) : (
             <div className={styles.emptyState} aria-live="polite">
               <h2>{copy.emptyTitle}</h2>
               <p>{copy.emptyBody}</p>
-              <Link href={localizeHref(locale, '/programmes')}>
-                {copy.reset}
-              </Link>
+              <div className={styles.emptyActions}>
+                <Link href={localizeHref(locale, '/programmes')}>
+                  {copy.reset}
+                </Link>
+                {contactAction}
+              </div>
             </div>
           )}
         </section>
-        {filters.school === 'languages' && (
+        {filters.school === 'languages' && resultCount > 0 && (
           <StudyLink locale={locale} language />
         )}
         <StudyLink locale={locale} />

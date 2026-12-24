@@ -81,6 +81,10 @@ function createRequest(
 describe('POST /api/enquiries', () => {
   beforeEach(() => {
     vi.stubEnv('VERCEL', '1');
+    vi.stubEnv(
+      'DATABASE_URL',
+      'postgresql://fixture:fixture@localhost:5432/fixture',
+    );
     vi.stubEnv('PUBLIC_API_RATE_LIMIT_SECRET', 'test-only-rate-limit-secret');
     const counts = new Map<string, number>();
     queryRaw.mockReset();
@@ -406,7 +410,9 @@ describe('POST /api/enquiries', () => {
 
   it('returns a retryable service error without writing data if the limiter fails', async () => {
     queryRaw.mockRejectedValueOnce(
-      new Error('database connection unavailable'),
+      Object.assign(new Error('database connection unavailable'), {
+        code: 'ECONNREFUSED',
+      }),
     );
     const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     try {
@@ -419,6 +425,7 @@ describe('POST /api/enquiries', () => {
           event: 'public_rate_limit_unavailable',
           route: 'enquiries',
           requestId: response.headers.get('x-request-id'),
+          reason: 'database_connection',
         }),
       );
     } finally {

@@ -9,6 +9,7 @@ import type { Metadata } from 'next';
 import { getSocialPreviewImage } from './social-preview-metadata';
 
 import type { SearchCopy } from './public-seo';
+import { resolvePublicSiteOrigin } from './site-url';
 
 export function buildPublicMetadata(
   locale: Locale,
@@ -16,7 +17,13 @@ export function buildPublicMetadata(
   { title, description }: SearchCopy,
   options?: { profileImage?: string; noindex?: boolean },
 ): Metadata {
-  const route = localizePathname(locale, pathname);
+  const origin = resolvePublicSiteOrigin();
+  const route = new URL(localizePathname(locale, pathname), origin).href;
+  const languages = Object.fromEntries(
+    Object.entries(buildLanguageAlternates(pathname)).map(
+      ([language, href]) => [language, new URL(href, origin).href],
+    ),
+  );
   const image = options?.profileImage ?? getSocialPreviewImage(locale);
   const socialTitle = `${title} | Luminol Academy`;
   return {
@@ -24,9 +31,13 @@ export function buildPublicMetadata(
     description,
     alternates: {
       canonical: route,
-      languages: buildLanguageAlternates(pathname),
+      languages,
     },
-    ...(options?.noindex ? { robots: { index: false, follow: true } } : {}),
+    ...(options?.noindex ||
+    process.env.VERCEL_ENV === 'preview' ||
+    process.env.LUMINOL_PUBLIC_NOINDEX === '1'
+      ? { robots: { index: false, follow: true } }
+      : {}),
     openGraph: {
       title: socialTitle,
       description,

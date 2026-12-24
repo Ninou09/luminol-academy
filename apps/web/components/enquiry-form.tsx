@@ -1,5 +1,9 @@
 'use client';
 
+import {
+  PublicFormFallback,
+  usePublicFormReady,
+} from './public-form-readiness';
 import { useSubmissionRetry } from '../lib/use-submission-retry';
 import { TurnstileField } from './turnstile-field';
 import { localizeHref, type Locale } from '@luminol/localization';
@@ -83,6 +87,7 @@ export function EnquiryForm({
   }
   const submissionLock = useRef(false);
   const retry = useSubmissionRetry();
+  const formReady = usePublicFormReady();
 
   const [challenge, setChallenge] = useState(0);
   const isSubmitting = submission.status === 'submitting';
@@ -209,6 +214,8 @@ export function EnquiryForm({
 
   return (
     <form
+      method="post"
+      action="/api/enquiries"
       className={
         embedded ? 'enquiry-form enquiry-form--embedded' : 'enquiry-form'
       }
@@ -448,7 +455,8 @@ export function EnquiryForm({
           }
         </p>
         <div className="form-actions">
-          <Button disabled={isSubmitting} size="lg" type="submit">
+          {!formReady && <PublicFormFallback locale={locale} />}
+          <Button disabled={!formReady || isSubmitting} size="lg" type="submit">
             {isSubmitting ? copy.sending : copy.submit}
           </Button>
           <p

@@ -84,7 +84,7 @@ export const approachCopy: Record<Locale, ApproachCopy> = {
     ctaEyebrow: 'Your first step',
     ctaTitle: 'Not sure where to begin?',
     ctaBody:
-      'Answer four quick questions to see which school fits you, or write to the team directly.',
+      'Answer a few short questions to see which school fits you, or write to the team directly.',
     ctaQuiz: 'Find my school',
     ctaContact: 'Write to Luminol',
   },
@@ -146,7 +146,7 @@ export const approachCopy: Record<Locale, ApproachCopy> = {
     ctaEyebrow: 'Votre premier pas',
     ctaTitle: 'Vous ne savez pas par où commencer ?',
     ctaBody:
-      'Répondez à quatre questions rapides pour découvrir l’école qui vous correspond, ou écrivez directement à l’équipe.',
+      'Répondez à quelques questions pour découvrir l’école qui vous correspond, ou écrivez directement à l’équipe.',
     ctaQuiz: 'Trouver mon école',
     ctaContact: 'Écrire à Luminol',
   },
@@ -202,7 +202,7 @@ export const approachCopy: Record<Locale, ApproachCopy> = {
     ctaEyebrow: 'خطوتك الأولى',
     ctaTitle: 'لا تعرف من أين تبدأ؟',
     ctaBody:
-      'أجب عن أربعة أسئلة سريعة لتعرف المدرسة الأنسب لك، أو اكتب إلى الفريق مباشرة.',
+      'أجب عن بضعة أسئلة قصيرة لتعرف المدرسة الأنسب لك، أو اكتب إلى الفريق مباشرة.',
     ctaQuiz: 'اعثر على مدرستي',
     ctaContact: 'اكتب إلى لومينول',
   },

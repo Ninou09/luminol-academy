@@ -214,7 +214,7 @@ export const PUBLIC_COPY = {
         programmes: 'Programmes',
         approach: 'Our approach',
         about: 'About Luminol',
-        contact: 'Start your journey',
+        contact: 'Contact the school',
         homeAria: 'Luminol home',
         primaryAria: 'Primary navigation',
       },
@@ -393,7 +393,7 @@ export const PUBLIC_COPY = {
       clear: 'Clear',
       unavailableTitle: 'Programme discovery is temporarily unavailable.',
       unavailableBody:
-        'The catalogue is being updated right now. You can still explore each Luminol school or contact the academy for current programme information.',
+        'We couldn’t load the published course list. Explore the schools or ask the team about current options.',
       exploreSchools: 'Explore the three schools',
       emptyTitle: 'No published programmes match these filters.',
       emptyBody: 'Try a broader topic, another school or a different language.',
@@ -410,7 +410,7 @@ export const PUBLIC_COPY = {
     schoolPage: {
       schoolsLabel: 'Luminol schools',
       explorePrograms: 'Explore programmes',
-      startJourney: 'Start your journey',
+      startJourney: 'Contact the school',
       promiseLabel: 'Our promise',
       programsEyebrow: 'Programmes and support',
       programsTitle: 'Choose the pathway that fits your next step.',
@@ -675,7 +675,7 @@ export const PUBLIC_COPY = {
       unavailableTitle:
         'La découverte des programmes est momentanément indisponible.',
       unavailableBody:
-        'Le catalogue est en cours de mise à jour. Vous pouvez toujours explorer chaque école Luminol ou contacter l’académie pour connaître les programmes actuels.',
+        'Impossible de charger la liste des formations publiées. Explorez les écoles ou contactez l’équipe pour connaître les possibilités.',
       exploreSchools: 'Explorer les trois écoles',
       emptyTitle: 'Aucun programme publié ne correspond à ces filtres.',
       emptyBody:
@@ -693,7 +693,7 @@ export const PUBLIC_COPY = {
     schoolPage: {
       schoolsLabel: 'Écoles Luminol',
       explorePrograms: 'Explorer les programmes',
-      startJourney: 'Commencer votre parcours',
+      startJourney: 'Contacter l’école',
       promiseLabel: 'Notre promesse',
       programsEyebrow: 'Programmes et accompagnement',
       programsTitle: 'Choisissez le parcours adapté à votre prochaine étape.',
@@ -772,7 +772,7 @@ export const PUBLIC_COPY = {
         programmes: 'البرامج',
         approach: 'منهجنا',
         about: 'عن لومينول',
-        contact: 'ابدأ رحلتك',
+        contact: 'تواصل مع المدرسة',
         homeAria: 'الصفحة الرئيسية للومينول',
         primaryAria: 'التنقل الرئيسي',
       },
@@ -947,7 +947,7 @@ export const PUBLIC_COPY = {
       clear: 'مسح',
       unavailableTitle: 'استكشاف البرامج غير متاح مؤقتًا.',
       unavailableBody:
-        'يجري تحديث دليل البرامج حاليًا. لا يزال بإمكانك استكشاف مدارس لومينول أو التواصل مع الأكاديمية لمعرفة البرامج الحالية.',
+        'تعذّر تحميل قائمة الدورات المنشورة. يمكنك تصفّح المدارس أو سؤال الفريق عن الخيارات المتاحة.',
       exploreSchools: 'استكشف المدارس الثلاث',
       emptyTitle: 'لا توجد برامج منشورة تطابق هذه الفلاتر.',
       emptyBody: 'جرّب موضوعًا أوسع أو مدرسة أخرى أو لغة مختلفة.',
@@ -964,7 +964,7 @@ export const PUBLIC_COPY = {
     schoolPage: {
       schoolsLabel: 'مدارس لومينول',
       explorePrograms: 'استكشف البرامج',
-      startJourney: 'ابدأ رحلتك',
+      startJourney: 'تواصل مع المدرسة',
       promiseLabel: 'وعدنا',
       programsEyebrow: 'البرامج والدعم',
       programsTitle: 'اختر المسار الذي يناسب خطوتك القادمة.',

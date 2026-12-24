@@ -6,9 +6,18 @@ afterEach(() => {
 });
 
 describe('robots metadata', () => {
-  it('blocks crawling of preview deployments', () => {
+  it('allows preview crawling to observe noindex, but omits the sitemap', () => {
     vi.stubEnv('VERCEL_ENV', 'preview');
-    expect(robots()).toEqual({ rules: { userAgent: '*', disallow: '/' } });
+    expect(robots()).toEqual({
+      rules: { userAgent: '*', allow: '/', disallow: '/api/' },
+    });
+  });
+
+  it('allows staging crawling to observe noindex, but omits the sitemap', () => {
+    vi.stubEnv('LUMINOL_PUBLIC_NOINDEX', '1');
+    expect(robots()).toEqual({
+      rules: { userAgent: '*', allow: '/', disallow: '/api/' },
+    });
   });
 
   it('publishes the sitemap using the configured public origin', () => {

@@ -17,9 +17,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
-      WEB_URL: https://luminol-academy-web.vercel.app
-      PORTAL_URL: https://luminol-academy-portal.vercel.app
-      ADMIN_URL: https://luminol-academy-admin.vercel.app
+      WEB_URL: ${{ vars.LUMINOL_WEB_URL || 'https://luminol-academy-web.vercel.app' }}
+      PORTAL_URL: ${{ vars.LUMINOL_PORTAL_URL || 'https://luminol-academy-portal.vercel.app' }}
+      ADMIN_URL: ${{ vars.LUMINOL_ADMIN_URL || 'https://luminol-academy-admin.vercel.app' }}
     steps:
       - name: Check public website and security headers
         shell: bash
@@ -161,6 +161,8 @@ jobs:
             >> "$GITHUB_STEP_SUMMARY"
 
   lighthouse:
+    env:
+      WEB_URL: ${{ vars.LUMINOL_WEB_URL || 'https://luminol-academy-web.vercel.app' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

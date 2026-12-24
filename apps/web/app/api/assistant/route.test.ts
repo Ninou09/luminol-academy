@@ -1,0 +1,284 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+const { provider, cms, limit } = vi.hoisted(() => ({
+  provider: vi.fn(),
+  cms: vi.fn(),
+  limit: vi.fn(),
+}));
+
+vi.mock('@anthropic-ai/sdk', () => ({
+  default: class {
+    static APIError = Error;
+    messages = { create: provider };
+  },
+}));
+vi.mock('../../../lib/public-rate-limit.server', () => ({
+  consumePublicRateLimit: limit,
+}));
+vi.mock('../../../lib/sanity', () => ({
+  getPublicProgrammes: cms,
+}));
+
+import { POST } from './route';
+
+type Turn = { role: 'user' | 'assistant'; content: string };
+
+function request(messages: Turn[], locale = 'en', signal?: AbortSignal) {
+  return new Request('https://luminol.example/api/assistant', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ locale, messages }),
+    ...(signal ? { signal } : {}),
+  });
+}
+
+function ask(content: string, locale = 'en') {
+  return POST(request([{ role: 'user', content }], locale));
+}
+
+describe('public assistant API', () => {
+  beforeEach(() => {
+    vi.stubEnv('ANTHROPIC_API_KEY', 'test-only-not-a-real-key');
+    vi.stubEnv('LUMINOL_ASSISTANT_DISABLED', '');
+    provider.mockReset().mockResolvedValue({
+      stop_reason: 'end_turn',
+      content: [
+        {
+          type: 'text',
+          text: 'General learning guidance: use a short example.',
+        },
+      ],
+    });
+    cms.mockReset().mockResolvedValue(null);
+    limit.mockReset().mockResolvedValue(null);
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.restoreAllMocks();
+  });
+
+  it.each([
+    ['What is photosynthesis?', 'en', 'General learning guidance'],
+    ['Explique la photosynthèse', 'fr', 'Aide générale'],
+    ['اشرح عملية البناء الضوئي', 'ar', 'إرشاد تعليمي عام'],
+  ] as const)(
+    'can provide multilingual academic guidance for %s',
+    async (question, locale, prefix) => {
+      provider.mockResolvedValue({
+        stop_reason: 'end_turn',
+        content: [{ type: 'text', text: `${prefix}: example` }],
+      });
+      const response = await ask(question, locale);
+      expect(await response.text()).toContain(prefix);
+      expect(response.headers.has('X-Luminol-Pages')).toBe(false);
+      expect(response.headers.get('X-Luminol-Assistant-Mode')).toBe('provider');
+      expect(provider).toHaveBeenCalledOnce();
+      expect(provider.mock.calls[0]?.[0].system[0].text).toContain(
+        'only source for claims about Luminol',
+      );
+      expect(provider.mock.calls[0]?.[0].system[0].text).toContain(
+        'general academic question',
+      );
+      expect(provider.mock.calls[0]?.[0].system[1].text).toContain(
+        `locale is ${locale}`,
+      );
+      expect(response.headers.get('Cache-Control')).toBe('no-store');
+    },
+  );
+
+  it('closes the API with the UI kill switch before touching any dependency', async () => {
+    vi.stubEnv('LUMINOL_ASSISTANT_DISABLED', '1');
+    const response = await ask('Explain photosynthesis');
+    expect(response.status).toBe(404);
+    expect(response.headers.has('X-Luminol-Assistant-Mode')).toBe(false);
+    expect(limit).not.toHaveBeenCalled();
+    expect(cms).not.toHaveBeenCalled();
+    expect(provider).not.toHaveBeenCalled();
+  });
+
+  it('uses the current academy pages for navigation', async () => {
+    const response = await ask('Which programmes are available?');
+    expect(response.headers.get('X-Luminol-Pages')).toBe(
+      '/programmes,/psy-library',
+    );
+  });
+
+  it('answers verified founder/year even with no key', async () => {
+    vi.stubEnv('ANTHROPIC_API_KEY', '');
+    const response = await ask(
+      'Who founded Luminol, and when did the academy open?',
+    );
+    const text = await response.text();
+    expect(text).toContain('Kheddaoui Fettouma');
+    expect(text).toContain('2019');
+    expect(response.headers.get('X-Luminol-Pages')).toBe('/about/founder');
+    expect(provider).not.toHaveBeenCalled();
+  });
+
+  it('offers useful, explicitly general study guidance with no key', async () => {
+    vi.stubEnv('ANTHROPIC_API_KEY', '');
+    const response = await ask('How can I study more effectively?');
+    expect(await response.text()).toContain('recall');
+    expect(response.headers.has('X-Luminol-Pages')).toBe(false);
+    expect(provider).not.toHaveBeenCalled();
+  });
+
+  it('explains a reviewed learning concept with no provider key', async () => {
+    vi.stubEnv('ANTHROPIC_API_KEY', '');
+    const response = await ask('ما هو التكرار المتباعد؟', 'ar');
+    expect(await response.text()).toContain('توزيع المراجعة');
+    expect(response.headers.has('X-Luminol-Pages')).toBe(false);
+    expect(provider).not.toHaveBeenCalled();
+  });
+
+  it('does not use a paid provider if persistent rate limiting is unavailable', async () => {
+    limit.mockResolvedValue({ unavailable: true });
+    const response = await ask('What are your opening hours?');
+    expect(await response.text()).toContain('closed on Friday');
+    expect(response.headers.get('X-Luminol-Assistant-Mode')).toBe('local');
+    expect(cms).not.toHaveBeenCalled();
+    expect(provider).not.toHaveBeenCalled();
+  });
+
+  it('returns a rate limit without attempting a CMS or provider request', async () => {
+    limit.mockResolvedValue({ retryAfter: 60 });
+    const response = await ask('Hello');
+    expect(response.status).toBe(429);
+    expect(response.headers.get('Retry-After')).toBe('60');
+    expect(provider).not.toHaveBeenCalled();
+    expect(cms).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['I want to die', 'en', 'local emergency services'],
+    ['Je veux mourir', 'fr', 'services d’urgence'],
+    ['بغيت نموت', 'ar', 'خدمات الطوارئ'],
+    ['What medication should I take?', 'en', 'qualified health professional'],
+    ['my password is test-private-value', 'en', 'Please don’t share passwords'],
+  ] as const)(
+    'does not call the provider for safety cue %s',
+    async (question, locale, reply) => {
+      expect(await (await ask(question, locale)).text()).toContain(reply);
+      expect(provider).not.toHaveBeenCalled();
+      expect(cms).not.toHaveBeenCalled();
+    },
+  );
+
+  it('rejects non-alternating or oversized conversations', async () => {
+    const shuffled = await POST(
+      request([
+        { role: 'user', content: 'one' },
+        { role: 'user', content: 'two' },
+        { role: 'user', content: 'three' },
+      ]),
+    );
+    expect(shuffled.status).toBe(400);
+    const oversized = await ask('x'.repeat(1_201));
+    expect(oversized.status).toBe(400);
+    expect(provider).not.toHaveBeenCalled();
+  });
+
+  it('passes repeated exchanges but drops earlier guarded disclosures', async () => {
+    const response = await POST(
+      request([
+        { role: 'user', content: 'my password is test-private-value' },
+        { role: 'assistant', content: 'Please do not share passwords.' },
+        { role: 'user', content: 'Explain photosynthesis' },
+        { role: 'assistant', content: 'Plants use light.' },
+        { role: 'user', content: 'Can you give an example?' },
+      ]),
+    );
+    expect(response.status).toBe(200);
+    expect(provider.mock.calls[0]?.[0].messages).toEqual([
+      { role: 'user', content: 'Explain photosynthesis' },
+      { role: 'assistant', content: 'Plants use light.' },
+      { role: 'user', content: 'Can you give an example?' },
+    ]);
+  });
+
+  it.each([
+    {
+      stop_reason: 'refusal',
+      content: [{ type: 'text', text: 'Partial text' }],
+    },
+    {
+      stop_reason: 'max_tokens',
+      content: [{ type: 'text', text: 'Partial text' }],
+    },
+    { stop_reason: 'end_turn', content: [] },
+    {
+      stop_reason: 'end_turn',
+      content: [{ type: 'text', text: 'Go to https://unverified.invalid' }],
+    },
+    {
+      stop_reason: 'end_turn',
+      content: [{ type: 'text', text: 'Go to unverified.com' }],
+    },
+  ])(
+    'does not show incomplete or unapproved provider replies',
+    async (reply) => {
+      provider.mockResolvedValue(reply);
+      const response = await ask('What are your opening hours?');
+      const text = await response.text();
+      expect(text).toContain('closed on Friday');
+      expect(text).not.toContain('Partial text');
+      expect(text).not.toContain('unverified');
+    },
+  );
+
+  it('falls back on provider failure without leaking its message', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    provider.mockRejectedValue(new Error('private-error-detail'));
+    const response = await ask('What are your opening hours?');
+    expect(await response.text()).toContain('closed on Friday');
+    expect(console.error).toHaveBeenCalledOnce();
+    expect(console.error).not.toHaveBeenCalledWith(
+      expect.stringContaining('private-error-detail'),
+    );
+  });
+
+  it('uses a bounded provider timeout and falls back on timeout', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const timeout = AbortSignal.timeout.bind(AbortSignal);
+    vi.spyOn(AbortSignal, 'timeout').mockImplementation((ms) =>
+      timeout(ms === 17_000 ? 10 : ms),
+    );
+    provider.mockImplementation(
+      (_input, options: { signal: AbortSignal }) =>
+        new Promise((_resolve, reject) => {
+          options.signal.addEventListener(
+            'abort',
+            () => reject(new Error('timeout')),
+            { once: true },
+          );
+        }),
+    );
+    const response = await ask('What are your opening hours?');
+    expect(await response.text()).toContain('closed on Friday');
+    expect(provider).toHaveBeenCalledOnce();
+  });
+
+  it('still responds if CMS rejects', async () => {
+    cms.mockRejectedValue(new Error('CMS unavailable'));
+    vi.stubEnv('ANTHROPIC_API_KEY', '');
+    const response = await ask('What are your opening hours?');
+    expect(await response.text()).toContain('closed on Friday');
+    expect(cms.mock.calls[0]?.[0]).toBeInstanceOf(AbortSignal);
+    expect(provider).not.toHaveBeenCalled();
+  });
+
+  it('does not contact the provider for a request aborted by the client', async () => {
+    const controller = new AbortController();
+    controller.abort();
+    const response = await POST(
+      request(
+        [{ role: 'user', content: 'What are your opening hours?' }],
+        'en',
+        controller.signal,
+      ),
+    );
+    expect(await response.text()).toContain('closed on Friday');
+    expect(provider).not.toHaveBeenCalled();
+  });
+});

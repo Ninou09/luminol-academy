@@ -7,6 +7,7 @@ import {
 } from './contact-channels';
 import { clinicalPathways } from './psychology-library';
 import { getUpcomingEvents } from './events';
+import { founderCopy } from './founder';
 import { getUpcomingWorkshops } from './workshop-plan';
 import {
   isProgrammeWaitlist,
@@ -51,6 +52,140 @@ export function normaliseQuestion(text: string): string {
     .replace(/[^\p{L}\p{N}\s]/gu, ' ')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+/**
+ * Small, reviewed non-clinical educational glossary. These are general
+ * learning concepts, not academy claims. Foundations: Dunlosky et al. (2013),
+ * https://doi.org/10.1177/1529100612453266 (distributed practice and testing);
+ * Karpicke & Roediger (2008), https://doi.org/10.1126/science.1152408
+ * (retrieval practice); Facione (1990), Delphi report on critical thinking.
+ */
+const learningConcepts = [
+  {
+    aliases: [
+      'spaced repetition',
+      'distributed practice',
+      'spacing effect',
+      'répétition espacée',
+      'révision espacée',
+      'pratique distribuée',
+      'التكرار المتباعد',
+      'المراجعة المتباعدة',
+      'التعلم الموزع',
+    ],
+    explanation: {
+      en: 'General learning guidance: spaced repetition means reviewing material in sessions separated by time instead of cramming everything into one session. For example, recall a new word today, tomorrow and several days later. Review difficult items sooner and easier ones less often.',
+      fr: 'Aide générale à l’apprentissage : la répétition espacée consiste à répartir les révisions dans le temps plutôt que de tout réviser en une seule fois. Par exemple, retrouvez un mot nouveau aujourd’hui, demain puis quelques jours plus tard. Révisez les éléments difficiles plus tôt et les plus faciles moins souvent.',
+      ar: 'إرشاد تعليمي عام: التكرار المتباعد هو توزيع المراجعة على جلسات يفصل بينها وقت بدلًا من مراجعة كل شيء دفعة واحدة. مثلًا، استرجع كلمة جديدة اليوم وغدًا ثم بعد بضعة أيام. راجع العناصر الصعبة في وقت أقرب والعناصر السهلة على فترات أطول.',
+    },
+  },
+  {
+    aliases: [
+      'active recall',
+      'retrieval practice',
+      'practice testing',
+      'rappel actif',
+      'récupération active',
+      'pratique de récupération',
+      'الاسترجاع النشط',
+      'الاستدعاء النشط',
+      'التذكر النشط',
+    ],
+    explanation: {
+      en: 'General learning guidance: active recall means trying to retrieve information from memory before looking at your notes. Turn a heading into a question, answer it without notes, then check and correct your answer. Repeat later to practise retrieving the idea.',
+      fr: 'Aide générale à l’apprentissage : le rappel actif consiste à retrouver une information de mémoire avant de consulter ses notes. Transformez un titre en question, répondez sans vos notes, puis vérifiez et corrigez votre réponse. Répétez l’exercice plus tard.',
+      ar: 'إرشاد تعليمي عام: الاسترجاع النشط يعني محاولة استحضار المعلومات من الذاكرة قبل النظر إلى الملاحظات. حوّل عنوانًا إلى سؤال، وأجب عنه دون ملاحظات، ثم تحقّق من الإجابة وصحّحها. كرّر التمرين لاحقًا.',
+    },
+  },
+  {
+    aliases: [
+      'critical thinking',
+      'pensée critique',
+      'esprit critique',
+      'التفكير النقدي',
+      'التفكير الناقد',
+    ],
+    explanation: {
+      en: 'General learning guidance: critical thinking means examining a claim before accepting it. Ask what evidence supports it, whether the source is reliable, what alternative explanations exist and whether the conclusion follows. For example, compare two news reports with their original data before forming an opinion.',
+      fr: 'Aide générale à l’apprentissage : l’esprit critique consiste à examiner une affirmation avant de l’accepter. Demandez quelles preuves la soutiennent, si la source est fiable, quelles autres explications sont possibles et si la conclusion est justifiée. Par exemple, comparez deux articles avec leurs données d’origine avant de vous faire une opinion.',
+      ar: 'إرشاد تعليمي عام: التفكير النقدي يعني فحص الادعاء قبل قبوله. اسأل عن الأدلة المؤيدة له وموثوقية المصدر والتفسيرات البديلة، وهل تتبع النتيجة من الأدلة. مثلًا، قارن تقريرين إخباريين ببياناتهما الأصلية قبل أن تكوّن رأيك.',
+    },
+  },
+] as const satisfies readonly {
+  aliases: readonly string[];
+  explanation: Record<Locale, string>;
+}[];
+
+function findLearningConcepts(text: string) {
+  return learningConcepts.filter(({ aliases }) =>
+    aliases.some((alias) =>
+      ` ${text} `.includes(` ${normaliseQuestion(alias)} `),
+    ),
+  );
+}
+
+/**
+ * Conservative distinction for deterministic fallback and navigation only.
+ * Claude receives the visitor's original question and handles ambiguous or
+ * mixed intent itself. A bare school/language/psychology word is not enough
+ * to infer that a general learning question asks about the academy.
+ */
+export function isGeneralAcademicQuestion(question: string): boolean {
+  const text = normaliseQuestion(question);
+  const academyAnchor =
+    /\b(luminol|academy|academie|your|vos?|votre|our|notre|blida|kheddaoui|fettouma|register|enrol|enroll|inscri\w*|founder|fondatrice|opening hours|horaires|address|adresse|fees|tarifs)\b|لومينول|الاكاديميه|عندكم|لديكم|مدرستكم|دوراتكم|التسجيل|كيف احجز|البليده|خداوي|فطومه|المؤسسه|اوقات العمل|ساعات العمل|عنوانكم|عنوان الاكاديميه|طرق التواصل|رقم الهاتف/u;
+  if (
+    academyAnchor.test(text) ||
+    /\b(?:courses?|programmes?|programs?|formations?|cours) (?:are )?(?:available|offered|disponibles?)\b|\b(?:prices?|tarifs?|fees) (?:for|des|de)|(?:what are the prices|quels sont les tarifs)\b|مواعيد الدورات|اسعار الدورات|البرامج المتاحه/u.test(
+      text,
+    )
+  ) {
+    return false;
+  }
+  const concepts = findLearningConcepts(text);
+  if (
+    concepts.some(({ aliases }) =>
+      aliases.some((alias) => normaliseQuestion(alias) === text),
+    ) ||
+    (concepts.length > 0 &&
+      /\b(how (can i|to|do i) (use|practice)|definition|meaning of|comment (utiliser|pratiquer)|definition)\b|كيف (استخدم|اطبق|امارس)|تعريف/u.test(
+        text,
+      ))
+  ) {
+    return true;
+  }
+  return /\b(what (is|are|does)|who (is|founded)|when was .* founded|how (does|do (i|we|you) (learn|study|remember|write|solve)|to (learn|study|remember|write|solve))|why (is|does|do)|explain|define|compare|difference between|give (an|me an) example|example of|solve|calculate|memorize|memorise|revision technique|study skills|study methods|effective study|study more effectively|qu est ce|c est quoi|explique\w*|defini\w*|comment (apprendre|etudier|memoriser|resoudre|rediger|reviser)|difference entre|qui est|calcule\w*|technique de revision)\b|ما (هو|هي|معني|الفرق|سبب)|ماذا يعني|اشرح|عرف|احسب|حل معادله|كيف (اتعلم|ادرس|احفظ|اذاكر|احل|اكتب)|من هو|من هي|بغيت نتعلم/u.test(
+    text,
+  );
+}
+
+const generalUnavailable: Record<Locale, string> = {
+  en: 'General learning guidance: the AI learning service is currently unavailable, so I cannot reliably answer this question in detail. Try again later. I can still answer questions using the academy’s published information.',
+  fr: 'Aide générale à l’apprentissage : le service IA est momentanément indisponible ; je ne peux donc pas répondre précisément à cette question. Réessayez plus tard. Je peux toujours répondre à partir des informations publiées par l’académie.',
+  ar: 'إرشاد تعليمي عام: خدمة الذكاء الاصطناعي التعليمية غير متاحة حاليًا، لذلك لا أستطيع الإجابة بدقة عن هذا السؤال. حاول لاحقًا. لا يزال بإمكاني الإجابة عن أسئلة الأكاديمية من معلوماتها المنشورة.',
+};
+
+function generalOfflineAnswer(question: string, locale: Locale): string {
+  const text = normaliseQuestion(question);
+  const concepts = findLearningConcepts(text);
+  if (concepts.length)
+    return concepts.map(({ explanation }) => explanation[locale]).join('\n\n');
+  if (
+    /\b(study|memorize|memorise|memoriser|etudier|reviser|revision|revision technique)\b|ادرس|احفظ|اذاكر/u.test(
+      text,
+    ) &&
+    /\b(how|effective|effectively|method|technique|tips|comment)\b|كيف|طريقه|نصائح/u.test(
+      text,
+    )
+  ) {
+    return {
+      en: 'General learning guidance: choose one topic, close your notes and recall the main ideas from memory. Check your answers, correct mistakes, then revisit the topic tomorrow and again a few days later. Try one practice question or explain the idea in your own words.',
+      fr: 'Aide générale à l’apprentissage : choisissez un sujet, fermez vos notes et retrouvez les idées principales de mémoire. Vérifiez vos réponses, corrigez les erreurs, puis révisez le sujet demain et quelques jours plus tard. Essayez un exercice ou expliquez l’idée avec vos propres mots.',
+      ar: 'إرشاد تعليمي عام: اختر موضوعًا، ثم أغلق ملاحظاتك واسترجع الأفكار الأساسية من الذاكرة. تحقّق من إجاباتك وصحّح الأخطاء، ثم راجع الموضوع غدًا وبعد بضعة أيام. جرّب تمرينًا أو اشرح الفكرة بكلماتك.',
+    }[locale];
+  }
+  return generalUnavailable[locale];
 }
 
 /** Keywords per intent in English, French, Arabic and Algerian Darja. */
@@ -325,13 +460,21 @@ const keywords: Record<Intent, readonly string[]> = {
   ],
   founder: [
     'founder',
+    'founded',
+    'founding',
+    'established',
     'who is',
     'kheddaoui',
     'fettouma',
     'fondatrice',
+    'fonde',
+    'fondation',
     'qui est',
     'experience',
     'المؤسسه',
+    'اسست',
+    'تاسست',
+    'تاسيس',
     'خداوي',
     'فطومه',
     'خبره',
@@ -554,12 +697,9 @@ const answers: Record<Intent, Record<Locale, () => string>> = {
     },
   },
   founder: {
-    en: () =>
-      'Luminol Academy was founded by Kheddaoui Fettouma, a psychologist with more than 31 years of field experience. She leads most consultations and many of the psychology courses.',
-    fr: () =>
-      'Luminol Academy a été fondée par Kheddaoui Fettouma, psychologue avec plus de 31 ans d’expérience de terrain. Elle assure la plupart des consultations et de nombreuses formations en psychologie.',
-    ar: () =>
-      'أسّست أكاديمية لومينول خداوي فطومة، أخصائية نفسية تمتلك أكثر من 31 سنة من الخبرة الميدانية، وتقدّم معظم الاستشارات وكثيرًا من دورات علم النفس.',
+    en: () => founderCopy.en.intro,
+    fr: () => founderCopy.fr.intro,
+    ar: () => founderCopy.ar.intro,
   },
   thanks: {
     en: () => 'You are welcome. If you need anything else, I am here.',
@@ -574,7 +714,20 @@ const fallback: Record<Locale, string> = {
   ar: `لم أجد هذه المعلومة في الموقع. يمكنني الإجابة عن المدارس ودورات علم النفس والاستشارات والأسعار وأوقات العمل والعنوان والفعاليات وطريقة التسجيل. ولأي سؤال آخر يسعد الفريق بمساعدتك عبر واتساب ${whatsapp} أو الاستقبال ${reception}.`,
 };
 
-function questionTopics(question: string) {
+function questionTopics(question: string): Intent[] {
+  const text = normaliseQuestion(question);
+  // A question about establishing the academy asks for the founding year,
+  // not its daily opening hours. Use the same founder copy as the public page.
+  if (
+    /\b(founded|founding|established|fonde\w*|fondation)\b|اسست|تاسست|تاسيس/u.test(
+      text,
+    ) ||
+    /\bwhen did (the )?(academy|luminol) open\b|\bquand (l academie|luminol) a (ouvert|ete fonde\w*)\b|متي (افتتحت|تاسست)/u.test(
+      text,
+    )
+  ) {
+    return ['founder'];
+  }
   const topics = detectIntents(question);
   return topics.filter(
     (intent, index, all) =>
@@ -606,6 +759,7 @@ const pages: Record<Intent, string> = {
 };
 
 export function assistantPages(question: string) {
+  if (isGeneralAcademicQuestion(question)) return [];
   const topics = questionTopics(question).slice(0, 2);
   const paths = topics.map((key) => pages[key]);
   if (topics.includes('courses')) paths.push('/psy-library');
@@ -616,15 +770,15 @@ export function assistantPages(question: string) {
 export function medicalBoundary(question: string, locale: Locale) {
   const text = normaliseQuestion(question);
   if (
-    !/diagnos|prescri|medication|dosage|what (treatment|medicine)|should i take|my symptoms|mes symptomes|medicament|quel traitement|ordonnance|تشخيصي|شخصني|شخص حالتي|ما علاج|وصفه طبيه|دواء|جرعه|اعراضي/u.test(
+    !/diagnos|prescri|medication|dosage|what (treatment|medicine)|should i take|my symptoms|do i have (depression|anxiety|adhd|autism)|i (have|feel|am) (depressed|anxious|depression|anxiety)|mes symptomes|je suis (depressif|depressive|anxieux|anxieuse)|j ai (une depression|de l anxiete)|medicament|quel traitement|ordonnance|تشخيصي|شخصني|شخص حالتي|ما علاج|وصفه طبيه|دواء|جرعه|اعراضي|اعاني من (الاكتئاب|القلق)|اشعر بال(اكتئاب|قلق)/u.test(
       text,
     )
   )
     return null;
   return {
-    en: 'I can help with academy information only. I can’t assess symptoms, diagnose or recommend treatment. Please consult a qualified health professional and keep personal medical details out of this chat.',
-    fr: 'Je peux vous renseigner sur l’académie. Je ne peux pas évaluer des symptômes, poser un diagnostic ni proposer de traitement. Consultez un professionnel de santé qualifié et ne partagez pas de données médicales ici.',
-    ar: 'دوري تقديم معلومات عن الأكاديمية فقط. لا أستطيع تقييم الأعراض أو التشخيص أو اقتراح علاج. يُرجى مراجعة مختص صحي مؤهل وعدم مشاركة تفاصيل طبية شخصية هنا.',
+    en: 'I can help with educational and academy information. I can’t assess symptoms, diagnose or recommend treatment. Please consult a qualified health professional and keep personal medical details out of this chat.',
+    fr: 'Je peux vous renseigner sur l’académie et les sujets éducatifs. Je ne peux pas évaluer des symptômes, poser un diagnostic ni proposer de traitement. Consultez un professionnel de santé qualifié et ne partagez pas de données médicales ici.',
+    ar: 'دوري تقديم معلومات تعليمية وعن الأكاديمية. لا أستطيع تقييم الأعراض أو التشخيص أو اقتراح علاج. يُرجى مراجعة مختص صحي مؤهل وعدم مشاركة تفاصيل طبية شخصية هنا.',
   }[locale];
 }
 
@@ -636,6 +790,8 @@ export function answerFromSite(
 ): string {
   const boundary = medicalBoundary(question, locale);
   if (boundary) return boundary;
+  if (isGeneralAcademicQuestion(question))
+    return generalOfflineAnswer(question, locale);
   const intents = questionTopics(question);
   if (intents.length === 0) return fallback[locale];
   return intents

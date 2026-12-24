@@ -1,0 +1,73 @@
+import { expect, test } from '@playwright/test';
+
+const scenarios = [
+  {
+    locale: 'en',
+    launcher: 'Ask Luminol Assistant',
+    consent: 'I understand — start',
+    quick: 'Where is the academy?',
+    question: 'Who founded Luminol, and when did the academy open?',
+    error: 'Your message could not be sent.',
+    founder: /2019/,
+    direction: 'ltr',
+  },
+  {
+    locale: 'fr',
+    launcher: 'Demander à l’assistant Luminol',
+    consent: 'J’ai compris — commencer',
+    quick: 'Où se trouve l’académie ?',
+    question: 'Qui a fondé Luminol et en quelle année ?',
+    error: 'Votre message n’a pas pu être envoyé.',
+    founder: /2019/,
+    direction: 'ltr',
+  },
+  {
+    locale: 'ar',
+    launcher: 'اسأل مساعد لومينول',
+    consent: 'فهمت، لنبدأ',
+    quick: 'أين تقع الأكاديمية؟',
+    question: 'من أسست أكاديمية لومينول وفي أي سنة تأسست؟',
+    error: 'تعذّر إرسال رسالتك.',
+    founder: /2019|٢٠١٩/,
+    direction: 'rtl',
+  },
+] as const;
+
+for (const scenario of scenarios) {
+  test(`assistant fallback, links, retry and direction (${scenario.locale})`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`/${scenario.locale}`);
+    await page.getByRole('button', { name: scenario.launcher }).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('button', { name: scenario.consent }).click();
+    await expect(dialog).toHaveAttribute('dir', scenario.direction);
+    await dialog.getByRole('button', { name: scenario.quick }).click();
+    const turns = dialog.locator('[data-turn="assistant"]');
+    await expect(turns.last().locator('a').first()).toHaveAttribute(
+      'href',
+      new RegExp(`^/${scenario.locale}/contact`),
+    );
+    const input = dialog.getByRole('textbox');
+    for (let turn = 0; turn < 2; turn++) {
+      await input.fill(scenario.question);
+      await input.press('Enter');
+      await expect(turns.last()).toContainText(scenario.founder);
+      await expect(turns.last().locator('a').first()).toHaveAttribute(
+        'href',
+        `/${scenario.locale}/about/founder`,
+      );
+    }
+    await page.route('**/api/assistant', async (route) =>
+      route.fulfill({ status: 503, body: 'test fixture failure' }),
+    );
+    await input.fill(scenario.question);
+    await input.press('Enter');
+    await expect(dialog.getByRole('status')).toContainText(scenario.error);
+    await expect(input).toHaveValue(scenario.question);
+    await page.unroute('**/api/assistant');
+    await input.press('Enter');
+    await expect(turns.last()).toContainText(scenario.founder);
+  });
+}

@@ -14,7 +14,7 @@ import { SiteDock } from '../components/site-dock';
 import { channelCopy, getWhatsAppHref } from '../lib/contact-channels';
 import { getPublicCopy } from '../lib/public-localization';
 import { getRequestLocale } from '../lib/request-locale';
-import { resolvePublicSiteUrl } from '../lib/site-url';
+import { resolvePublicSiteOrigin } from '../lib/site-url';
 import { getSocialPreviewImage } from '../lib/social-preview-metadata';
 import './globals.css';
 import './localization.css';
@@ -63,7 +63,11 @@ export async function generateMetadata(): Promise<Metadata> {
   const socialPreview = getSocialPreviewImage(locale);
 
   return {
-    metadataBase: resolvePublicSiteUrl(),
+    metadataBase: new URL(resolvePublicSiteOrigin()),
+    ...(process.env.VERCEL_ENV === 'preview' ||
+    process.env.LUMINOL_PUBLIC_NOINDEX === '1'
+      ? { robots: { index: false, follow: true } }
+      : {}),
     title: { default: 'Luminol Academy', template: '%s | Luminol Academy' },
     description: copy.site.description,
     icons: {

@@ -6,6 +6,7 @@ import {
   type Locale,
 } from '@luminol/localization';
 import { useRef, useState } from 'react';
+import { buildSchoolContactHref } from '../lib/programme-contact';
 import {
   schoolQuiz,
   suggestedCourses,
@@ -42,9 +43,8 @@ export function SchoolQuiz({
         ['read', copy.read],
       ],
     },
-    ...(goal === 'read' || goal === 'ask'
-      ? []
-      : [
+    ...(!goal || goal === 'study'
+      ? [
           {
             prompt: copy.questions[2],
             choices: [
@@ -53,7 +53,8 @@ export function SchoolQuiz({
               ['either', copy.either],
             ] as const,
           },
-        ]),
+        ]
+      : []),
     {
       prompt: copy.questions[3],
       choices: SUPPORTED_LOCALES.map(
@@ -65,24 +66,39 @@ export function SchoolQuiz({
   const target =
     SUPPORTED_LOCALES.find((lang) => lang === answers.at(-1)) ?? locale;
   const schoolPath = '/schools/' + subject;
-  const teamPath = '/contact?school=' + subject + '#contact-form';
+  const teamHref = buildSchoolContactHref(target, school?.slug);
   const courses =
     school && goal === 'study'
       ? suggestedCourses(school, answers[2] ?? 'either')
       : [];
-  const links =
-    goal === 'consult'
-      ? [{ path: '/consultations#consultation-enquiry', title: copy.consult }]
-      : goal === 'read'
-        ? [
-            {
-              path: psychology
-                ? '/psy-library/visual-resources'
-                : schoolPath + '#school-journey-title',
+  const openSchool = {
+    href: localizeHref(target, schoolPath),
+    title: copy.openSchool,
+  };
+  const askTeam = { href: teamHref, title: copy.talk };
+  // Put the visitor's chosen next step first, including in the keyboard order.
+  const primary =
+    goal === 'ask'
+      ? { href: teamHref, title: copy.ask }
+      : goal === 'consult'
+        ? {
+            href: localizeHref(target, '/consultations#consultation-enquiry'),
+            title: copy.consult,
+          }
+        : goal === 'read'
+          ? {
+              href: localizeHref(
+                target,
+                psychology
+                  ? '/psy-library/visual-resources'
+                  : schoolPath + '#school-journey-title',
+              ),
               title: psychology ? copy.library : copy.resources,
-            },
-          ]
-        : courses;
+            }
+          : courses.length
+            ? openSchool
+            : askTeam;
+  const secondary = primary.href === openSchool.href ? askTeam : openSchool;
   function move(next: string[]) {
     setAnswers(next);
     requestAnimationFrame(() => panel.current?.focus());
@@ -105,7 +121,8 @@ export function SchoolQuiz({
         <fieldset key={answers.length} className={styles.panel}>
           <legend id="path-question">
             <span className={styles.count}>
-              {copy.progress} {answers.length + 1}/{steps.length}
+              {copy.progress} {answers.length + 1}
+              {goal ? `/${steps.length}` : ''}
             </span>
             {step.prompt}
           </legend>
@@ -138,7 +155,7 @@ export function SchoolQuiz({
           </p>
           <p className={styles.promise}>{school.promise}</p>
           {goal === 'study' && !courses.length ? <p>{copy.none}</p> : null}
-          {links.map(({ path, title }) => (
+          {courses.map(({ path, title }) => (
             <a
               className={styles.suggestion}
               key={path}
@@ -151,15 +168,11 @@ export function SchoolQuiz({
           ))}
           <p className={styles.note}>{copy.note}</p>
           <div className={styles.actions}>
-            <a
-              className={styles.primary}
-              href={localizeHref(target, schoolPath)}
-              hrefLang={target}
-            >
-              {copy.openSchool}
+            <a className={styles.primary} href={primary.href} hrefLang={target}>
+              {primary.title}
             </a>
-            <a href={localizeHref(target, teamPath)} hrefLang={target}>
-              {copy.talk}
+            <a href={secondary.href} hrefLang={target}>
+              {secondary.title}
             </a>
           </div>
         </div>

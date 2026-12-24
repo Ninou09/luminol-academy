@@ -15,6 +15,11 @@ import { resolvePublicSiteOrigin } from '../lib/site-url';
 export const revalidate = 300;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  if (
+    process.env.VERCEL_ENV === 'preview' ||
+    process.env.LUMINOL_PUBLIC_NOINDEX === '1'
+  )
+    return [];
   const origin = resolvePublicSiteOrigin();
   const entries = new Map<string, string | undefined>(
     Object.keys(publicSearch).map((path) => [path, undefined]),
@@ -29,7 +34,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       );
     }
   }
-  for (const programme of (await getPublicProgrammes()) ?? []) {
+  for (const programme of (await getPublicProgrammes(undefined, true)) ?? []) {
     const slug = programme.slug.current.trim().toLowerCase();
     if (!isPublicProgrammeSlug(slug)) continue;
     const path = `/programmes/${slug}`;

@@ -2,7 +2,12 @@ import { z } from 'zod';
 
 import { aiProviderEnvSchema } from './ai-provider';
 
-export const databaseUrlSchema = z.url().startsWith('postgresql://');
+// Both URI spellings are native PostgreSQL. Canonicalize only the scheme;
+// preserve credentials, encoded characters and the existing strict TLS settings.
+export const databaseUrlSchema = z
+  .string()
+  .transform((value) => value.replace(/^postgres:\/\//, 'postgresql://'))
+  .pipe(z.url().startsWith('postgresql://'));
 
 const serverEnvSchema = z
   .object({

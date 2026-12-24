@@ -1,5 +1,9 @@
 'use client';
 
+import {
+  PublicFormFallback,
+  usePublicFormReady,
+} from './public-form-readiness';
 import { useSubmissionRetry } from '../lib/use-submission-retry';
 import type { Locale } from '@luminol/localization';
 import { useRef, useState, type FormEvent } from 'react';
@@ -75,6 +79,7 @@ export function NewsletterSignup({
 
   const submissionLock = useRef(false);
   const retry = useSubmissionRetry();
+  const formReady = usePublicFormReady();
   const [challenge, setChallenge] = useState(0);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -126,6 +131,8 @@ export function NewsletterSignup({
         <p>{text.body}</p>
       </div>
       <form
+        method="post"
+        action="/api/newsletter"
         className={styles.form}
         onSubmit={submit}
         aria-busy={state === 'sending'}
@@ -156,7 +163,8 @@ export function NewsletterSignup({
           </span>
         </label>
         <TurnstileField key={challenge} locale={locale} />
-        <button type="submit" disabled={state === 'sending'}>
+        {!formReady && <PublicFormFallback locale={locale} />}
+        <button type="submit" disabled={!formReady || state === 'sending'}>
           {state === 'sending' ? text.sending : text.submit}
         </button>
         <p

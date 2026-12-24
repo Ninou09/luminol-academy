@@ -18,7 +18,10 @@ import {
   type EditorialMediaAsset,
 } from '../../../components/editorial-media';
 import { SiteFooter, SiteHeader } from '../../../components/site-shell';
-import { buildProgrammeContactHref } from '../../../lib/programme-contact';
+import {
+  buildProgrammeContactHref,
+  buildSchoolContactHref,
+} from '../../../lib/programme-contact';
 import {
   isProgrammeWaitlist,
   localizeProgrammeDelivery,
@@ -262,12 +265,11 @@ export default async function SchoolPage({ params }: SchoolPageProps) {
                 {copy.explorePrograms} <span aria-hidden="true">↓</span>
               </ButtonLink>
               <ButtonLink
-                href={localizeHref(
-                  locale,
+                href={
                   slug === 'psychology'
-                    ? '/consultations'
-                    : '/contact?school=' + slug + '#contact-form',
-                )}
+                    ? localizeHref(locale, '/consultations')
+                    : buildSchoolContactHref(locale, slug)
+                }
                 size="lg"
                 variant="secondary"
               >
@@ -564,7 +566,7 @@ export default async function SchoolPage({ params }: SchoolPageProps) {
             </p>
             <h2 id="school-cta-title">{copy.ctaTitle}</h2>
           </div>
-          <ButtonLink href={localizeHref(locale, '/contact')} size="lg">
+          <ButtonLink href={buildSchoolContactHref(locale, slug)} size="lg">
             {copy.startJourney}{' '}
             <span aria-hidden="true">{locale === 'ar' ? '←' : '→'}</span>
           </ButtonLink>

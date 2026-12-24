@@ -75,19 +75,19 @@ export const publicSearch = {
   },
   '/schools/psychology': {
     en: {
-      title: 'Psychology School in Blida',
+      title: 'Psychology School and Training in Blida',
       description:
         'Explore Luminol’s Psychology School in Blida, with pathways for individuals, couples, families and people studying or working in psychology.',
       heading: 'Psychology School in Blida',
     },
     fr: {
-      title: 'École de psychologie à Blida',
+      title: 'École et formation en psychologie à Blida',
       description:
         'Découvrez l’école de psychologie de Luminol à Blida, ses parcours pour les particuliers et les familles et ses ressources pour les étudiants et praticiens.',
       heading: 'École de psychologie à Blida',
     },
     ar: {
-      title: 'مدرسة علم النفس في البليدة',
+      title: 'مدرسة علم النفس والتكوين النفسي في البليدة',
       description:
         'تعرّف على مدرسة علم النفس في لومينول بالبليدة ومساراتها للأفراد والأسر ومواردها لطلبة علم النفس والممارسين.',
       heading: 'مدرسة علم النفس في البليدة',
@@ -229,17 +229,17 @@ export const publicSearch = {
   },
   '/about/founder': {
     en: {
-      title: 'Kheddaoui Fettouma, Clinical Psychologist',
+      title: 'Kheddaoui Fettouma, Clinical Psychologist in Blida',
       description:
         'Meet Kheddaoui Fettouma, clinical psychologist and founder of Luminol Academy in Blida, with more than 31 years of experience.',
     },
     fr: {
-      title: 'Kheddaoui Fettouma, psychologue clinicienne',
+      title: 'Kheddaoui Fettouma, psychologue clinicienne à Blida',
       description:
         'Découvrez le parcours de Kheddaoui Fettouma, psychologue clinicienne et fondatrice de Luminol Academy à Blida, avec plus de 31 ans d’expérience.',
     },
     ar: {
-      title: 'خداوي فطومة، أخصائية نفسانية عيادية',
+      title: 'فطومة خداوي، أخصائية نفسانية عيادية في البليدة',
       description:
         'تعرّف على مسيرة خداوي فطومة، الأخصائية النفسانية العيادية ومؤسسة أكاديمية لومينول في البليدة، بخبرة تزيد على 31 عامًا.',
     },

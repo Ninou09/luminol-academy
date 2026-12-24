@@ -2,22 +2,31 @@
 main[data-documentary-home],
 main[data-edition] {
   --academy-art: url('/media/page-backgrounds/home.webp');
+  --academy-art-base: var(--color-brand-night);
+  --academy-art-tint: var(--color-editorial-brass);
+  --academy-art-anchor: 50%;
+  --academy-art-shade: 62%;
 }
 main[data-edition='about-founder'] {
   --academy-art: url('/media/page-backgrounds/founder.webp');
+  --academy-art-base: var(--founder-deep);
+  --academy-art-tint: var(--founder-light);
 }
 main[data-edition='consultations'],
 main[data-edition='schools-school']:has([data-school-hero='psychology']) {
   --academy-art: url('/media/page-backgrounds/psychology.webp');
+  --academy-art-tint: var(--color-school-psychology);
 }
 main[data-edition='schools-school']:has([data-school-hero='languages']) {
   --academy-art: url('/media/page-backgrounds/languages.webp');
+  --academy-art-tint: var(--color-school-languages);
 }
 main[data-edition='schools-school']:has([data-school-hero='training']),
 main[data-edition='programmes'],
 main[data-edition='programmes-slug'],
 main[data-edition='programmes-compare'] {
   --academy-art: url('/media/page-backgrounds/training.webp');
+  --academy-art-tint: var(--color-school-training);
 }
 main[data-edition='psy-library'],
 main[data-edition='psy-library-visual-resources'],
@@ -32,23 +41,73 @@ main[data-edition='events'] {
 main[data-edition='contact'],
 main[data-edition='privacy'] {
   --academy-art: url('/media/page-backgrounds/contact.webp');
+  --academy-art-tint: var(--color-brand-cyan-deep);
 }
+
+/* Related pages retain their approved image family but vary its placement and
+   ambient tone; sensitive forms and reading surfaces use a quieter image. */
+main[data-edition='programmes'],
+main[data-edition='psy-library-visual-resources'] {
+  --academy-art-anchor: 85%;
+  --academy-art-shade: 72%;
+}
+main[data-edition='journal'],
+main[data-edition='journal-slug'] {
+  --academy-art-anchor: 15%;
+  --academy-art-tint: var(--color-editorial-brass-light);
+}
+main[data-edition='privacy'] {
+  --academy-art-anchor: 15%;
+  --academy-art-shade: 82%;
+}
+main[data-edition='contact'],
+main[data-edition='consultations'] {
+  --academy-art-shade: 75%;
+}
+
 main[data-documentary-home],
 main[data-edition] {
+  /* The approved WebPs are 941 × 1672. Keep the two image scrims and image
+     locked to exactly the same dimensions, never upscale or repeat the art.
+     A low-key CSS wash continues down long pages without visible tile seams. */
+  --academy-art-width: min(100vw, 941px);
+  --academy-art-height: calc(var(--academy-art-width) * 1672 / 941);
+  --academy-art-scrim: color-mix(
+    in srgb,
+    var(--academy-art-base) var(--academy-art-shade),
+    transparent
+  );
+  background-color: var(--academy-art-base);
   background-image:
     linear-gradient(
-      to bottom,
-      var(--color-brand-night) 0%,
-      transparent 14%,
-      transparent 86%,
-      var(--color-brand-night) 100%
+      to right,
+      var(--academy-art-base),
+      transparent 22% 78%,
+      var(--academy-art-base)
     ),
-    var(--academy-art);
-  background-position: top center;
-  background-repeat: repeat-y;
+    linear-gradient(
+      to bottom,
+      var(--academy-art-base),
+      var(--academy-art-scrim) 16% 73%,
+      var(--academy-art-base)
+    ),
+    var(--academy-art),
+    radial-gradient(
+      ellipse at var(--academy-art-anchor) 55%,
+      color-mix(in srgb, var(--academy-art-tint) 8%, transparent),
+      transparent 68%
+    );
+  background-position:
+    var(--academy-art-anchor) top,
+    var(--academy-art-anchor) top,
+    var(--academy-art-anchor) top,
+    center;
+  background-repeat: no-repeat;
   background-size:
-    100% 177.68vw,
-    100% auto;
+    var(--academy-art-width) var(--academy-art-height),
+    var(--academy-art-width) var(--academy-art-height),
+    var(--academy-art-width) var(--academy-art-height),
+    100% 100%;
 }
 /* Keep the existing home section backgrounds, while revealing the artwork
    behind the shared chapter surface. */

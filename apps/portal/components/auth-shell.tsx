@@ -2,19 +2,7 @@ import type { Locale } from '@luminol/localization';
 import { Wordmark } from '@luminol/ui';
 
 import { getPortalRequestLocale } from '../lib/request-locale';
-
-const fallbackWebsiteUrl = 'https://luminol-academy-web.vercel.app';
-
-function websiteUrl(locale: Locale) {
-  const configured = process.env.NEXT_PUBLIC_APP_URL?.trim();
-  let origin = fallbackWebsiteUrl;
-  try {
-    origin = new URL(configured || fallbackWebsiteUrl).origin;
-  } catch {
-    // keep the fallback
-  }
-  return locale === 'en' ? origin : `${origin}/${locale}`;
-}
+import { getWebsiteHref } from '../lib/website-url';
 
 const copy = {
   en: {
@@ -100,7 +88,7 @@ export async function AuthShell({
 }) {
   const locale = await getPortalRequestLocale();
   const text = copy[locale];
-  const site = websiteUrl(locale);
+  const site = getWebsiteHref(locale);
 
   return (
     <main className="auth-page" data-auth-mode={mode}>

@@ -8,6 +8,23 @@ afterEach(() => {
 });
 
 describe('getPublicProgrammeBySlug', () => {
+  it('distinguishes upstream errors from genuinely missing programmes for public rendering', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SANITY_PROJECT_ID', 'abc123xy');
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(new Response('', { status: 503 }));
+    vi.stubGlobal('fetch', fetchMock);
+    await expect(
+      getPublicProgrammeBySlug('example', false, true),
+    ).rejects.toThrow('CMS unavailable');
+    fetchMock.mockResolvedValue(
+      new Response(JSON.stringify({ result: null }), { status: 200 }),
+    );
+    await expect(
+      getPublicProgrammeBySlug('example', false, true),
+    ).resolves.toBeNull();
+  });
+
   it('rejects unsafe slugs without calling Sanity', async () => {
     vi.stubEnv('NEXT_PUBLIC_SANITY_PROJECT_ID', 'abc123xy');
     const fetchMock = vi.fn();

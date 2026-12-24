@@ -100,3 +100,97 @@ describe('public assistant guidance', () => {
     expect(assistantPages('zzzx')).toEqual(['/contact']);
   });
 });
+
+describe('assistant academic fallback and founder grounding', () => {
+  it.each([
+    [
+      'Who founded Luminol, and when did the academy open?',
+      'en',
+      'Kheddaoui Fettouma',
+    ],
+    ['Qui a fondé Luminol et en quelle année ?', 'fr', 'Kheddaoui Fettouma'],
+    ['من أسست أكاديمية لومينول وفي أي سنة تأسست؟', 'ar', 'خداوي فطومة'],
+  ] as const)(
+    'uses the founder profile for %s',
+    (question, locale, founder) => {
+      const answer = answerFromSite(question, locale);
+      expect(answer).toContain(founder);
+      expect(answer).toContain('2019');
+      expect(assistantPages(question)).toEqual(['/about/founder']);
+    },
+  );
+
+  it.each([
+    ['What is time management?', 'en', 'General learning guidance'],
+    [
+      'Explique la différence entre le passé composé et l’imparfait',
+      'fr',
+      'Aide générale',
+    ],
+    ['اشرح نظرية التعلم', 'ar', 'إرشاد تعليمي عام'],
+  ] as const)(
+    'does not present academy offerings as general facts for %s',
+    (question, locale, label) => {
+      expect(answerFromSite(question, locale)).toContain(label);
+      expect(assistantPages(question)).toEqual([]);
+    },
+  );
+
+  it.each([
+    ['How can I study more effectively?', 'en', 'recall'],
+    ['Comment étudier plus efficacement ?', 'fr', 'mémoire'],
+    ['كيف أدرس بفاعلية أكبر؟', 'ar', 'الذاكرة'],
+  ] as const)(
+    'offers practical study guidance offline for %s',
+    (question, locale, content) => {
+      expect(answerFromSite(question, locale)).toContain(content);
+      expect(assistantPages(question)).toEqual([]);
+    },
+  );
+
+  it('still links operational learning questions to academy pages', () => {
+    expect(assistantPages('What programmes are available?')).toContain(
+      '/programmes',
+    );
+    expect(assistantPages('What is your address?')).toEqual(['/contact']);
+  });
+});
+
+describe('reviewed general learning concepts offline', () => {
+  it.each([
+    ['What is spaced repetition?', 'en', 'separated by time'],
+    ['Qu’est-ce que la répétition espacée ?', 'fr', 'dans le temps'],
+    ['ما هو التكرار المتباعد؟', 'ar', 'توزيع المراجعة'],
+    ['Active recall', 'en', 'retrieve information from memory'],
+    ['Explique le rappel actif', 'fr', 'retrouver une information de mémoire'],
+    ['اشرح الاسترجاع النشط', 'ar', 'استحضار المعلومات من الذاكرة'],
+    ['How can I practice critical thinking?', 'en', 'evidence'],
+    ['Qu’est-ce que l’esprit critique ?', 'fr', 'preuves'],
+    ['التفكير الناقد', 'ar', 'الأدلة'],
+  ] as const)(
+    'provides a specific localized example for %s',
+    (question, locale, expected) => {
+      const answer = answerFromSite(question, locale);
+      expect(answer).toContain(expected);
+      expect(answer).not.toContain('WhatsApp');
+      expect(assistantPages(question)).toEqual([]);
+    },
+  );
+
+  it('distinguishes a pair of educational concepts', () => {
+    const answer = answerFromSite(
+      'Explain active recall and spaced repetition',
+      'en',
+    );
+    expect(answer).toContain('retrieve information from memory');
+    expect(answer).toContain('separated by time');
+  });
+
+  it('does not imply an academy course offering for a learning concept', () => {
+    const question = 'Does Luminol offer a critical thinking course?';
+    expect(answerFromSite(question, 'en')).not.toContain(
+      'General learning guidance',
+    );
+    expect(assistantPages(question)).toContain('/programmes');
+  });
+});

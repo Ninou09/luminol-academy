@@ -157,3 +157,29 @@ test('reading history remembers a public course by ID only and can be disabled',
     await page.evaluate(() => localStorage.getItem('luminol-reading-v1')),
   ).toBeNull();
 });
+
+test('no matching published course keeps the selected school without copying the search into the enquiry', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 812 });
+  await page.goto(
+    '/fr/programmes?school=languages&q=no-matching-catalogue-entry',
+  );
+  const state = page
+    .getByText('Aucun programme publié ne correspond à ces filtres.', {
+      exact: true,
+    })
+    .locator('..');
+  await expect(
+    state.getByRole('link', { name: 'Réinitialiser la recherche' }),
+  ).toHaveAttribute('href', '/fr/programmes');
+  const ask = state.getByRole('link', { name: /Demander à Luminol.*Langues/ });
+  await expect(ask).toHaveAttribute(
+    'href',
+    '/fr/contact?school=languages#contact-form',
+  );
+  await ask.click();
+  await expect(page.locator('#contact-form [name=school]')).toHaveValue(
+    'LANGUAGES',
+  );
+});

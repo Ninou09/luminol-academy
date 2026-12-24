@@ -78,7 +78,7 @@ export const privacyPolicy: Record<Locale, PrivacyCopy> = {
         title: 'Luminol Assistant',
         body: [
           'The website assistant is an automated AI helper. The site processes your message and recent exchanges. It may send them to Anthropic to generate a reply.',
-          'The assistant is not a therapist or a crisis service. Please do not share sensitive medical, financial or identity information with it.',
+          'The assistant offers academy information and general educational guidance. It is not a therapist or a crisis service. Please do not share sensitive medical, financial, identity information or credentials with it.',
         ],
       },
       {
@@ -172,7 +172,7 @@ export const privacyPolicy: Record<Locale, PrivacyCopy> = {
         title: 'Assistant Luminol',
         body: [
           'L’assistant du site est une aide automatique basée sur l’IA. Le site traite votre message et les échanges récents. Il peut les transmettre à Anthropic pour générer une réponse.',
-          'L’assistant n’est ni un thérapeute ni un service d’urgence. Ne lui communiquez pas d’informations médicales, financières ou d’identité sensibles.',
+          'L’assistant fournit des informations sur l’académie et une aide générale à l’apprentissage. Il n’est ni un thérapeute ni un service d’urgence. Ne lui communiquez pas d’informations médicales, financières ou d’identité sensibles, ni de mots de passe.',
         ],
       },
       {
@@ -266,7 +266,7 @@ export const privacyPolicy: Record<Locale, PrivacyCopy> = {
         title: 'مساعد لومينول',
         body: [
           'مساعد الموقع أداة آلية تعمل بالذكاء الاصطناعي. يعالج الموقع رسالتك والمحادثات الأخيرة وقد يرسلها إلى Anthropic لإنشاء الرد.',
-          'المساعد ليس معالجًا ولا خدمة طوارئ، يُرجى عدم مشاركة معلومات طبية أو مالية أو تعريفية حساسة معه.',
+          'يقدّم المساعد معلومات عن الأكاديمية وإرشادات تعليمية عامة. المساعد ليس معالجًا ولا خدمة طوارئ، يُرجى عدم مشاركة معلومات طبية أو مالية أو تعريفية حساسة أو كلمات المرور معه.',
         ],
       },
       {

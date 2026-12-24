@@ -7,8 +7,15 @@ test('localized public routes render the governed x-default hreflang fallback', 
     { route: '/en', pathname: '' },
     { route: '/fr/about', pathname: '/about' },
     { route: '/ar/contact', pathname: '/contact' },
+    { route: '/fr/legal/refunds', pathname: '/legal/refunds' },
+    { route: '/ar/about/founder', pathname: '/about/founder' },
   ]) {
     await page.goto(route);
+
+    const canonical = page.locator('link[rel="canonical"]');
+    await expect(canonical).toHaveCount(1);
+    const canonicalHref = await canonical.getAttribute('href');
+    expect(new URL(canonicalHref!).pathname).toBe(route);
 
     const xDefault = page.locator(
       'link[rel="alternate"][hreflang="x-default"]',

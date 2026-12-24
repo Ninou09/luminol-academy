@@ -6,9 +6,15 @@ const fallbackPortalUrl = 'https://luminol-academy-portal.vercel.app';
 export function getPortalHref(locale: Locale) {
   let origin = fallbackPortalUrl;
   try {
-    origin = new URL(
+    const url = new URL(
       process.env.NEXT_PUBLIC_PORTAL_URL?.trim() || fallbackPortalUrl,
-    ).origin;
+    );
+    if (
+      ['https:', 'http:'].includes(url.protocol) &&
+      !url.username &&
+      !url.password
+    )
+      origin = url.origin;
   } catch {
     // keep the fallback
   }

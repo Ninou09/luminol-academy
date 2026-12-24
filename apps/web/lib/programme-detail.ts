@@ -104,6 +104,7 @@ export function isPublicProgrammeSlug(slug: string): boolean {
 export async function getPublicProgrammeBySlug(
   slug: string,
   verifySubmission = false,
+  throwOnUnavailable = false,
 ): Promise<PublicProgrammeDetail | null> {
   const normalizedSlug = slug.trim().toLowerCase();
   if (!isPublicProgrammeSlug(normalizedSlug)) return null;
@@ -191,7 +192,7 @@ export async function getPublicProgrammeBySlug(
       throw new Error('Invalid programme');
     return programme.data;
   } catch (error) {
-    if (verifySubmission) throw error;
+    if (verifySubmission || throwOnUnavailable) throw error;
     return null;
   }
 }
