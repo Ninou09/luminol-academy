@@ -1,9 +1,14 @@
 'use client';
 
 import type { Locale } from '@luminol/localization';
-import dynamic from 'next/dynamic';
 import Image from 'next/image';
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 
 import { useMotionAllowed } from '../lib/calm-mode';
 import { reviewedPhotos } from '../lib/reviewed-photos';
@@ -20,14 +25,6 @@ const rhythm: Array<{ phase: Phase; seconds: number }> = [
   { phase: 'exhale', seconds: 6 },
 ];
 const cycleSeconds = rhythm.reduce((sum, step) => sum + step.seconds, 0);
-
-const Condensation = dynamic(
-  () =>
-    import('@designcodeio/threeui/components/CondensationBackground').then(
-      ({ CondensationBackground }) => CondensationBackground,
-    ),
-  { ssr: false },
-);
 
 function subscribeToPageVisibility(onChange: () => void) {
   document.addEventListener('visibilitychange', onChange);
@@ -75,6 +72,7 @@ const copy = {
 
 export function BreathingSpace({ locale }: { locale: Locale }) {
   const text = copy[locale];
+  const gradientId = useId();
   const [running, setRunning] = useState(false);
   const [phase, setPhase] = useState<Phase | null>(null);
   const [cycles, setCycles] = useState(0);
@@ -89,10 +87,11 @@ export function BreathingSpace({ locale }: { locale: Locale }) {
   const countRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    if (!running) return;
+    if (!running || !pageVisible) return;
     const orb = orbRef.current;
     const ring = ringRef.current;
     let frame = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     let lastPhase: Phase | null = null;
     let lastCycle = -1;
     const startedAt = performance.now();
@@ -112,8 +111,10 @@ export function BreathingSpace({ locale }: { locale: Locale }) {
       // 0 = resting, 1 = full lungs.
       const fill =
         step.phase === 'inhale' ? eased : step.phase === 'hold' ? 1 : 1 - eased;
-      orb?.style.setProperty('--breath', fill.toFixed(4));
-      if (ring) ring.style.strokeDashoffset = String(1 - t);
+      if (motion) {
+        orb?.style.setProperty('--breath', fill.toFixed(4));
+        if (ring) ring.style.strokeDashoffset = String(1 - t);
+      }
       if (countRef.current)
         countRef.current.textContent = String(
           Math.max(1, Math.ceil(step.seconds - within)),
@@ -126,14 +127,17 @@ export function BreathingSpace({ locale }: { locale: Locale }) {
         lastCycle = cycle;
         setCycles(cycle);
       }
-      frame = requestAnimationFrame(tick);
+      if (motion) frame = requestAnimationFrame(tick);
+      else timer = setTimeout(() => tick(performance.now()), 250);
     };
-    frame = requestAnimationFrame(tick);
+    tick(startedAt);
     return () => {
       cancelAnimationFrame(frame);
+      clearTimeout(timer);
       orb?.style.setProperty('--breath', '0');
+      if (ring) ring.style.strokeDashoffset = '1';
     };
-  }, [running]);
+  }, [running, motion, pageVisible]);
 
   const toggle = () => {
     if (running) setPhase(null);
@@ -178,19 +182,81 @@ export function BreathingSpace({ locale }: { locale: Locale }) {
 
       <div className={styles.stage}>
         <div ref={orbRef} className={styles.orb} aria-hidden="true">
-          <span className={styles.aura} />
-          <span className={styles.halo} />
-          <span className={styles.ripple} />
-          <span className={styles.ripple} />
-          <span className={styles.core} />
-          {running && motion && pageVisible && (
-            <Condensation
-              className={styles.condensation ?? ''}
-              dropAmount={0.65}
-              opacity={0.78}
-              speed={0.62}
+          <svg
+            className={styles.flower}
+            viewBox="0 0 240 240"
+            data-breath-flower=""
+          >
+            <defs>
+              <linearGradient
+                id={`${gradientId}-petal`}
+                x1="0"
+                y1="0"
+                x2="0.85"
+                y2="1"
+              >
+                <stop offset="0" className={styles.petalTip} />
+                <stop offset="0.52" className={styles.petalMid} />
+                <stop offset="1" className={styles.petalBase} />
+              </linearGradient>
+              <radialGradient id={`${gradientId}-heart`}>
+                <stop offset="0" className={styles.heartLight} />
+                <stop offset="1" className={styles.heartEdge} />
+              </radialGradient>
+            </defs>
+            <circle className={styles.flowerOrbit} cx="120" cy="120" r="109" />
+            <circle
+              className={styles.flowerOrbitFine}
+              cx="120"
+              cy="120"
+              r="115"
             />
-          )}
+            <g className={styles.bloomOrbit} data-bloom-orbit="">
+              {Array.from({ length: 8 }, (_, i) => (
+                <g key={i} transform={`rotate(${i * 45} 120 120)`}>
+                  <path d="M120 2L122.5 8L129 10L122.5 12L120 18L117.5 12L111 10L117.5 8Z" />
+                  <circle cx="120" cy="23" r="1.1" />
+                </g>
+              ))}
+            </g>
+            {Array.from({ length: 12 }, (_, i) => (
+              <g key={i} transform={`rotate(${i * 30} 120 120)`}>
+                <path
+                  className={styles.outerPetal}
+                  data-flower-petal=""
+                  fill={`url(#${gradientId}-petal)`}
+                  d="M120 120 C91 96 87 48 120 20 C153 48 149 96 120 120Z"
+                />
+                <path
+                  className={styles.petalVein}
+                  d="M120 115 Q110 68 120 26"
+                />
+              </g>
+            ))}
+            {Array.from({ length: 8 }, (_, i) => (
+              <g key={i} transform={`rotate(${i * 45 + 22.5} 120 120)`}>
+                <path
+                  className={styles.innerPetal}
+                  data-flower-petal=""
+                  fill={`url(#${gradientId}-petal)`}
+                  d="M120 120 C100 103 96 71 120 57 C144 71 140 103 120 120Z"
+                />
+              </g>
+            ))}
+            <circle
+              className={styles.flowerHeart}
+              cx="120"
+              cy="120"
+              r="17"
+              fill={`url(#${gradientId}-heart)`}
+            />
+            <circle
+              className={styles.flowerHeartRing}
+              cx="120"
+              cy="120"
+              r="23"
+            />
+          </svg>
           <svg className={styles.ring} viewBox="0 0 120 120">
             <circle cx="60" cy="60" r="56" pathLength={1} />
             <circle ref={ringRef} cx="60" cy="60" r="56" pathLength={1} />

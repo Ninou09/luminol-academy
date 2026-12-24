@@ -159,3 +159,88 @@ test('mobile training and consultation links work without JavaScript', async ({
     await context.close();
   }
 });
+
+for (const [locale, width, height] of [
+  ['en', 1920, 900],
+  ['fr', 1366, 650],
+  ['ar', 390, 844],
+] as const) {
+  test(`${locale} school chapter and founder card keep artwork visible at ${width}×${height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(`/${locale}`);
+    const schools = page.locator('#schools');
+    await schools.scrollIntoViewIfNeeded();
+    const cards = schools.locator('[data-school-card]');
+    await expect(cards).toHaveCount(3);
+    for (const card of await cards.all()) {
+      await expect(card.locator('img')).toHaveCSS('object-fit', 'cover');
+      await expect(card.locator('h3')).toBeVisible();
+      const dimensions = await card.evaluate((el) => {
+        const rect = el.getBoundingClientRect();
+        return {
+          width: rect.width,
+          height: rect.height,
+          clientWidth: document.documentElement.clientWidth,
+        };
+      });
+      expect(dimensions.width).toBeLessThanOrEqual(
+        width > 1000 ? width / 3 : width,
+      );
+      if (width > 1000)
+        expect(dimensions.height).toBeLessThanOrEqual(height * 0.82);
+    }
+    if (width > 700) {
+      const alignment = await schools
+        .locator('[data-school-branches]')
+        .evaluate((svg) => {
+          const box = svg.getBoundingClientRect();
+          const cards = Array.from(
+            svg.parentElement!.querySelectorAll('[data-school-card]'),
+          ).map((card) => card.getBoundingClientRect());
+          return {
+            width: box.width,
+            centers: cards.map((card, index) =>
+              Math.abs(
+                card.x +
+                  card.width / 2 -
+                  (box.x +
+                    (box.width *
+                      ((svg.matches(':dir(rtl)') ? 2 - index : index) * 2 +
+                        1)) /
+                      6),
+              ),
+            ),
+          };
+        });
+      expect(alignment.width).toBeGreaterThan(width * 0.92);
+      expect(Math.max(...alignment.centers)).toBeLessThan(12);
+    }
+    const about = page.locator('#about');
+    const background = await about.evaluate((el) => ({
+      wrapper: getComputedStyle(el.parentElement!.parentElement!)
+        .backgroundImage,
+      main: getComputedStyle(el.closest('main')!).backgroundImage,
+    }));
+    expect(background.wrapper).toBe('none');
+    expect(background.main).toContain(
+      '/media/page-backgrounds/continuous/home.svg',
+    );
+    const founder = page.locator('#home-founder');
+    await expect(founder.locator('img')).toHaveCSS('object-fit', 'contain');
+    await expect(founder.locator('a')).toHaveAttribute(
+      'href',
+      `/${locale}/about/founder`,
+    );
+    await expect(founder.locator('h2')).toBeVisible();
+    await expect(founder.locator('svg[data-corner]')).toHaveCount(2);
+    const contact = page.locator('#contact');
+    const action = contact.locator('a[href$="/contact"]');
+    await expect(action).toBeVisible();
+    expect(
+      await action.evaluate((el) => el.parentElement?.querySelector('h2')?.id),
+    ).toBe('home-contact-title');
+  });
+}

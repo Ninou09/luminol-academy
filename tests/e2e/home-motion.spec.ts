@@ -285,10 +285,32 @@ test('the compact breathing exercise is idle until requested', async ({
   await expect(exercise).toHaveAttribute('data-breathing', 'idle');
   await exercise.getByRole('button', { name: 'Start breathing' }).click();
   await expect(exercise).not.toHaveAttribute('data-breathing', 'idle');
-  await expect(exercise.locator('canvas')).toBeVisible();
+  const flower = exercise.locator('[data-breath-flower]');
+  await expect(flower).toBeVisible();
+  await expect(flower.locator('[data-flower-petal]')).toHaveCount(20);
+  await expect(exercise.locator('canvas')).toHaveCount(0);
   await exercise.getByRole('button', { name: /pause/i }).click();
   await expect(exercise).toHaveAttribute('data-breathing', 'idle');
-  await expect(exercise.locator('canvas')).toHaveCount(0);
+  await expect(flower).toBeVisible();
+});
+
+test('breathing petals follow the exercise and remain static in reduced motion', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/en');
+  const exercise = page.locator('[data-breathing]');
+  const petal = exercise.locator('[data-flower-petal]').first();
+  const before = await petal.evaluate((el) => getComputedStyle(el).transform);
+  await exercise.getByRole('button', { name: 'Start breathing' }).click();
+  await expect
+    .poll(() => petal.evaluate((el) => getComputedStyle(el).transform))
+    .not.toBe(before);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(petal).toHaveCSS('transform', 'none');
+  await expect(exercise.locator('[aria-live]')).toContainText(
+    /Breathe in|Hold|Breathe out/,
+  );
 });
 
 test('full-width hero moves at rest and the four archive photographs align', async ({
@@ -321,4 +343,61 @@ test('full-width hero moves at rest and the four archive photographs align', asy
     /neuron-tree-scene/,
   );
   await expect(page.locator('[data-brain-visual] canvas')).toBeHidden();
+});
+
+test('gold ornament motion follows calm mode and the breathing photograph spans the viewport', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/en');
+  const tree = page.locator('[data-tree-frame]');
+  await tree.scrollIntoViewIfNeeded();
+  await expect(tree).toBeVisible();
+  await expect(page.locator('[data-brain-visual]')).toHaveCSS(
+    'box-shadow',
+    'none',
+  );
+  const exercise = page.locator('[data-breathing]');
+  await expect(exercise).toHaveCSS('width', '1440px');
+  await expect(exercise.locator('img')).toHaveCSS('width', '1440px');
+  const star = page.locator('[data-founder-stars] svg').first();
+  await page.locator('#home-founder').scrollIntoViewIfNeeded();
+  await expect
+    .poll(() => star.evaluate((el) => getComputedStyle(el).animationDuration))
+    .toContain('3s');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(star).toHaveCSS('animation-name', 'none');
+  await expect(tree.locator('g').first()).toHaveCSS('animation-name', 'none');
+});
+
+test('school connectors animate without disturbing the mobile layout', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/en');
+  const schools = page.locator('#schools');
+  await schools.scrollIntoViewIfNeeded();
+  const signals = schools.locator('[data-branch-light]');
+  await expect(signals).toHaveCount(3);
+  await expect
+    .poll(() =>
+      signals.first().evaluate((el) => getComputedStyle(el).animationDuration),
+    )
+    .toBe('4s');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(signals.first()).toHaveCSS('animation-name', 'none');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(schools.locator('[data-school-branches]')).toBeHidden();
+  await expect(schools.locator('[data-school-card]')).toHaveCount(3);
+});
+
+test('home retains its original decorative thread without a duplicate progress line', async ({
+  page,
+}) => {
+  await page.goto('/en');
+  await expect(page.locator('[data-journey-thread]')).toHaveCount(0);
+  await expect(page.locator('[data-home-thread]')).toHaveCount(3);
+  await expect(page.locator('[data-school-trace]')).toBeVisible();
 });

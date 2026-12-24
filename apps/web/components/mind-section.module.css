@@ -329,3 +329,155 @@
     min-block-size: 0;
   }
 }
+
+/* The tree belongs to the continuous home backdrop; only the actionable
+   accordion controls retain their contained surfaces. */
+.mind {
+  background: radial-gradient(
+    ellipse at var(--mind-light-position) 45%,
+    color-mix(in srgb, var(--color-brand-cyan-deep) 36%, transparent),
+    transparent 65%
+  );
+  border: 0;
+  border-radius: 0;
+}
+.stage {
+  padding-inline: clamp(0.65rem, 2.6vw, 2.7rem);
+}
+.visual {
+  border: 0;
+  border-radius: 0;
+  background: radial-gradient(
+    ellipse at 50% 62%,
+    color-mix(in srgb, var(--color-brand-cyan-deep) 36%, transparent),
+    transparent 66%
+  );
+}
+
+/* The user-visible rectangle was the previous visual's inset shadow. Remove
+   it entirely and shade the text independently of the continuous backdrop. */
+.mind {
+  background: transparent;
+}
+.visual {
+  background: none;
+  box-shadow: none;
+  isolation: isolate;
+  overflow: visible;
+}
+.intro {
+  position: relative;
+  isolation: isolate;
+  z-index: 1;
+  text-shadow:
+    0 2px 6px var(--color-brand-night),
+    0 0 1.1rem var(--color-brand-night);
+}
+.intro::before {
+  position: absolute;
+  z-index: -1;
+  inset: -2.6rem -1.5rem;
+  content: '';
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at 42% 52%,
+    color-mix(in srgb, var(--color-brand-night) 88%, transparent) 20%,
+    color-mix(in srgb, var(--color-brand-night) 56%, transparent) 55%,
+    transparent 78%
+  );
+}
+.intro .eyebrow {
+  color: var(--color-editorial-cream);
+  font-size: clamp(0.9rem, 1.2vw, 1.1rem);
+}
+.treeFrame {
+  position: absolute;
+  inset: 3%;
+  width: 94%;
+  height: 94%;
+  z-index: 1;
+  fill: none;
+  stroke: var(--color-editorial-brass-light);
+  pointer-events: none;
+  overflow: visible;
+}
+.frameOuter {
+  stroke-width: 0.8;
+  opacity: 0.68;
+}
+.frameInner {
+  stroke-width: 0.55;
+  stroke-dasharray: 1 5;
+  opacity: 0.58;
+}
+.frameOrbit {
+  fill: var(--color-editorial-brass-light);
+  stroke-width: 0.5;
+  transform-origin: 200px 200px;
+}
+.frameArc {
+  stroke-width: 1.45;
+  opacity: 0.7;
+  transform-origin: 200px 200px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global(html[data-motion='full']) .frameOrbit {
+    animation: tree-orbit 36s linear infinite;
+  }
+  :global(html[data-motion='full']) .frameArc {
+    animation: tree-orbit 49s linear infinite reverse;
+  }
+}
+@keyframes tree-orbit {
+  to {
+    rotate: 1turn;
+  }
+}
+@media (max-width: 760px) {
+  .intro::before {
+    inset: -1.2rem -0.4rem;
+  }
+  .treeFrame {
+    inset: 2%;
+    width: 96%;
+    height: 96%;
+  }
+}
+
+/* Fade the local contrast veil completely before its rectangular bounds. */
+.intro::before {
+  inset: -3rem -2rem;
+  background: color-mix(in srgb, var(--color-brand-night) 72%, transparent);
+  mask-image: radial-gradient(
+    ellipse closest-side,
+    #000 12%,
+    rgb(0 0 0 / 0.8) 44%,
+    transparent 100%
+  );
+  filter: blur(1rem);
+}
+.intro {
+  text-shadow:
+    0 2px 6px var(--color-brand-night),
+    0 0 1.2rem var(--color-brand-night);
+}
+.visual {
+  align-self: center;
+}
+.visual :is(img, canvas, .treeFrame) {
+  translate: 0 -3%;
+}
+@media (min-width: 761px) {
+  .visual {
+    align-self: stretch;
+  }
+  .visual :is(img, canvas, .treeFrame) {
+    translate: 0 -6%;
+  }
+}
+@media (max-width: 760px) {
+  .intro::before {
+    inset: -1.5rem -0.5rem;
+    filter: blur(0.65rem);
+  }
+}

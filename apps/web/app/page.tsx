@@ -130,8 +130,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return buildPublicMetadata(locale, '/', publicSearch['/'][locale]);
 }
 
-const schoolTrace =
-  'M1176 7C1106 68 1035 76 965 56S836 12 758 25C666 40 583 91 487 89S341 39 252 42S128 70 32 102';
+const schoolTrace = 'M0 19C180 65 329 13 450 40S700 65 830 30S1060 12 1200 41';
 
 export default async function Page() {
   const locale = await getRequestLocale();
@@ -289,12 +288,28 @@ export default async function Page() {
                 aria-hidden="true"
                 data-school-branches=""
                 viewBox="0 0 900 60"
+                preserveAspectRatio="none"
                 fill="none"
               >
                 {[150, 450, 750].map((x) => (
                   <g key={x}>
-                    <path d={`M450 0 C450 32 ${x} 12 ${x} 49`} />
-                    <circle cx={x} cy="50" r="5" />
+                    <path
+                      className={styles.branchBase}
+                      d={`M450 6 C450 30 ${x} 18 ${x} 51`}
+                      vectorEffect="non-scaling-stroke"
+                    />
+                    <path
+                      className={styles.branchLight}
+                      data-branch-light=""
+                      d={`M450 6 C450 30 ${x} 18 ${x} 51`}
+                      pathLength="1"
+                      vectorEffect="non-scaling-stroke"
+                    />
+                    <path
+                      className={styles.branchJewel}
+                      d={`M${x} 47l3 5-3 5-3-5Z`}
+                      vectorEffect="non-scaling-stroke"
+                    />
                   </g>
                 ))}
               </svg>
@@ -317,9 +332,19 @@ export default async function Page() {
                         photo={homePhotos.schools[school.slug]}
                         locale={locale}
                         className={styles.schoolMedia}
-                        sizes="(max-width: 700px) 92vw, (max-width: 1800px) 30vw, 550px"
+                        sizes="(max-width: 700px) 95vw, (max-width: 1900px) 32vw, 610px"
                       />
                       <div className={styles.schoolBody}>
+                        <svg
+                          className={styles.schoolFiligree}
+                          aria-hidden="true"
+                          viewBox="0 0 64 64"
+                          fill="none"
+                        >
+                          <path d="M4 4h56v56M60 4C35 7 28 20 24 33C40 30 55 17 60 4ZM60 4C57 30 44 38 32 40C34 24 47 10 60 4ZM60 4C48 9 44 18 42 22M60 4C57 22 60 34 48 48" />
+                          <path d="M16 8l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" />
+                          <circle cx="49" cy="53" r="1.7" />
+                        </svg>
                         <span
                           aria-hidden="true"
                           data-school-mark={school.slug}
@@ -456,6 +481,94 @@ export default async function Page() {
               data-founder-theme
               data-spotlight
             >
+              {['top', 'bottom'].map((corner) => (
+                <svg
+                  key={corner}
+                  className={styles.founderFloral}
+                  data-corner={corner}
+                  viewBox="0 0 120 120"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    data-floral-leaf=""
+                    pathLength="1"
+                    d="M4 116C18 62 47 26 116 4M9 96C33 91 39 64 40 56C19 60 11 76 9 96ZM27 70C48 70 59 45 60 39C40 41 29 54 27 70ZM49 47C68 48 86 31 88 22C70 21 55 31 49 47ZM71 29C88 36 105 22 110 12C92 11 79 16 71 29ZM14 106C43 110 49 90 53 80C32 80 20 90 14 106ZM38 62C34 44 14 34 8 33C9 50 21 64 38 62ZM69 35C65 18 49 9 40 7C40 24 53 34 69 35Z"
+                  />
+                  <path
+                    pathLength="1"
+                    d="M5 116C26 99 50 104 74 116M116 5C99 26 104 50 116 74M74 116C83 106 88 106 97 116M116 74C106 83 106 88 116 97"
+                  />
+                  <g data-floral-bloom="">
+                    {[0, 60, 120, 180, 240, 300].map((angle) => (
+                      <ellipse
+                        key={angle}
+                        cx="46"
+                        cy="64"
+                        rx="3.2"
+                        ry="7.8"
+                        transform={`rotate(${angle} 46 72)`}
+                      />
+                    ))}
+                    <circle cx="46" cy="72" r="2.5" />
+                  </g>
+                  <g data-floral-bloom="">
+                    {[0, 72, 144, 216, 288].map((angle) => (
+                      <ellipse
+                        key={angle}
+                        cx="78"
+                        cy="40"
+                        rx="2.3"
+                        ry="5.6"
+                        transform={`rotate(${angle} 78 46)`}
+                      />
+                    ))}
+                    <circle cx="78" cy="46" r="2" />
+                  </g>
+                  <circle cx="19" cy="46" r="1.4" />
+                </svg>
+              ))}
+              <div
+                className={styles.founderStars}
+                aria-hidden="true"
+                data-founder-stars=""
+              >
+                {[
+                  [5, 6],
+                  [21, 4],
+                  [39, 5],
+                  [63, 5],
+                  [82, 8],
+                  [95, 21],
+                  [96, 52],
+                  [94, 78],
+                  [82, 94],
+                  [59, 96],
+                  [38, 95],
+                  [13, 93],
+                  [4, 76],
+                  [4, 42],
+                ].map(([x, y], i) => (
+                  <svg
+                    key={i}
+                    viewBox="0 0 24 24"
+                    style={
+                      {
+                        '--star-x': `${x}%`,
+                        '--star-y': `${y}%`,
+                        '--star-delay': `${(i % 7) * -0.43}s`,
+                        '--star-size': `${i % 3 === 0 ? 16 : 10}px`,
+                      } as CSSProperties
+                    }
+                  >
+                    {i % 3 === 0 ? (
+                      <path d="M12 1C13 8 16 11 23 12C16 13 13 16 12 23C11 16 8 13 1 12C8 11 11 8 12 1Z" />
+                    ) : (
+                      <path d="M12 4C16 0 20 4 17 9C24 10 24 16 17 16C18 23 11 24 10 18C4 22 0 16 6 13C0 8 6 3 10 8Z" />
+                    )}
+                  </svg>
+                ))}
+              </div>
               <div className={styles.founderFrame} data-tilt="5">
                 <PhotoCard
                   photo={homeFounderPortrait}
@@ -473,6 +586,12 @@ export default async function Page() {
                 >
                   {founder.name}
                 </h2>
+                <div className={styles.founderCrest} aria-hidden="true">
+                  <svg viewBox="0 0 48 24" fill="none">
+                    <path d="M0 12h10l7-7 7 7 7-7 7 7h10M10 12l7 7 7-7 7 7 7-7M24 2v20" />
+                    <path d="M24 7l5 5-5 5-5-5z" />
+                  </svg>
+                </div>
                 <p>{text.founderBio}</p>
                 <dl className={styles.founderMilestone}>
                   <dt>{text.founderMilestone}</dt>
@@ -584,14 +703,15 @@ export default async function Page() {
                   {copy.ctaTitle}
                 </h2>
                 <p className={styles.lede}>{copy.ctaBody}</p>
+                <ButtonLink
+                  href={localizeHref(locale, '/contact')}
+                  className={finale.contactButton}
+                  size="lg"
+                >
+                  {copy.startConversation}{' '}
+                  <span aria-hidden="true">{arrow}</span>
+                </ButtonLink>
               </div>
-              <ButtonLink
-                href={localizeHref(locale, '/contact')}
-                className={finale.contactButton}
-                size="lg"
-              >
-                {copy.startConversation} <span aria-hidden="true">{arrow}</span>
-              </ButtonLink>
             </div>
           </section>
         </div>

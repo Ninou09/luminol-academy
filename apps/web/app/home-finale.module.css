@@ -386,3 +386,42 @@
   background: var(--color-editorial-cream);
   color: var(--color-brand-night);
 }
+
+/* Keep the action beside the message, rather than floating over the photo's
+   opposite edge. The original photograph remains the full-width backdrop. */
+.contactInner {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+}
+.contactInner > div {
+  max-inline-size: min(100%, 48rem);
+}
+.contactInner .contactButton {
+  display: inline-flex;
+  margin-block-start: clamp(1.05rem, 2.4vw, 1.8rem);
+  align-items: center;
+  gap: 1.1rem;
+  min-block-size: 3.55rem;
+}
+@media (max-width: 440px) {
+  .contactInner .contactButton {
+    inline-size: 100%;
+  }
+}
+
+/* A tighter closing invitation, with enough room for copy in all languages. */
+.contactInner {
+  min-block-size: clamp(16rem, 22vw, 24rem);
+  padding-block: clamp(2rem, 4vw, 4.3rem);
+}
+.sequence .contact h2 {
+  font-size: clamp(2.45rem, 4.45vw, 5rem);
+}
+.sequence .contact h2:dir(rtl) {
+  font-size: clamp(2rem, 3.8vw, 4rem);
+}
+@media (max-width: 440px) {
+  .contactInner {
+    padding-block: 2rem;
+  }
+}

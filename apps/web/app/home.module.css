@@ -2063,3 +2063,770 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
     margin-block: 0.65rem 0.85rem;
   }
 }
+
+/* Home editorial polish: keep the complete approved school photographs, but
+   give the whole three-school chapter a tighter, more comfortable measure. */
+.schools {
+  padding-block: clamp(2.15rem, 3.5vw, 3.75rem) clamp(1.7rem, 3vw, 2.8rem);
+  scroll-margin-block-start: 6rem;
+}
+.schools .shell {
+  width: min(calc(100% - 2 * var(--luminol-page-gutter)), 83rem);
+}
+.schoolHeading {
+  gap: 0.6rem clamp(1rem, 3vw, 2.8rem);
+  margin-block-end: 0.65rem;
+  padding-block-end: 0.8rem;
+}
+.page .schoolHeading h2:dir(ltr) {
+  font-size: clamp(1.95rem, 3.25vw, 3.2rem);
+}
+.page .schoolHeading h2:dir(rtl) {
+  font-size: clamp(1.6rem, 2.75vw, 2.75rem);
+}
+.schools [data-school-branches] {
+  block-size: clamp(2rem, 3.5vw, 3.1rem);
+}
+.schoolGrid {
+  gap: clamp(0.65rem, 1.4vw, 1.15rem);
+}
+.schoolCard .schoolMedia {
+  aspect-ratio: 3 / 2;
+  max-block-size: none;
+}
+.schoolCard .schoolMedia img {
+  object-fit: contain;
+  object-position: center;
+  scale: 1;
+}
+.schoolBody {
+  padding: clamp(0.75rem, 1.2vw, 1rem);
+}
+.schoolBody h3 {
+  font-size: clamp(1.35rem, 2.1vw, 1.9rem);
+}
+.schoolBody p {
+  font-size: clamp(0.9rem, 1vw, 1rem);
+}
+.schoolBody [data-school-mark] {
+  margin-block-end: 0.36rem;
+}
+@media (min-width: 701px) and (max-width: 960px) {
+  .schoolBody h3 {
+    font-size: 1.35rem;
+  }
+  .schoolBody p {
+    font-size: 0.9rem;
+  }
+}
+@media (min-width: 1040px) and (max-height: 800px) {
+  .schools .shell {
+    max-inline-size: min(81rem, calc(100svh * 1.55));
+  }
+  .schools {
+    padding-block-start: 1.5rem;
+    padding-block-end: 1.6rem;
+  }
+  .schools [data-school-branches] {
+    block-size: 2rem;
+  }
+  .schoolHeading {
+    padding-block-end: 0.55rem;
+    margin-block-end: 0.4rem;
+  }
+}
+
+/* Expose the continuous original homepage artwork through the academy and
+   archive transitions; retain the distinct paper school and plum founder cards. */
+.academy,
+.journal {
+  background: transparent;
+}
+.aboutCopy {
+  position: relative;
+  isolation: isolate;
+}
+.aboutCopy::after {
+  position: absolute;
+  content: '';
+  inset: -2rem -1.5rem;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse closest-side,
+    color-mix(in srgb, var(--color-brand-night) 69%, transparent) 0%,
+    color-mix(in srgb, var(--color-brand-night) 44%, transparent) 65%,
+    transparent 100%
+  );
+}
+.about .aboutFilm {
+  outline: 1px solid var(--color-editorial-brass-light);
+  outline-offset: 0.38rem;
+}
+.aboutCopy .textLink {
+  padding-block: 0.2rem;
+  border-block-end: 1px solid var(--premium-edge);
+}
+
+/* Founder signature: preserve her portrait and purple palette. Frame the
+   interior with fine architectural arcs and a small engraved gold ornament. */
+.founder {
+  border: 1px solid var(--color-editorial-brass-light);
+  background:
+    radial-gradient(
+      ellipse at 85% 12%,
+      color-mix(in srgb, var(--color-editorial-brass) 20%, transparent),
+      transparent 49%
+    ),
+    linear-gradient(145deg, var(--founder-panel), var(--founder-deep) 82%);
+}
+.founder:dir(rtl) {
+  background:
+    radial-gradient(
+      ellipse at 15% 12%,
+      color-mix(in srgb, var(--color-editorial-brass) 20%, transparent),
+      transparent 49%
+    ),
+    linear-gradient(215deg, var(--founder-panel), var(--founder-deep) 82%);
+}
+.founder::before {
+  position: absolute;
+  inset: clamp(0.45rem, 1.15vw, 0.95rem);
+  content: '';
+  pointer-events: none;
+  border: 1px solid
+    color-mix(in srgb, var(--color-editorial-brass-light) 35%, transparent);
+  border-radius: calc(var(--home-round) * 0.7);
+  background:
+    linear-gradient(
+        var(--color-editorial-brass-light),
+        var(--color-editorial-brass-light)
+      )
+      0 0 / 3rem 1px no-repeat,
+    linear-gradient(
+        var(--color-editorial-brass-light),
+        var(--color-editorial-brass-light)
+      )
+      0 0 / 1px 3rem no-repeat,
+    linear-gradient(
+        var(--color-editorial-brass-light),
+        var(--color-editorial-brass-light)
+      )
+      100% 100% / 3rem 1px no-repeat,
+    linear-gradient(
+        var(--color-editorial-brass-light),
+        var(--color-editorial-brass-light)
+      )
+      100% 100% / 1px 3rem no-repeat;
+}
+.founderCopy {
+  position: relative;
+  min-width: 0;
+  padding-block: 0.65rem;
+}
+.founderCopy h2 {
+  margin-block: 0.45rem;
+}
+.founderCopy .eyebrow {
+  color: var(--color-editorial-brass-light);
+  letter-spacing: 0.15em;
+}
+.founderCopy .eyebrow:dir(rtl) {
+  letter-spacing: normal;
+}
+.founderCrest {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  inline-size: min(13rem, 80%);
+  color: var(--color-editorial-brass-light);
+  margin-block: 0.7rem 0.9rem;
+}
+.founderCrest::before,
+.founderCrest::after {
+  content: '';
+  flex: 1;
+  block-size: 1px;
+  background: linear-gradient(90deg, transparent, currentColor);
+}
+.founderCrest::after {
+  rotate: 180deg;
+}
+.founderCrest svg {
+  inline-size: 3rem;
+  block-size: 1.6rem;
+  stroke: currentColor;
+  flex: none;
+}
+.founderFrame::before,
+.founderFrame::after {
+  box-shadow: none;
+}
+.founderMilestone {
+  border-color: color-mix(
+    in srgb,
+    var(--color-editorial-brass-light) 65%,
+    transparent
+  );
+  background: linear-gradient(
+    120deg,
+    color-mix(in srgb, var(--founder-panel) 80%, var(--color-editorial-brass)),
+    var(--founder-deep)
+  );
+}
+.founderCopy .textLink {
+  background: var(--luminol-editorial-button);
+  color: var(--color-brand-night);
+  padding: 0.65rem 1.2rem;
+  min-block-size: 48px;
+}
+.founderCopy .textLink:is(:hover, :focus-visible) {
+  background: var(--color-editorial-cream);
+  color: var(--color-brand-night);
+}
+@media (max-width: 640px) {
+  .founder {
+    padding: clamp(1.4rem, 5vw, 2rem);
+  }
+  .founderCopy {
+    padding-block: 0.2rem;
+  }
+  .aboutCopy::after {
+    inset-inline: -0.5rem;
+  }
+  .founderFrame {
+    width: min(92%, 18rem);
+  }
+}
+
+/* Keep the decorative upper wave above the smaller heading, including short
+   laptop windows. The photo frame is a deliberate neutral mat for 16:9 art. */
+.schools .schoolTrace {
+  block-size: clamp(1.6rem, 3vw, 2.8rem);
+  opacity: 0.65;
+}
+.schoolCard .schoolMedia {
+  background: color-mix(
+    in srgb,
+    var(--home-paper) 86%,
+    var(--color-editorial-brass)
+  );
+}
+@media (min-width: 1040px) and (max-height: 800px) {
+  .schools {
+    padding-block-start: 2rem;
+  }
+  .schools .schoolTrace {
+    block-size: 1.6rem;
+  }
+}
+
+/* Restore the generous editorial width while keeping the school cards shorter.
+   The connector SVG stretches to the same grid width, not its natural ratio. */
+.schools .shell {
+  width: min(calc(100% - 2 * var(--luminol-page-gutter)), 96rem);
+  max-inline-size: none;
+}
+.schools [data-school-branches] {
+  block-size: clamp(2.6rem, 3.4vw, 3.9rem);
+  color: var(--color-brand-night);
+  stroke: currentColor;
+  overflow: visible;
+}
+.schools [data-school-branches] g {
+  opacity: 0.62;
+  stroke-width: 1.3;
+  transition:
+    opacity 240ms ease,
+    stroke 240ms ease,
+    stroke-width 240ms ease;
+}
+.schools:has(#psychology:is(:hover, :focus-within))
+  [data-school-branches]
+  g:nth-child(1),
+.schools:has(#languages:is(:hover, :focus-within))
+  [data-school-branches]
+  g:nth-child(2),
+.schools:has(#training:is(:hover, :focus-within))
+  [data-school-branches]
+  g:nth-child(3) {
+  opacity: 1;
+  stroke: var(--color-brand-night);
+  stroke-width: 2.8;
+}
+.schools [data-school-branches] circle {
+  fill: var(--color-editorial-brass-light);
+  stroke: currentColor;
+}
+.schoolCard .schoolMedia {
+  aspect-ratio: 1.78;
+}
+.schoolBody {
+  padding-block: 0.8rem;
+}
+@media (min-width: 1040px) and (max-height: 800px) {
+  .schools .shell {
+    max-inline-size: min(94rem, calc(100svh * 2.03));
+  }
+  .schools [data-school-branches] {
+    block-size: 2.6rem;
+  }
+  .schoolCard .schoolMedia {
+    aspect-ratio: 1.92;
+  }
+}
+@media (max-width: 700px) {
+  .schools [data-school-branches] {
+    display: none;
+  }
+  .schoolCard .schoolMedia {
+    aspect-ratio: 1.6;
+  }
+}
+
+/* Fine botanical engraving sits only in the two free text-side corners. */
+.founderFloral {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  color: var(--color-editorial-brass-light);
+  stroke: currentColor;
+  stroke-width: 0.8;
+  inline-size: clamp(4.5rem, 10.5vw, 9.5rem);
+  block-size: auto;
+  opacity: 0.64;
+}
+.founderFloral[data-corner='top'] {
+  inset-block-start: 1.1rem;
+  inset-inline-end: 1.1rem;
+  transform: rotate(90deg);
+}
+.founderFloral[data-corner='bottom'] {
+  inset-block-end: 1.1rem;
+  inset-inline-end: 1.1rem;
+  transform: rotate(180deg);
+}
+.founderFloral:dir(rtl)[data-corner='top'] {
+  transform: scaleX(-1) rotate(90deg);
+}
+.founderFloral:dir(rtl)[data-corner='bottom'] {
+  transform: scaleX(-1) rotate(180deg);
+}
+.founderCopy {
+  z-index: 1;
+}
+@media (max-width: 860px) {
+  .founderFloral {
+    inline-size: 4.5rem;
+    opacity: 0.42;
+  }
+}
+@media (max-width: 640px) {
+  .founderFloral[data-corner='top'] {
+    inset-block-start: 0.7rem;
+    inset-inline-end: 0.7rem;
+  }
+  .founderFloral[data-corner='bottom'] {
+    inset-block-end: 0.7rem;
+    inset-inline-end: 0.7rem;
+  }
+}
+
+/* The schools are a panoramic chapter, with useful gutters rather than wide
+   blank side panels. Keep the approved photos edge-to-edge within the cards. */
+.schools .shell {
+  width: min(calc(100% - 2 * clamp(0.9rem, 2.5vw, 2.5rem)), 116rem);
+  max-inline-size: none;
+}
+.schoolCard .schoolMedia {
+  aspect-ratio: 1.65;
+}
+.schoolCard .schoolMedia img {
+  object-fit: cover;
+  object-position: center;
+}
+@media (min-width: 1040px) and (max-height: 800px) {
+  .schoolCard .schoolMedia {
+    aspect-ratio: 1.72;
+  }
+}
+@media (max-width: 700px) {
+  .schoolCard .schoolMedia {
+    aspect-ratio: 1.55;
+  }
+}
+
+/* A quietly illuminated botanical engraving, not another layer of content. */
+.founderFloral {
+  color: var(--color-editorial-brass-light);
+  stroke-width: 1;
+  opacity: 0.88;
+}
+.founderFloral [data-floral-leaf] {
+  fill: color-mix(in srgb, currentColor 13%, transparent);
+}
+.founderFloral [data-floral-bloom] {
+  fill: color-mix(in srgb, currentColor 22%, transparent);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global(html[data-motion='full']) .founderFloral path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+  @supports (animation-timeline: view()) {
+    :global(html[data-motion='full']) .founderFloral path {
+      animation: founder-engrave linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+@keyframes founder-engrave {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0.4;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+@keyframes founder-bloom {
+  from {
+    scale: 0.82;
+    opacity: 0.65;
+  }
+  55% {
+    scale: 1.14;
+    filter: drop-shadow(0 0 0.2rem currentColor);
+  }
+  to {
+    scale: 1;
+    opacity: 1;
+  }
+}
+@media (max-width: 860px) {
+  .founderFloral {
+    opacity: 0.58;
+  }
+}
+
+/* Open editorial chapters: preserve Approach as a distinct panel and let the
+   tree, breath, and archive retain the uninterrupted page artwork. */
+.practice {
+  padding-block-end: clamp(0.9rem, 2vw, 1.8rem);
+}
+.experiences {
+  gap: clamp(0.6rem, 1.6vw, 1.2rem);
+}
+.page .experiences > section {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  animation: none;
+}
+.page .experiences [data-breathing] {
+  padding: clamp(1.05rem, 3.2vw, 3rem);
+}
+.academy {
+  padding-block-start: clamp(1.15rem, 2.8vw, 2.5rem);
+  padding-block-end: clamp(1.5rem, 3vw, 2.8rem);
+  border-block: 0;
+}
+.journal {
+  padding-block-start: 0;
+}
+.journal [data-editorial-gallery],
+.journal [data-editorial-gallery]:dir(rtl) {
+  padding: clamp(0.5rem, 2vw, 1.8rem) 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: none;
+}
+
+/* Preserve the Approach panel at its original measure. The breathing photo
+   is a full-bleed chapter, so its horizontal edges cannot create a card seam. */
+.practice {
+  width: 100%;
+}
+.approach {
+  width: var(--home-width);
+  margin-inline: auto;
+}
+.page .experiences > section:has([data-tree-frame]) {
+  width: var(--home-width);
+}
+.page .experiences [data-breathing] {
+  width: 100%;
+  padding-inline: max(var(--luminol-page-gutter), calc((100% - 84rem) / 2));
+}
+.experiences .lightThread {
+  display: none;
+}
+.founderStars {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  color: var(--color-editorial-brass-light);
+}
+.founderStars svg {
+  position: absolute;
+  inset-inline-start: var(--star-x);
+  inset-block-start: var(--star-y);
+  width: var(--star-size);
+  height: var(--star-size);
+  opacity: 0.5;
+  fill: currentColor;
+  filter: drop-shadow(0 0 0.25rem currentColor);
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global(html[data-motion='full']) .founderStars svg {
+    animation:
+      gold-stardust 3s ease-in-out infinite var(--star-delay),
+      gold-star-turn 12s linear infinite;
+  }
+  :global(html[data-motion='full']) .founderFloral [data-floral-bloom] {
+    animation:
+      gold-stardust 3s ease-in-out infinite,
+      gold-star-turn 18s linear infinite;
+  }
+  :global(html[data-motion='full'])
+    .founderFloral[data-corner='bottom']
+    [data-floral-bloom] {
+    animation-delay:
+      -1.5s,
+      -5s;
+  }
+}
+@keyframes gold-stardust {
+  0%,
+  100% {
+    opacity: 0.28;
+    scale: 0.78;
+  }
+  50% {
+    opacity: 0.93;
+    scale: 1.12;
+  }
+}
+@keyframes gold-star-turn {
+  to {
+    rotate: 1turn;
+  }
+}
+@media (max-width: 640px) {
+  .founderStars svg:nth-child(3n) {
+    display: none;
+  }
+}
+
+/* The archive keeps its open layout; the heading gets its own soft contrast
+   and a gold engraved rule without a rectangular backing. */
+.journal [data-editorial-gallery] > :is(h2, p) {
+  position: relative;
+  isolation: isolate;
+  text-shadow:
+    0 2px 5px var(--color-brand-night),
+    0 0 1.3rem var(--color-brand-night);
+}
+.journal [data-editorial-gallery] > h2 {
+  font-size: clamp(2.2rem, 4.8vw, 4.65rem);
+  color: var(--color-editorial-cream);
+  margin-block-end: 0.7rem;
+}
+.journal [data-editorial-gallery] > h2:dir(rtl) {
+  font-size: clamp(1.9rem, 4.1vw, 3.8rem);
+}
+.journal [data-editorial-gallery] > h2::after {
+  content: '';
+  display: block;
+  inline-size: min(14rem, 55%);
+  block-size: 0.8rem;
+  margin-block-start: 0.55rem;
+  background:
+    linear-gradient(90deg, var(--color-editorial-brass-light), transparent)
+      center / 100% 1px no-repeat,
+    radial-gradient(
+        ellipse,
+        var(--color-editorial-brass-light) 0 32%,
+        transparent 42%
+      )
+      0 center / 0.65rem 0.65rem no-repeat;
+}
+.journal [data-editorial-gallery] > h2:dir(rtl)::after {
+  transform: scaleX(-1);
+}
+.journal [data-editorial-gallery] > :is(h2, p)::before {
+  position: absolute;
+  content: '';
+  inset: -0.65rem 0;
+  z-index: -1;
+  background: radial-gradient(
+    ellipse at 20% 50%,
+    color-mix(in srgb, var(--color-brand-night) 78%, transparent),
+    transparent 78%
+  );
+  pointer-events: none;
+}
+.journal [data-editorial-gallery] > :is(h2, p):dir(rtl)::before {
+  transform: scaleX(-1);
+}
+
+/* Three streams, one academy: a delicate threshold and a travelling golden
+   signal on each connector. The real photographs and responsive grid stay. */
+.schools .schoolTrace {
+  block-size: clamp(0.8rem, 1.3vw, 1.45rem);
+  opacity: 0.42;
+}
+.schoolTraceEdge {
+  stroke-width: 2;
+}
+.schoolTraceLight {
+  stroke-width: 1.2;
+}
+.schoolTraceSpark {
+  stroke-width: 2;
+}
+.schoolHeading {
+  border-block-end-color: color-mix(
+    in srgb,
+    var(--home-paper-brass) 20%,
+    transparent
+  );
+}
+.schools [data-school-branches] {
+  stroke: none;
+}
+.schools [data-school-branches] g {
+  opacity: 0.9;
+  stroke: none;
+}
+.branchBase {
+  stroke: var(--home-paper-brass);
+  stroke-width: 1.2;
+  opacity: 0.66;
+}
+.branchLight {
+  stroke: var(--color-editorial-cream);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-dasharray: 0.12 0.88;
+  stroke-dashoffset: 0.12;
+  opacity: 0;
+}
+.branchJewel {
+  stroke: var(--home-paper-brass);
+  fill: var(--color-editorial-cream);
+  stroke-width: 0.9;
+}
+.schools [data-school-branches] g:nth-child(2) .branchLight {
+  animation-delay: -1s;
+}
+.schools [data-school-branches] g:nth-child(3) .branchLight {
+  animation-delay: -2s;
+}
+.schoolBody {
+  position: relative;
+  isolation: isolate;
+}
+.schoolFiligree {
+  position: absolute;
+  inset-block-start: 0.6rem;
+  inset-inline-end: 0.6rem;
+  inline-size: clamp(2.1rem, 4vw, 3.65rem);
+  stroke: var(--home-paper-brass);
+  stroke-width: 0.8;
+  opacity: 0.45;
+  pointer-events: none;
+  z-index: -1;
+}
+.schoolFiligree:dir(rtl) {
+  scale: -1 1;
+}
+.schoolBody h3 {
+  padding-inline-end: 0.8rem;
+}
+.schoolGrid .schoolCard:is(:hover, :focus-within) .schoolFiligree {
+  opacity: 0.9;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global(html[data-motion='full']) .branchLight {
+    animation: branch-travel 4s ease-in-out infinite;
+  }
+  :global(html[data-motion='full']) .schoolFiligree {
+    transition: opacity 400ms ease;
+  }
+  :global(html[data-motion='full'])
+    .schoolGrid
+    .schoolCard:is(:hover, :focus-within)
+    .schoolFiligree
+    path {
+    animation: school-ornament 1.5s ease both;
+  }
+}
+@keyframes branch-travel {
+  0% {
+    stroke-dashoffset: 0.12;
+    opacity: 0;
+  }
+  16%,
+  70% {
+    opacity: 1;
+  }
+  90%,
+  100% {
+    stroke-dashoffset: -0.92;
+    opacity: 0;
+  }
+}
+@keyframes school-ornament {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (max-width: 700px) {
+  .schoolFiligree {
+    opacity: 0.4;
+  }
+}
+.schools:has(#psychology:is(:hover, :focus-within))
+  [data-school-branches]
+  g:nth-child(1)
+  .branchBase,
+.schools:has(#languages:is(:hover, :focus-within))
+  [data-school-branches]
+  g:nth-child(2)
+  .branchBase,
+.schools:has(#training:is(:hover, :focus-within))
+  [data-school-branches]
+  g:nth-child(3)
+  .branchBase {
+  stroke-width: 2;
+  opacity: 1;
+}
+
+/* Small chapter flourishes inherit the palette and never cover text. */
+@media (prefers-reduced-motion: no-preference) {
+  :global(html[data-motion='full']) .schoolFiligree,
+  :global(html[data-motion='full']) .founderCrest svg {
+    animation: editorial-gold-lustre 4.8s ease-in-out infinite;
+  }
+}
+@keyframes editorial-gold-lustre {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.35)
+      drop-shadow(0 0 0.15rem var(--color-editorial-brass));
+  }
+}
