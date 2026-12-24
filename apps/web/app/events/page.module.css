@@ -337,3 +337,77 @@
     padding: 1.2rem;
   }
 }
+
+/* An open editorial introduction lets the event artwork become part of the
+   composition instead of hiding it behind a second large rectangular card. */
+.hero {
+  isolation: isolate;
+  overflow: visible;
+  gap: clamp(2rem, 5vw, 5rem);
+  padding: clamp(1.7rem, 4vw, 3.75rem) 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.heroCopy {
+  position: relative;
+  isolation: isolate;
+  gap: clamp(0.65rem, 1.2vw, 1rem);
+  padding-block: 0.8rem;
+}
+.heroCopy::before {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+  inset: -1.5rem -2rem;
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, var(--color-brand-night) 84%, transparent) 0%,
+    color-mix(in srgb, var(--color-brand-night) 62%, transparent) 50%,
+    transparent 76%
+  );
+}
+.hero .heroTitle h1 {
+  text-wrap: balance;
+  max-width: 13ch;
+}
+.hero .heroPhoto {
+  position: relative;
+  align-self: center;
+  border-radius: 0.95rem;
+  border-start-end-radius: clamp(2rem, 6vw, 5rem);
+  border-color: var(--color-editorial-brass-light);
+  outline: 1px solid var(--gilt-rule);
+  outline-offset: 0.4rem;
+}
+.hero .actions {
+  margin-block-start: 0.5rem;
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--gilt-rule) 20%,
+    var(--color-editorial-brass-light) 50%,
+    var(--gilt-rule) 80%,
+    transparent
+  );
+}
+@media (max-width: 760px) {
+  .hero {
+    gap: 1.25rem;
+    padding-inline: 0.3rem;
+  }
+  .heroCopy::before {
+    inset-inline: -0.5rem;
+  }
+  .hero .heroPhoto {
+    outline-offset: 0.2rem;
+  }
+}

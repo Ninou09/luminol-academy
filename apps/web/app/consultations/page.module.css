@@ -1085,3 +1085,38 @@
     outline-offset: 0.25rem;
   }
 }
+
+/* A local, feathered contrast layer covers only the bright hero lettering.
+   The original art and the rest of the page keep their existing treatment. */
+.page .hero {
+  position: relative;
+  isolation: isolate;
+}
+.page .hero::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset: 0 calc(-1 * var(--luminol-page-gutter));
+  background: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--color-brand-night) 48%, transparent),
+    color-mix(in srgb, var(--color-brand-night) 39%, transparent) 38%,
+    transparent 73%
+  );
+  mask-image: linear-gradient(to bottom, black 0%, black 68%, transparent 100%);
+}
+.page .hero:dir(rtl)::before {
+  transform: scaleX(-1);
+}
+@media (max-width: 900px) {
+  .page .hero::before {
+    background: linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--color-brand-night) 44%, transparent),
+      color-mix(in srgb, var(--color-brand-night) 31%, transparent) 44%,
+      transparent 82%
+    );
+    mask-image: none;
+  }
+}

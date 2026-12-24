@@ -119,3 +119,75 @@ for (const route of ['/en/search', '/fr/approach', '/ar/contact'] as const) {
     expect(parseFloat(result.position.split(',')[1]!)).toBeLessThan(0);
   });
 }
+
+for (const [locale, width] of [
+  ['en', 1440],
+  ['fr', 390],
+  ['ar', 320],
+] as const) {
+  test(`${locale} consultation hero contrast and editorial events introduction at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(`/${locale}/consultations`);
+    const consultationTitle = page.locator('#consultation-title');
+    await expect(consultationTitle).toBeVisible();
+    const contrast = await consultationTitle.evaluate((heading) => {
+      const section = heading.closest('section')!;
+      return {
+        gradient: getComputedStyle(section, '::before').backgroundImage,
+        position: getComputedStyle(section, '::before').position,
+        otherSection: getComputedStyle(section.nextElementSibling!, '::before')
+          .backgroundImage,
+        overflow:
+          document.documentElement.scrollWidth -
+          document.documentElement.clientWidth,
+      };
+    });
+    expect(contrast.gradient).toContain('linear-gradient');
+    expect(contrast.position).toBe('absolute');
+    expect(contrast.otherSection).not.toEqual(contrast.gradient);
+    expect(contrast.overflow).toBeLessThanOrEqual(1);
+    await page.goto(`/${locale}/events`);
+    const title = page.locator('#events-page-title');
+    await expect(title).toBeVisible();
+    const hero = page.getByRole('region', { name: await title.innerText() });
+    await expect(hero).toHaveCSS('background-image', 'none');
+    await expect(hero).toHaveCSS('border-top-width', '0px');
+    await expect(hero.getByRole('img')).toBeVisible();
+    await expect(hero.locator('a[href="#events-recent"]')).toBeVisible();
+    const footer = page.locator('footer');
+    for (const [network, href] of [
+      ['Instagram', 'https://www.instagram.com/luminol_academy_psy/'],
+      ['Facebook', 'https://www.facebook.com/luminol.academy'],
+    ] as const) {
+      const social = footer.getByRole('link', { name: network, exact: true });
+      await expect(social).toHaveAttribute('href', href);
+      expect(
+        await social
+          .locator('svg')
+          .evaluate((element) => element.getBoundingClientRect().width),
+      ).toBeGreaterThanOrEqual(26);
+      await expect(social.locator('svg path')).toHaveAttribute(
+        'fill',
+        'currentColor',
+      );
+      expect(
+        await social.evaluate(
+          (element) => element.getBoundingClientRect().width,
+        ),
+      ).toBeGreaterThanOrEqual(44);
+    }
+    await expect(
+      footer.getByRole('link', { name: 'Facebook', exact: true }),
+    ).toHaveCSS('background-color', 'rgb(8, 102, 255)');
+    expect(
+      await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth -
+          document.documentElement.clientWidth,
+      ),
+    ).toBeLessThanOrEqual(1);
+  });
+}
