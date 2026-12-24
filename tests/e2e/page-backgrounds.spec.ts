@@ -38,8 +38,15 @@ for (const [route, art, width] of routes) {
     await page.goto(route);
     const main = page.getByRole('main');
     await expect(main).toBeVisible();
+    await expect(main).toHaveCSS(
+      'background-image',
+      new RegExp(`/media/page-backgrounds/continuous/${art}\\.svg`),
+    );
     const background = await main.evaluate((element) => {
       const styles = getComputedStyle(element);
+      const location = document
+        .querySelector('[data-site-location]')
+        ?.getBoundingClientRect();
       return {
         image: styles.backgroundImage,
         position: styles.backgroundPositionY,
@@ -54,6 +61,8 @@ for (const [route, art, width] of routes) {
         scrollWidth: document.documentElement.scrollWidth,
         headerBottom: document.querySelector('header')?.getBoundingClientRect()
           .bottom,
+        locationTop: location?.top,
+        locationBottom: location?.bottom,
         footerTop: document.querySelector('footer')?.getBoundingClientRect()
           .top,
         sizes: styles.backgroundSize.split(',').map((size) => size.trim()),
@@ -77,8 +86,20 @@ for (const [route, art, width] of routes) {
     expect(
       Math.abs(background.rect.right - background.viewport),
     ).toBeLessThanOrEqual(1);
+    if (route === '/ar') {
+      expect(background.locationTop).toBeUndefined();
+    } else {
+      expect(background.locationTop).toBeDefined();
+      expect(background.locationBottom).toBeDefined();
+      expect(
+        Math.abs(background.locationTop! - background.headerBottom!),
+      ).toBeLessThanOrEqual(1);
+    }
     expect(
-      Math.abs(background.rect.top - background.headerBottom!),
+      Math.abs(
+        background.rect.top -
+          (background.locationBottom ?? background.headerBottom!),
+      ),
     ).toBeLessThanOrEqual(1);
     expect(
       Math.abs(background.rect.bottom - background.footerTop!),
