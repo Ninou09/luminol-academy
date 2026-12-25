@@ -28,3 +28,13 @@ Use the provenance metadata on archive, Sanity and stock media. Keep the origina
 - [Amending Law No. 25-11, Journal officiel no. 48](https://www.joradp.dz/FTP/jo-francais/2025/F2025048.pdf). Verify the amended data protection duties, provider locations, transfer authorisations and the academy's filings with the responsible person.
 
 Before enabling a public electronic checkout, confirm the official identity, NIF and registration with the academy's own records and publish the offer and service-specific conditions. Maintain records of paid bookings separately from public enquiries and newsletter subscriptions.
+
+## Founder biography audio
+
+The owner reviewed and approved the three synthetic TTSMaker narrations on 26 December 2026. They are pre-rendered MP3 files in the website's public media directory. No API key, account, third-party player or external speech request is needed when a visitor plays them. The voice is narration, not a recording or impersonation of the founder.
+
+- English: Alayna V2, voice 1480 (31 seconds).
+- French: Dore, voice 256 (29 seconds).
+- Arabic: Zainab, Algeria voice 700501 (39 seconds), reading formal Arabic with local terminology; this is not a verified Darija performance.
+
+The recordings use the existing published biography; the Arabic transcript preserves the spoken regional wording. [TTSMaker commercial-use terms](https://ttsmaker.com/copyright_and_commercial_license_terms/en) permit lawful commercial use of generated audio. Preserve the accessible transcript and the synthetic narration label. If the biography changes, update and review its recording and transcript together.

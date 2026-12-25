@@ -1,0 +1,67 @@
+.player {
+  display: grid;
+  gap: 0.75rem;
+  padding: clamp(0.85rem, 2vw, 1.25rem);
+  margin-block: 1.2rem;
+  border: 1px solid var(--founder-gold);
+  border-radius: 0.85rem;
+  background: color-mix(in srgb, var(--founder-deep) 85%, transparent);
+  min-width: 0;
+}
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.heading strong,
+.heading small {
+  display: block;
+}
+.heading strong {
+  color: var(--founder-ink);
+  line-height: 1.45;
+}
+.heading small {
+  color: var(--founder-muted);
+  line-height: 1.5;
+  margin-top: 0.2rem;
+}
+.icon {
+  display: grid;
+  place-items: center;
+  inline-size: 2.6rem;
+  block-size: 2.6rem;
+  flex-shrink: 0;
+  border: 1px solid var(--founder-gold);
+  border-radius: 50%;
+  color: var(--founder-gold);
+}
+.icon svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+.player audio {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  color-scheme: dark;
+}
+.transcript summary {
+  color: var(--founder-gold);
+  cursor: pointer;
+  min-height: 44px;
+  align-content: center;
+}
+.transcript summary:focus-visible {
+  outline: 2px solid var(--founder-gold);
+  outline-offset: 3px;
+}
+.transcript p,
+.player > p {
+  margin: 0.25rem 0 0;
+  color: var(--founder-muted);
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}

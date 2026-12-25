@@ -132,3 +132,63 @@ test('founder photographs unfold on scroll and respect calm mode', async ({
     'none',
   );
 });
+
+for (const locale of ['en', 'fr', 'ar'] as const) {
+  test(`${locale} biography has a local, accessible audio recording and transcript`, async ({
+    page,
+    request,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`/${locale}/about/founder`);
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-motion-ready',
+      'true',
+    );
+    const cookieNotice = page.locator('#luminol-cookie-preferences');
+    if (await cookieNotice.isVisible()) {
+      await cookieNotice
+        .getByRole('button', {
+          name: /Got it|Essential only|Compris|Essentiels uniquement|حسنًا|الضروري فقط/,
+        })
+        .click();
+      await expect(cookieNotice).toHaveCount(0);
+    }
+    const player = page.locator('[data-founder-voice]');
+    const audio = player.locator('audio');
+    const path = `/media/founder/founder-biography-${locale}.mp3`;
+    await expect(audio).toHaveAttribute('src', path);
+    await expect(audio).toHaveAttribute('preload', 'none');
+    await expect(audio).not.toHaveAttribute('autoplay', '');
+    const response = await request.get(path);
+    expect(response.ok()).toBe(true);
+    expect(response.headers()['content-type']).toContain('audio/mpeg');
+    expect((await response.body()).length).toBeGreaterThan(80_000);
+    await audio.evaluate((el: HTMLAudioElement) => {
+      el.load();
+    });
+    await expect
+      .poll(() => audio.evaluate((el: HTMLAudioElement) => el.duration))
+      .toBeGreaterThan(20);
+    await expect
+      .poll(() => audio.evaluate((el: HTMLAudioElement) => el.duration))
+      .toBeLessThan(60);
+    await audio.evaluate(async (el: HTMLAudioElement) => {
+      await el.play();
+    });
+    await expect
+      .poll(() => audio.evaluate((el: HTMLAudioElement) => el.currentTime))
+      .toBeGreaterThan(0);
+    await audio.evaluate((el: HTMLAudioElement) => el.pause());
+    expect(await audio.evaluate((el: HTMLAudioElement) => el.paused)).toBe(
+      true,
+    );
+    const transcript = player.locator('details');
+    await transcript.locator('summary').click();
+    await expect(transcript.locator('p')).not.toBeEmpty();
+    await expect(transcript.locator('p')).toBeVisible();
+    expect(
+      await player.evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+    ).toBe(true);
+  });
+}
