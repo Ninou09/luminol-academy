@@ -80,6 +80,19 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
       await expect(print).toContainText(visualResourcesCopy[locale].review);
       await expect(print).toContainText(visualResourcesCopy[locale].notice);
       await expect(print.locator('button')).toHaveCount(0);
+      const canonical = new URL(
+        (await page.locator('link[rel="canonical"]').getAttribute('href'))!,
+      );
+      canonical.searchParams.set('resource', id);
+      const source = print.locator('[data-resource-source] a');
+      await expect(source).toBeVisible();
+      await expect(source).toHaveAttribute('href', canonical.href);
+      await expect(source).toHaveText(canonical.href);
+      await expect(print.locator('[data-resource-date]')).toBeVisible();
+      await expect(print.locator('[data-resource-date] input')).toHaveCount(0);
+      await expect(
+        reader.locator('[data-resource-source], [data-resource-date]'),
+      ).toHaveCount(0);
       // Opaque, uniform outer outlines prevent the clipped-edge appearance.
       const panels = print.locator(
         'figure > figcaption, figure li, table, ol li, [class*="example"]',

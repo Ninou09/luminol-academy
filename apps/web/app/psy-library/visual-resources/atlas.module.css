@@ -1729,6 +1729,47 @@ main:global(#main-content).page .paper h2:dir(rtl) {
   .printSheet .documentNotice strong {
     font-size: 9pt;
   }
+  .printSheet .printMetadata {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 1mm 4mm;
+  }
+  .printSheet .printDate {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 1.5mm;
+    font-size: 9pt;
+    font-weight: 650;
+    white-space: nowrap;
+    margin-inline-start: auto;
+  }
+  .printSheet .dateLine {
+    display: inline-block;
+    inline-size: 28mm;
+    border-block-end: 0.6pt solid var(--color-editorial-brass);
+  }
+  .printSheet .printSource {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0 1.5mm;
+    margin-block-start: 1.75mm;
+    font-size: 8pt;
+    line-height: 1.4;
+  }
+  .printSheet .printSource strong {
+    margin: 0;
+    font-size: inherit;
+  }
+  .printSheet .printSource a {
+    color: var(--atlas-ink);
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    text-decoration: underline;
+    text-underline-offset: 0.12em;
+  }
   .printSheet :is(h2, figcaption, thead) {
     break-after: avoid;
   }
