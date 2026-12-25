@@ -1058,15 +1058,13 @@ export default async function ProgrammeDetailPage({
               </div>
             </div>
 
-            <div
-              className={styles.heroAside}
-              data-act-cover={isAct || undefined}
-            >
+            <div className={styles.heroAside}>
               <ProgrammeThematicArt
                 locale={locale}
                 slug={programme.slug.current}
               />
               <div
+                data-act-cover={isAct || undefined}
                 className={
                   getProgrammeVisual(programme.slug.current)
                     ? styles.cmsArchive

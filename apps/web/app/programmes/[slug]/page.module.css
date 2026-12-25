@@ -975,35 +975,22 @@
   --course-saturation: 22%;
 }
 .page[data-programme-theme] {
-  --course-dark: hsl(var(--course-hue) var(--course-saturation) 8%);
-  --course-mid: hsl(var(--course-hue) var(--course-saturation) 17%);
-  --course-panel: hsl(var(--course-hue) var(--course-saturation) 12%);
-  --academy-art: none;
+  --course-dark: color-mix(
+    in srgb,
+    hsl(var(--course-hue) var(--course-saturation) 8%) 55%,
+    var(--color-brand-night)
+  );
+  --course-mid: color-mix(
+    in srgb,
+    hsl(var(--course-hue) var(--course-saturation) 17%) 65%,
+    var(--color-brand-night)
+  );
+  --course-panel: color-mix(
+    in srgb,
+    hsl(var(--course-hue) var(--course-saturation) 12%) 65%,
+    var(--color-brand-night)
+  );
   color: var(--color-editorial-cream);
-  background-color: var(--course-dark);
-  background-image:
-    radial-gradient(ellipse at 86% 9%, var(--course-mid), transparent 34%),
-    radial-gradient(ellipse at 8% 62%, var(--course-mid), transparent 41%),
-    linear-gradient(
-      165deg,
-      var(--course-dark),
-      var(--course-panel),
-      var(--course-dark)
-    );
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-  background-position: center;
-}
-:global(html)[dir='rtl'] .page[data-programme-theme] {
-  background-image:
-    radial-gradient(ellipse at 14% 9%, var(--course-mid), transparent 34%),
-    radial-gradient(ellipse at 92% 62%, var(--course-mid), transparent 41%),
-    linear-gradient(
-      195deg,
-      var(--course-dark),
-      var(--course-panel),
-      var(--course-dark)
-    );
 }
 .page[data-programme-theme] .hero {
   position: relative;
@@ -1274,22 +1261,6 @@
     color: black;
   }
 }
-/* One continuous ornamental field: no repeated image seams or solid shadow boxes. */
-.page[data-programme-theme] .hero::before {
-  content: '';
-  position: absolute;
-  inset: -2rem -1rem 0;
-  z-index: 0;
-  pointer-events: none;
-  background: repeating-radial-gradient(
-    ellipse at 94% 54%,
-    transparent 0 2.8rem,
-    color-mix(in srgb, var(--color-editorial-brass) 13%, transparent) 2.82rem
-      2.88rem,
-    transparent 2.9rem 5.2rem
-  );
-  mask-image: radial-gradient(ellipse at 94% 54%, black, transparent 65%);
-}
 .page[data-programme-theme] .heroGrid {
   position: relative;
   z-index: 1;
@@ -1365,4 +1336,11 @@
       color-mix(in srgb, var(--color-editorial-brass) 40%, transparent);
     padding: 1rem 0 0;
   }
+}
+
+/* Contrast follows the glyphs rather than adding a visible rectangular tint. */
+.page[data-programme-theme] .heroCopy :is(h1, .summary) {
+  text-shadow:
+    0 1px 3px var(--color-brand-night),
+    0 2px 9px color-mix(in srgb, var(--color-brand-night) 85%, transparent);
 }

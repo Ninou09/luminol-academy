@@ -141,8 +141,14 @@ test('reading history remembers a public course by ID only and can be disabled',
     '/en/programmes/' + slug + '?source=example#programme-outline',
   );
   await page.locator('html[data-motion-ready]').waitFor({ state: 'attached' });
+  const cookie = page.getByRole('button', {
+    name: /Got it|Essential only/,
+  });
+  if (await cookie.isVisible()) await cookie.click();
   const preference = page.locator('[data-reading-preference] input');
-  await preference.check();
+  await preference.focus();
+  await page.keyboard.press('Space');
+  await expect(preference).toBeChecked();
   await expect
     .poll(() => page.evaluate(() => localStorage.getItem('luminol-reading-v1')))
     .toBe(JSON.stringify(['p:' + slug]));

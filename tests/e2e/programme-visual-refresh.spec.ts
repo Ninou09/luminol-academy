@@ -46,12 +46,18 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
       const theme = await main.getAttribute('data-programme-theme');
       expect(theme).toBeTruthy();
       themes.add(theme!);
-      backgrounds.add(
-        await main.evaluate((el) => getComputedStyle(el).backgroundImage),
+      const background = await main.evaluate(
+        (el) => getComputedStyle(el).backgroundImage,
       );
+      const image = background.match(/url\("?([^"\)]+)"?\)/)?.[1];
+      expect(image).toMatch(
+        /\/media\/page-backgrounds\/programmes\/[a-z-]+\.svg$/,
+      );
+      expect((await page.request.get(image!)).ok()).toBe(true);
+      backgrounds.add(image!);
       expect(
         await main.evaluate((el) => getComputedStyle(el).backgroundRepeat),
-      ).toMatch(/^no-repeat(?:, no-repeat)*$/);
+      ).toBe('no-repeat, no-repeat, repeat-y');
       const dimensions = await page
         .locator('html')
         .evaluate((el) => [el.scrollWidth, el.clientWidth]);

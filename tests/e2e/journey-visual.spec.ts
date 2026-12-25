@@ -90,6 +90,10 @@ test('Compact catalogue keeps the submitted school and allows reset', async ({
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/fr/programmes');
+  const cookie = page.getByRole('button', {
+    name: /Compris|Essentiels uniquement/,
+  });
+  if (await cookie.isVisible()) await cookie.click();
   const toggle = page.locator('[data-filter-toggle]');
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   await toggle.click();

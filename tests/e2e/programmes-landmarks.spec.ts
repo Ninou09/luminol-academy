@@ -29,6 +29,7 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
     ).toBeVisible();
 
     const programmeCards = page.locator(catalogueCard);
+    await expect(page.locator('html')).toHaveAttribute('data-motion-ready');
     const programmeCardCount = await programmeCards.count();
 
     if (programmeCardCount === 0) {
@@ -47,17 +48,27 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
       page.getByRole('region', { name: resultsName, exact: true }),
     ).toBeVisible();
 
-    for (let index = 0; index < programmeCardCount; index += 1) {
-      const card = programmeCards.nth(index);
-      const labelId = await card.getAttribute('aria-labelledby');
-      expect(labelId).toBeTruthy();
-
-      const cardHeading = page.locator(`#${labelId}`);
-      await expect(cardHeading).toHaveJSProperty('tagName', 'H3');
-      const articleName = ((await cardHeading.textContent()) ?? '').trim();
-      expect(articleName).not.toBe('');
+    const cardLabels = await programmeCards.evaluateAll((cards) =>
+      cards.map((card) => {
+        const id = card.getAttribute('aria-labelledby');
+        const heading = id ? document.getElementById(id) : null;
+        return {
+          id,
+          tag: heading?.tagName,
+          name: heading?.textContent?.trim(),
+        };
+      }),
+    );
+    expect(cardLabels.length).toBeGreaterThan(0);
+    expect(new Set(cardLabels.map(({ id }) => id)).size).toBe(
+      cardLabels.length,
+    );
+    for (const { id, tag, name } of cardLabels) {
+      expect(id).toBeTruthy();
+      expect(tag).toBe('H3');
+      expect(name).toBeTruthy();
       await expect(
-        page.getByRole('article', { name: articleName, exact: true }),
+        page.getByRole('article', { name: name!, exact: true }),
       ).toBeVisible();
     }
   });
