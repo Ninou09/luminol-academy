@@ -168,13 +168,13 @@ export default async function FounderPage() {
             />
             <figure
               className={styles.studyPhoto}
-              data-media-source={academyArchive.seminar.credit?.source}
-              data-media-license={academyArchive.seminar.credit?.license}
+              data-media-source={academyArchive.ceremony.credit?.source}
+              data-media-license={academyArchive.ceremony.credit?.license}
               data-media-crop="full-frame"
             >
               <Image
-                src={academyArchive.seminar.src}
-                alt={academyArchive.seminar.alt[locale]}
+                src={academyArchive.ceremony.src}
+                alt={academyArchive.ceremony.alt[locale]}
                 fill
                 sizes="(max-width: 760px) 90vw, (max-width: 1200px) 46vw, 560px"
               />

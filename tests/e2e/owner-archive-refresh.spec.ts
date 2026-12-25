@@ -33,7 +33,7 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
       ceremony,
     );
     await page.goto(`/${locale}/about/founder`);
-    await check('[aria-labelledby="founder-career"] figure img', seminar);
+    await check('[aria-labelledby="founder-career"] figure img', ceremony);
     await page.goto(`/${locale}/events`);
     await check('[data-events-photo-arrival] img', seminar);
     for (const width of [320, 390, 1280, 1920]) {
