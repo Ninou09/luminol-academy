@@ -719,7 +719,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   :global(html[data-motion='full']) .page[data-act-programme] .coverPhoto {
-    animation: act-cover-arrival 2.3s var(--luminol-ease-out, ease) both;
+    animation: act-cover-arrival 2.1s var(--luminol-ease-out, ease) both;
   }
 }
 @keyframes act-cover-arrival {
@@ -1250,11 +1250,6 @@
     padding: 0.8rem;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
-  :global(html[data-motion='full']) .thematicArt {
-    animation: act-cover-arrival 1.7s var(--luminol-ease-out, ease) both;
-  }
-}
 @media print {
   .page[data-programme-theme] {
     background: none;
@@ -1284,14 +1279,8 @@
   object-fit: fill;
 }
 .page[data-programme-theme] .thematicArt .artCaption {
-  position: relative;
+  position: absolute;
   z-index: 1;
-}
-.page[data-programme-theme]
-  .thematicArt
-  .artCaption
-  > span:last-child:not([data-academy-logo]) {
-  text-align: end;
 }
 .learningFocus {
   display: grid;
@@ -1486,8 +1475,16 @@
   pointer-events: none;
 }
 .page[data-programme-theme] .artCaption {
-  padding: 0.8rem 1rem;
-  border-block-start: 1px solid var(--course-gold-rule);
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  padding: 2rem 1.15rem 1rem;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in srgb, var(--color-brand-night) 94%, transparent) 48%,
+    var(--color-brand-night)
+  );
 }
 .historyRow {
   width: min(calc(100% - 2 * var(--luminol-page-gutter)), 82rem);
@@ -1623,11 +1620,12 @@
   aspect-ratio: 16/9;
   object-fit: cover;
 }
-.practicePhoto figcaption {
-  padding: 0.65rem 0.9rem;
+.photoCredit {
+  padding: 0.5rem 0.85rem;
   border-block-start: 1px solid var(--course-gold-rule);
   color: var(--color-editorial-cream);
-  font-size: 0.8rem;
+  font-size: 0.75rem;
+  line-height: 1.5;
 }
 .page[data-programme-theme] .journey {
   margin-block-start: 1.6rem;
@@ -1664,14 +1662,10 @@
     color-mix(in srgb, var(--color-editorial-brass) 48%, transparent);
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .page[data-programme-theme] .enquiryAction:hover {
+  :global(html[data-motion='full'])
+    .page[data-programme-theme]
+    .enquiryAction:hover {
     transform: translateY(-2px);
-  }
-  .practicePhoto > img {
-    transition: transform 0.6s ease;
-  }
-  .practicePhoto:hover > img {
-    transform: scale(1.025);
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -1736,5 +1730,209 @@
   .page[data-programme-theme] .heroCopy::before,
   .galleryIntro::before {
     display: none;
+  }
+}
+
+/* Premium programme spread. The background and original assets stay intact;
+ * gold works as a framing accent instead of another heavy surface. */
+.page[data-programme-theme] .hero {
+  padding-block: clamp(1.45rem, 2.7vw, 2.75rem) clamp(1.4rem, 2.5vw, 2.65rem);
+}
+.page[data-programme-theme] .heroGrid {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(1rem, 3.2vw, 2.85rem);
+}
+.page[data-programme-theme] .heroCopy h1 {
+  max-inline-size: 26ch;
+  margin-block: 0.45rem 0.7rem;
+  font-size: clamp(2.1rem, 4vw, 4.1rem);
+  line-height: 1.12;
+}
+.page[data-programme-theme] .heroCopy h1:dir(rtl) {
+  font-size: clamp(1.9rem, 3.7vw, 3.65rem);
+  line-height: 1.5;
+}
+.page[data-programme-theme] .heroAside {
+  gap: 0.85rem;
+}
+.page[data-programme-theme] .thematicArt {
+  border-radius: 1rem 2.65rem 1rem 2.65rem;
+  box-shadow: 0 0 2.2rem
+    color-mix(in srgb, var(--color-editorial-brass) 14%, transparent);
+}
+.page[data-programme-theme] .thematicArt > img {
+  aspect-ratio: 1.64;
+}
+.page[data-programme-theme] .thematicArt::after {
+  z-index: 2;
+  border-color: color-mix(
+    in srgb,
+    var(--color-editorial-brass-light) 70%,
+    transparent
+  );
+}
+.page[data-programme-theme] .thematicArt::before {
+  z-index: 3;
+  inline-size: 2rem;
+  block-size: 2rem;
+}
+.artCredit {
+  max-inline-size: 22ch;
+  font-size: 0.73rem;
+  line-height: 1.4;
+  text-align: end;
+  color: var(--color-editorial-cream);
+  text-shadow: 0 1px 3px var(--color-brand-night);
+}
+.page[data-programme-theme] .cmsArchive {
+  margin-block-start: 0;
+}
+.page[data-programme-theme] .contentInner {
+  padding-block: clamp(1.25rem, 2.5vw, 2.7rem);
+}
+.page[data-programme-theme] .syllabus .detailGrid {
+  gap: 0.85rem;
+}
+.page[data-programme-theme] .archiveVisual {
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  gap: clamp(1.25rem, 3.1vw, 2.8rem);
+  padding-block: clamp(1.25rem, 2.5vw, 2.25rem);
+  margin-block-start: clamp(1.25rem, 2.5vw, 2.1rem);
+}
+.page[data-programme-theme] .archiveVisual .galleryIntro h2 {
+  font-size: clamp(1.75rem, 2.7vw, 2.7rem);
+  margin-block: 0.5rem;
+  line-height: 1.25;
+}
+.page[data-programme-theme] .archiveVisual .galleryIntro h2:dir(rtl) {
+  font-family: var(--font-arabic);
+  line-height: 1.5;
+}
+.page[data-programme-theme] .archiveVisual .galleryIntro p {
+  margin-block: 0.5rem;
+  max-inline-size: 48ch;
+}
+.practicePhoto {
+  border-radius: 0.75rem 1.85rem 0.75rem 1.85rem;
+  border-color: var(--color-editorial-brass);
+  box-shadow: 0 0 1.8rem
+    color-mix(in srgb, var(--color-editorial-brass) 13%, transparent);
+}
+.practicePhoto::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 0.45rem;
+  inset-inline-start: 0.45rem;
+  block-size: 1.6rem;
+  inline-size: 1.6rem;
+  border: solid var(--color-editorial-brass-light);
+  border-width: 0;
+  border-block-start-width: 1px;
+  border-inline-start-width: 1px;
+  pointer-events: none;
+}
+.practicePhoto[data-photo-origin='archive'] > img {
+  aspect-ratio: auto;
+  max-block-size: clamp(12rem, 29vw, 22rem);
+  object-fit: contain;
+  background: var(--course-panel);
+}
+.page[data-programme-theme] .journey {
+  margin-block-start: 1.25rem;
+}
+.page[data-programme-theme]
+  :is(.programmeFaq, .related, .syllabus:not(:first-child)) {
+  margin-block-start: clamp(1.3rem, 2.6vw, 2.4rem);
+}
+@media (max-width: 900px) {
+  .page[data-programme-theme] .heroGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .page[data-programme-theme] .thematicArt {
+    border-radius: 0.8rem 2rem 0.8rem 2rem;
+  }
+}
+@media (max-width: 760px) {
+  .page[data-programme-theme] .hero {
+    padding-block: 1.25rem 1.45rem;
+  }
+  .page[data-programme-theme] .heroCopy h1 {
+    font-size: clamp(1.85rem, 7vw, 2.55rem);
+  }
+  .page[data-programme-theme] .heroCopy h1:dir(rtl) {
+    font-size: clamp(1.65rem, 6.1vw, 2.35rem);
+    line-height: 1.5;
+  }
+  .page[data-programme-theme] .archiveVisual {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .page[data-programme-theme] .artCaption {
+    padding: 1.25rem 0.8rem 0.75rem;
+    gap: 0.35rem;
+  }
+  .artCredit {
+    max-inline-size: 17ch;
+  }
+}
+@media (max-width: 380px) {
+  .page[data-programme-theme] .artCaption {
+    flex-wrap: nowrap;
+  }
+  .artCredit {
+    font-size: 0.69rem;
+    max-inline-size: 14ch;
+  }
+}
+/* Never hide a photo waiting for JS. Only the image animates; labels,
+ * frames, text, buttons and forms remain stable. Calm Mode and OS reduced
+ * motion disable these effects independently. */
+@media (prefers-reduced-motion: no-preference) {
+  :global(html[data-motion='full'])
+    .page[data-programme-theme]
+    .thematicArt
+    > img {
+    animation: programme-photo-arrival 1.85s var(--luminol-ease-out, ease-out)
+      both;
+  }
+  :global(html[data-motion='full'])
+    .page[data-programme-theme]
+    [data-photo-revealed]
+    > img {
+    animation: programme-photo-arrival 1.7s var(--luminol-ease-out, ease-out)
+      both;
+  }
+  :global(html[data-motion='full']) .page[data-programme-theme] .coverPhoto {
+    animation: none;
+  }
+}
+@keyframes programme-photo-arrival {
+  from {
+    opacity: 0.78;
+    clip-path: inset(5% 7% 5% 7% round 1rem);
+    transform: scale(1.035);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 round 0);
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page[data-programme-theme]
+    :is(.thematicArt, .coverPhoto, .practicePhoto)
+    > img {
+    animation: none;
+    transition: none;
+  }
+}
+@media print {
+  .page[data-programme-theme] .artCaption {
+    position: static;
+    background: none;
+    color: black;
+  }
+  .artCredit {
+    color: black;
+    text-shadow: none;
   }
 }

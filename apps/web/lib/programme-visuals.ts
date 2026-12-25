@@ -19,7 +19,7 @@ const visuals = {
 
 export const programmeVisualCopy = {
   en: {
-    illustration: 'Thematic illustration',
+    illustration: 'AI-generated artwork',
     training: 'Discover the course',
     outline: 'Explore the syllabus',
     original: 'Explore the learning context',
@@ -30,7 +30,7 @@ export const programmeVisualCopy = {
     note: 'An enquiry is not an enrolment or a payment.',
   },
   fr: {
-    illustration: 'Illustration thématique',
+    illustration: 'Création visuelle par IA',
     training: 'Découvrir le programme',
     outline: 'Explorer le programme',
     original: 'Découvrir le contexte pédagogique',
@@ -41,7 +41,7 @@ export const programmeVisualCopy = {
     note: 'Une demande ne constitue ni une inscription ni un paiement.',
   },
   ar: {
-    illustration: 'صورة توضيحية للموضوع',
+    illustration: 'عمل بصري مولّد بالذكاء الاصطناعي',
     training: 'اكتشف البرنامج',
     outline: 'استكشف المحاور',
     original: 'استكشف سياق التعلّم',
