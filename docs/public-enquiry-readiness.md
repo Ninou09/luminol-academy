@@ -14,7 +14,7 @@ This change shortens the path from programme discovery or consultation informati
 - Submission failure preserves the visitor's answers for retry. Success confirms receipt of a request and explains that the team must subsequently confirm registration or an appointment.
 - Public verification, programme catalogue and printable learner certificate copy explicitly describe attendance certificates. Shared Arabic, French and English wording states that these do not confer academic accreditation or a professional licence. Certificate eligibility, access control, issuance and revocation logic are unchanged.
 
-## Validation
+## Historical validation of the focused enquiry changes
 
 - `pnpm lint` and `pnpm typecheck`: all 20 workspace tasks passed.
 - `pnpm test`: 936 tests passed; 114 tests requiring integration configuration were skipped.
@@ -24,9 +24,11 @@ This change shortens the path from programme discovery or consultation informati
 - Browser submission tests intercepted the API. Catalogue browser checks used a local CMS fixture; API tests used the existing mocked persistence boundary. No production enquiry or notification was created.
 - Final browser review covered Arabic home and contact at 1440px and 390px, with no horizontal overflow or page errors.
 
-## Remaining release work
+## Current operational checks
 
-- Restore the GitHub connection, push `improve/luminol-enquiry-readiness`, and open a pull request against `main`. This branch is outside the existing Vercel automatic deployment branch patterns. Preserve deployment privacy and obtain the owner's approval before exposing a new deployment publicly.
+The commands/results above describe the focused change at its original validation point, not the current release. For the latest baseline, see [Project status](PROJECT_STATUS.md). Recheck the following before a live cutover:
+
+- Review the current main branch and release history rather than recreating the historical development branch. Preserve deployment privacy and obtain owner approval before any new live release.
 - Run the required GitHub quality gate, including its ephemeral PostgreSQL integration checks, before merging.
 - Complete the previously documented protected admin-to-registration journey with restricted accounts, and retain the existing operator checks for notification delivery and reviewed legal notices.
 - Add the owner's approved original logo and academy photography through the existing governed media path, preserving source, alt text, crop intent and approval metadata.

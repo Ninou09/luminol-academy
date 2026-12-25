@@ -18,6 +18,18 @@
 | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
 | [![English school directory](docs/showcase/schools.jpg)](https://luminol-academy-web.vercel.app/en/schools) | [![French programme catalogue](docs/showcase/directory.jpg)](https://luminol-academy-web.vercel.app/fr/programmes) | [![Arabic resource atlas](docs/showcase/library.jpg)](https://luminol-academy-web.vercel.app/ar/psy-library/visual-resources) |
 
+## December 25 public experience
+
+- Fifteen distinct decorative background designs, with seamless vertical repetition and targeted text contrast, retain the academy’s navy-and-gold identity.
+- Localized current-page navigation and breadcrumbs, plus restored presentation-style photograph entrances, improve orientation.
+- The floating Luminol Assistant has a refreshed responsive visual identity. It guides visitors toward published academy information and general learning assistance, asks for consent and offers a human contact route.
+
+[![Luminol Assistant conversation in English](docs/showcase/assistant-desktop.jpg)](docs/showcase/README.md)
+
+[Arabic mobile assistant](docs/showcase/assistant-mobile-ar.jpg) · [Consent screen](docs/showcase/assistant-consent.jpg) · [Navigation detail](docs/showcase/navigation.jpg) · [Background overview](docs/showcase/backgrounds.jpg)
+
+[Launch evidence and remaining gates](docs/PROJECT_STATUS.md) · [Next-development brief (Russian)](docs/next-development-prompt.ru.md)
+
 ## Platform
 
 Luminol Academy is a trilingual (Arabic, French, English) learning institution based in Blida, Algeria, with three schools: the **School of Psychology**, the **School of Languages** and the **School of Professional Development**. This repository is the production monorepo behind its public website, learner portal, administration and CRM workspace, and editorial CMS.

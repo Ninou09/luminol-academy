@@ -20,6 +20,16 @@ L’académie réunit trois écoles de psychologie, de langues et de formation p
 | Publier du contenu            | [Guide Sanity](docs/cms.md)                                                                                                                      |
 | Développer une fonctionnalité | [Guide de développement](docs/DEVELOPMENT.md) et [carte du code](docs/CODE_MAP.md)                                                               |
 
+## Évolution du site public · décembre 2026
+
+Quinze décors de fond, un fil d’Ariane traduit et le surlignage du lien actif facilitent la navigation. Des animations photographiques restaurées respectent la préférence de réduction des mouvements. L’assistant Luminol bénéficie également d’une interface adaptée aux écrans mobiles, dans les couleurs bleu nuit et or de l’académie.
+
+[![Conversation avec l’assistant Luminol](docs/showcase/assistant-desktop.jpg)](docs/showcase/README.md)
+
+Le consentement précède le premier message. L’assistant propose des informations sur l’académie et une aide pédagogique générale, sans diagnostic ni traitement. La disponibilité du fournisseur IA et le traitement des demandes restent des vérifications opérationnelles distinctes.
+
+[Galerie actualisée](docs/showcase/README.md) · [État du projet et points à valider](docs/PROJECT_STATUS.md)
+
 ## Lancer le site public
 
 Avec Node.js 24 et pnpm 10.34.5, depuis la racine du dépôt, exécutez les commandes suivantes.

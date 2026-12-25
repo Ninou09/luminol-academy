@@ -36,6 +36,9 @@ const copy: Record<
     close: string;
     title: string;
     subtitle: string;
+    aiLabel: string;
+    suggestedTitle: string;
+    you: string;
     consentTitle: string;
     consentBody: string;
     start: string;
@@ -53,6 +56,9 @@ const copy: Record<
     close: 'Close the assistant',
     title: 'Luminol Assistant',
     subtitle: 'Academy information · learning guidance',
+    aiLabel: 'AI learning companion',
+    suggestedTitle: 'Start with a question',
+    you: 'You',
     consentTitle: 'Before we start',
     consentBody:
       'I am an AI helper, not a therapist or a crisis service. I answer questions about Luminol from the website, offer general educational guidance and connect you with the team. Please don’t share sensitive medical, financial, identity or credential details. The site processes your message and recent exchanges. It may send them to Anthropic to generate a reply. In an emergency, contact local emergency services.',
@@ -76,6 +82,9 @@ const copy: Record<
     close: 'Fermer l’assistant',
     title: 'Assistant Luminol',
     subtitle: 'Informations sur l’académie · aide à l’apprentissage',
+    aiLabel: 'Assistant IA éducatif',
+    suggestedTitle: 'Commencez par une question',
+    you: 'Vous',
     consentTitle: 'Avant de commencer',
     consentBody:
       'Je suis un assistant IA, pas un thérapeute ni un service d’urgence. Je réponds aux questions sur Luminol à partir du site, je propose une aide générale à l’apprentissage et je vous mets en contact avec l’équipe. Ne partagez pas d’informations médicales, financières ou d’identité sensibles, ni de mots de passe. Le site traite votre message et les échanges récents. Il peut les transmettre à Anthropic pour générer une réponse. En cas d’urgence, contactez les services d’urgence locaux.',
@@ -102,6 +111,9 @@ const copy: Record<
     close: 'إغلاق المساعد',
     title: 'مساعد لومينول',
     subtitle: 'معلومات عن الأكاديمية · إرشاد تعليمي',
+    aiLabel: 'مساعد تعليمي بالذكاء الاصطناعي',
+    suggestedTitle: 'ابدأ بسؤال',
+    you: 'أنت',
     consentTitle: 'قبل أن نبدأ',
     consentBody:
       'أنا مساعد ذكاء اصطناعي، ولست معالجًا ولا خدمة طوارئ. أجيب عن أسئلة لومينول من محتوى الموقع وأقدّم إرشادات تعليمية عامة وأوصلك بالفريق. يُرجى عدم مشاركة معلومات طبية أو مالية أو تعريفية حساسة أو كلمات المرور. يعالج الموقع رسالتك والمحادثات الأخيرة وقد يرسلها إلى Anthropic لإنشاء الرد. في حالة الطوارئ اتصل بخدمات الطوارئ المحلية.',
@@ -254,10 +266,12 @@ export function AssistantChat({
         <Image
           src="/media/people/ai-assistant-avatar.webp"
           alt=""
-          width={40}
-          height={40}
+          width={50}
+          height={50}
+          className={styles.avatar}
         />
-        <div>
+        <div className={styles.identity}>
+          <span className={styles.descriptor}>{text.aiLabel}</span>
           <strong>{text.title}</strong>
           <small>{text.subtitle}</small>
         </div>
@@ -282,7 +296,9 @@ export function AssistantChat({
             sizes="12rem"
           />
           <h2>{text.consentTitle}</h2>
-          <p>{text.consentBody}</p>
+          <div className={styles.consentCard}>
+            <p>{text.consentBody}</p>
+          </div>
           <a
             className={styles.privacy}
             href={localizeHref(locale, '/privacy#assistant')}
@@ -306,14 +322,31 @@ export function AssistantChat({
             aria-live="polite"
             data-lenis-prevent
           >
-            <p className={`${styles.bubble} ${styles.bot}`}>{text.greeting}</p>
+            <div className={styles.turn}>
+              <span className={styles.byline}>{text.title}</span>
+              <p className={`${styles.bubble} ${styles.bot}`}>
+                {text.greeting}
+              </p>
+            </div>
             {messages.map((message, index) => (
               <div key={index} data-turn={message.role} className={styles.turn}>
+                <span className={styles.byline}>
+                  {message.role === 'user' ? text.you : text.title}
+                </span>
                 <p
                   className={`${styles.bubble} ${message.role === 'user' ? styles.me : styles.bot}`}
                   dir="auto"
                 >
-                  {message.content || text.thinking}
+                  {message.content || (
+                    <span className={styles.thinking}>
+                      <span className={styles.dots} aria-hidden="true">
+                        <i />
+                        <i />
+                        <i />
+                      </span>
+                      {text.thinking}
+                    </span>
+                  )}
                 </p>
                 {message.pages?.map((path) => (
                   <a key={path} href={localizeHref(locale, path)}>
@@ -326,12 +359,13 @@ export function AssistantChat({
               </div>
             ))}
             {sendError ? (
-              <p className={`${styles.bubble} ${styles.bot}`} role="status">
+              <p className={styles.error} role="status">
                 {text[sendError]}
               </p>
             ) : null}
             {messages.length === 0 ? (
               <div className={styles.suggestions}>
+                <p className={styles.suggestionsTitle}>{text.suggestedTitle}</p>
                 {text.suggestions.map((suggestion) => (
                   <button
                     key={suggestion}
@@ -342,6 +376,9 @@ export function AssistantChat({
                     }}
                   >
                     {suggestion}
+                    <span aria-hidden="true">
+                      {locale === 'ar' ? '←' : '→'}
+                    </span>
                   </button>
                 ))}
               </div>
@@ -374,6 +411,18 @@ export function AssistantChat({
               className={styles.primary}
             >
               {text.send}
+              <svg
+                className={styles.arrow}
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M3 11.5 21 3l-8.5 18-2.6-7.4L3 11.5Z M10 13.5 21 3" />
+              </svg>
             </button>
           </form>
           <div className={styles.handoff}>

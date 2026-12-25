@@ -1,5 +1,13 @@
 # Luminol Academy Project Status
 
+## Public experience · 25 December 2026
+
+[PR #645](https://github.com/Ninou09/luminol-academy/pull/645) merged at [4dd7d4b8](https://github.com/Ninou09/luminol-academy/commit/4dd7d4b82c565bf16ee2688fef14a417b98b20d7). GitHub Actions quality run [51690733318](https://github.com/Ninou09/luminol-academy/actions/runs/51690733318) succeeded and the production web alias resolved to the new READY Vercel release. The update adds seven individually themed page backgrounds (15 themes total), improved text contrast, translated page location navigation and restored photographic motion. [Latest visual showcase](showcase/README.md).
+
+The refreshed assistant interface and documentation accompany this visual delivery. The interface itself does not establish that the real AI-provider account, database-backed limiter, CRM delivery or protected sessions are verified. Test and record those independently using [public runtime readiness](public-runtime-readiness.md) and [public enquiry readiness](public-enquiry-readiness.md).
+
+Priorities before a commercial launch: confirm the runtime database and provider mode, complete a synthetic request-to-staff handoff without using real client data, verify roles using authorized test accounts, and obtain owner-approved final domain/legal and notification-provider settings. See [the next-development brief](next-development-prompt.ru.md).
+
 ## Blida album · 14 December 2026
 
 Built on [ac92907](https://github.com/Ninou09/luminol-academy/commit/ac92907e169029e28c09ba48005e31b3f2db8134). See the [editor guide](BLIDA.md) and [owner brief](OWNER_BRIEF.md). No live contact cutover or new licence is implied by this release.
