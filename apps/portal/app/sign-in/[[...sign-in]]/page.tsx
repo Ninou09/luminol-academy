@@ -1,6 +1,6 @@
-import { SignIn } from '@clerk/nextjs';
+import { EmailAuth } from '../../../components/email-auth';
 
-import { AuthShell, clerkAppearance } from '../../../components/auth-shell';
+import { AuthShell } from '../../../components/auth-shell';
 import { PortalAccessNotice } from '../../../components/portal-access-notice';
 import { isPortalAuthenticationReady } from '../../../lib/portal-access';
 import { getPortalRequestLocale } from '../../../lib/request-locale';
@@ -10,7 +10,7 @@ export default async function SignInPage() {
   return (
     <AuthShell mode="signIn">
       {isPortalAuthenticationReady() ? (
-        <SignIn appearance={clerkAppearance} />
+        <EmailAuth locale={locale} mode="signIn" />
       ) : (
         <PortalAccessNotice locale={locale} />
       )}

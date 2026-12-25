@@ -1,6 +1,6 @@
-import { SignUp } from '@clerk/nextjs';
+import { EmailAuth } from '../../../components/email-auth';
 
-import { AuthShell, clerkAppearance } from '../../../components/auth-shell';
+import { AuthShell } from '../../../components/auth-shell';
 
 import { PortalAccessNotice } from '../../../components/portal-access-notice';
 import { isPortalAuthenticationReady } from '../../../lib/portal-access';
@@ -13,7 +13,7 @@ export default async function SignUpPage() {
     <AuthShell mode="signUp">
       <PortalPrivacyLinks locale={locale} signUp />
       {isPortalAuthenticationReady() ? (
-        <SignUp appearance={clerkAppearance} />
+        <EmailAuth locale={locale} mode="signUp" />
       ) : (
         <PortalAccessNotice locale={locale} />
       )}

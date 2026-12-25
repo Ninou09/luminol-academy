@@ -1055,3 +1055,59 @@ main.auth-page {
   outline: 2px solid var(--color-brand-gold-dark);
   outline-offset: 3px;
 }
+
+.portal-email-auth {
+  width: min(100%, 34rem);
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid var(--auth-line);
+  border-radius: 1rem;
+  background: var(--auth-night);
+  color: var(--auth-ink);
+}
+.portal-email-auth h2,
+.portal-email-auth p {
+  margin: 0;
+}
+.portal-email-auth label {
+  display: grid;
+  gap: 0.5rem;
+}
+.portal-email-auth input {
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid var(--auth-line);
+  color: inherit;
+  background: transparent;
+  padding: 0.7rem 0.8rem;
+  border-radius: 0.6rem;
+  font: inherit;
+}
+.portal-email-auth button {
+  min-height: 46px;
+  border-radius: 0.6rem;
+  background: var(--auth-gold);
+  color: var(--auth-night);
+  border: 1px solid var(--auth-gold);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0.65rem 0.8rem;
+}
+.portal-email-auth button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.portal-email-auth button.portal-auth-reset {
+  background: transparent;
+  color: var(--auth-gold);
+}
+.portal-email-auth a {
+  color: var(--auth-gold);
+  text-underline-offset: 0.2em;
+}
+.portal-email-auth :is(button, input, a):focus-visible {
+  outline: 2px solid var(--auth-gold);
+  outline-offset: 3px;
+}

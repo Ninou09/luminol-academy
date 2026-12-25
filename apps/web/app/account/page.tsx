@@ -5,6 +5,7 @@ import type { Metadata } from 'next';
 import { SiteFooter, SiteHeader } from '../../components/site-shell';
 import { getPortalHref, isPortalReady } from '../../lib/portal-link';
 import { buildPublicMetadata } from '../../lib/public-metadata';
+import { isLearnerDemoEnabled } from '../../lib/learner-demo';
 import { getRequestLocale } from '../../lib/request-locale';
 import styles from './page.module.css';
 
@@ -67,6 +68,12 @@ export default async function AccountEntryPage() {
   const locale = await getRequestLocale();
   const text = copy[locale];
   const ready = isPortalReady();
+  const demo = isLearnerDemoEnabled();
+  const demoLabel = {
+    en: 'Explore demo account',
+    fr: 'Essayer le compte de démonstration',
+    ar: 'جرّب الحساب التجريبي',
+  }[locale];
 
   return (
     <>
@@ -99,6 +106,15 @@ export default async function AccountEntryPage() {
             ) : (
               <ButtonLink href={localizeHref(locale, '/contact')} size="lg">
                 {text.contact}
+              </ButtonLink>
+            )}
+            {demo && (
+              <ButtonLink
+                href={localizeHref(locale, '/account/demo')}
+                size="lg"
+                variant="secondary"
+              >
+                {demoLabel}
               </ButtonLink>
             )}
             <ButtonLink
