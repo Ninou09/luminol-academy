@@ -6,7 +6,7 @@
 
 [Visitor and staff guide](JOURNEYS.md) · [All workspace commands](COMMANDS.md)
 
-[Showcase](showcase/README.md) · [Developer quick start](DEVELOPMENT.md) · [Code map](CODE_MAP.md) · [Product review](REVIEW.md) · [Français](../README.fr.md)
+[Showcase](showcase/README.md) · [Developer quick start](DEVELOPMENT.md) · [Code map](CODE_MAP.md) · [Product review](REVIEW.md) · [Next-development brief (RU)](next-development-prompt.ru.md) · [Français](../README.fr.md)
 
 ## What do you need to do?
 
@@ -19,7 +19,7 @@
 | Investigate delivery         | [Runbook](POST_LAUNCH_OPERATIONS.md)      | [Production controls](PRODUCTION_CONTROL_AUDIT.md)      |
 | Plan a release               | [Handoff](HANDOFF.md)                     | [Status](PROJECT_STATUS.md) and [review](REVIEW.md)     |
 
-Use the [current homepage captures](redesign/README.md) for visual review. Historical milestone records describe evidence at delivery time.
+Use the [updated showcase](showcase/README.md) for visual review; the [earlier comparison captures](redesign/README.md) remain available. Historical milestone records describe evidence at delivery time.
 
 **English** · [العربية](ar/README.md)
 
@@ -39,11 +39,12 @@ This index lists every document in the repository, grouped by purpose. Guides ma
 
 ## Product and planning
 
-| Document                              | What it covers                                     |
-| ------------------------------------- | -------------------------------------------------- |
-| [Project context](LUMINOL_CONTEXT.md) | Mission, schools, audiences and product principles |
-| [Master roadmap](MASTER_ROADMAP.md)   | Canonical delivery sequence                        |
-| [Project status](PROJECT_STATUS.md)   | Current repository and operational state           |
+| Document                                                          | What it covers                                         |
+| ----------------------------------------------------------------- | ------------------------------------------------------ |
+| [Project context](LUMINOL_CONTEXT.md)                             | Mission, schools, audiences and product principles     |
+| [Master roadmap](MASTER_ROADMAP.md)                               | Canonical delivery sequence                            |
+| [Project status](PROJECT_STATUS.md)                               | Current repository and operational state               |
+| [Next-development brief (Russian)](next-development-prompt.ru.md) | Launch-oriented implementation and acceptance criteria |
 
 ## Design
 
@@ -64,6 +65,7 @@ This index lists every document in the repository, grouped by purpose. Guides ma
 | [Sanity Studio v6 migration](SANITY_STUDIO_V6_MIGRATION.md) | Studio upgrade notes                              |
 | [Learning analytics](LEARNING_ANALYTICS.md)                 | Learning and outcome views and their boundaries   |
 | [Public enquiry readiness](public-enquiry-readiness.md)     | Shorter enquiry paths and their rules             |
+| [Public runtime readiness](public-runtime-readiness.md)     | Verify AI provider mode and rate limiter          |
 
 ## Operations and security
 

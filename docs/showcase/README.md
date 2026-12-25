@@ -6,6 +6,22 @@
 
 [Earlier banner](before-blida.jpg) · [Arabic phone layout](phone.jpg) · [Editing instructions](../BLIDA.md)
 
+## December 25 design update
+
+These anonymous screenshots document the updated public interface. The assistant screen uses a non-personal, synthetic demonstration question; screenshots do not prove access to a paid AI provider.
+
+| Desktop assistant                                                       | Arabic mobile assistant                                                                 |
+| ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| [![Desktop conversation](assistant-desktop.jpg)](assistant-desktop.jpg) | [![Arabic right-to-left mobile chat](assistant-mobile-ar.jpg)](assistant-mobile-ar.jpg) |
+
+[View the refined consent screen](assistant-consent.jpg) · [Arabic mobile consent](assistant-consent-ar.jpg). The assistant asks for consent before sending a message and provides a route to the academy team. See the [runtime operator check](../public-runtime-readiness.md) for verification of actual provider availability.
+
+![Localized navigation and highlighted current page](navigation.jpg)
+
+![Overview of individual backgrounds across the public website](backgrounds.jpg)
+
+The seven newly approved chapter backgrounds serve About, Our Approach, Journal, Privacy, Search, Programmes and Schools. These supplement the eight earlier themes and retain the page-level gold linework, full-height background continuity and text contrast. The remaining gallery illustrates the site’s established photography, discovery and study journeys; some captures preserve earlier release baselines.
+
 ## The Blida album
 
 The original logo stays in the navigation. The decorative flower sits over the photograph. Select 01, 02 or 03 for a different scene. Scroll to Learning at Luminol and select a frame to enlarge it.
@@ -91,4 +107,4 @@ The photographs above use the [academy archive records](../../apps/web/lib/acade
 
 ## Capture notes
 
-The 14 December 2026 update shows the school cards, catalogue, lesson and academy moments at 1440 × 910 in Chromium with reduced motion. The album is a Playwright section capture. Other views are from the 13 December journey update and the [earlier comparison set](../redesign/README.md). Use anonymous sessions and empty forms when refreshing this gallery.
+Refreshed December 25 captures show the homepage banner, founder, school directory, French catalogue, Arabic resource library, phone layout, consultations, contact, and new assistant/navigation/backgrounds. Desktop captures use Chromium at 1440 × 910; mobile captures use 390 × 844. The remaining archive captures show earlier release baselines from December 13–14 and the [earlier comparison set](../redesign/README.md). These are local interface captures, not evidence of production service connectivity. Use anonymous sessions and empty forms when refreshing this gallery.

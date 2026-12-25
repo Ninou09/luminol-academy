@@ -1,6 +1,6 @@
 # Public site review: consultations and programmes
 
-[Current production captures](showcase/README.md) · [Current French catalogue](showcase/directory.jpg) · [Arabic mobile consultations](showcase/consult.jpg)
+[Updated interface and historical captures](showcase/README.md) · [Current French catalogue](showcase/directory.jpg) · [Arabic mobile consultations](showcase/consult.jpg)
 
 ## Earlier fixture review
 

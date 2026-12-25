@@ -41,7 +41,13 @@ Consultation, programme and contact forms share one enquiry pipeline (see [Archi
 
 ### AI assistant
 
-A floating assistant answers questions about schools, programmes, consultations, opening hours and contacts using published academy facts. With AI enabled, it also provides clearly distinguished general educational guidance. It asks for consent before the first message, refuses to give diagnosis or treatment, and answers crisis messages with emergency and human contacts without calling the model. Configure it with `ANTHROPIC_API_KEY`; without the key, or if the provider or rate-limit storage fails, it uses published site facts and limited study guidance. See [Configuration](CONFIGURATION.md#public-website-appsweb).
+A floating assistant answers questions about schools, programmes, consultations, opening hours and contacts using published academy facts. With AI enabled, it also provides clearly distinguished general educational guidance. Its responsive floating panel uses the academy’s navy/gold visual language. It asks for consent before the first message, refuses to give diagnosis or treatment, and answers crisis messages with emergency and human contacts without calling the model. Configure it with `ANTHROPIC_API_KEY`; without the key, or if the provider or rate-limit storage fails, it uses published site facts and limited study guidance. See [Configuration](CONFIGURATION.md#public-website-appsweb) and the [runtime operator check](public-runtime-readiness.md). Screenshots alone cannot verify provider mode.
+
+### Navigation and visual chapters
+
+The shared header highlights the active page and presents a compact localized breadcrumb on interior pages. The [navigation component](../apps/web/components/site-location.tsx) handles EN/FR/AR labels and dynamic article/programme details; the homepage does not show redundant breadcrumbs.
+
+Fifteen approved decorative background designs are assigned through [the public background stylesheet](../apps/web/app/page-backgrounds.css). On long pages, reflected tiles meet continuously; text uses localized, restrained edge shadows on bright artwork. Decorative backgrounds do not substitute for governed academy photography or carry semantic information. Restored photo entrances respect reduced motion. Review the [current showcase](showcase/README.md) at desktop and mobile widths.
 
 ### Search
 

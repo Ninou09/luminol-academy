@@ -41,6 +41,12 @@ for (const scenario of scenarios) {
     await page.goto(`/${scenario.locale}`);
     await page.getByRole('button', { name: scenario.launcher }).click();
     const dialog = page.getByRole('dialog');
+    await expect(
+      dialog.getByRole('button', { name: scenario.consent }),
+    ).toBeVisible();
+    await expect(
+      dialog.locator('img[src*="assistant-speech-bubble"]'),
+    ).toHaveCount(0);
     await dialog.getByRole('button', { name: scenario.consent }).click();
     await expect(dialog).toHaveAttribute('dir', scenario.direction);
     await dialog.getByRole('button', { name: scenario.quick }).click();
@@ -69,5 +75,45 @@ for (const scenario of scenarios) {
     await page.unroute('**/api/assistant');
     await input.press('Enter');
     await expect(turns.last()).toContainText(scenario.founder);
+  });
+}
+
+for (const [locale, width, height] of [
+  ['en', 1440, 900],
+  ['fr', 390, 844],
+  ['ar', 320, 568],
+  ['en', 844, 390],
+] as const) {
+  test(`assistant editorial layout and keyboard controls (${locale}, ${width}×${height})`, async ({
+    page,
+  }) => {
+    const scenario = scenarios.find((item) => item.locale === locale)!;
+    await page.setViewportSize({ width, height });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(`/${locale}`);
+    const launcher = page.getByRole('button', { name: scenario.launcher });
+    await launcher.click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toHaveAttribute('dir', scenario.direction);
+    await expect(dialog).toHaveCSS('animation-name', 'none');
+    const box = (await dialog.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(width + 1);
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.y + box.height).toBeLessThanOrEqual(height + 1);
+    await expect(
+      dialog.getByRole('button', { name: scenario.consent }),
+    ).toBeFocused();
+    await dialog.getByRole('button', { name: scenario.consent }).click();
+    const input = dialog.getByRole('textbox');
+    await expect(input).toBeFocused();
+    await expect(
+      dialog.getByRole('button', { name: scenario.quick }),
+    ).toBeVisible();
+    expect((await input.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(launcher).toBeFocused();
   });
 }

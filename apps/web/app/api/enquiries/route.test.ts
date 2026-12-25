@@ -46,6 +46,7 @@ vi.mock('../../../lib/enquiry-communications.server', () => ({
 vi.mock('next/server', () => ({ after: scheduleAfter }));
 
 import { POST } from './route';
+import { readSubmissionId } from '../../../lib/public-form-submission.server';
 
 const validEnquiry = {
   name: 'Luminol Learner',
@@ -180,6 +181,47 @@ describe('POST /api/enquiries', () => {
         preferredContact: 'WHATSAPP',
       }),
     });
+  });
+
+  it('rejects unusable contact numbers before storage and accepts Arabic-Indic digits', async () => {
+    const draft = { ...validEnquiry, email: '', preferredContact: 'PHONE' };
+    const invalid = await POST(
+      createRequest({ ...draft, phone: 'not-a-number' }),
+    );
+    expect(invalid.status).toBe(400);
+    expect(createEnquiry).not.toHaveBeenCalled();
+    const valid = await POST(
+      createRequest({ ...draft, phone: '٠٥٥٥ ١٢ ٣٤ ٥٦' }),
+    );
+    expect(valid.status).toBe(201);
+    expect(createEnquiry).toHaveBeenCalledWith({
+      data: expect.objectContaining({ phone: '0555 12 34 56' }),
+    });
+  });
+
+  it('finds an existing pre-normalization submission when the visitor retries across a release', async () => {
+    const draft = {
+      ...validEnquiry,
+      email: '',
+      preferredContact: 'PHONE',
+      phone: '٠٥٥٥ ١٢ ٣٤ ٥٦',
+    };
+    const request = createRequest(draft, '203.0.113.99', {
+      'idempotency-key': '01a4b03b-48ce-4ac7-a16c-ef579842178e',
+    });
+    // Existing releases hashed this original validated draft without changing
+    // its digits. A new storage normalization must not change the lookup ID.
+    const oldId = readSubmissionId(request, 'enquiry', draft).id!;
+    findEnquiry.mockImplementation(({ where }: { where: { id: string } }) =>
+      Promise.resolve(where.id === oldId ? { id: oldId } : null),
+    );
+    const response = await POST(request);
+    expect(response.status).toBe(200);
+    expect(findEnquiry).toHaveBeenCalledWith({
+      where: { id: oldId },
+      select: { id: true },
+    });
+    expect(createKeyedEnquiry).not.toHaveBeenCalled();
   });
 
   it('persists only submitted bounded campaign attribution fields', async () => {

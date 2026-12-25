@@ -4,7 +4,7 @@
 
 [جولة بالصور](../showcase/README.md) · [دليل التشغيل](../DEVELOPMENT.md) · [خريطة التطبيقات](../CODE_MAP.md) · [حالة المشروع](../PROJECT_STATUS.md)
 
-للبحث عن برنامج ابدأ من [الفهرس](https://luminol-academy-web.vercel.app/ar/programmes). لمراجعة تجربة الهاتف افتح [الصفحة الرئيسية](../redesign/mobile.jpg) و[معرض الصور](../redesign/gallery-rtl.jpg). لفريق الإدارة دليلان بالإنجليزية حول [العمليات](../MILESTONE_21_OPERATIONS.md) و[متابعة الطلبات](../MILESTONE_23_OPERATIONS.md).
+للبحث عن برنامج ابدأ من [الفهرس](https://luminol-academy-web.vercel.app/ar/programmes). لمراجعة تجربة الهاتف افتح [المساعد باللغة العربية](../showcase/assistant-mobile-ar.jpg) و[الصفحة الرئيسية](../redesign/mobile.jpg) و[معرض الصور](../redesign/gallery-rtl.jpg). لفريق الإدارة دليلان بالإنجليزية حول [العمليات](../MILESTONE_21_OPERATIONS.md) و[متابعة الطلبات](../MILESTONE_23_OPERATIONS.md).
 
 [English](../README.md) · **العربية**
 

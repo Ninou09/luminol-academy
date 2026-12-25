@@ -8,6 +8,7 @@ import { useSubmissionRetry } from '../lib/use-submission-retry';
 import { TurnstileField } from './turnstile-field';
 import { localizeHref, type Locale } from '@luminol/localization';
 import { Button } from '@luminol/ui';
+import { enquiryPhoneSchema } from '@luminol/validation';
 import { useRef, useState, type FormEvent } from 'react';
 
 import {
@@ -96,9 +97,21 @@ export function EnquiryForm({
   async function submitEnquiry(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (submissionLock.current) return;
-    submissionLock.current = true;
     const form = event.currentTarget;
     const formData = new FormData(form);
+    if (
+      !requiresEmail &&
+      !enquiryPhoneSchema.safeParse(formData.get('phone')).success
+    ) {
+      setErrors((previous) => ({
+        ...previous,
+        phone: qualification.phoneHint,
+      }));
+      const phoneField = form.elements.namedItem('phone');
+      if (phoneField instanceof HTMLInputElement) phoneField.focus();
+      return;
+    }
+    submissionLock.current = true;
     const referrerPathname = getSameOriginReferrerPath(
       document.referrer,
       window.location.origin,

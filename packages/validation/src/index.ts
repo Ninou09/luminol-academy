@@ -1,4 +1,7 @@
 import { z } from 'zod';
+import { enquiryPhoneSchema } from './contact-phone';
+
+export { enquiryPhoneSchema, normalizeEnquiryPhone } from './contact-phone';
 
 export const localeSchema = z.enum(['ar', 'en', 'fr']);
 export const enquirySchoolSchema = z.enum([
@@ -59,7 +62,7 @@ export const contactSchema = z
   .object({
     name: z.string().trim().min(2).max(100),
     email: enquiryEmailSchema.default(''),
-    phone: z.string().trim().max(30).optional(),
+    phone: z.union([z.string().trim().max(0), enquiryPhoneSchema]).optional(),
     city: z.string().trim().max(120).optional(),
     preferredContact: enquiryContactPreferenceSchema,
     deliveryPreference: enquiryDeliveryPreferenceSchema.optional(),

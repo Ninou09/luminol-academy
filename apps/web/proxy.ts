@@ -14,6 +14,8 @@ const localeRoutingOptions = {
   bypassExact: ['/robots.txt', '/sitemap.xml'],
 } as const;
 
+const arabicWorkshopPath = '/ar/workshops/family-after-trauma';
+
 function persistLocale(
   response: NextResponse,
   request: NextRequest,
@@ -46,6 +48,22 @@ export function isLocalizedRewrite(request: NextRequest): boolean {
 
 export function proxy(request: NextRequest) {
   if (isLocalizedRewrite(request)) return NextResponse.next();
+
+  // The participant page is Arabic-only. Apply its permanent redirect after
+  // the rewrite guard so the localized page's internal request cannot loop.
+  if (
+    /^\/(?:(?:en|fr)\/)?workshops\/family-after-trauma$/i.test(
+      request.nextUrl.pathname,
+    )
+  ) {
+    const destination = request.nextUrl.clone();
+    destination.pathname = arabicWorkshopPath;
+    return persistLocale(
+      NextResponse.redirect(destination, 308),
+      request,
+      'ar',
+    );
+  }
 
   const decision = resolveLocaleRequest(
     request.nextUrl.pathname,

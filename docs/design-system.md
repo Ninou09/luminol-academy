@@ -11,6 +11,12 @@ empowering and accessible identity into reusable product primitives. It serves
 the public website, learner portal, administration interface and future native
 experiences without coupling those applications together.
 
+## Public chapter backgrounds and assistant
+
+The current public design includes fifteen background themes. The [decorative background stylesheet](../apps/web/app/page-backgrounds.css) centralizes route assignment, seamless mirrored tiles and text-only shadows. Preserve source/approval metadata and original media; do not use heavy fixed overlays to hide problems in the pattern. Review every theme at 320–1920 px, including RTL. Keep the existing reduced-motion behavior.
+
+The [assistant interface](../apps/web/components/assistant-chat.tsx) and [stylesheet](../apps/web/components/assistant-chat.module.css) use the same navy-and-gold hierarchy. Its agreement, conversation, quick prompts, loading/errors and human handoff stay accessible in all three languages. Use synthetic exchanges for visual review. Never remove consent or hide medical/privacy limitations during visual changes. [Inspect screenshots](showcase/README.md).
+
 ## Foundation
 
 - **Ink** is the primary brand and text colour.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { contactSchema, localeSchema } from './index';
+import { contactSchema, localeSchema, normalizeEnquiryPhone } from './index';
 
 const validEnquiry = {
   name: 'Luminol Learner',
@@ -156,6 +156,40 @@ describe('contactSchema', () => {
         phone: '0555 12 34 56',
       }).success,
     ).toBe(true);
+  });
+
+  it('rejects contact numbers that cannot be dialled and accepts local/international phone digits', () => {
+    const base = { ...validEnquiry, email: '', preferredContact: 'PHONE' };
+    for (const phone of [
+      'abc',
+      '1',
+      '12345',
+      '12-34-5',
+      '1234567890123456',
+      '+213555123456;99',
+    ]) {
+      expect(contactSchema.safeParse({ ...base, phone }).success, phone).toBe(
+        false,
+      );
+    }
+    for (const [phone, stored] of [
+      ['0555 12 34 56', '0555 12 34 56'],
+      ['+213 (555) 12-34-56', '+213 (555) 12-34-56'],
+      ['(202) 555-0142', '2025550142'],
+      ['0 5 5 5  1  2  3  4  5  6 ', '0555123456'],
+      ['٠٥٥٥ ١٢ ٣٤ ٥٦', '0555 12 34 56'],
+      ['۰۵۵۵ ۱۲ ۳۴ ۵۶', '0555 12 34 56'],
+    ] as const) {
+      const parsed = contactSchema.parse({ ...base, phone }).phone!;
+      expect(parsed).toBe(phone.trim());
+      expect(normalizeEnquiryPhone(parsed)).toBe(stored);
+    }
+  });
+
+  it('permits a blank optional phone on email enquiries', () => {
+    expect(contactSchema.parse({ ...validEnquiry, phone: '  ' }).phone).toBe(
+      '',
+    );
   });
 
   it('accepts a minimal phone enquiry without inventing qualification answers', () => {

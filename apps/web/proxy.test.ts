@@ -41,6 +41,33 @@ describe('public website locale proxy', () => {
     expect(response.status).toBe(200);
   });
 
+  it.each(['', '/en', '/fr'])(
+    'redirects an Arabic-only workshop alias (%s) permanently',
+    (prefix) => {
+      const response = proxy(
+        request(`${prefix}/workshops/family-after-trauma?utm_source=archive`, {
+          cookie: 'fr',
+        }),
+      );
+      expect(response.status).toBe(308);
+      expect(response.headers.get('location')).toBe(
+        'http://localhost:3000/ar/workshops/family-after-trauma?utm_source=archive',
+      );
+    },
+  );
+
+  it('lets the Arabic workshop rewrite through without looping', () => {
+    const localized = proxy(request('/ar/workshops/family-after-trauma'));
+    expect(localized.headers.get('x-middleware-rewrite')).toBe(
+      'http://localhost:3000/workshops/family-after-trauma',
+    );
+    const rewritten = proxy(
+      request('/workshops/family-after-trauma', { locale: 'ar' }),
+    );
+    expect(rewritten.status).toBe(200);
+    expect(rewritten.headers.get('location')).toBeNull();
+  });
+
   it('ignores an invalid locale header', () => {
     const response = proxy(request('/about', { locale: 'xx', cookie: 'en' }));
     expect(response.headers.get('location')).toBe(

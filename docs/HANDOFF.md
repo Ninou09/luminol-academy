@@ -1,6 +1,6 @@
 # Maintainer handoff
 
-Reviewed 13 December 2026 against [40f0779](PROJECT_STATUS.md). [Run locally](DEVELOPMENT.md) · [Find a route](CODE_MAP.md) · [Compare open work](REVIEW.md)
+Public experience baseline updated 25 December 2026 against [4dd7d4b8](PROJECT_STATUS.md). [Run locally](DEVELOPMENT.md) · [Find a route](CODE_MAP.md) · [Compare open work](REVIEW.md)
 
 ## Start a change
 
@@ -10,6 +10,8 @@ Reviewed 13 December 2026 against [40f0779](PROJECT_STATUS.md). [Run locally](DE
 4. Run the [release checks](DEVELOPMENT.md#run-the-release-checks), open a PR and wait for required checks. After merge verify the affected deployment and public routes.
 
 ## Next decisions
+
+- **Launch verification** — distinguish actual provider replies from the local guide, check runtime database/limiter from the intended environment, and verify a single synthetic enquiry through staff receipt. Do not test this with real clients or unapproved production mutations. Follow the [runtime check](public-runtime-readiness.md) and [next-development brief](next-development-prompt.ru.md).
 
 - **Operations** — reconcile [#40](https://github.com/Ninou09/luminol-academy/issues/40) and the open milestone tickets against live evidence. Confirm authenticated checks separately.
 - **Editorial** — compare the [seed file](../apps/studio/seed/psychology-courses.ndjson) with existing records before any import. Check slugs, translations, enrolment and image approval in a test dataset. Follow [CMS operations](cms.md). Never infer that a seed file must be imported into production.

@@ -34,7 +34,8 @@ const COPY: Record<Locale, EnquiryQualificationCopy> = {
     contactEmail: 'Email',
     contactPhone: 'Phone',
     contactWhatsapp: 'WhatsApp',
-    phoneHint: 'A phone number is required for phone or WhatsApp follow-up.',
+    phoneHint:
+      'Enter a phone number with 6–15 digits. Include the country code for WhatsApp when possible.',
     deliveryPreference: 'Preferred format',
     chooseDelivery: 'Choose a format',
     inPerson: 'In person',
@@ -58,7 +59,7 @@ const COPY: Record<Locale, EnquiryQualificationCopy> = {
     contactPhone: 'Téléphone',
     contactWhatsapp: 'WhatsApp',
     phoneHint:
-      'Un numéro de téléphone est requis pour un suivi par téléphone ou WhatsApp.',
+      'Saisissez un numéro de téléphone de 6 à 15 chiffres. Indiquez si possible l’indicatif du pays pour WhatsApp.',
     deliveryPreference: 'Format préféré',
     chooseDelivery: 'Choisissez un format',
     inPerson: 'En présentiel',
@@ -81,7 +82,8 @@ const COPY: Record<Locale, EnquiryQualificationCopy> = {
     contactEmail: 'البريد الإلكتروني',
     contactPhone: 'الهاتف',
     contactWhatsapp: 'واتساب',
-    phoneHint: 'رقم الهاتف مطلوب عند اختيار الهاتف أو واتساب للمتابعة.',
+    phoneHint:
+      'أدخل رقم هاتف من ٦ إلى ١٥ رقمًا، ويُفضّل تضمين رمز البلد عند اختيار واتساب.',
     deliveryPreference: 'طريقة الحضور المفضلة',
     chooseDelivery: 'اختر طريقة الحضور',
     inPerson: 'حضوري',
