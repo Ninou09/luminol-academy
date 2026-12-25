@@ -123,3 +123,21 @@ Database migrations reach production through the dedicated **production migratio
 ### Public assistant and limiter checks
 
 Use the [read-only readiness procedure](public-runtime-readiness.md) before enabling the model, switching database connections, or testing the public APIs behind a non-Vercel reverse proxy.
+
+### Optional public conversion measurements
+
+The existing opt-in Web Analytics integration can emit `Programme viewed`,
+`Programme opened`, `Programme enquiry opened`, `Consultation CTA clicked`,
+`Enquiry started`, `Enquiry submitted` and `Programme enquiry submitted`.
+The last two count a successful API acknowledgement (including a retry recovered
+by idempotency), not a booked appointment, a CRM employee opening the record, or
+external notification delivery. Compare aggregate counts with the existing
+internal staff enquiry records; do not identify or join individual visitors.
+
+Every event checks the current browser choice and the existing enable flag.
+The sanitizer keeps only approved aggregate public page categories, locale and
+fixed event names. Form fields, query strings, hashes, detailed path slugs and
+arbitrary event properties are never included in the custom payload. Protected
+and unknown routes are discarded. Custom-event availability and limits depend
+on the existing Vercel plan; leave the flag disabled unless the owner has
+approved and verified that service. No new analytics provider is required.

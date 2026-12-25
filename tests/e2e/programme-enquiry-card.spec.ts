@@ -197,3 +197,41 @@ for (const [locale, width, reducedMotion] of [
     );
   });
 }
+
+test('programme view and acknowledged enquiry are counted only with consent', async ({
+  page,
+}) => {
+  await page.route('**/_vercel/insights/script.js', (route) =>
+    route.fulfill({ contentType: 'application/javascript', body: '' }),
+  );
+  await page.route('**/api/enquiries', (route) =>
+    route.fulfill({ status: 201, json: { submitted: true } }),
+  );
+  await page.goto(`/en/programmes/${slug}`);
+  const allow = page.getByRole('button', { name: 'Allow analytics' });
+  test.skip(
+    !(await allow.count()),
+    'Optional analytics not enabled in this test build',
+  );
+  await allow.click();
+  const events = () =>
+    page.evaluate(() =>
+      (window as Window & { vaq?: unknown[][] }).vaq?.filter(
+        (item) => item[0] === 'event',
+      ),
+    );
+  await expect.poll(events).toEqual([['event', { name: 'Programme viewed' }]]);
+  await page.locator('[data-programme-panel-action]').click();
+  await expect(page).toHaveURL(new RegExp(`/en/contact\\?programme=${slug}$`));
+  const form = page.locator('.enquiry-form');
+  await form.locator('[name="name"]').fill('Fixture enquiry');
+  await form.locator('[name="phone"]').fill('0555 12 34 56');
+  await form.locator('[name="consent"]').check();
+  await form.locator('[type="submit"]').click();
+  await expect(form.locator('.form-status-success')).toBeVisible();
+  expect((await events())?.slice(-3)).toEqual([
+    ['event', { name: 'Enquiry started' }],
+    ['event', { name: 'Enquiry submitted' }],
+    ['event', { name: 'Programme enquiry submitted' }],
+  ]);
+});

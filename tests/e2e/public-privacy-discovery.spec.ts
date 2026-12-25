@@ -249,3 +249,49 @@ test('public enquiries accept the visible same origin and reject a foreign origi
   const foreignOrigin = await post('https://unrelated.example');
   expect(foreignOrigin.status()).toBe(403);
 });
+
+test('opt-in conversion events never include form values and stop on withdrawal', async ({
+  page,
+}) => {
+  await page.route('**/_vercel/insights/script.js', (route) =>
+    route.fulfill({ contentType: 'application/javascript', body: '' }),
+  );
+  await page.route('**/api/enquiries', (route) =>
+    route.fulfill({ status: 201, json: { submitted: true } }),
+  );
+  await page.goto('/en/legal/cookies');
+  const allow = page
+    .getByRole('main')
+    .getByRole('button', { name: 'Allow analytics' });
+  test.skip(
+    !(await allow.count()),
+    'Optional analytics not enabled in this test build',
+  );
+  await allow.click();
+  await page.goto('/en/contact');
+  const form = page.locator('.enquiry-form');
+  await form.locator('[name="name"]').fill('Private synthetic name');
+  await form.locator('[name="phone"]').fill('0555 12 34 56');
+  await form.locator('[name="consent"]').check();
+  await form.locator('[type="submit"]').click();
+  await expect(form.locator('.form-status-success')).toBeVisible();
+  const events = await page.evaluate(() =>
+    (window as Window & { vaq?: unknown[][] }).vaq?.filter(
+      (item) => item[0] === 'event',
+    ),
+  );
+  expect(events).toEqual([
+    ['event', { name: 'Enquiry started' }],
+    ['event', { name: 'Enquiry submitted' }],
+  ]);
+  await page.evaluate(() =>
+    localStorage.setItem('luminol:analytics-choice:v1', 'declined'),
+  );
+  await form.locator('[name="name"]').fill('Another private name');
+  const after = await page.evaluate(() =>
+    (window as Window & { vaq?: unknown[][] }).vaq?.filter(
+      (item) => item[0] === 'event',
+    ),
+  );
+  expect(after).toEqual(events);
+});

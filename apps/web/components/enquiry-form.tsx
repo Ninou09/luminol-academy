@@ -16,6 +16,7 @@ import {
   getSameOriginReferrerPath,
 } from '../lib/enquiry-attribution';
 import { getEnquiryQualificationCopy } from '../lib/enquiry-qualification-localization';
+import { publicEvents, trackPublicEvent } from '../lib/public-analytics-events';
 import { type PublicEnquirySchool } from '../lib/programme-enquiry';
 import { publicLegal } from '../lib/public-legal';
 import { privacyPolicy } from '../lib/privacy-policy';
@@ -40,10 +41,6 @@ type EnquiryFormProps = {
   embedded?: boolean;
   initialProgrammeSlug?: string | undefined;
   headingId?: string;
-};
-
-type WindowWithExtras = Window & {
-  va?: (event: 'event', payload: { name: string }) => void;
 };
 
 export function EnquiryForm({
@@ -87,6 +84,7 @@ export function EnquiryForm({
     ) : null;
   }
   const submissionLock = useRef(false);
+  const analyticsStarted = useRef(false);
   const retry = useSubmissionRetry();
   const formReady = usePublicFormReady();
 
@@ -184,7 +182,10 @@ export function EnquiryForm({
       form.reset();
       setErrors({});
       setContacts({ email: '', phone: '' });
-      (window as WindowWithExtras).va?.('event', { name: 'Enquiry submitted' });
+      trackPublicEvent(publicEvents.enquirySubmitted);
+      if (initialProgrammeSlug)
+        trackPublicEvent(publicEvents.programmeEnquirySubmitted);
+      analyticsStarted.current = false;
       setPreferredContact('WHATSAPP');
       setSubmission({
         status: 'success',
@@ -243,6 +244,11 @@ export function EnquiryForm({
           }));
       }}
       onInput={(event) => {
+        if (
+          !analyticsStarted.current &&
+          trackPublicEvent(publicEvents.enquiryStarted)
+        )
+          analyticsStarted.current = true;
         const field = event.target;
         if (
           field instanceof HTMLInputElement &&
