@@ -12,6 +12,12 @@ import Image from 'next/image';
 
 import { privacyPolicy } from '../../lib/privacy-policy';
 import { FirstConsultation } from '../../components/first-consultation';
+import { FaqSection } from '../../components/faq-section';
+import { consultationFaq } from '../../lib/faq';
+import {
+  buildConsultationServiceJsonLd,
+  serializeJsonLd,
+} from '../../lib/structured-data';
 
 import { SiteFooter, SiteHeader } from '../../components/site-shell';
 import {
@@ -209,6 +215,19 @@ export default async function ConsultationsPage() {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        data-consultation-service-jsonld
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(
+            buildConsultationServiceJsonLd({
+              name: copy.heroTitle,
+              description: copy.heroBody,
+              href: localizeHref(locale, '/consultations'),
+            }),
+          ),
+        }}
+      />
       <SiteHeader locationPathname="/consultations" />
       <main
         data-edition="consultations"
@@ -390,6 +409,7 @@ export default async function ConsultationsPage() {
         </section>
 
         <FirstConsultation locale={locale} />
+        <FaqSection copy={consultationFaq[locale]} id="consultation-faq" />
         <aside
           className={styles.privacy}
           aria-labelledby="consultation-privacy-title"

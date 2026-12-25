@@ -1,0 +1,63 @@
+.section {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: clamp(1.5rem, 5vw, 4rem);
+  width: min(calc(100% - 2 * var(--luminol-page-gutter)), 78rem);
+  margin-inline: auto;
+  padding-block: clamp(2rem, 4vw, 3.5rem);
+  color: var(--color-brand-ink);
+  text-align: start;
+}
+
+.section h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.85rem, 3.5vw, 3rem);
+  font-weight: 500;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.answers {
+  border-block-start: 1px solid var(--color-brand-line);
+}
+
+.answer {
+  padding-block: 1.1rem;
+  border-block-end: 1px solid var(--color-brand-line);
+  overflow-wrap: anywhere;
+}
+
+.answer h3 {
+  margin: 0;
+  font-size: clamp(1.05rem, 1.6vw, 1.25rem);
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.answer p {
+  margin: 0.5rem 0 0;
+  color: var(--color-brand-ink-soft);
+  line-height: 1.65;
+}
+
+.answer a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  color: var(--color-brand-cyan-light);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.answer a:focus-visible {
+  outline: 2px solid var(--school-accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 760px) {
+  .section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

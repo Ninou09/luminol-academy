@@ -2,6 +2,8 @@
 
 Дата проверки: 25.12.2026. Исходная production-версия: d375504d (#649). Дополняет [технический аудит](seo-launch-review.ru.md) и [операционный чек-лист](public-runtime-readiness.md).
 
+Дополнение по поиску с ИИ: [GEO/AEO и локальная видимость](ai-discovery-growth.ru.md).
+
 ## Отправная точка и приоритеты
 
 Публичная выборка по точному Vercel-хосту и site: не дала совпадений; по запросу Luminol Academy Blida найдены [Pages Jaunes](https://pagesjaunes-dz.com/company/luminol-academy) и [YetAfrica](https://yetafrica.com/l/b73ce1cb-2534-4b49-8e40-7fd59e942345). Это не локализованный замер Google из Блиды, не отчёт о ранжировании и не доказательство отсутствия в индексе. Google Search Console/Business Profile для анализа не подключены. Реальные показы, клики, индекс, конверсии и позиции пока неизвестны. [Ограничения site:](https://developers.google.com/search/docs/monitor-debug/search-operators/all-search-site).

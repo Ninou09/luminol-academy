@@ -15,8 +15,79 @@ export const publicEvents = {
   eventRegistration: 'Event registration',
   calendarDownload: 'Calendar download',
 } as const;
-export type PublicEvent = (typeof publicEvents)[keyof typeof publicEvents];
-const allowedEvents = new Set<string>(Object.values(publicEvents));
+export const aiReferralEvents = {
+  chatgpt: 'AI referral: ChatGPT',
+  gemini: 'AI referral: Gemini',
+  perplexity: 'AI referral: Perplexity',
+  copilot: 'AI referral: Copilot',
+} as const;
+type AiReferralEvent = (typeof aiReferralEvents)[keyof typeof aiReferralEvents];
+export type PublicEvent =
+  (typeof publicEvents)[keyof typeof publicEvents] | AiReferralEvent;
+const actionEvents = new Set<string>(Object.values(publicEvents));
+const allowedEvents = new Set<string>([
+  ...actionEvents,
+  ...Object.values(aiReferralEvents),
+]);
+
+const referralHosts = new Map<string, AiReferralEvent>([
+  ['chatgpt.com', aiReferralEvents.chatgpt],
+  ['chat.openai.com', aiReferralEvents.chatgpt],
+  ['gemini.google.com', aiReferralEvents.gemini],
+  ['perplexity.ai', aiReferralEvents.perplexity],
+  ['www.perplexity.ai', aiReferralEvents.perplexity],
+  ['copilot.microsoft.com', aiReferralEvents.copilot],
+]);
+const referralTags = new Map<string, AiReferralEvent>([
+  ...referralHosts,
+  ['chatgpt', aiReferralEvents.chatgpt],
+  ['gemini', aiReferralEvents.gemini],
+  ['perplexity', aiReferralEvents.perplexity],
+  ['copilot', aiReferralEvents.copilot],
+]);
+const attributedDocuments = new WeakSet<Document>();
+
+function parseWebUrl(value: string) {
+  try {
+    const url = new URL(value);
+    if (
+      !['https:', 'http:'].includes(url.protocol) ||
+      url.username ||
+      url.password
+    )
+      return null;
+    return url;
+  } catch {
+    return null;
+  }
+}
+
+// Derive a coarse signal, not a verified user origin. Never output the input
+// URL, referrer, campaign values, search terms, or an unknown source. Generic
+// search engine traffic, conflicting signals and duplicate source tags are
+// intentionally unclassified.
+export function identifyAiReferral(
+  landingUrl: string,
+  referrer: string,
+): AiReferralEvent | null {
+  const landing = parseWebUrl(landingUrl);
+  if (!landing) return null;
+  const tags = landing.searchParams.getAll('utm_source');
+  if (tags.length > 1) return null;
+  const tag = tags[0] !== undefined ? referralTags.get(tags[0]) : undefined;
+  if (tags.length && !tag) return null;
+  if (!referrer) return tag ?? null;
+  const source = parseWebUrl(referrer);
+  if (
+    !source ||
+    source.protocol !== 'https:' ||
+    source.port ||
+    source.origin === landing.origin
+  )
+    return null;
+  const host = referralHosts.get(source.hostname);
+  return host && (!tag || host === tag) ? host : null;
+}
 
 type AnalyticsWindow = Window & {
   va?: (command: string, value: unknown) => void;
@@ -69,9 +140,52 @@ export function trackPublicEvent(name: PublicEvent): boolean {
 }
 
 export function trackPublicAction(name: string | null): boolean {
-  return name !== null && allowedEvents.has(name)
+  return name !== null && actionEvents.has(name)
     ? trackPublicEvent(name as PublicEvent)
     : false;
+}
+
+export function trackPublicAiReferral(): boolean {
+  if (
+    process.env.NEXT_PUBLIC_ENABLE_VERCEL_ANALYTICS !== '1' ||
+    typeof window === 'undefined' ||
+    typeof document === 'undefined' ||
+    getAnalyticsChoice() !== 'accepted' ||
+    attributedDocuments.has(document)
+  )
+    return false;
+
+  // Only measure the original document landing while still on that URL. If
+  // consent is granted after client-side navigation or a reload, do not
+  // assign the old referrer to a later page. No attribution survives reloads.
+  const navigation = window.performance?.getEntriesByType?.('navigation')[0] as
+    PerformanceNavigationTiming | undefined;
+  if (
+    navigation?.type !== 'navigate' ||
+    navigation.name !== window.location.href ||
+    !sanitizeAnalyticsEvent(
+      { type: 'event', url: navigation.name },
+      window.location.origin,
+    )
+  )
+    return false;
+
+  const referrer = document.referrer;
+  // The provider may independently include browser referrer metadata. Do not
+  // add a referral event when the browser exposes a full referring URL: only
+  // an absent or origin-only referrer is eligible for this measurement.
+  if (referrer) {
+    const source = parseWebUrl(referrer);
+    if (
+      !source ||
+      (referrer !== source.origin && referrer !== `${source.origin}/`)
+    )
+      return false;
+  }
+  const event = identifyAiReferral(navigation.name, referrer);
+  if (!event || !trackPublicEvent(event)) return false;
+  attributedDocuments.add(document);
+  return true;
 }
 
 // Only aggregate public page categories, never free-text, resource slugs,
@@ -84,7 +198,7 @@ export function sanitizeAnalyticsEvent(
     const url = new URL(event.url, origin);
     if (url.origin !== origin || !['pageview', 'event'].includes(event.type))
       return null;
-    const match = /^\/(en|fr|ar)(?:\/([a-z-]+))?(?:\/.*)?$/.exec(url.pathname);
+    const match = /^\/(en|fr|ar)(?:\/([^/]+)(?:\/.*)?|\/)?$/.exec(url.pathname);
     if (!match) return null;
     const [, locale, section] = match;
     const sections = new Set([

@@ -13,6 +13,7 @@ import {
   storeAnalyticsChoice,
   installPublicAnalytics,
   trackPublicAction,
+  trackPublicAiReferral,
   trackPublicEvent,
   publicEvents,
 } from '../lib/public-analytics-events';
@@ -179,6 +180,7 @@ export function PublicAnalytics({
   useEffect(() => {
     if (!enabled || choice !== 'accepted') return;
     installPublicAnalytics(window);
+    trackPublicAiReferral();
     const track = (event: MouseEvent) => {
       const anchor =
         event.target instanceof Element &&
