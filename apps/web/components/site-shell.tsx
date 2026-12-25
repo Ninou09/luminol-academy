@@ -14,7 +14,6 @@ import {
 import { founderNav, founderPath } from '../lib/founder';
 import { getPolicyLinks, policyUi } from '../lib/policy-navigation';
 import { FooterPolicyLinks } from './footer-policy-links';
-import { CookiePreferencesButton } from './public-analytics';
 import { SocialIcons } from './social-icons';
 import { getPublicCopy } from '../lib/public-localization';
 import { getRequestLocale } from '../lib/request-locale';
@@ -415,12 +414,6 @@ export async function SiteFooter({
           >
             {founderNav[locale].label}
           </CurrentPageLink>
-          <CurrentPageLink
-            href={localizeHref(locale, '/contact')}
-            activePathname="/contact"
-          >
-            {copy.site.nav.contact}
-          </CurrentPageLink>
           <Link href={localizeHref(locale, '/journal')}>
             {journalLabel[locale]}
           </Link>
@@ -456,17 +449,20 @@ export async function SiteFooter({
               </a>
             </li>
           </ul>
-          <Link
-            className={styles.footerCta}
-            href={localizeHref(locale, '/contact')}
-          >
-            {copy.site.nav.contact}{' '}
-            <span aria-hidden="true">{locale === 'ar' ? '←' : '→'}</span>
-          </Link>
+          <nav aria-label={copy.site.nav.contact}>
+            <CurrentPageLink
+              className={styles.footerCta}
+              href={localizeHref(locale, '/contact')}
+              activePathname="/contact"
+            >
+              {copy.site.nav.contact}{' '}
+              <span aria-hidden="true">{locale === 'ar' ? '←' : '→'}</span>
+            </CurrentPageLink>
+          </nav>
         </div>
       </div>
       <div className={styles.megaMark} aria-hidden="true">
-        <span>Luminol</span>
+        <span dir="ltr">Luminol</span>
       </div>
       <div className={styles.footerBottom}>
         <div className={styles.footerUtility}>
@@ -491,12 +487,14 @@ export async function SiteFooter({
                 </a>
               </li>
               <li>
-                <Link href={localizeHref(locale, '/newsletter/unsubscribe')}>
+                <a
+                  href={dataMailto(
+                    officialContacts.email,
+                    publicLegal[locale].unsubscribeSubject,
+                  )}
+                >
                   {publicLegal[locale].unsubscribe}
-                </Link>
-              </li>
-              <li>
-                <CookiePreferencesButton locale={locale} />
+                </a>
               </li>
             </ul>
           </nav>

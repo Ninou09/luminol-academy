@@ -52,10 +52,8 @@
   margin-inline: auto;
 }
 .contents {
-  position: sticky;
-  top: 7rem;
-  max-block-size: calc(100dvh - 8rem);
-  overflow: auto;
+  /* Keep the index attached to the document without a nested scroll area. */
+  position: static;
   align-self: start;
   padding: 1.5rem;
   border: 1px solid var(--privacy-line);
@@ -136,10 +134,6 @@
   .layout {
     grid-template-columns: minmax(0, 1fr);
   }
-  .contents {
-    position: static;
-    max-block-size: none;
-  }
 }
 .hero {
   isolation: isolate;
@@ -183,4 +177,24 @@
 .sections .section {
   border-block-start: 1px solid var(--gilt-rule);
   padding-block-start: 1.6rem;
+}
+
+.contentsRail {
+  min-inline-size: 0;
+  align-self: start;
+}
+@media (min-width: 861px) and (min-height: 740px) {
+  .contentsRail {
+    position: sticky;
+    inset-block-start: 6rem;
+    min-block-size: calc(100dvh - 6rem);
+    display: grid;
+    align-content: center;
+  }
+  .contents ol {
+    gap: 0.1rem;
+  }
+  .contents a {
+    padding-block: 0.36rem;
+  }
 }

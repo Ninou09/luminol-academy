@@ -1193,3 +1193,137 @@ header .contactLink:focus-visible,
   outline: 1px solid var(--color-editorial-cream);
   outline-offset: 3px;
 }
+
+/* A quieter, gold-edged footer: clear navigation and a full-width signature. */
+.footer .footerMain {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 3.5vw, 3.5rem);
+  padding-block: 0.7rem 1.5rem;
+}
+.footer .footerNav {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.25rem 1.15rem;
+  align-content: start;
+}
+.footerNav a {
+  display: flex;
+  align-items: center;
+  min-block-size: 44px;
+  font-size: clamp(1rem, 1.35vw, 1.3rem);
+  line-height: 1.3;
+}
+.footerHours {
+  border-color: var(--gilt-rule);
+  background: linear-gradient(145deg, var(--gilt-wash), transparent 80%);
+  box-shadow: inset 0 1px 0 var(--gilt-rule);
+}
+.footer .megaMark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: clamp(0.5rem, 2vw, 2rem);
+  font-size: clamp(3rem, 13vw, 10.5rem);
+  margin-block: 1rem 0.75rem;
+}
+.megaMark::before,
+.megaMark::after {
+  content: '';
+  inline-size: 100%;
+  block-size: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--color-editorial-brass-light),
+    transparent
+  );
+}
+.footer .megaMark span {
+  max-inline-size: 100%;
+  background-image: linear-gradient(
+    105deg,
+    var(--color-editorial-brass) 0%,
+    #e8c373 19%,
+    #fff8df 25%,
+    #f7e5b3 30%,
+    var(--color-editorial-brass) 39%,
+    #8f693e 50%,
+    #e8c373 69%,
+    #fff8df 75%,
+    #f7e5b3 80%,
+    var(--color-editorial-brass) 89%,
+    #8f693e 100%
+  );
+  background-size: 220% 100%;
+  filter: drop-shadow(
+    0 0.12em 0.2em
+      color-mix(in srgb, var(--color-editorial-brass) 25%, transparent)
+  );
+}
+@media (prefers-reduced-motion: no-preference) {
+  .footer .megaMark span {
+    animation: footer-gold-sweep 3.8s linear infinite;
+  }
+  .megaMark::before,
+  .megaMark::after {
+    background-size: 200% 100%;
+    animation: footer-gold-sweep 3.8s linear infinite;
+  }
+}
+@keyframes footer-gold-sweep {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 100% 50%;
+  }
+}
+.footer .footerBottom {
+  padding-block-start: 0.85rem;
+  gap: 0.65rem;
+}
+.footerUtility {
+  gap: 0.5rem clamp(1rem, 3vw, 2.5rem);
+}
+.legalLinks ul {
+  gap: 0 1.1rem;
+}
+.legalLinks a {
+  text-decoration-color: var(--gilt-rule);
+}
+@media (max-width: 880px) {
+  .footer .footerMain {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .footer .footerBrand {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 560px) {
+  .footer .footerMain {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.4rem;
+  }
+  .footer .footerBrand {
+    grid-column: auto;
+  }
+  .footer .megaMark {
+    font-size: clamp(2.8rem, 13vw, 4.5rem);
+  }
+  .footer .footerColophon {
+    justify-items: center;
+    text-align: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .footer .megaMark span {
+    animation: none;
+    background-position: 50% 50%;
+  }
+}
+
+:global(html[data-motion='reduced']) .footer .megaMark span,
+:global(html[data-motion='reduced']) .megaMark::before,
+:global(html[data-motion='reduced']) .megaMark::after {
+  animation: none;
+}

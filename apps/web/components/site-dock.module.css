@@ -106,3 +106,10 @@
     visibility: hidden;
   }
 }
+
+/* The initial centered notice and mobile dock must never cover each other. */
+@media (max-width: 640px) {
+  :global(html:has(#luminol-cookie-preferences)) .dock {
+    inset-block-end: calc(var(--cookie-notice-height, 0px) + 1.65rem);
+  }
+}

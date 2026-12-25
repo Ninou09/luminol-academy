@@ -6,10 +6,10 @@ import { buildPublicMetadata } from '../../lib/public-metadata';
 import { publicSearch } from '../../lib/public-seo';
 import Image from 'next/image';
 
-import { CookiePreferencesButton } from '../../components/public-analytics';
 import { SiteFooter, SiteHeader } from '../../components/site-shell';
 import { illustrativePhotoCredit } from '../../lib/people-photos';
 import { privacyPolicy } from '../../lib/privacy-policy';
+import { getPolicyLinks } from '../../lib/policy-navigation';
 import { getRequestLocale } from '../../lib/request-locale';
 import styles from './page.module.css';
 
@@ -65,16 +65,18 @@ export default async function PrivacyPage() {
         </section>
 
         <div className={styles.layout}>
-          <nav className={styles.contents} aria-label={copy.contentsLabel}>
-            <p>{copy.contentsLabel}</p>
-            <ol>
-              {copy.sections.map((section) => (
-                <li key={section.id}>
-                  <a href={`#${section.id}`}>{section.title}</a>
-                </li>
-              ))}
-            </ol>
-          </nav>
+          <div className={styles.contentsRail}>
+            <nav className={styles.contents} aria-label={copy.contentsLabel}>
+              <p>{copy.contentsLabel}</p>
+              <ol>
+                {copy.sections.map((section) => (
+                  <li key={section.id}>
+                    <a href={`#${section.id}`}>{section.title}</a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          </div>
           <div className={styles.sections}>
             {copy.sections.map((section, index) => (
               <section
@@ -92,7 +94,18 @@ export default async function PrivacyPage() {
                   <p key={paragraph.slice(0, 32)}>{paragraph}</p>
                 ))}
                 {section.id === 'cookies' && (
-                  <CookiePreferencesButton locale={locale} />
+                  <a
+                    href={localizeHref(
+                      locale,
+                      '/legal/cookies#cookie-preferences',
+                    )}
+                  >
+                    {
+                      getPolicyLinks(locale).find(
+                        (item) => item.id === 'cookies',
+                      )?.title
+                    }
+                  </a>
                 )}
               </section>
             ))}

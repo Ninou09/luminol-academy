@@ -7,7 +7,6 @@ const cases = [
     dir: 'ltr',
     width: 1366,
     height: 900,
-    manage: 'Manage cookie preferences',
     preview: 'Read full policy',
     term: 'Terms of service',
   },
@@ -16,7 +15,6 @@ const cases = [
     dir: 'ltr',
     width: 375,
     height: 812,
-    manage: 'Gérer mes préférences de cookies',
     preview: 'Lire le texte intégral',
     term: 'Conditions d’utilisation',
   },
@@ -25,7 +23,6 @@ const cases = [
     dir: 'rtl',
     width: 320,
     height: 740,
-    manage: 'إدارة تفضيلات ملفات تعريف الارتباط',
     preview: 'قراءة النص الكامل',
     term: 'شروط الاستخدام',
   },
@@ -33,8 +30,7 @@ const cases = [
 
 for (const item of cases) {
   test(
-    item.locale +
-      ': first-visit notice, reversible settings and footer policy reader',
+    item.locale + ': centered first-visit notice and footer policy reader',
     async ({ page }) => {
       await page.setViewportSize({ width: item.width, height: item.height });
       const prefix = '/' + item.locale;
@@ -66,6 +62,7 @@ for (const item of cases) {
             box.bottom >= innerHeight - 36 &&
             box.left >= 0 &&
             box.right <= innerWidth &&
+            Math.abs((box.left + box.right) / 2 - innerWidth / 2) <= 10 &&
             element.scrollWidth <= element.clientWidth
           );
         }),
@@ -80,12 +77,9 @@ for (const item of cases) {
       await page.reload();
       await expect(notice).toHaveCount(0);
       const footer = page.getByRole('contentinfo');
-      const manage = footer.getByRole('button', { name: item.manage });
-      await manage.focus();
-      await page.keyboard.press('Enter');
-      await expect(notice).toBeFocused();
-      await page.keyboard.press('Escape');
-      await expect(manage).toBeFocused();
+      await expect(
+        footer.getByRole('button', { name: /cookie|ملفات تعريف الارتباط/i }),
+      ).toHaveCount(0);
       expect(analytics).toBe(0);
 
       const term = footer.getByRole('link', { name: item.term, exact: true });
@@ -130,9 +124,6 @@ test('the panel never grants tracking on dismissal and respects the provider swi
   });
   await page.goto('/en/contact');
   const panel = page.locator('#luminol-cookie-preferences');
-  const manage = page
-    .getByRole('contentinfo')
-    .getByRole('button', { name: 'Manage cookie preferences' });
   await expect(panel).toBeVisible();
   expect(requests).toBe(0);
   const optional =
@@ -152,18 +143,15 @@ test('the panel never grants tracking on dismissal and respects the provider swi
   await panel.getByRole('button', { name: 'Essential only' }).click();
   await expect(panel).toHaveCount(0);
   expect(requests).toBe(0);
-  await manage.click();
-  await panel.getByRole('button', { name: 'Allow analytics' }).click();
+  await page.goto('/en/legal/cookies#cookie-preferences');
+  const controls = page.locator('#cookie-preferences');
+  await controls.getByRole('button', { name: 'Allow analytics' }).click();
   await expect.poll(() => requests).toBe(1);
-  await manage.click();
-  await panel.getByRole('button', { name: 'Close cookie preferences' }).click();
-  expect(
-    await page.evaluate((key) => localStorage.getItem(key), choiceKey),
-  ).toBe('accepted');
-  await manage.click();
-  await panel.getByRole('button', { name: 'Essential only' }).click();
+  await controls.getByRole('button', { name: 'Essential only' }).click();
   await page.reload();
-  await expect(manage).toBeAttached();
+  await expect(
+    controls.getByRole('button', { name: 'Essential only' }),
+  ).toHaveAttribute('aria-pressed', 'true');
   expect(
     await page.evaluate((key) => localStorage.getItem(key), choiceKey),
   ).toBe('declined');
@@ -179,14 +167,11 @@ test('an earlier opt-in can be withdrawn even when the provider is off', async (
   await page.route('**/_vercel/insights/**', (route) =>
     route.fulfill({ contentType: 'application/javascript', body: '' }),
   );
-  await page.goto('/en/legal/terms');
+  await page.goto('/en/legal/cookies#cookie-preferences');
   await page
-    .getByRole('contentinfo')
-    .getByRole('button', { name: 'Manage cookie preferences' })
+    .locator('#cookie-preferences')
+    .getByRole('button', { name: 'Essential only' })
     .click();
-  const panel = page.locator('#luminol-cookie-preferences');
-  await panel.getByRole('button', { name: 'Essential only' }).click();
-  await expect(panel).toHaveCount(0);
   expect(
     await page.evaluate((key) => localStorage.getItem(key), choiceKey),
   ).toBe('declined');
@@ -240,4 +225,92 @@ test.describe('policy links without JavaScript', () => {
       }
     }
   });
+});
+
+for (const width of [320, 375, 768, 1366, 1920]) {
+  test(`privacy and footer layout at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/ar/privacy');
+    const notice = page.locator('#luminol-cookie-preferences');
+    await expect(notice).toBeVisible();
+    const box = await notice.boundingBox();
+    expect(box).not.toBeNull();
+    expect(Math.abs(box!.x + box!.width / 2 - width / 2)).toBeLessThan(12);
+    await notice.getByRole('button').first().click();
+    const contents = page.getByRole('main').getByRole('navigation');
+    await expect(contents).toBeVisible();
+    expect(
+      await contents.evaluate(
+        (element) => element.scrollHeight <= element.clientHeight + 1,
+      ),
+    ).toBe(true);
+    const footer = page.getByRole('contentinfo');
+    await footer.scrollIntoViewIfNeeded();
+    const input = footer.locator('input[type="email"]');
+    await expect(input).toBeVisible();
+    expect(
+      await input.evaluate((element) => element.getBoundingClientRect().width),
+    ).toBeGreaterThan(180);
+    expect(
+      await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth <=
+          document.documentElement.clientWidth,
+      ),
+    ).toBe(true);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    expect(
+      await footer
+        .locator('[aria-hidden="true"] > span[dir="ltr"]')
+        .evaluate((element) => getComputedStyle(element).animationName),
+    ).toBe('none');
+  });
+}
+
+test('desktop privacy index follows the page without independent scrolling', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await page.goto('/en/privacy');
+  await page
+    .locator('#luminol-cookie-preferences')
+    .getByRole('button')
+    .first()
+    .click();
+  const index = page.getByRole('main').getByRole('navigation');
+  await index.scrollIntoViewIfNeeded();
+  await page.evaluate(() => window.scrollBy(0, 575));
+  await expect
+    .poll(async () => (await index.boundingBox())?.y ?? -1)
+    .toBeGreaterThan(50);
+  expect(
+    await index.evaluate((el) => el.scrollHeight <= el.clientHeight + 1),
+  ).toBe(true);
+  await expect(index.locator('..')).toHaveCSS('position', 'sticky');
+  const middle = await index.boundingBox();
+  expect(Math.abs(middle!.y + middle!.height / 2 - 498)).toBeLessThan(75);
+  await page.evaluate(() => window.scrollBy(0, 300));
+  await expect
+    .poll(async () => Math.abs((await index.boundingBox())!.y - middle!.y))
+    .toBeLessThan(8);
+  await index.getByRole('link', { name: 'Cookies and analytics' }).click();
+  await expect(page).toHaveURL(/#cookies$/);
+});
+
+test('footer unsubscribe is a direct email action and the existing signed-link route remains available', async ({
+  page,
+}) => {
+  await page.goto('/en/newsletter/unsubscribe');
+  await expect(
+    page.getByRole('main').getByRole('link', { name: 'Unsubscribe by email' }),
+  ).toHaveAttribute('href', /^mailto:/);
+  await expect(
+    page
+      .getByRole('contentinfo')
+      .getByRole('link', { name: 'Unsubscribe by email' }),
+  ).toHaveAttribute('href', /^mailto:/);
+  await expect(page.locator('meta[name=robots]')).toHaveAttribute(
+    'content',
+    /noindex/,
+  );
 });

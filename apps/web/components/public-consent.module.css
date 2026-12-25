@@ -1,18 +1,16 @@
 .banner {
   position: fixed;
   inset-block-end: max(0.8rem, env(safe-area-inset-bottom));
-  inset-inline-start: var(--luminol-page-gutter, 1rem);
+  inset-inline: 0;
+  margin-inline: auto;
   z-index: 45;
-  inline-size: min(
-    25rem,
-    calc(100% - var(--luminol-page-gutter, 1rem) - 5.25rem)
-  );
+  inline-size: min(45rem, calc(100% - 12rem));
   max-block-size: calc(100dvh - 2rem);
   overflow: auto;
   overscroll-behavior: contain;
-  padding: 0.65rem 1rem 0.85rem;
+  padding: 0.8rem 1.25rem 1rem;
   border: 1px solid var(--gilt-rule);
-  border-inline-start: 3px solid var(--color-editorial-brass);
+  border-block-start: 2px solid var(--color-editorial-brass-light);
   border-radius: 0.85rem;
   background:
     linear-gradient(140deg, var(--gilt-wash), transparent 70%),
@@ -55,10 +53,9 @@
 }
 .banner p {
   margin: 0.28rem 0 0.4rem;
-  max-inline-size: 53ch;
+  max-inline-size: 72ch;
 }
-.foot > a,
-.manage {
+.foot > a {
   display: inline-flex;
   align-items: center;
   min-block-size: 44px;
@@ -68,16 +65,7 @@
   text-decoration-color: var(--color-editorial-brass);
   text-underline-offset: 0.22em;
 }
-.manage {
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  font-size: 0.88rem;
-  cursor: pointer;
-}
-.foot > a:hover,
-.manage:hover {
+.foot > a:hover {
   text-decoration-color: currentColor;
 }
 .actions {
@@ -113,8 +101,7 @@
 }
 .banner:focus-visible,
 .banner :is(a, button):focus-visible,
-.actions button:focus-visible,
-.manage:focus-visible {
+.actions button:focus-visible {
   outline: 2px solid var(--color-editorial-brass-light);
   outline-offset: 3px;
 }
@@ -123,21 +110,39 @@
 }
 @media (max-width: 640px) {
   .banner {
-    inset-inline-start: max(0.65rem, env(safe-area-inset-left));
-    inline-size: min(25rem, calc(100% - 4.9rem));
+    inline-size: calc(
+      100% - 2 *
+        max(0.75rem, env(safe-area-inset-left), env(safe-area-inset-right))
+    );
     padding: 0.58rem 0.75rem 0.65rem;
     font-size: 0.86rem;
-  }
-  .banner:dir(rtl) {
-    inset-inline-start: max(0.65rem, env(safe-area-inset-right));
   }
   .actions {
     gap: 0.32rem;
   }
 }
 @media print {
-  .banner,
-  .manage {
+  .banner {
     display: none;
+  }
+}
+
+.actions button:last-child {
+  background: var(--luminol-editorial-button);
+  color: var(--color-brand-night);
+  border-color: var(--color-editorial-brass-light);
+}
+.actions button:last-child:hover {
+  background: var(--color-editorial-brass-light);
+}
+@media (max-width: 640px) {
+  .foot {
+    align-items: stretch;
+  }
+  .foot .actions {
+    flex: 1 1 100%;
+  }
+  .foot .actions button {
+    flex: 1 1 auto;
   }
 }
