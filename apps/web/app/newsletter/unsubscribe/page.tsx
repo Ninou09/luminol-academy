@@ -1,4 +1,3 @@
-import { GoldWeave } from '../../../components/gold-weave';
 import { db } from '@luminol/database';
 import { localizeHref } from '@luminol/localization';
 import { redirect } from 'next/navigation';
@@ -7,23 +6,33 @@ import { officialContacts } from '../../../lib/contact-channels';
 import { subscriptionFromToken } from '../../../lib/newsletter.server';
 import { dataMailto, publicLegal } from '../../../lib/public-legal';
 import { getRequestLocale } from '../../../lib/request-locale';
-import styles from '../../search/search.module.css';
+import styles from './page.module.css';
 
 const copy = {
   en: {
     title: 'Unsubscribe from academy news',
     action: 'Confirm unsubscribe',
     done: 'Your subscription has been cancelled.',
+    instructions:
+      'To stop receiving academy news, send a request from the email address you subscribed with.',
+    confirmation: 'Confirm below to stop receiving the academy newsletter.',
   },
   fr: {
     title: 'Se désinscrire des actualités',
     action: 'Confirmer la désinscription',
     done: 'Votre abonnement a été annulé.',
+    instructions:
+      'Pour ne plus recevoir nos actualités, envoyez une demande depuis votre adresse e-mail d’inscription.',
+    confirmation:
+      'Confirmez ci-dessous pour ne plus recevoir la newsletter de l’académie.',
   },
   ar: {
     title: 'إلغاء الاشتراك في أخبار الأكاديمية',
     action: 'تأكيد إلغاء الاشتراك',
     done: 'تم إلغاء اشتراكك.',
+    instructions:
+      'لإيقاف رسائل أخبار الأكاديمية، أرسل طلبًا من عنوان البريد الإلكتروني الذي اشتركت به.',
+    confirmation: 'أكّد أدناه لإيقاف تلقي النشرة البريدية للأكاديمية.',
   },
 } as const;
 
@@ -80,24 +89,45 @@ export default async function UnsubscribePage({
         tabIndex={-1}
         className={styles.main}
       >
-        <h1>{text.title}</h1>
-        <GoldWeave form="arc" />
-        {params.done === '1' ? (
-          <p>{text.done}</p>
-        ) : token ? (
-          <form action={unsubscribe} className={styles.form}>
-            <button type="submit">{text.action}</button>
-          </form>
-        ) : (
-          <a
-            href={dataMailto(
-              officialContacts.email,
-              publicLegal[locale].unsubscribeSubject,
-            )}
-          >
-            {publicLegal[locale].unsubscribe}
-          </a>
-        )}
+        <section className={styles.card} aria-labelledby="unsubscribe-title">
+          <span className={styles.badge} aria-hidden="true">
+            <svg
+              width="25"
+              height="25"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+            >
+              <rect x="3" y="5" width="18" height="14" rx="2" />
+              <path d="m4 7 8 6 8-6" />
+            </svg>
+          </span>
+          <h1 id="unsubscribe-title">{text.title}</h1>
+          {params.done === '1' ? (
+            <p>{text.done}</p>
+          ) : token ? (
+            <form action={unsubscribe} className={styles.form}>
+              <p>{text.confirmation}</p>
+              <button type="submit" className={styles.action}>
+                {text.action}
+              </button>
+            </form>
+          ) : (
+            <>
+              <p>{text.instructions}</p>
+              <a
+                className={styles.action}
+                href={dataMailto(
+                  officialContacts.email,
+                  publicLegal[locale].unsubscribeSubject,
+                )}
+              >
+                {publicLegal[locale].unsubscribe}
+              </a>
+            </>
+          )}
+        </section>
       </main>
       <SiteFooter />
     </>

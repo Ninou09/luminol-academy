@@ -449,13 +449,16 @@ export async function SiteFooter({
               </a>
             </li>
           </ul>
-          <Link
-            className={styles.footerCta}
-            href={localizeHref(locale, '/contact')}
-          >
-            {copy.site.nav.contact}{' '}
-            <span aria-hidden="true">{locale === 'ar' ? '←' : '→'}</span>
-          </Link>
+          <nav aria-label={copy.site.nav.contact}>
+            <CurrentPageLink
+              className={styles.footerCta}
+              href={localizeHref(locale, '/contact')}
+              activePathname="/contact"
+            >
+              {copy.site.nav.contact}{' '}
+              <span aria-hidden="true">{locale === 'ar' ? '←' : '→'}</span>
+            </CurrentPageLink>
+          </nav>
         </div>
       </div>
       <div className={styles.megaMark} aria-hidden="true">
@@ -484,9 +487,14 @@ export async function SiteFooter({
                 </a>
               </li>
               <li>
-                <Link href={localizeHref(locale, '/newsletter/unsubscribe')}>
+                <a
+                  href={dataMailto(
+                    officialContacts.email,
+                    publicLegal[locale].unsubscribeSubject,
+                  )}
+                >
                   {publicLegal[locale].unsubscribe}
-                </Link>
+                </a>
               </li>
             </ul>
           </nav>

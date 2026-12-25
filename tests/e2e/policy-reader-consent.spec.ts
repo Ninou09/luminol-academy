@@ -266,3 +266,45 @@ for (const width of [320, 375, 768, 1366, 1920]) {
     ).toBe('none');
   });
 }
+
+test('desktop privacy index follows the page without independent scrolling', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await page.goto('/en/privacy');
+  await page
+    .locator('#luminol-cookie-preferences')
+    .getByRole('button')
+    .first()
+    .click();
+  const index = page.getByRole('main').getByRole('navigation');
+  await index.scrollIntoViewIfNeeded();
+  await page.evaluate(() => window.scrollBy(0, 575));
+  await expect
+    .poll(async () => (await index.boundingBox())?.y ?? -1)
+    .toBeGreaterThan(50);
+  expect(
+    await index.evaluate((el) => el.scrollHeight <= el.clientHeight + 1),
+  ).toBe(true);
+  await expect(index).toHaveCSS('position', 'sticky');
+  await index.getByRole('link', { name: 'Cookies and analytics' }).click();
+  await expect(page).toHaveURL(/#cookies$/);
+});
+
+test('footer unsubscribe is a direct email action and the existing signed-link route remains available', async ({
+  page,
+}) => {
+  await page.goto('/en/newsletter/unsubscribe');
+  await expect(
+    page.getByRole('main').getByRole('link', { name: 'Unsubscribe by email' }),
+  ).toHaveAttribute('href', /^mailto:/);
+  await expect(
+    page
+      .getByRole('contentinfo')
+      .getByRole('link', { name: 'Unsubscribe by email' }),
+  ).toHaveAttribute('href', /^mailto:/);
+  await expect(page.locator('meta[name=robots]')).toHaveAttribute(
+    'content',
+    /noindex/,
+  );
+});

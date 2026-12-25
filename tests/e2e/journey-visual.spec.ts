@@ -7,6 +7,11 @@ for (const [url, width, height, name, selector] of [
   test('Visual reference ' + name, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.emulateMedia({ reducedMotion: 'reduce' });
+    // This snapshot isolates the hero/gallery. The first-visit consent notice
+    // has independent layout and behavior coverage in policy-reader-consent.
+    await page.addInitScript(() =>
+      localStorage.setItem('luminol:analytics-choice:v1', 'declined'),
+    );
     await page.goto(url);
     await page.evaluate(() => document.fonts.ready);
     const section = page.locator(selector).first();

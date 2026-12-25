@@ -1243,22 +1243,31 @@ header .contactLink:focus-visible,
   background-image: linear-gradient(
     105deg,
     var(--color-editorial-brass) 0%,
-    var(--color-editorial-brass-light) 27%,
-    var(--color-editorial-cream) 40%,
-    #fff8df 48%,
-    var(--color-editorial-cream) 54%,
-    var(--color-editorial-brass-light) 64%,
-    var(--color-editorial-brass) 100%
+    #e8c373 19%,
+    #fff8df 25%,
+    #f7e5b3 30%,
+    var(--color-editorial-brass) 39%,
+    #8f693e 50%,
+    #e8c373 69%,
+    #fff8df 75%,
+    #f7e5b3 80%,
+    var(--color-editorial-brass) 89%,
+    #8f693e 100%
   );
   background-size: 220% 100%;
   filter: drop-shadow(
-    0 0.14em 0.18em
-      color-mix(in srgb, var(--color-editorial-brass) 22%, transparent)
+    0 0.12em 0.2em
+      color-mix(in srgb, var(--color-editorial-brass) 25%, transparent)
   );
 }
 @media (prefers-reduced-motion: no-preference) {
   .footer .megaMark span {
-    animation: footer-gold-sweep 4.8s ease-in-out infinite alternate;
+    animation: footer-gold-sweep 3.8s linear infinite;
+  }
+  .megaMark::before,
+  .megaMark::after {
+    background-size: 200% 100%;
+    animation: footer-gold-sweep 3.8s linear infinite;
   }
 }
 @keyframes footer-gold-sweep {
@@ -1311,4 +1320,10 @@ header .contactLink:focus-visible,
     animation: none;
     background-position: 50% 50%;
   }
+}
+
+:global(html[data-motion='reduced']) .footer .megaMark span,
+:global(html[data-motion='reduced']) .megaMark::before,
+:global(html[data-motion='reduced']) .megaMark::after {
+  animation: none;
 }

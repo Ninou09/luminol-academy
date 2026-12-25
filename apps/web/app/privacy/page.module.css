@@ -52,7 +52,7 @@
   margin-inline: auto;
 }
 .contents {
-  /* The document scrolls as one surface; no nested scrollbar. */
+  /* Keep the index attached to the document without a nested scroll area. */
   position: static;
   align-self: start;
   padding: 1.5rem;
@@ -177,4 +177,17 @@
 .sections .section {
   border-block-start: 1px solid var(--gilt-rule);
   padding-block-start: 1.6rem;
+}
+
+@media (min-width: 861px) and (min-height: 740px) {
+  .contents {
+    position: sticky;
+    inset-block-start: 7rem;
+  }
+  .contents ol {
+    gap: 0.1rem;
+  }
+  .contents a {
+    padding-block: 0.36rem;
+  }
 }
