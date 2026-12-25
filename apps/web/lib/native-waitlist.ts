@@ -25,7 +25,7 @@ export const waitlistCopy = {
     format: 'Preferred participation',
     note: 'Preferred days / questions (optional)',
     unavailable:
-      'Online waitlist submissions are not available here yet. The existing interest form is still available.',
+      'The form is temporarily unavailable. Please contact the academy.',
     external: 'Open the existing interest form',
     demo: 'Preview only · this form does not send requests',
   },
@@ -44,7 +44,7 @@ export const waitlistCopy = {
     format: 'Modalité souhaitée',
     note: 'Jours souhaités / questions (facultatif)',
     unavailable:
-      'Les demandes ne sont pas encore disponibles ici. Le formulaire d’intérêt existant reste accessible.',
+      'Le formulaire est temporairement indisponible. Veuillez contacter l’académie.',
     external: 'Ouvrir le formulaire d’intérêt existant',
     demo: 'Aperçu uniquement · ce formulaire n’envoie aucune demande',
   },
@@ -61,8 +61,7 @@ export const waitlistCopy = {
     practitioner: 'ممارس/ة في مجال علم النفس',
     format: 'طريقة المشاركة المفضلة',
     note: 'الأيام المناسبة / أسئلة (اختياري)',
-    unavailable:
-      'إرسال الطلبات من هذه الصفحة غير متاح بعد. لا يزال نموذج الاهتمام الحالي متاحًا.',
+    unavailable: 'النموذج غير متاح مؤقتًا. تواصل مع الأكاديمية.',
     external: 'افتح نموذج الاهتمام الحالي',
     demo: 'معاينة فقط · لا يرسل هذا النموذج أي طلب',
   },

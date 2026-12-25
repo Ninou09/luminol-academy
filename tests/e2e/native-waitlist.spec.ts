@@ -21,10 +21,28 @@ for (const [locale, title] of [
     const card = page.locator(
       '[aria-labelledby="catalogue-reference-short-term-therapies"]',
     );
-    const href = flagsEnabled
-      ? `/${locale}/contact?waitlist=short-term-therapies#contact-form`
-      : 'https://tally.so/r/Ek9gVA';
-    await expect(card.locator('a').first()).toHaveAttribute('href', href);
+    const preview = process.env.VERCEL_ENV === 'preview' && !flagsEnabled;
+    const href =
+      flagsEnabled || preview
+        ? `/${locale}/contact?waitlist=short-term-therapies#contact-form`
+        : 'https://tally.so/r/Ek9gVA';
+    const action = card.locator('a').first();
+    await expect(action).toHaveAttribute('href', href);
+    if (preview || flagsEnabled) {
+      await action.click();
+      const dialog = page.getByRole('dialog');
+      await expect(dialog).toBeVisible();
+      const form = dialog.locator('form[action="/api/enquiries"]');
+      await expect(form.locator('[name="waitlistRole"]')).toBeVisible();
+      if (preview)
+        await expect(form.locator('button[type="submit"]')).toBeDisabled();
+      else await expect(form.locator('button[type="submit"]')).toBeEnabled();
+      expect(new URL(page.url()).pathname).toBe(`/${locale}/programmes`);
+      await page.keyboard.press('Escape');
+      await expect(dialog).not.toBeVisible();
+      await expect(action).toBeFocused();
+      if (preview) return;
+    }
     await page.goto(
       `/${locale}/contact?waitlist=short-term-therapies#contact-form`,
     );

@@ -8,7 +8,15 @@ import {
 } from '../../lib/catalogue-facts';
 import { localizeProgrammeDelivery } from '../../lib/programme-presentation';
 import { eventsCopy } from '../../lib/events';
-import { eventRegistrationHref } from '../../lib/native-waitlist.server';
+import {
+  eventRegistrationHref,
+  isNativeWaitlistOpen,
+  nativeWaitlistEnabled,
+  nativeWaitlistPreview,
+  nativeWaitlistHref,
+} from '../../lib/native-waitlist.server';
+import { NativeWaitlistDialog } from '../../components/native-waitlist-dialog';
+import { getPublicCopy } from '../../lib/public-localization';
 import Image from 'next/image';
 
 import {
@@ -58,6 +66,7 @@ function ReferenceCard({
   fallbackImage,
   action,
   outline = false,
+  waitlistDialog,
 }: {
   id: string;
   locale: Locale;
@@ -70,6 +79,7 @@ function ReferenceCard({
   fallbackImage: PeoplePhoto;
   action?: { href: string; label: string } | undefined;
   outline?: boolean;
+  waitlistDialog?: { preview: boolean; href: string } | undefined;
 }) {
   const cover = getProgrammeCover(
     id === 'act-therapy-techniques-course'
@@ -122,17 +132,28 @@ function ReferenceCard({
           ))}
         </ul>
         <div className={styles.cardActions}>
-          {action && (
-            <a
-              className={styles.primaryAction}
-              href={action.href}
-              aria-label={`${action.label} · ${title}`}
-              data-editorial-primary
-            >
-              {action.label}{' '}
-              <span className="external-arrow" aria-hidden="true" />
-            </a>
-          )}
+          {action &&
+            (waitlistDialog ? (
+              <NativeWaitlistDialog
+                locale={locale}
+                copy={getPublicCopy(locale).form}
+                className={styles.primaryAction}
+                label={action.label}
+                title={title}
+                href={waitlistDialog.href}
+                preview={waitlistDialog.preview}
+              />
+            ) : (
+              <a
+                className={styles.primaryAction}
+                href={action.href}
+                aria-label={`${action.label} · ${title}`}
+                data-editorial-primary
+              >
+                {action.label}{' '}
+                <span className="external-arrow" aria-hidden="true" />
+              </a>
+            ))}
           <ShortlistButton slug={id} title={title} locale={locale} />
         </div>
       </div>
@@ -184,6 +205,9 @@ export function CataloguePaidTraining({
   const date = event.date ? catalogueDate(locale, event.date) : copy.dateTbc;
   const format = localizeProgrammeDelivery(locale, trainingFormat(event));
   const registrationHref = eventRegistrationHref(locale, event);
+  const preview = nativeWaitlistPreview();
+  const dialog =
+    isNativeWaitlistOpen(event) && (nativeWaitlistEnabled() || preview);
   return (
     <ReferenceCard
       id={event.id}
@@ -198,6 +222,9 @@ export function CataloguePaidTraining({
         ...(format ? [format] : []),
       ]}
       fallbackImage={image}
+      waitlistDialog={
+        dialog ? { preview, href: nativeWaitlistHref(locale) } : undefined
+      }
       action={
         registrationHref
           ? {

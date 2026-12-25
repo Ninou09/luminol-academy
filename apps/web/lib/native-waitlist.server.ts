@@ -32,6 +32,10 @@ export function isNativeWaitlistOpen(event: {
   );
 }
 
+export function nativeWaitlistPreview() {
+  return process.env.VERCEL_ENV === 'preview' && !nativeWaitlistEnabled();
+}
+
 export function eventRegistrationHref(
   locale: Locale,
   event: {

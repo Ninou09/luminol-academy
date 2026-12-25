@@ -258,7 +258,6 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
             )}
             {waitlist && !waitlistReady && (
               <div data-native-waitlist-unavailable>
-                <p>{waitlist.unavailable}</p>
                 <a
                   className={styles.primaryChip}
                   href="https://tally.so/r/Ek9gVA"

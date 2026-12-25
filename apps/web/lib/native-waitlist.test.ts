@@ -3,6 +3,7 @@ import {
   eventRegistrationHref,
   nativeWaitlistEnabled,
   nativeWaitlistHref,
+  nativeWaitlistPreview,
 } from './native-waitlist.server';
 import { nativeWaitlistSlug } from './native-waitlist';
 const event = {
@@ -19,6 +20,14 @@ const flags = [
 ] as const;
 afterEach(() => vi.unstubAllEnvs());
 describe('native waitlist safe cutover', () => {
+  it('previews the modal only on Vercel Preview, never public production', () => {
+    vi.stubEnv('LUMINOL_NATIVE_WAITLIST_ENABLED', '0');
+    vi.stubEnv('VERCEL_ENV', 'production');
+    expect(nativeWaitlistPreview()).toBe(false);
+    vi.stubEnv('VERCEL_ENV', 'preview');
+    expect(nativeWaitlistPreview()).toBe(true);
+    expect(nativeWaitlistEnabled()).toBe(false);
+  });
   it('keeps the existing form until every gate is enabled', () => {
     flags.forEach((flag) => vi.stubEnv(flag, '1'));
     vi.stubEnv(
