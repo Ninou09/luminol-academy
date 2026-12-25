@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   analyticsChoiceKey,
+  getAnalyticsChoice,
   publicEvents,
+  storeAnalyticsChoice,
   sanitizeAnalyticsEvent,
   trackPublicAction,
   trackPublicEvent,
@@ -62,6 +64,24 @@ describe('public conversion analytics', () => {
         origin,
       ),
     ).toBeNull();
+  });
+  it('withdraws a stale grant in memory even if storage writes fail', () => {
+    const removeItem = vi.fn();
+    const setItem = vi.fn().mockImplementationOnce(() => {
+      throw new Error('Storage quota');
+    });
+    vi.stubGlobal('localStorage', {
+      getItem: () => 'accepted',
+      setItem,
+      removeItem,
+    });
+    vi.stubGlobal('window', new EventTarget());
+    storeAnalyticsChoice('declined');
+    expect(getAnalyticsChoice()).toBe('declined');
+    expect(removeItem).toHaveBeenCalledWith(analyticsChoiceKey);
+    // A subsequent successful write restores normal cross-tab reads.
+    storeAnalyticsChoice('accepted');
+    expect(getAnalyticsChoice()).toBe('accepted');
   });
   it('requires the feature flag and current consent on every event', () => {
     const va = vi.fn();

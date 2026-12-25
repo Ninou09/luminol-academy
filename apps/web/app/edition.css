@@ -82,7 +82,6 @@
   border-color: var(--color-editorial-brass-light);
 }
 :is(
-  [data-edition='legal-document'],
   [data-edition='newsletter-unsubscribe'],
   [data-edition='certificates-verificationId']
 ) {
