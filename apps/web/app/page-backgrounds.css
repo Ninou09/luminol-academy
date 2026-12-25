@@ -104,9 +104,65 @@ main#main-content:is(
   > :is(h1, h2, p):not(
     :where(article *, aside *, form *, [data-founder-theme] *, [data-kicker])
   ) {
-  text-shadow: 0 1px 3px
-    color-mix(in srgb, var(--color-brand-night) 72%, transparent);
+  text-shadow: var(
+    --chapter-copy-shadow,
+    0 1px 3px color-mix(in srgb, var(--color-brand-night) 72%, transparent)
+  );
 }
+/* Only exposed text on the seven new decorative chapter backgrounds.
+   Two soft glyph shadows separate the letters from bright gold detail without
+   adding an opaque panel, changing the artwork, or darkening the entire page. */
+main#main-content:is(
+    [data-edition='about'],
+    [data-edition='approach'],
+    [data-edition='journal'],
+    [data-edition='journal-slug'],
+    [data-edition='privacy'],
+    [data-edition='search'],
+    [data-edition='programmes'],
+    [data-edition='programmes-slug'],
+    [data-edition='programmes-compare'],
+    [data-edition='schools']
+  ) {
+  --chapter-copy-shadow:
+    0 1px 2px var(--color-brand-night),
+    0 2px 9px color-mix(in srgb, var(--color-brand-night) 88%, transparent);
+}
+main#main-content:is(
+    [data-edition='about'],
+    [data-edition='approach'],
+    [data-edition='journal'],
+    [data-edition='journal-slug'],
+    [data-edition='privacy'],
+    [data-edition='search'],
+    [data-edition='programmes'],
+    [data-edition='programmes-slug'],
+    [data-edition='programmes-compare'],
+    [data-edition='schools']
+  )
+  :is(section:has(> h1), div:has(> h1))
+  > :is(h1, p, [data-kicker]) {
+  text-shadow: var(--chapter-copy-shadow);
+}
+main#main-content:is(
+    [data-edition='about'],
+    [data-edition='approach'],
+    [data-edition='journal'],
+    [data-edition='privacy'],
+    [data-edition='search'],
+    [data-edition='programmes'],
+    [data-edition='programmes-compare'],
+    [data-edition='schools']
+  )
+  :is(
+    h2[data-editorial-heading],
+    #programme-results-title,
+    [id^='programme-group-'],
+    section > h2
+  ):not(:where(article *, aside *, form *)) {
+  text-shadow: var(--chapter-copy-shadow);
+}
+
 /* Each continuous SVG is a lossless pair of the approved original artwork
    and its vertical reflection. Identical edge pixels meet inside the SVG and
    at each repeat; no extra shade, unpainted strip or subpixel layer seam. */
@@ -139,5 +195,8 @@ main[data-documentary-home] > [data-home-chapter] {
   main[data-documentary-home] {
     background-image: none;
     background-color: transparent;
+  }
+  main#main-content[data-edition] {
+    --chapter-copy-shadow: none;
   }
 }
