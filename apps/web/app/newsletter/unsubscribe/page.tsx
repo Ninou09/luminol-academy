@@ -9,11 +9,6 @@ import { dataMailto, publicLegal } from '../../../lib/public-legal';
 import { getRequestLocale } from '../../../lib/request-locale';
 import styles from '../../search/search.module.css';
 
-export const metadata = {
-  robots: { index: false, follow: false },
-  referrer: 'no-referrer',
-};
-
 const copy = {
   en: {
     title: 'Unsubscribe from academy news',
@@ -31,6 +26,15 @@ const copy = {
     done: 'تم إلغاء اشتراكك.',
   },
 } as const;
+
+export async function generateMetadata() {
+  const locale = await getRequestLocale();
+  return {
+    title: copy[locale].title,
+    robots: { index: false, follow: false },
+    referrer: 'no-referrer' as const,
+  };
+}
 
 export default async function UnsubscribePage({
   searchParams,

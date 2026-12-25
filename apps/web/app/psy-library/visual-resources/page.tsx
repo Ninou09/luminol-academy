@@ -33,7 +33,7 @@ export default async function VisualResourcesPage() {
   const copy = visualResourcesCopy[locale];
   return (
     <>
-      <SiteHeader />
+      <SiteHeader locationPathname="/psy-library/visual-resources" />
       <main
         data-edition="psy-library-visual-resources"
         id="main-content"

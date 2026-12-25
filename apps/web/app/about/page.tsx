@@ -186,7 +186,7 @@ export default async function AboutPage() {
 
   return (
     <>
-      <SiteHeader />
+      <SiteHeader locationPathname="/about" />
       <FounderJsonLd
         name={founderName}
         description={founderAuthority.body}

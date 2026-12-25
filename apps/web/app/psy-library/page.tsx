@@ -14,7 +14,6 @@ import { buildPublicMetadata } from '../../lib/public-metadata';
 import { publicSearch } from '../../lib/public-seo';
 import Image from 'next/image';
 
-import { PageBreadcrumbJsonLd } from '../../components/page-breadcrumb-json-ld';
 import { SiteFooter, SiteHeader } from '../../components/site-shell';
 import { founderExperience, founderPath } from '../../lib/founder';
 import { illustrativePhotoCredit } from '../../lib/people-photos';
@@ -141,12 +140,7 @@ export default async function PsychologyLibrary() {
 
   return (
     <>
-      <PageBreadcrumbJsonLd
-        locale={locale}
-        pathname="/psy-library"
-        label={text.title}
-      />
-      <SiteHeader />
+      <SiteHeader locationPathname="/psy-library" />
       <main
         data-edition="psy-library"
         id="main-content"

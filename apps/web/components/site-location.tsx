@@ -1,12 +1,9 @@
-'use client';
-
 import {
   localizeHref,
-  parseLocalizedPathname,
+  localizePathname,
   type Locale,
 } from '@luminol/localization';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import styles from './site-shell.module.css';
 
 export type LocationCrumb = { label: string; href: string };
@@ -79,11 +76,17 @@ const labels = {
 export function SiteLocation({
   locale,
   detail,
+  origin,
+  indexable,
+  pathname,
 }: {
   locale: Locale;
   detail?: LocationCrumb[] | undefined;
+  origin: string;
+  indexable: boolean;
+  pathname?: string | undefined;
 }) {
-  const path = parseLocalizedPathname(usePathname() ?? '/')?.pathname ?? '/';
+  const path = detail?.at(-1)?.href ?? pathname ?? '/';
   const t = labels[locale];
   const item = (href: string, label: string): LocationCrumb => ({
     href,
@@ -116,11 +119,34 @@ export function SiteLocation({
     '/contact': [item('/contact', t.contact)],
     '/privacy': [item('/privacy', t.privacy)],
   };
-  const selected = detail?.at(-1)?.href === path ? detail : routes[path];
+  const selected = detail ?? routes[path];
   if (!selected?.length) return null;
   const crumbs = [item('/', t.home), ...selected];
+  // Render the same hierarchy for visitors and crawlers on the initial HTML.
+  // Non-indexable utilities must not leak search parameters or private IDs.
+  const breadcrumbJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: crumbs.map((crumb, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: crumb.label,
+      item: new URL(localizePathname(locale, crumb.href), origin).href,
+    })),
+  };
+  const showStructuredData =
+    indexable && path !== '/search' && path !== '/programmes/compare';
   return (
     <div className={styles.locationBar} data-site-location="">
+      {showStructuredData && (
+        <script
+          type="application/ld+json"
+          data-breadcrumb-jsonld
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, '\\u003c'),
+          }}
+        />
+      )}
       <nav aria-label={t.location} className={styles.locationNav}>
         <ol>
           {crumbs.map((crumb, index) => (

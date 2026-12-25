@@ -13,7 +13,6 @@ import Image from 'next/image';
 import { privacyPolicy } from '../../lib/privacy-policy';
 import { FirstConsultation } from '../../components/first-consultation';
 
-import { PageBreadcrumbJsonLd } from '../../components/page-breadcrumb-json-ld';
 import { SiteFooter, SiteHeader } from '../../components/site-shell';
 import {
   founderExperience,
@@ -210,12 +209,7 @@ export default async function ConsultationsPage() {
 
   return (
     <>
-      <PageBreadcrumbJsonLd
-        locale={locale}
-        pathname="/consultations"
-        label={copy.heroTitle}
-      />
-      <SiteHeader />
+      <SiteHeader locationPathname="/consultations" />
       <main
         data-edition="consultations"
         id="main-content"
