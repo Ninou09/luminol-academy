@@ -797,7 +797,7 @@ main:global(#main-content).page .paper h2:dir(rtl) {
 }
 .intro .review {
   margin-top: 0.7rem;
-  border-inline-start: 3px solid var(--color-editorial-brass);
+  border: 1px solid var(--color-editorial-brass);
 }
 .trails {
   margin-block: 0 1.25rem;
@@ -1145,13 +1145,13 @@ main:global(#main-content).page .paper h2:dir(rtl) {
   min-block-size: 2rem;
 }
 .miniMap i {
-  border-inline-start: 2px solid var(--color-editorial-brass);
+  border: 1px solid var(--color-editorial-brass);
 }
 .miniSheet {
   inline-size: min(90%, 16rem);
   padding: 0.75rem;
   border-radius: 0.35rem;
-  box-shadow: 0.25rem 0.25rem 0 var(--atlas-rule);
+  box-shadow: none;
 }
 [data-format='comparison'] .miniSheet {
   align-items: stretch;
@@ -1470,7 +1470,9 @@ main:global(#main-content).page .paper h2:dir(rtl) {
    screen surface; printing an independent in-flow copy avoids browser clipping. */
 @page atlas-resource {
   size: A4 portrait;
-  margin: 11mm 12mm;
+  /* A quarter-millimetre gutter adjustment aligns the left and right
+     outlines with Chromium/PDFium's raster grid at common preview zooms. */
+  margin: 11mm 11.75mm;
 }
 @media print {
   :global(html:has([data-print-resource])),
@@ -1590,7 +1592,7 @@ main:global(#main-content).page .paper h2:dir(rtl) {
   .printSheet .diagram > figcaption {
     color: var(--atlas-ink);
     background: white;
-    border: 1.5pt solid var(--atlas-document-rule);
+    border: 3pt solid var(--atlas-document-rule);
     padding: 3mm;
     border-radius: 2mm;
     font-size: 13pt;
@@ -1612,7 +1614,7 @@ main:global(#main-content).page .paper h2:dir(rtl) {
     justify-content: start;
     min-block-size: 33mm;
     padding: 3.5mm;
-    border: 1.5pt solid var(--atlas-document-rule);
+    border: 3pt solid var(--atlas-document-rule);
     border-radius: 2mm;
     background: white;
     break-inside: avoid;
@@ -1628,7 +1630,7 @@ main:global(#main-content).page .paper h2:dir(rtl) {
     font-size: 9pt;
   }
   .printSheet .example {
-    border: 1.5pt solid var(--atlas-document-rule);
+    border: 3pt solid var(--atlas-document-rule);
     border-radius: 2mm;
     background: white;
     padding: 3.5mm 4mm;
@@ -1648,7 +1650,7 @@ main:global(#main-content).page .paper h2:dir(rtl) {
     width: 100%;
     table-layout: fixed;
     border-collapse: collapse;
-    border: 1.5pt solid var(--atlas-document-rule);
+    border: 3pt solid var(--atlas-document-rule);
   }
   .printSheet .table :is(th, td) {
     border: 0.75pt solid var(--atlas-document-rule);
@@ -1680,7 +1682,7 @@ main:global(#main-content).page .paper h2:dir(rtl) {
     display: grid;
     min-block-size: 42mm;
     padding: 3.5mm;
-    border: 1.5pt solid var(--atlas-document-rule);
+    border: 3pt solid var(--atlas-document-rule);
     border-radius: 2mm;
     font-size: 11pt;
     break-inside: avoid;

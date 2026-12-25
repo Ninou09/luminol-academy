@@ -5,6 +5,51 @@ import { visualResourcesCopy } from '../../apps/web/lib/visual-resources/copy';
 const path = '/psy-library/visual-resources';
 const sampleIds = ['m06', 'm03', 'm02', 'c01', 'w01', 'w03'];
 for (const locale of ['en', 'fr', 'ar'] as const) {
+  test(`${locale} catalogue previews and reader borders have symmetrical screen edges`, async ({
+    page,
+  }) => {
+    await page.goto('/' + locale + path);
+    const catalogue = page.locator(
+      '[data-resource-card="m06"] [data-format="map"] i,[data-resource-card="w01"] [class*="miniSheet"],main p[class*="review"]',
+    );
+    await expect(catalogue).toHaveCount(6);
+    expect(
+      await catalogue.evaluateAll((elements) =>
+        elements.every((element) => {
+          const style = getComputedStyle(element);
+          return (
+            style.borderLeftWidth === style.borderRightWidth &&
+            style.borderLeftColor === style.borderRightColor &&
+            style.boxShadow === 'none'
+          );
+        }),
+      ),
+    ).toBe(true);
+    for (const id of ['m06', 'c01', 'w01', 'w03']) {
+      await page.goto('/' + locale + path + '?resource=' + id);
+      const reader = page.locator('[data-atlas-reader][open]');
+      await expect(reader).toBeVisible();
+      const panels = reader.locator(
+        'figure > figcaption,figure li,table,[class*="example"],[class*="worksheet"] li',
+      );
+      expect(
+        await panels.evaluateAll(
+          (elements) =>
+            elements.length > 0 &&
+            elements.every((element) => {
+              const style = getComputedStyle(element);
+              return (
+                style.borderLeftWidth === '2px' &&
+                style.borderRightWidth === style.borderLeftWidth &&
+                style.borderLeftColor === style.borderRightColor &&
+                style.boxShadow === 'none'
+              );
+            }),
+        ),
+      ).toBe(true);
+    }
+  });
+
   test(`${locale} full branded print sheets preserve every resource type`, async ({
     page,
   }) => {
@@ -69,7 +114,7 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
                 .getBoundingClientRect();
               return (
                 widths.every(
-                  (width) => width === widths[0] && parseFloat(width) >= 1.5,
+                  (width) => width === widths[0] && parseFloat(width) === 4,
                 ) &&
                 colors.every(
                   (color) =>
