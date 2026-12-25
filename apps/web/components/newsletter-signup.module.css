@@ -6,7 +6,7 @@
   width: min(100%, 82rem);
   margin: 0 auto clamp(2rem, 4vw, 3rem);
   padding: clamp(1.5rem, 3.5vw, 2.5rem);
-  border: 1px solid rgb(243 212 143 / 0.25);
+  border: 1px solid var(--color-editorial-brass);
   border-radius: clamp(1.25rem, 2.5vw, 2rem);
   background:
     radial-gradient(
@@ -45,7 +45,7 @@
 }
 .form {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.6rem;
   align-items: end;
 }
@@ -64,7 +64,7 @@
   width: 100%;
   min-height: 3rem;
   padding: 0 0.9rem;
-  border: 1px solid rgb(255 255 255 / 0.18);
+  border: 1px solid var(--gilt-rule);
   border-radius: 0.85rem;
   background: rgb(4 15 27 / 0.6);
   color: #fff;
@@ -89,7 +89,9 @@
   font-weight: 400 !important;
 }
 .consent a {
-  color: #8bdeef;
+  color: var(--color-editorial-cream);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 .honeypot {
   position: absolute !important;
@@ -99,11 +101,14 @@
   clip-path: inset(50%);
 }
 .form button {
-  grid-column: 1 / 2;
+  grid-column: 1 / -1;
+  justify-self: start;
+  min-inline-size: min(100%, 12rem);
+  padding-inline: 1.25rem;
   min-height: 3rem;
   border: 0;
   border-radius: 999px;
-  background: linear-gradient(135deg, #f3d48f, #ffffff 55%, #8bdeef);
+  background: var(--luminol-editorial-button);
   color: #061321;
   font: inherit;
   font-weight: 800;
@@ -113,7 +118,7 @@
   opacity: 0.7;
 }
 .status {
-  grid-column: 2 / -1;
+  grid-column: 1 / -1;
   margin: 0;
   font-size: 0.85rem;
 }
@@ -132,9 +137,8 @@
   .form {
     grid-template-columns: 1fr;
   }
-  .form button,
-  .status {
-    grid-column: auto;
+  .form button {
+    justify-self: stretch;
   }
 }
 .band p {
@@ -170,4 +174,65 @@
       rgb(4 15 27 / 0.6)
     ),
     url('/media/people/newsletter-background.webp') center / cover no-repeat;
+}
+
+.band::after {
+  content: '';
+  position: absolute;
+  inset: 0.45rem;
+  border: 1px solid var(--gilt-rule);
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    linear-gradient(
+        var(--color-editorial-brass-light),
+        var(--color-editorial-brass-light)
+      )
+      left top / 2.2rem 1px no-repeat,
+    linear-gradient(
+        var(--color-editorial-brass-light),
+        var(--color-editorial-brass-light)
+      )
+      left top / 1px 2.2rem no-repeat,
+    linear-gradient(
+        var(--color-editorial-brass-light),
+        var(--color-editorial-brass-light)
+      )
+      right bottom / 2.2rem 1px no-repeat,
+    linear-gradient(
+        var(--color-editorial-brass-light),
+        var(--color-editorial-brass-light)
+      )
+      right bottom / 1px 2.2rem no-repeat;
+}
+.copy h2 {
+  text-wrap: balance;
+}
+.form {
+  padding: clamp(0.85rem, 2vw, 1.4rem);
+  border: 1px solid var(--gilt-rule);
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--color-brand-night) 88%, transparent);
+}
+.form input[type='checkbox'] {
+  accent-color: var(--color-editorial-brass-light);
+  flex: 0 0 auto;
+}
+.form button:focus-visible {
+  outline: 2px solid var(--color-editorial-brass-light);
+  outline-offset: 3px;
+}
+.form button:not(:disabled):hover {
+  background: var(--color-editorial-brass-light);
+}
+.status:empty {
+  display: none;
+}
+@media (max-width: 480px) {
+  .band {
+    padding: 1.15rem;
+  }
+  .form {
+    padding: 0.8rem;
+  }
 }

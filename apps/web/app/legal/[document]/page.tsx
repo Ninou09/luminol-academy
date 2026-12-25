@@ -1,10 +1,7 @@
 import Link from 'next/link';
 import { getPolicyLinks, policyUi } from '../../../lib/policy-navigation';
 import { notFound } from 'next/navigation';
-import {
-  ConsentControls,
-  CookiePreferencesButton,
-} from '../../../components/public-analytics';
+import { ConsentControls } from '../../../components/public-analytics';
 import { SiteFooter, SiteHeader } from '../../../components/site-shell';
 import {
   officialAddress,
@@ -65,11 +62,12 @@ export default async function LegalPage({ params }: Props) {
               </div>
               {slug === 'cookies' && (
                 <div className={styles.preferences} id="cookie-preferences">
-                  {process.env.NEXT_PUBLIC_ENABLE_VERCEL_ANALYTICS === '1' ? (
-                    <ConsentControls locale={locale} />
-                  ) : (
-                    <CookiePreferencesButton locale={locale} />
-                  )}
+                  <ConsentControls
+                    locale={locale}
+                    enabled={
+                      process.env.NEXT_PUBLIC_ENABLE_VERCEL_ANALYTICS === '1'
+                    }
+                  />
                 </div>
               )}
               <p className={styles.reference}>

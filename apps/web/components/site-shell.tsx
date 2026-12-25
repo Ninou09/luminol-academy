@@ -14,7 +14,6 @@ import {
 import { founderNav, founderPath } from '../lib/founder';
 import { getPolicyLinks, policyUi } from '../lib/policy-navigation';
 import { FooterPolicyLinks } from './footer-policy-links';
-import { CookiePreferencesButton } from './public-analytics';
 import { SocialIcons } from './social-icons';
 import { getPublicCopy } from '../lib/public-localization';
 import { getRequestLocale } from '../lib/request-locale';
@@ -415,12 +414,6 @@ export async function SiteFooter({
           >
             {founderNav[locale].label}
           </CurrentPageLink>
-          <CurrentPageLink
-            href={localizeHref(locale, '/contact')}
-            activePathname="/contact"
-          >
-            {copy.site.nav.contact}
-          </CurrentPageLink>
           <Link href={localizeHref(locale, '/journal')}>
             {journalLabel[locale]}
           </Link>
@@ -466,7 +459,7 @@ export async function SiteFooter({
         </div>
       </div>
       <div className={styles.megaMark} aria-hidden="true">
-        <span>Luminol</span>
+        <span dir="ltr">Luminol</span>
       </div>
       <div className={styles.footerBottom}>
         <div className={styles.footerUtility}>
@@ -494,9 +487,6 @@ export async function SiteFooter({
                 <Link href={localizeHref(locale, '/newsletter/unsubscribe')}>
                   {publicLegal[locale].unsubscribe}
                 </Link>
-              </li>
-              <li>
-                <CookiePreferencesButton locale={locale} />
               </li>
             </ul>
           </nav>

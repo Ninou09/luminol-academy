@@ -52,10 +52,8 @@
   margin-inline: auto;
 }
 .contents {
-  position: sticky;
-  top: 7rem;
-  max-block-size: calc(100dvh - 8rem);
-  overflow: auto;
+  /* The document scrolls as one surface; no nested scrollbar. */
+  position: static;
   align-self: start;
   padding: 1.5rem;
   border: 1px solid var(--privacy-line);
@@ -135,10 +133,6 @@
 @media (max-width: 860px) {
   .layout {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .contents {
-    position: static;
-    max-block-size: none;
   }
 }
 .hero {

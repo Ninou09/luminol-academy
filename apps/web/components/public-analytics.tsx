@@ -2,7 +2,7 @@
 
 import { localizeHref, type Locale } from '@luminol/localization';
 import Link from 'next/link';
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 import styles from './public-consent.module.css';
 
 import { usePathname } from 'next/navigation';
@@ -29,7 +29,6 @@ function subscribe(update: () => void) {
 const labels = {
   en: {
     title: 'Cookie preferences',
-    manage: 'Manage cookie preferences',
     essential:
       'We remember your language on this browser. Optional analytics are off.',
     close: 'Close cookie preferences',
@@ -44,7 +43,6 @@ const labels = {
   },
   fr: {
     title: 'Préférences de cookies',
-    manage: 'Gérer mes préférences de cookies',
     essential:
       'Votre langue est mémorisée dans ce navigateur. Les statistiques facultatives sont désactivées.',
     close: 'Fermer les préférences de cookies',
@@ -59,7 +57,6 @@ const labels = {
   },
   ar: {
     title: 'تفضيلات ملفات تعريف الارتباط',
-    manage: 'إدارة تفضيلات ملفات تعريف الارتباط',
     essential:
       'يحفظ هذا المتصفح اختيار اللغة. إحصاءات الاستخدام الاختيارية معطّلة.',
     close: 'إغلاق تفضيلات ملفات تعريف الارتباط',
@@ -74,46 +71,20 @@ const labels = {
   },
 } as const;
 
-const openPreferences = 'luminol:open-cookie-preferences';
 const panelId = 'luminol-cookie-preferences';
 
 const subscribeHydration = () => () => {};
 const hydratedSnapshot = () => true;
 const serverSnapshot = () => false;
 
-export function CookiePreferencesButton({ locale }: { locale: Locale }) {
-  const hydrated = useSyncExternalStore(
-    subscribeHydration,
-    hydratedSnapshot,
-    serverSnapshot,
-  );
-  if (!hydrated) return null;
-  return (
-    <button
-      className={styles.manage}
-      type="button"
-      onClick={(event) => {
-        const request = new CustomEvent(openPreferences, {
-          detail: event.currentTarget,
-          cancelable: true,
-        });
-        if (window.dispatchEvent(request))
-          window.location.assign(
-            localizeHref(locale, '/legal/cookies#cookie-preferences'),
-          );
-      }}
-    >
-      {labels[locale].manage}
-    </button>
-  );
-}
-
 export function ConsentControls({
   locale,
   onSelect = storeAnalyticsChoice,
+  enabled = true,
 }: {
   locale: Locale;
   onSelect?: (value: AnalyticsChoice) => void;
+  enabled?: boolean;
 }) {
   const choice = useSyncExternalStore(
     subscribe,
@@ -121,6 +92,7 @@ export function ConsentControls({
     () => null,
   );
   const text = labels[locale];
+  if (!enabled && choice !== 'accepted') return null;
   return (
     <>
       <div className={styles.actions}>
@@ -131,13 +103,15 @@ export function ConsentControls({
         >
           {text.decline}
         </button>
-        <button
-          type="button"
-          aria-pressed={choice === 'accepted'}
-          onClick={() => onSelect('accepted')}
-        >
-          {text.accept}
-        </button>
+        {enabled && (
+          <button
+            type="button"
+            aria-pressed={choice === 'accepted'}
+            onClick={() => onSelect('accepted')}
+          >
+            {text.accept}
+          </button>
+        )}
       </div>
       <span className={styles.status} role="status">
         {choice === 'accepted'
@@ -169,38 +143,34 @@ export function PublicAnalytics({
   );
   const text = labels[locale];
 
-  const [requested, setRequested] = useState(false);
-  const trigger = useRef<HTMLElement | null>(null);
   const panel = useRef<HTMLElement>(null);
 
+  // Publish the actual notice height so the floating contact tools can remain
+  // reachable without covering the centered panel on a narrow screen.
   useEffect(() => {
-    const open = (event: Event) => {
-      event.preventDefault();
-      const source: unknown =
-        event instanceof CustomEvent ? event.detail : null;
-      trigger.current = source instanceof HTMLElement ? source : null;
-      setRequested(true);
-      if (panel.current) panel.current.focus({ preventScroll: true });
+    const notice = panel.current;
+    if (!hydrated || choice || !notice) return;
+    const root = document.documentElement;
+    const sync = () =>
+      root.style.setProperty(
+        '--cookie-notice-height',
+        `${notice.getBoundingClientRect().height}px`,
+      );
+    sync();
+    const observer = new ResizeObserver(sync);
+    observer.observe(notice);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty('--cookie-notice-height');
     };
-    window.addEventListener(openPreferences, open);
-    return () => window.removeEventListener(openPreferences, open);
-  }, []);
+  }, [choice, hydrated]);
 
-  useEffect(() => {
-    if (requested) panel.current?.focus({ preventScroll: true });
-  }, [requested]);
-
-  // A first-visit dismissal means essential only; closing an opened editor
-  // leaves an existing decision unchanged. Never grant consent implicitly.
+  // Dismissing a first-visit notice grants no optional tracking consent.
   function finish(value?: AnalyticsChoice) {
     if (value) storeAnalyticsChoice(value);
     else if (!getAnalyticsChoice()) storeAnalyticsChoice('declined');
-    setRequested(false);
-    if (trigger.current?.isConnected)
-      trigger.current.focus({ preventScroll: true });
-    else if (panel.current?.contains(document.activeElement))
+    if (panel.current?.contains(document.activeElement))
       document.getElementById('main-content')?.focus({ preventScroll: true });
-    trigger.current = null;
   }
 
   const pathname = usePathname();
@@ -239,7 +209,7 @@ export function PublicAnalytics({
     }
   }, [choice, enabled, pathname]);
 
-  if (!hydrated || (choice && !requested)) return null;
+  if (!hydrated || choice) return null;
   return (
     <aside
       ref={panel}
@@ -279,15 +249,7 @@ export function PublicAnalytics({
       </div>
       <p id={panelId + '-summary'}>{enabled ? text.summary : text.essential}</p>
       <div className={styles.foot}>
-        <Link
-          href={localizeHref(locale, '/legal/cookies')}
-          onNavigate={() => {
-            setRequested(false);
-            trigger.current = null;
-          }}
-        >
-          {text.more}
-        </Link>
+        <Link href={localizeHref(locale, '/legal/cookies')}>{text.more}</Link>
         {enabled ? (
           <ConsentControls locale={locale} onSelect={finish} />
         ) : (
