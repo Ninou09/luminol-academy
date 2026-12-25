@@ -16,6 +16,7 @@ const pageSchema = z
       '/programmes',
       '/psy-library',
       '/schools',
+      '/schools/psychology',
       '/schools/languages',
       '/schools/training',
       '/about/founder',
@@ -28,6 +29,7 @@ type Message = {
   role: 'user' | 'assistant';
   content: string;
   pages?: z.infer<typeof pageSchema> | undefined;
+  mode?: 'local' | 'provider' | undefined;
 };
 
 const copy: Record<
@@ -50,6 +52,8 @@ const copy: Record<
     thinking: string;
     error: string;
     rateLimited: string;
+    localMode: string;
+    newConversation: string;
   }
 > = {
   en: {
@@ -77,6 +81,8 @@ const copy: Record<
     thinking: 'Writing…',
     error: 'Your message could not be sent. Try again or contact reception.',
     rateLimited: 'Too many messages. Wait a few minutes before trying again.',
+    localMode: 'Website guide · fallback answer',
+    newConversation: 'New conversation',
   },
   fr: {
     close: 'Fermer l’assistant',
@@ -106,6 +112,8 @@ const copy: Record<
       'Votre message n’a pas pu être envoyé. Réessayez ou contactez l’accueil.',
     rateLimited:
       'Trop de messages. Attendez quelques minutes avant de réessayer.',
+    localMode: 'Guide du site · réponse de secours',
+    newConversation: 'Nouvelle conversation',
   },
   ar: {
     close: 'إغلاق المساعد',
@@ -132,6 +140,8 @@ const copy: Record<
     thinking: 'يكتب…',
     error: 'تعذّر إرسال رسالتك. حاول مجددًا أو اتصل بالاستقبال.',
     rateLimited: 'أُرسلت رسائل كثيرة. انتظر بضع دقائق ثم حاول مجددًا.',
+    localMode: 'دليل الموقع · إجابة بديلة',
+    newConversation: 'محادثة جديدة',
   },
 };
 
@@ -225,6 +235,7 @@ export function AssistantChat({
       const pages = pageSchema.safeParse(
         response.headers.get('X-Luminol-Pages')?.split(','),
       );
+      const mode = response.headers.get('X-Luminol-Assistant-Mode');
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
       let reply = '';
@@ -237,7 +248,12 @@ export function AssistantChat({
       if (!reply.trim()) throw new Error('Assistant reply was empty');
       setMessages([
         ...history,
-        { role: 'assistant', content: reply, pages: pages.data },
+        {
+          role: 'assistant',
+          content: reply,
+          pages: pages.data,
+          mode: mode === 'local' || mode === 'provider' ? mode : undefined,
+        },
       ]);
     } catch {
       setMessages(messages);
@@ -349,6 +365,9 @@ export function AssistantChat({
                     </span>
                   )}
                 </p>
+                {message.mode === 'local' ? (
+                  <small className={styles.mode}>{text.localMode}</small>
+                ) : null}
                 {message.pages?.map((path) => (
                   <a key={path} href={localizeHref(locale, path)}>
                     {publicSearch[path][locale].title}
@@ -427,6 +446,21 @@ export function AssistantChat({
             </button>
           </form>
           <div className={styles.handoff}>
+            {messages.length > 0 && !busy ? (
+              <button
+                type="button"
+                className={styles.restart}
+                onClick={() => {
+                  setMessages([]);
+                  setInput('');
+                  setSendError(null);
+                  inputRef.current?.focus();
+                }}
+              >
+                {text.newConversation}
+              </button>
+            ) : null}
+
             <a href={localizeHref(locale, '/contact#contact-form')}>
               {text.human}
             </a>

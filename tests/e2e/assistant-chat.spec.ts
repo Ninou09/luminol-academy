@@ -117,3 +117,46 @@ for (const [locale, width, height] of [
     await expect(launcher).toBeFocused();
   });
 }
+
+for (const [locale, modeLabel, restartLabel, question] of [
+  [
+    'en',
+    'Website guide · fallback answer',
+    'New conversation',
+    'What is your official Instagram?',
+  ],
+  [
+    'fr',
+    'Guide du site · réponse de secours',
+    'Nouvelle conversation',
+    'Vos réseaux sociaux Facebook',
+  ],
+  ['ar', 'دليل الموقع · إجابة بديلة', 'محادثة جديدة', 'حسابكم على إنستغرام'],
+] as const) {
+  test(`assistant honestly identifies fallback and can clear conversation (${locale})`, async ({
+    page,
+  }) => {
+    const scenario = scenarios.find((item) => item.locale === locale)!;
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.goto(`/${locale}`);
+    await page.getByRole('button', { name: scenario.launcher }).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('button', { name: scenario.consent }).click();
+    const input = dialog.getByRole('textbox');
+    await input.fill(question);
+    await input.press('Enter');
+    const answer = dialog.locator('[data-turn="assistant"]').last();
+    await expect(answer.getByText(modeLabel)).toBeVisible();
+    await expect(answer.locator('a').first()).toHaveAttribute(
+      'href',
+      `/${locale}/contact`,
+    );
+    await dialog.getByRole('button', { name: restartLabel }).click();
+    await expect(dialog.locator('[data-turn="user"]')).toHaveCount(0);
+    await expect(input).toHaveValue('');
+    await expect(input).toBeFocused();
+    await expect(
+      dialog.getByRole('button', { name: scenario.quick }),
+    ).toBeVisible();
+  });
+}

@@ -42,6 +42,9 @@ const cormorant = localFont({
       style: 'italic',
     },
   ],
+  // Both display faces are large; load them only when used by the page.
+  // In particular, RTL pages use Noto Sans Arabic for their headings.
+  preload: false,
   display: 'swap',
   variable: '--font-cormorant',
 });

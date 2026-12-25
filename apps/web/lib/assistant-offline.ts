@@ -27,6 +27,8 @@ type Intent =
   | 'hours'
   | 'address'
   | 'contact'
+  | 'social'
+  | 'psychology'
   | 'fees'
   | 'courses'
   | 'consultations'
@@ -137,6 +139,9 @@ export function isGeneralAcademicQuestion(question: string): boolean {
     /\b(luminol|academy|academie|your|vos?|votre|our|notre|blida|kheddaoui|fettouma|register|enrol|enroll|inscri\w*|founder|fondatrice|opening hours|horaires|address|adresse|fees|tarifs)\b|لومينول|الاكاديميه|عندكم|لديكم|مدرستكم|دوراتكم|التسجيل|كيف احجز|البليده|خداوي|فطومه|المؤسسه|اوقات العمل|ساعات العمل|عنوانكم|عنوان الاكاديميه|طرق التواصل|رقم الهاتف/u;
   if (
     academyAnchor.test(text) ||
+    /\b(our facebook|our instagram|official (instagram|facebook)|social media links|social profiles|instagram de luminol|facebook de luminol|vos reseaux sociaux)\b|حساباتكم|صفحتكم|حسابكم/u.test(
+      text,
+    ) ||
     /\b(?:courses?|programmes?|programs?|formations?|cours) (?:are )?(?:available|offered|disponibles?)\b|\b(?:prices?|tarifs?|fees) (?:for|des|de)|(?:what are the prices|quels sont les tarifs)\b|مواعيد الدورات|اسعار الدورات|البرامج المتاحه/u.test(
       text,
     )
@@ -191,6 +196,30 @@ function generalOfflineAnswer(question: string, locale: Locale): string {
 /** Keywords per intent in English, French, Arabic and Algerian Darja. */
 const keywords: Record<Intent, readonly string[]> = {
   schools: ['school', 'ecole', 'مدرسه', 'مدارس'],
+  social: [
+    'instagram',
+    'facebook',
+    'social media',
+    'social network',
+    'reseaux sociaux',
+    'reseau social',
+    'انستغرام',
+    'انستقرام',
+    'فيسبوك',
+    'مواقع التواصل',
+    'شبكات التواصل',
+  ],
+  psychology: [
+    'psychology school',
+    'school of psychology',
+    'ecole de psychologie',
+    'مدرسه علم النفس',
+    'علم النفس',
+    'psychology course',
+    'psychology training',
+    'formation en psychologie',
+    'دوره في علم النفس',
+  ],
   greeting: [
     'hello',
     '=hi',
@@ -615,6 +644,22 @@ const answers: Record<Intent, Record<Locale, () => string>> = {
     ar: () =>
       `يمكنك التواصل معنا عبر واتساب ${whatsapp}، أو الاتصال بالاستقبال على ${reception}، أو مراسلتنا على ${officialContacts.email}.`,
   },
+  social: {
+    en: () =>
+      'You can find Luminol Academy’s official Instagram and Facebook profiles on the Contact page. Open the links there for academy news, events and updates.',
+    fr: () =>
+      'Retrouvez les profils officiels Instagram et Facebook de Luminol Academy sur la page Contact. Ces liens vous permettent de suivre les actualités et les événements de l’académie.',
+    ar: () =>
+      'تجد حسابي أكاديمية لومينول الرسميين على إنستغرام وفيسبوك في صفحة التواصل. افتح الروابط هناك لمتابعة أخبار الأكاديمية وفعالياتها.',
+  },
+  psychology: {
+    en: () =>
+      'The School of Psychology offers educational courses, workshops and pathways for consultations and family guidance. Choose Programmes for learning or Consultations if you want to contact the team about an individual request. Educational courses do not replace medical care.',
+    fr: () =>
+      'L’École de psychologie propose des formations, des ateliers ainsi que des parcours de consultation et d’accompagnement familial. Consultez les formations pour apprendre ou la page Consultations pour une demande individuelle. Les formations ne remplacent pas les soins médicaux.',
+    ar: () =>
+      'تقدّم مدرسة علم النفس دورات تعليمية وورشات ومسارات للاستشارة والإرشاد الأسري. اختر البرامج للتعلّم أو صفحة الاستشارات للتواصل مع الفريق بخصوص طلب فردي. لا تعوّض الدورات التعليمية الرعاية الطبية.',
+  },
   fees: {
     en: () =>
       `I don’t have a confirmed fee for your request. Message us on WhatsApp ${whatsapp} or call ${reception} for every detail, with no commitment.`,
@@ -630,11 +675,11 @@ const answers: Record<Intent, Record<Locale, () => string>> = {
   },
   consultations: {
     en: () =>
-      `We offer individual, couples and family consultations, mostly with our founder Kheddaoui Fettouma (31+ years of experience), in Blida or online. Send a request on the Consultations page, on WhatsApp ${whatsapp} or by phone: the team confirms the time with you.`,
+      'Individual, couples and family consultations are offered in Blida and online. Open the Consultations page and send a request. The team confirms the specialist, price, format and time before an appointment is booked.',
     fr: () =>
-      `Nous proposons des consultations individuelles, de couple et familiales, principalement avec notre fondatrice Kheddaoui Fettouma (plus de 31 ans d’expérience), à Blida ou en ligne. Faites une demande sur la page Consultations, sur WhatsApp ${whatsapp} ou par téléphone : l’équipe confirme l’horaire avec vous.`,
+      'Des consultations individuelles, de couple et familiales sont proposées à Blida ou à distance. Envoyez une demande sur la page Consultations. L’équipe confirme le spécialiste, le tarif, la modalité et l’horaire avant toute réservation.',
     ar: () =>
-      `نقدّم استشارات فردية وزوجية وأسرية، غالبًا مع مؤسستنا خداوي فطومة (أكثر من 31 سنة من الخبرة)، في البليدة أو عن بُعد. أرسل طلبك من صفحة الاستشارات أو عبر واتساب ${whatsapp} أو بالهاتف، ويؤكد معك الفريق الموعد.`,
+      'تتوفر استشارات فردية وزوجية وأسرية في البليدة وعن بُعد. أرسل طلبًا من صفحة الاستشارات. يتواصل معك الفريق لتأكيد المختص والسعر وطريقة اللقاء والموعد قبل إجراء أي حجز.',
   },
   languages: {
     en: () =>
@@ -729,11 +774,38 @@ function questionTopics(question: string): Intent[] {
     return ['founder'];
   }
   const topics = detectIntents(question);
+  // School and course queries must not be interpreted as a personal consultation.
+  const explicitlyRequestsConsultation =
+    /\b(appointments?|book|consultations?|rendez vous|seances?)\b|استشاره|موعد|جلسه/u.test(
+      text,
+    );
+  const psychologyLearning =
+    topics.includes('psychology') && !explicitlyRequestsConsultation;
+  if (topics.includes('social') && !topics.includes('fees')) {
+    return [
+      'social',
+      ...topics.filter(
+        (intent) =>
+          intent !== 'social' && intent !== 'greeting' && intent !== 'thanks',
+      ),
+    ];
+  }
   return topics.filter(
     (intent, index, all) =>
       // A greeting or thanks only stands alone when nothing else was asked.
       !((intent === 'greeting' || intent === 'thanks') && all.length > 1) &&
-      !(intent === 'register' && all.includes('consultations')) &&
+      !(intent === 'consultations' && psychologyLearning) &&
+      !(intent === 'schools' && all.includes('psychology')) &&
+      !(
+        intent === 'psychology' &&
+        all.includes('consultations') &&
+        explicitlyRequestsConsultation
+      ) &&
+      !(
+        intent === 'register' &&
+        all.includes('consultations') &&
+        !psychologyLearning
+      ) &&
       !(intent === 'courses' && all.includes('online')) &&
       all.indexOf(intent) === index,
   );
@@ -745,6 +817,8 @@ const pages: Record<Intent, string> = {
   hours: '/contact',
   address: '/contact',
   contact: '/contact',
+  social: '/contact',
+  psychology: '/schools/psychology',
   fees: '/contact',
   courses: '/programmes',
   consultations: '/consultations',
@@ -762,6 +836,7 @@ export function assistantPages(question: string) {
   if (isGeneralAcademicQuestion(question)) return [];
   const topics = questionTopics(question).slice(0, 2);
   const paths = topics.map((key) => pages[key]);
+  if (topics.includes('psychology')) paths.push('/programmes');
   if (topics.includes('courses')) paths.push('/psy-library');
   if (topics.includes('online')) paths.push('/consultations');
   return paths.length ? [...new Set(paths)].slice(0, 3) : ['/contact'];

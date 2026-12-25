@@ -97,6 +97,45 @@ describe('public assistant API', () => {
     expect(provider).not.toHaveBeenCalled();
   });
 
+  it('grounds programme facts without presenting a waitlist date as confirmed', async () => {
+    cms.mockResolvedValue([
+      {
+        _id: 'act',
+        slug: { current: 'acceptance-commitment-therapy-act' },
+        title: 'ACT',
+        summary: 'Public course',
+        school: 'psychology',
+        languages: ['ar'],
+        featured: false,
+        confirmedStartDate: '2099-12-01',
+        durationHours: 30,
+        delivery: 'ONLINE',
+      },
+      {
+        _id: 'language',
+        slug: { current: 'language-demo' },
+        title: 'Language course',
+        summary: 'Public course',
+        school: 'languages',
+        languages: ['en'],
+        featured: false,
+        confirmedStartDate: '2099-12-02',
+        durationHours: 18,
+        delivery: 'HYBRID',
+      },
+    ]);
+    await ask('When do your courses start?');
+    const prompt = provider.mock.calls[0]?.[0].system[0].text;
+    expect(prompt).toContain('next cohort waitlist, no confirmed date');
+    expect(prompt).not.toContain('2099-12-01');
+    expect(prompt).toContain('next announced date: 2099-12-02');
+    expect(prompt).toContain('published duration: 30 hours');
+    expect(prompt).toContain('published format: Hybrid');
+    expect(prompt).toContain(
+      'Can I choose an individual, couples or family consultation?',
+    );
+  });
+
   it('uses the current academy pages for navigation', async () => {
     const response = await ask('Which programmes are available?');
     expect(response.headers.get('X-Luminol-Pages')).toBe(
