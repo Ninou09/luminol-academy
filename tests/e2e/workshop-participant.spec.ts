@@ -2,6 +2,24 @@ import { expect, test } from '@playwright/test';
 
 const route = '/ar/workshops/family-after-trauma';
 
+test('Arabic-only workshop aliases redirect once and preserve campaign attribution', async ({
+  request,
+}) => {
+  const query = '?utm_source=archive&utm_medium=organic';
+  for (const prefix of ['', '/en', '/fr']) {
+    const alias = `${prefix}/workshops/family-after-trauma${query}`;
+    const response = await request.get(alias, { maxRedirects: 0 });
+    expect(response.status()).toBe(308);
+    const destination = new URL(response.headers().location!, response.url());
+    expect(destination.pathname + destination.search).toBe(`${route}${query}`);
+  }
+  const canonical = await request.get(`${route}${query}`, {
+    maxRedirects: 0,
+  });
+  expect(canonical.status()).toBe(200);
+  expect(await canonical.text()).toContain('lang="ar"');
+});
+
 test('workshop page closes registration and keeps private details out of the archive', async ({
   page,
 }) => {

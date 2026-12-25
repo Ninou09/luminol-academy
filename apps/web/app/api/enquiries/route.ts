@@ -11,7 +11,7 @@ import {
   savedPublicSubmission,
   storePublicSubmission,
 } from '../../../lib/public-form-submission.server';
-import { contactSchema } from '@luminol/validation';
+import { contactSchema, normalizeEnquiryPhone } from '@luminol/validation';
 import { after } from 'next/server';
 
 import { dispatchEnquiryCommunications } from '../../../lib/enquiry-communications.server';
@@ -104,12 +104,17 @@ export async function POST(request: Request): Promise<Response> {
     ? getProgrammeEnquiryDefaults(result.data.locale, programme).school
     : result.data.school;
 
+  // Normalize only the saved contact number. Keep the validated draft used
+  // for idempotent retry lookup identical across the validation upgrade.
+  const phone = result.data.phone
+    ? normalizeEnquiryPhone(result.data.phone)
+    : null;
   let enquiry: { id: string; created: boolean };
   try {
     enquiry = await storePublicSubmission(operation.id, {
       name: result.data.name,
       email: result.data.email,
-      phone: result.data.phone || null,
+      phone,
       city: result.data.city || null,
       preferredContact: result.data.preferredContact,
       deliveryPreference: result.data.deliveryPreference ?? null,
@@ -141,7 +146,7 @@ export async function POST(request: Request): Promise<Response> {
         id: enquiry.id,
         name: result.data.name,
         email: result.data.email,
-        phone: result.data.phone || null,
+        phone,
         preferredContact: result.data.preferredContact,
         school,
         programmeTitleSnapshot: programme?.title ?? null,

@@ -99,3 +99,28 @@ test('email enquiries preserve optional details after failure and can be retried
   });
   expect(String(submissions[1]?.message)).toContain('استشارة');
 });
+
+test('phone-first enquiry shows an accessible correction before sending unusable numbers', async ({
+  page,
+}) => {
+  const submissions: Record<string, unknown>[] = [];
+  await page.route('**/api/enquiries', async (route) => {
+    submissions.push(route.request().postDataJSON() as Record<string, unknown>);
+    await route.fulfill({ status: 201, json: { submitted: true } });
+  });
+  await page.goto('/ar/contact');
+  const form = page.locator('.enquiry-form');
+  await form.locator('[name="name"]').fill('Fixture contact');
+  const phone = form.locator('[name="phone"]');
+  await phone.fill('abc');
+  await form.locator('[name="consent"]').check();
+  await form.locator('[type="submit"]').click();
+  await expect(phone).toHaveAttribute('aria-invalid', 'true');
+  await expect(form.locator('#error-phone')).toBeVisible();
+  await expect(phone).toBeFocused();
+  expect(submissions).toHaveLength(0);
+  await phone.fill('٠٥٥٥ ١٢ ٣٤ ٥٦');
+  await form.locator('[type="submit"]').click();
+  await expect(form.locator('.form-status-success')).toBeVisible();
+  expect(submissions).toHaveLength(1);
+});

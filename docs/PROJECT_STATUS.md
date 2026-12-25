@@ -182,3 +182,9 @@ Governing issue #572. Slice A (#573) merged; migration `20261114090000_m23_offer
 ## Next product milestone
 
 No Milestone 24 is committed. The next numbered milestone should not be invented from momentum alone.
+
+## Launch gate verification · 25 December 2026
+
+The public production and preview liveness endpoints returned 200. In an isolated PostgreSQL 17.12 database, all 62 migrations applied and 70 targeted infrastructure tests passed. A separate synthetic programme/consultation intake exercise confirmed the browser → API → PostgreSQL → staff notification path without external messages or automatic booking; 46 targeted intake tests and eight form browser checks passed. These are local results, not proof of production database write access, AI entitlement, or restricted user sessions.
+
+The intake now validates local/international phone syntax without guessing a country code and accepts Arabic-Indic digit input. The public Arabic-only historical workshop redirects non-Arabic aliases to its canonical Arabic URL. See [enquiry verification](enquiry-launch-verification.md) and [search readiness and domain migration](seo-launch-review.ru.md). Production AI provider mode, web database privileges, authenticated role synchronization and external delivery remain separate verification gates.
