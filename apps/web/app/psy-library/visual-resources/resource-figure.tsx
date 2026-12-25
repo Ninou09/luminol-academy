@@ -16,7 +16,9 @@ export function ResourceFigure({
   if ('nodes' in resource) {
     return (
       <figure className={styles.diagram} data-diagram={resource.kind}>
-        <figcaption>{resource.center}</figcaption>
+        <figcaption>
+          <span>{resource.center}</span>
+        </figcaption>
         <ol>
           {resource.nodes.map(({ label, detail }) => (
             <li key={label}>
@@ -88,7 +90,14 @@ export function ResourceFigure({
   return (
     <ol className={styles.worksheet}>
       {resource.fields.map((field) => (
-        <li key={field}>{field}</li>
+        <li key={field}>
+          <span>{field}</span>
+          <div className={styles.writingArea} aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </div>
+        </li>
       ))}
     </ol>
   );

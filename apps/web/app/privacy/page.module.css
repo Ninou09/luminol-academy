@@ -179,10 +179,17 @@
   padding-block-start: 1.6rem;
 }
 
+.contentsRail {
+  min-inline-size: 0;
+  align-self: start;
+}
 @media (min-width: 861px) and (min-height: 740px) {
-  .contents {
+  .contentsRail {
     position: sticky;
-    inset-block-start: 7rem;
+    inset-block-start: 6rem;
+    min-block-size: calc(100dvh - 6rem);
+    display: grid;
+    align-content: center;
   }
   .contents ol {
     gap: 0.1rem;

@@ -286,7 +286,13 @@ test('desktop privacy index follows the page without independent scrolling', asy
   expect(
     await index.evaluate((el) => el.scrollHeight <= el.clientHeight + 1),
   ).toBe(true);
-  await expect(index).toHaveCSS('position', 'sticky');
+  await expect(index.locator('..')).toHaveCSS('position', 'sticky');
+  const middle = await index.boundingBox();
+  expect(Math.abs(middle!.y + middle!.height / 2 - 498)).toBeLessThan(75);
+  await page.evaluate(() => window.scrollBy(0, 300));
+  await expect
+    .poll(async () => Math.abs((await index.boundingBox())!.y - middle!.y))
+    .toBeLessThan(8);
   await index.getByRole('link', { name: 'Cookies and analytics' }).click();
   await expect(page).toHaveURL(/#cookies$/);
 });

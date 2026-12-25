@@ -758,65 +758,6 @@ main:global(#main-content).page .paper h2:dir(rtl) {
   }
 }
 
-@media print {
-  :global(body:has([data-atlas-reader][open])) {
-    overflow: visible !important;
-    background: white !important;
-    color: black !important;
-    print-color-adjust: economy;
-  }
-
-  :global(body:has([data-atlas-reader][open])) > :not(.page),
-  .intro,
-  .catalogue,
-  .readerBar,
-  .readerNav,
-  .reader::backdrop {
-    display: none !important;
-  }
-
-  .page,
-  .page .shell,
-  .reader[open],
-  .readerScroll,
-  .paper {
-    position: static !important;
-    display: block;
-    inline-size: auto;
-    max-block-size: none;
-    overflow: visible;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    background: white !important;
-    color: black !important;
-    box-shadow: none;
-  }
-
-  .paper :is(h2, th, td, figure, li, figcaption, p) {
-    background: white !important;
-    color: black !important;
-    border-color: black;
-  }
-
-  .paper h2,
-  .paper figcaption,
-  .paper thead {
-    break-after: avoid;
-  }
-
-  .paper :is(tr, li) {
-    break-inside: avoid;
-  }
-
-  .worksheet li::after {
-    box-sizing: border-box;
-    block-size: 3rem;
-    border-block: 1px solid black;
-    background: none;
-  }
-}
-
 .resourceLinks {
   display: flex;
   flex-wrap: wrap;
@@ -1122,22 +1063,7 @@ main:global(#main-content).page .paper h2:dir(rtl) {
     translate: 0 -0.18rem;
   }
 }
-@media print {
-  .paper .resourceLinks,
-  .paper .bookmark,
-  .trailName {
-    display: none;
-  }
-  .reader[open],
-  .readerScroll,
-  .paper {
-    height: auto !important;
-    max-height: none !important;
-  }
-  .reader[open] {
-    inset: auto !important;
-  }
-}
+
 .trails {
   margin-block: 1rem 0.5rem;
 }
@@ -1151,5 +1077,651 @@ main:global(#main-content).page .paper h2:dir(rtl) {
   }
   .readerBar .languages a {
     flex: auto;
+  }
+}
+
+/* The catalogue previews the same editorial stationery used in the reader. */
+.page {
+  --atlas-paper: white;
+}
+.intro {
+  padding-block-start: 0.55rem;
+}
+.intro h1 {
+  margin-block-end: 1rem;
+}
+.intro .review {
+  color: var(--color-editorial-cream);
+  background: var(--atlas-night);
+}
+.shell .controls {
+  background: color-mix(in srgb, var(--atlas-night) 94%, transparent);
+}
+.trails button {
+  background: color-mix(in srgb, var(--atlas-night) 95%, transparent);
+}
+.trails button strong {
+  color: var(--color-editorial-cream);
+}
+.grid .card {
+  border-radius: 0.9rem;
+  background: var(--atlas-night);
+}
+.card .illustration {
+  position: relative;
+  margin: 0.55rem;
+  min-block-size: 13.6rem;
+  padding: 2rem 1rem 1rem;
+  border-radius: 0.55rem;
+  background-color: var(--color-editorial-cream);
+  background-image:
+    linear-gradient(var(--gilt-wash) 1px, transparent 1px),
+    linear-gradient(90deg, var(--gilt-wash) 1px, transparent 1px);
+  box-shadow: none;
+}
+.cardEdition {
+  position: absolute;
+  inset-block-start: 0.7rem;
+  inset-inline-end: 0.8rem;
+  font-size: 0.72rem;
+  color: var(--atlas-ink);
+  font-weight: 800;
+  letter-spacing: 0.09em;
+}
+.miniMap {
+  inline-size: 100%;
+  gap: 0.4rem;
+}
+.miniMap span {
+  max-inline-size: 100%;
+  border-radius: 0.4rem;
+  padding: 0.45rem 0.7rem;
+}
+.miniMap i,
+.miniSheet span {
+  background: var(--atlas-paper);
+  font-weight: 650;
+  font-size: 0.78rem;
+  min-block-size: 2rem;
+}
+.miniMap i {
+  border-inline-start: 2px solid var(--color-editorial-brass);
+}
+.miniSheet {
+  inline-size: min(90%, 16rem);
+  padding: 0.75rem;
+  border-radius: 0.35rem;
+  box-shadow: 0.25rem 0.25rem 0 var(--atlas-rule);
+}
+[data-format='comparison'] .miniSheet {
+  align-items: stretch;
+}
+[data-format='comparison'] .miniSheet span {
+  flex: 1;
+  text-align: center;
+}
+.cardBody .meta {
+  letter-spacing: 0.01em;
+}
+.cardBody h2 {
+  font-weight: 650;
+}
+.cardBody h2:dir(rtl) {
+  line-height: 1.55;
+}
+
+/* Branded resource stationery, shared with the separate printable copy. */
+.printSheet {
+  display: none;
+}
+.reader {
+  inline-size: min(calc(100% - 1.5rem), 66rem);
+  border-radius: 1rem;
+}
+.readerScroll {
+  background: var(--atlas-night);
+  padding: clamp(0.65rem, 2vw, 1.3rem);
+}
+.paper {
+  max-inline-size: 52rem;
+  margin-inline: auto;
+  padding: clamp(1rem, 3.8vw, 2.4rem);
+  border: 0;
+  border-radius: 0.65rem;
+  background: var(--atlas-paper);
+  box-shadow: 0 0.8rem 2rem
+    color-mix(in srgb, var(--atlas-night) 72%, transparent);
+}
+.documentHead {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: space-between;
+  align-items: center;
+  border-block-end: 2px solid var(--color-editorial-brass);
+  padding-block-end: 0.8rem;
+}
+.documentBrand {
+  display: grid;
+  gap: 0.32rem;
+  justify-items: start;
+  min-inline-size: 0;
+}
+.documentLogo {
+  --academy-logo-unit: 1rem;
+  color: var(--atlas-ink);
+}
+.documentBrand > span:last-child,
+.documentEdition > span {
+  font-size: 0.73rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--atlas-ink);
+}
+.documentEdition {
+  display: grid;
+  gap: 0.2rem;
+  justify-items: end;
+  text-align: end;
+}
+.documentEdition bdi {
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  color: var(--atlas-ink);
+}
+.documentTitle {
+  margin-block: 1.4rem 1rem;
+}
+.paperMeta {
+  color: var(--atlas-ink);
+  font-size: 0.84rem;
+  margin-block-end: 0.4rem;
+}
+main:global(#main-content).page .paper h2 {
+  font-weight: 650;
+  font-size: clamp(2rem, 4.2vw, 3.2rem);
+  line-height: 1.12;
+}
+main:global(#main-content).page .paper h2:dir(rtl) {
+  font-size: clamp(1.45rem, 3.4vw, 2.5rem);
+  line-height: 1.5;
+}
+.paperIntro {
+  font-size: 1.01rem;
+  line-height: 1.6;
+  margin: 0.6rem 0 0.75rem;
+}
+.paperActions {
+  display: flex;
+  gap: 0.6rem;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.paperActions .bookmark {
+  margin-inline-start: auto;
+}
+.documentBody {
+  display: grid;
+  gap: 1.1rem;
+}
+.diagram {
+  padding: 0;
+  border: 0;
+  display: grid;
+  gap: 0.9rem;
+  margin: 0;
+}
+.diagram > figcaption {
+  inline-size: 100%;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-editorial-brass);
+  border-radius: 0.45rem;
+  color: var(--color-editorial-cream);
+}
+.diagram ol {
+  gap: 0.7rem;
+  align-items: stretch;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.diagram li {
+  padding: 1rem;
+  border-inline-start: 3px solid var(--color-editorial-brass);
+  border-radius: 0.45rem;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.diagram li strong {
+  display: block;
+  font-size: 1.02rem;
+  line-height: 1.35;
+  margin-block-end: 0.35rem;
+}
+.diagram li span {
+  font-size: 0.92rem;
+}
+.diagram:not(
+    [data-diagram='radial'],
+    [data-diagram='tree'],
+    [data-diagram='rings'],
+    [data-diagram='axes'],
+    [data-diagram='waves']
+  )
+  li::before {
+  color: var(--atlas-ink);
+  border-block-end: 1px solid var(--atlas-rule);
+  margin-block-end: 0.5rem;
+  padding-block-end: 0.3rem;
+}
+.table table {
+  table-layout: fixed;
+  font-size: clamp(0.76rem, 1.65vw, 1rem);
+}
+.table :is(th, td) {
+  padding: 0.85rem 0.75rem;
+  border-color: var(--atlas-rule);
+  line-height: 1.45;
+}
+.table thead {
+  background: var(--atlas-night);
+  color: var(--color-editorial-cream);
+}
+.table tbody tr:nth-child(even) {
+  background: var(--gilt-wash);
+}
+.table tbody th {
+  font-weight: 750;
+}
+.table[data-tracker] td {
+  block-size: 4rem;
+}
+.table[data-tracker] th:first-child {
+  inline-size: 19%;
+}
+.worksheet {
+  gap: 0.75rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  counter-reset: field;
+}
+.worksheet li {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  min-block-size: 9.75rem;
+  padding: 1rem;
+  border: 1px solid var(--atlas-rule);
+  border-radius: 0.45rem;
+  counter-increment: field;
+}
+.worksheet li::before {
+  content: counter(field, decimal-leading-zero);
+  font-size: 0.77rem;
+  font-weight: 800;
+  border-block-end: 1px solid var(--atlas-rule);
+  padding-block-end: 0.35rem;
+  margin-block-end: 0.45rem;
+}
+.worksheet li > span {
+  font-weight: 650;
+}
+.worksheet li::after {
+  display: none;
+}
+.writingArea {
+  display: grid;
+  grid-template-rows: repeat(3, minmax(1.15rem, 1fr));
+  margin-block-start: 0.55rem;
+}
+.writingArea i {
+  border-block-end: 1px solid var(--atlas-rule);
+}
+.example {
+  margin: 0;
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--atlas-rule);
+  border-inline-start: 3px solid var(--color-editorial-brass);
+  border-radius: 0.35rem;
+  background: var(--gilt-wash);
+}
+.example strong {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-block-end: 0.35rem;
+}
+.example p {
+  margin: 0;
+}
+.documentNotice {
+  margin-block-start: 1.2rem;
+  border-block-start: 1px solid var(--color-editorial-brass);
+  padding-block-start: 0.65rem;
+  color: var(--atlas-ink);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+.documentNotice strong {
+  display: block;
+  font-weight: 750;
+  margin-block-end: 0.15rem;
+}
+.documentNotice p {
+  margin: 0;
+}
+.paper .resourceLinks {
+  margin-block-start: 1.5rem;
+}
+.readerBar > button:nth-of-type(2) {
+  background: var(--color-editorial-brass-light);
+  color: var(--atlas-ink);
+  border-color: var(--color-editorial-brass-light);
+  font-weight: 750;
+}
+@media (max-width: 42rem) {
+  .card .illustration {
+    min-block-size: 11rem;
+  }
+  .readerScroll {
+    padding: 0.4rem;
+  }
+  .paper {
+    padding: 0.85rem;
+  }
+  .documentHead {
+    align-items: start;
+  }
+  .documentLogo {
+    --academy-logo-unit: 0.79rem;
+  }
+  .documentBrand > span:last-child,
+  .documentEdition > span {
+    font-size: 0.67rem;
+  }
+  .documentTitle {
+    margin-block: 1rem 0.75rem;
+  }
+  .diagram li {
+    padding: 0.75rem;
+  }
+  .table :is(th, td) {
+    padding: 0.32rem;
+  }
+  .table[data-tracker] table {
+    font-size: 0.65rem;
+  }
+  .worksheet li {
+    min-block-size: 8.5rem;
+  }
+}
+
+/* Only the selected resource is printed. The modal is a top-layer, scrollable
+   screen surface; printing an independent in-flow copy avoids browser clipping. */
+@page atlas-resource {
+  size: A4 portrait;
+  margin: 11mm 12mm;
+}
+@media print {
+  :global(html:has([data-print-resource])),
+  :global(body:has([data-print-resource])) {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: white !important;
+  }
+  :global(body:has([data-print-resource])) > :not(.page),
+  .page:has([data-print-resource]) .shell > :not(.printSheet),
+  .reader[open],
+  .reader::backdrop {
+    display: none !important;
+  }
+  .page:has([data-print-resource]),
+  .page:has([data-print-resource]) .shell {
+    display: block !important;
+    position: static !important;
+    inline-size: auto !important;
+    block-size: auto !important;
+    max-inline-size: none !important;
+    max-block-size: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    border: 0 !important;
+    background: white !important;
+    box-shadow: none !important;
+    transform: none !important;
+  }
+  .page:has([data-print-resource]) .printSheet {
+    page: atlas-resource;
+    display: flex !important;
+    flex-direction: column;
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: 272mm;
+    max-inline-size: none;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: white;
+    color: var(--atlas-ink);
+    font-size: 11pt;
+    line-height: 1.42;
+    print-color-adjust: economy;
+  }
+  .printSheet,
+  .printSheet * {
+    text-shadow: none !important;
+    box-shadow: none !important;
+    filter: none !important;
+  }
+  .printSheet .documentHead {
+    flex-shrink: 0;
+    padding-block-end: 3mm;
+    border-block-end: 1.5pt solid var(--color-editorial-brass);
+  }
+  .printSheet .documentLogo {
+    --academy-logo-unit: 1.04rem;
+    print-color-adjust: exact;
+  }
+  .printSheet .documentBrand > span:last-child {
+    font-size: 9pt;
+  }
+  .printSheet .documentEdition bdi {
+    font-size: 14pt;
+  }
+  .printSheet .documentEdition > span {
+    font-size: 9pt;
+  }
+  .printSheet .documentTitle {
+    flex-shrink: 0;
+    margin-block: 5mm 4mm;
+  }
+  .printSheet .paperMeta {
+    font-size: 10pt;
+    margin-block-end: 1.5mm;
+  }
+  main:global(#main-content).page .printSheet h2 {
+    font-family: var(--font-display);
+    color: var(--atlas-ink);
+    font-size: 27pt;
+    font-weight: 650;
+    line-height: 1.08;
+    margin: 0;
+    text-wrap: balance;
+  }
+  main:global(#main-content).page .printSheet h2:dir(rtl) {
+    font-family: var(--font-arabic);
+    font-size: 23pt;
+    line-height: 1.45;
+  }
+  .printSheet .paperIntro {
+    font-size: 11pt;
+    margin: 3mm 0 0;
+    max-inline-size: none;
+    line-height: 1.45;
+  }
+  .printSheet .documentBody {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    gap: 4mm;
+  }
+  .printSheet .diagram {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 3mm;
+  }
+  .printSheet .diagram > figcaption {
+    color: var(--atlas-ink);
+    background: white;
+    border: 1pt solid var(--atlas-ink);
+    padding: 3mm;
+    border-radius: 2mm;
+    font-size: 13pt;
+  }
+  .printSheet .diagram ol {
+    flex: 1 0 auto;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 1fr;
+    gap: 3mm;
+  }
+  .printSheet .diagram ol:has(li:nth-child(3):last-child),
+  .printSheet .diagram ol:has(li:nth-child(6)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .printSheet .diagram li {
+    display: flex;
+    flex-direction: column;
+    justify-content: start;
+    min-block-size: 33mm;
+    padding: 3.5mm;
+    border: 0.6pt solid var(--color-editorial-brass);
+    border-inline-start: 2pt solid var(--color-editorial-brass);
+    border-radius: 2mm;
+    background: white;
+    break-inside: avoid;
+  }
+  .printSheet .diagram li strong {
+    font-size: 12pt;
+  }
+  .printSheet .diagram li span {
+    font-size: 11pt;
+    line-height: 1.42;
+  }
+  .printSheet .diagram li::before {
+    font-size: 9pt;
+  }
+  .printSheet .example {
+    border-radius: 2mm;
+    border-inline-start: 2pt solid var(--color-editorial-brass);
+    background: white;
+    padding: 3.5mm 4mm;
+    font-size: 11pt;
+    flex-shrink: 0;
+    break-inside: avoid;
+  }
+  .printSheet .example strong {
+    font-size: 9pt;
+  }
+  .printSheet .table {
+    flex: 0 0 auto;
+    display: flex;
+  }
+  .printSheet .table table {
+    font-size: 10.7pt;
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+  }
+  .printSheet .table :is(th, td) {
+    border: 0.6pt solid var(--color-editorial-brass);
+    color: var(--atlas-ink);
+    padding: 3.25mm;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+  }
+  .printSheet .table thead {
+    background: white;
+    border-block-end: 1.5pt solid var(--atlas-ink);
+  }
+  .printSheet .table tr:nth-child(even) {
+    background: white;
+  }
+  .printSheet .table[data-tracker] td {
+    block-size: 18mm;
+  }
+  .printSheet .table[data-tracker] th:first-child {
+    inline-size: 18%;
+  }
+  .printSheet .worksheet {
+    flex: 1 0 auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(3, 1fr);
+    gap: 3mm;
+  }
+  .printSheet .worksheet li {
+    display: grid;
+    min-block-size: 42mm;
+    padding: 3.5mm;
+    border: 0.6pt solid var(--color-editorial-brass);
+    border-radius: 2mm;
+    font-size: 11pt;
+    break-inside: avoid;
+  }
+  .printSheet .worksheet li::before {
+    font-size: 9pt;
+  }
+  .printSheet .writingArea {
+    grid-template-rows: repeat(3, minmax(6mm, 1fr));
+  }
+  .printSheet .writingArea i {
+    border-block-end: 0.45pt solid var(--color-editorial-brass);
+  }
+  .printSheet[data-resource-kind='tracker'] .table {
+    flex: 1 0 auto;
+  }
+  .printSheet .documentNotes {
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 auto;
+    border-block-start: 0.7pt solid var(--color-editorial-brass);
+    padding-block-start: 2mm;
+    min-block-size: 23mm;
+    font-size: 10pt;
+    break-inside: avoid;
+  }
+  .printSheet .notesLines {
+    flex: 1 0 auto;
+    display: grid;
+    grid-template-rows: repeat(3, minmax(5mm, 1fr));
+  }
+  .printSheet .notesLines i {
+    border-block-end: 0.45pt solid var(--color-editorial-brass);
+  }
+  .printSheet .documentNotice {
+    flex-shrink: 0;
+    margin-block-start: 5mm;
+    padding-block-start: 2.5mm;
+    border-block-start: 1pt solid var(--color-editorial-brass);
+    font-size: 8.8pt;
+    line-height: 1.4;
+    break-inside: avoid;
+  }
+  .printSheet .documentNotice strong {
+    font-size: 9pt;
+  }
+  .printSheet :is(h2, figcaption, thead) {
+    break-after: avoid;
+  }
+  .printSheet :is(tr, li) {
+    break-inside: avoid;
   }
 }

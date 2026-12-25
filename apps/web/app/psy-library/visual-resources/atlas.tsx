@@ -20,7 +20,7 @@ import {
   resourceSearchScore,
 } from '../../../lib/visual-resources/search';
 import { HistoryPreference } from '../../../components/reading-history';
-import { ResourceFigure } from './resource-figure';
+import { ResourceDocument } from './resource-document';
 import styles from './atlas.module.css';
 
 const favouriteKey = 'luminol-psy-favs';
@@ -389,6 +389,9 @@ export function Atlas({
                 aria-hidden="true"
                 data-format={resource.format}
               >
+                <bdi className={styles.cardEdition} dir="ltr">
+                  {resource.id.toUpperCase()}
+                </bdi>
                 {'nodes' in resource ? (
                   <div className={styles.miniMap}>
                     <span>{resource.center}</span>
@@ -400,7 +403,9 @@ export function Atlas({
                   <div className={styles.miniSheet}>
                     {('headers' in resource
                       ? resource.headers
-                      : resource.fields.slice(0, 2)
+                      : resource.kind === 'tracker'
+                        ? copy.trackerColumns.slice(0, 3)
+                        : resource.fields.slice(0, 2)
                     ).map((label) => (
                       <span key={label}>{label}</span>
                     ))}
@@ -547,53 +552,32 @@ export function Atlas({
               ref={scrollArea}
               data-lenis-prevent
             >
-              <article
-                className={styles.paper}
-                data-resource-paper={current.id}
+              <ResourceDocument
+                resource={current}
+                locale={locale}
+                actions={
+                  <div className={styles.paperActions}>
+                    {active && (
+                      <strong className={styles.trailName}>
+                        {active[locale]} · {number.format(index + 1)} /{' '}
+                        {number.format(sequence.length)}
+                      </strong>
+                    )}
+                    <button
+                      type="button"
+                      className={styles.bookmark}
+                      aria-pressed={favourites.has(current.id)}
+                      aria-label={copy.favourite}
+                      onClick={() => toggleFavourite(current.id)}
+                    >
+                      <span aria-hidden="true">
+                        {favourites.has(current.id) ? '★' : '☆'}
+                      </span>{' '}
+                      {copy.favourite}
+                    </button>
+                  </div>
+                }
               >
-                <div className={styles.paperHead}>
-                  <p className={styles.paperMeta}>
-                    Luminol Academy · {copy[current.format]} · {current.topic}
-                  </p>
-                  <button
-                    type="button"
-                    className={styles.bookmark}
-                    aria-pressed={favourites.has(current.id)}
-                    aria-label={copy.favourite}
-                    onClick={() => toggleFavourite(current.id)}
-                  >
-                    <span aria-hidden="true">
-                      {favourites.has(current.id) ? '★' : '☆'}
-                    </span>{' '}
-                    {copy.favourite}
-                  </button>
-                </div>
-                {active && (
-                  <strong className={styles.trailName}>
-                    {active[locale]} · {number.format(index + 1)} /{' '}
-                    {number.format(sequence.length)}
-                  </strong>
-                )}
-                <h2 id="atlas-reader-title" tabIndex={-1}>
-                  {current.title}
-                </h2>
-                <p className={styles.paperIntro}>{current.subtitle}</p>
-                <ResourceFigure resource={current} locale={locale} />
-                {'example' in current && (
-                  <p className={styles.example}>
-                    <strong>{copy.example}</strong>
-                    {current.example}
-                  </p>
-                )}
-                {'takeaway' in current && (
-                  <p className={styles.example}>
-                    <strong>{copy.takeaway}</strong>
-                    {current.takeaway}
-                  </p>
-                )}
-                <p className={styles.paperNotice}>
-                  {copy.review} · {copy.notice}
-                </p>
                 <div className={styles.resourceLinks}>
                   <strong>{more}</strong>
                   {relatedVisual && (
@@ -618,7 +602,7 @@ export function Atlas({
                   locale={locale}
                   current={'r:' + current.id}
                 />
-              </article>
+              </ResourceDocument>
             </div>
             <div className={styles.readerNav}>
               <button
@@ -643,6 +627,7 @@ export function Atlas({
           </>
         )}
       </dialog>
+      {current && <ResourceDocument resource={current} locale={locale} print />}
     </>
   );
 }

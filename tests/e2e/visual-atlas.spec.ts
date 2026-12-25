@@ -76,15 +76,18 @@ test('mobile atlas filters and the print view display the selected worksheet', a
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(390);
   await page.emulateMedia({ media: 'print' });
-  await expect(page.locator('[data-resource-paper="w03"]')).toHaveCSS(
-    'background-color',
-    'rgb(255, 255, 255)',
-  );
+  await expect(page.locator('[data-resource-paper="w03"]')).toBeHidden();
+  const printSheet = page.locator('[data-print-resource="w03"]');
+  await expect(printSheet).toBeVisible();
+  await expect(printSheet).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await expect(printSheet.locator('[data-academy-logo]')).toBeVisible();
   await expect(
     page.getByRole('button', { name: 'Imprimer la ressource' }),
   ).toBeHidden();
   await expect(page.locator('[data-resource-card]').first()).toBeHidden();
-  await expect(page.getByRole('rowheader', { name: 'Samedi' })).toBeVisible();
+  await expect(
+    printSheet.locator('th[scope=row]').filter({ hasText: 'Samedi' }),
+  ).toBeVisible();
 });
 
 test('only the Arabic seminar photograph is mirrored', async ({ page }) => {

@@ -65,16 +65,18 @@ export default async function PrivacyPage() {
         </section>
 
         <div className={styles.layout}>
-          <nav className={styles.contents} aria-label={copy.contentsLabel}>
-            <p>{copy.contentsLabel}</p>
-            <ol>
-              {copy.sections.map((section) => (
-                <li key={section.id}>
-                  <a href={`#${section.id}`}>{section.title}</a>
-                </li>
-              ))}
-            </ol>
-          </nav>
+          <div className={styles.contentsRail}>
+            <nav className={styles.contents} aria-label={copy.contentsLabel}>
+              <p>{copy.contentsLabel}</p>
+              <ol>
+                {copy.sections.map((section) => (
+                  <li key={section.id}>
+                    <a href={`#${section.id}`}>{section.title}</a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          </div>
           <div className={styles.sections}>
             {copy.sections.map((section, index) => (
               <section
