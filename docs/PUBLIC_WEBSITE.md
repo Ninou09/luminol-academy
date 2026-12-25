@@ -63,7 +63,7 @@ A full-width seminar photograph opens the homepage. Three school cards align at 
 
 ### Learner portal link
 
-The header and footer open the localized **My account** information page (`/account`). It displays public sign-in and registration links only after `LUMINOL_LEARNER_PORTAL_READY=1` is deliberately enabled on both web and portal, following verification of production Clerk and synchronization. Until then, it provides the academy contact path and blocks any invitation to enter test credentials. When enabled, the entry targets come from `NEXT_PUBLIC_PORTAL_URL`; the portal independently requires a production Clerk publishable key before displaying its forms.
+The header shows a **My account** link to the learner portal, localized to the current language. Its target comes from `NEXT_PUBLIC_PORTAL_URL`.
 
 ## Localization rules
 
@@ -97,5 +97,3 @@ Keep these values in `apps/web/lib/contact-channels.ts` and the localized copy i
 - [Design system](design-system.md) and [design rationale](DESIGN_RATIONALE.md)
 - [Public enquiry readiness](public-enquiry-readiness.md)
 - [Milestone 15 public localization validation](milestone-15-public-localization-validation.md)
-
-The preview-only localized route `/account/demo` is a synthetic visual review of sign-in, sign-up and the learner workspace. It uses `learner@example.test` and illustrative code `246810` entirely in browser memory. No real account, mail, authentication cookie, API or CRM data is used. It is not available on production or a self-hosted production build. Actual learner access uses the email-code Clerk flow on the separate portal, after enabling the Clerk email OTP sign-in and sign-up methods, verification, live project keys, and signed synchronization. The user-facing screens no longer offer GitHub or other social buttons; no identity verification is bypassed. Test real production access with an owner-controlled mailbox after configuration, including same-origin, data isolation, expiration and invalid codes. Existing accounts requiring additional factors fail closed.

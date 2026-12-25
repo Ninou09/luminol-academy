@@ -21,7 +21,7 @@ import { resolvePublicSiteOrigin } from '../lib/site-url';
 import { CurrentPageLink } from './current-page-link';
 import { SiteLocation, type LocationCrumb } from './site-location';
 import { LanguageSwitcher } from './language-switcher';
-import { getPortalAccountHref, portalLabel } from '../lib/portal-link';
+import { getPortalHref, portalLabel } from '../lib/portal-link';
 import { MobileMenu } from './mobile-menu';
 import { ResourcesMenu } from './resources-menu';
 import { publicLegal, dataMailto } from '../lib/public-legal';
@@ -241,10 +241,7 @@ export async function SiteHeader({
                   href: localizeHref(locale, '/contact'),
                   label: copy.site.nav.contact,
                 },
-                {
-                  href: getPortalAccountHref(locale),
-                  label: portalLabel[locale],
-                },
+                { href: getPortalHref(locale), label: portalLabel[locale] },
                 {
                   href: `tel:${officialContacts.phone}`,
                   label: officialContacts.phoneDisplay,
@@ -315,7 +312,7 @@ export async function SiteHeader({
             />
             <a
               className={styles.accountLink}
-              href={getPortalAccountHref(locale)}
+              href={getPortalHref(locale)}
               aria-label={portalLabel[locale]}
               title={portalLabel[locale]}
             >
@@ -423,7 +420,7 @@ export async function SiteFooter({
           <Link href={localizeHref(locale, '/psy-library')}>
             {libraryLabel[locale]}
           </Link>
-          <a href={getPortalAccountHref(locale)}>{portalLabel[locale]}</a>
+          <a href={getPortalHref(locale)}>{portalLabel[locale]}</a>
         </nav>
         <div className={styles.footerHours}>
           <span>{openingHours.title[locale]}</span>

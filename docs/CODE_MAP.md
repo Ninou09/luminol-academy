@@ -4,12 +4,10 @@
 
 This index follows tracked App Router entry points at 40f0779. Brackets indicate parameters. Prefix public page paths with `/ar`, `/fr` or `/en`. Staff and learner entries require their normal authorization checks. Directory names are source locations, not access grants.
 
-## Web · 24 page templates
+## Web · 22 page templates
 
 | Path                             | Entry point                                                            |
 | -------------------------------- | ---------------------------------------------------------------------- |
-| `/account`                       | [page.tsx](../apps/web/app/account/page.tsx)                           |
-| `/account/demo`                  | [page.tsx](../apps/web/app/account/demo/page.tsx)                      |
 | `/about/founder`                 | [page.tsx](../apps/web/app/about/founder/page.tsx)                     |
 | `/about`                         | [page.tsx](../apps/web/app/about/page.tsx)                             |
 | `/approach`                      | [page.tsx](../apps/web/app/approach/page.tsx)                          |
