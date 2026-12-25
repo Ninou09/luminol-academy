@@ -1,9 +1,11 @@
 import { expect, test } from '@playwright/test';
+import { contactSchema } from '../../packages/validation/src/index';
 
 const flagsEnabled =
   process.env.LUMINOL_NATIVE_WAITLIST_ENABLED === '1' &&
   process.env.LUMINOL_CRM_INTAKE_CAPTURE_ENABLED === '1' &&
   process.env.LUMINOL_CRM_INTAKE_DELIVERY_ENABLED === '1' &&
+  process.env.LUMINOL_CRM_WORKER_VERIFIED === '1' &&
   process.env.LUMINOL_CRM_INTAKE_CONTRACT_VERIFIED === '1' &&
   process.env.LUMINOL_CRM_WAITLIST_CONTRACT_VERIFIED === '1' &&
   Boolean(process.env.LUMINOL_CRM_INTAKE_TOKEN);
@@ -72,12 +74,47 @@ for (const [locale, title] of [
       }
       if (preview)
         await expect(form.locator('button[type="submit"]')).toBeDisabled();
-      else await expect(form.locator('button[type="submit"]')).toBeEnabled();
+      else {
+        await expect(form.locator('button[type="submit"]')).toBeEnabled();
+        await form.locator('[name="name"]').fill('Synthetic Waitlist');
+        await form.locator('[name="phone"]').fill('+213555123456');
+        await form
+          .locator('[name="waitlistRole"]')
+          .selectOption('PRACTITIONER');
+        await form
+          .locator('[name="deliveryPreference"]')
+          .selectOption('ONLINE');
+        await form.locator('[name="consent"]').check();
+        let modalRequests = 0;
+        await page.route('**/api/enquiries', async (route) => {
+          const body = route.request().postDataJSON();
+          modalRequests++;
+          expect(contactSchema.safeParse(body).success).toBe(true);
+          expect(body).toMatchObject({
+            locale,
+            waitlistSlug: 'short-term-therapies',
+            consent: true,
+          });
+          expect(body.city).toBeUndefined();
+          await route.fulfill({
+            status: 201,
+            contentType: 'application/json',
+            body: JSON.stringify({ submitted: true }),
+          });
+        });
+        await form.locator('button[type="submit"]').click();
+        await expect(form.locator('.form-status')).toHaveClass(
+          /form-status-success/,
+        );
+        expect(modalRequests).toBe(1);
+        await page.unroute('**/api/enquiries');
+      }
       expect(new URL(page.url()).pathname).toBe(`/${locale}/programmes`);
       await page.keyboard.press('Escape');
       await expect(dialog).not.toBeVisible();
       await expect(action).toBeFocused();
       if (preview) return;
+      await page.setViewportSize({ width: 320, height: 800 });
     }
     await page.goto(
       `/${locale}/contact?waitlist=short-term-therapies#contact-form`,
@@ -125,6 +162,8 @@ for (const [locale, title] of [
         consent: true,
       });
       expect(body.programmeSlug).toBeUndefined();
+      expect(body.city).toBeUndefined();
+      expect(contactSchema.safeParse(body).success).toBe(true);
       await route.fulfill({
         status: 201,
         contentType: 'application/json',

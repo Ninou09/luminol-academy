@@ -1,7 +1,12 @@
 import { z } from 'zod';
-import { enquiryPhoneSchema } from './contact-phone';
+import { enquiryPhoneSchema, waitlistPhoneSchema } from './contact-phone';
 
-export { enquiryPhoneSchema, normalizeEnquiryPhone } from './contact-phone';
+export {
+  enquiryPhoneSchema,
+  normalizeEnquiryPhone,
+  normalizeWaitlistPhone,
+  waitlistPhoneSchema,
+} from './contact-phone';
 
 export const localeSchema = z.enum(['ar', 'en', 'fr']);
 export const enquirySchoolSchema = z.enum([
@@ -83,6 +88,13 @@ export const contactSchema = z
   })
   .superRefine((data, context) => {
     if (data.waitlistSlug) {
+      if (!waitlistPhoneSchema.safeParse(data.phone).success)
+        context.addIssue({
+          code: 'custom',
+          message:
+            'A valid international or Algerian mobile number is required.',
+          path: ['phone'],
+        });
       if (
         data.programmeSlug ||
         !data.waitlistRole ||

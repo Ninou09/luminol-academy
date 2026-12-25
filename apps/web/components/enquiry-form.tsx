@@ -8,7 +8,7 @@ import { useSubmissionRetry } from '../lib/use-submission-retry';
 import { TurnstileField } from './turnstile-field';
 import { localizeHref, type Locale } from '@luminol/localization';
 import { Button } from '@luminol/ui';
-import { enquiryPhoneSchema } from '@luminol/validation';
+import { enquiryPhoneSchema, waitlistPhoneSchema } from '@luminol/validation';
 import { useRef, useState, type FormEvent } from 'react';
 
 import {
@@ -60,6 +60,9 @@ export function EnquiryForm({
 }: EnquiryFormProps) {
   const qualification = getEnquiryQualificationCopy(locale);
   const waitlist = waitlistCopy[locale];
+  const phoneHint = nativeWaitlist
+    ? waitlist.phoneHint
+    : qualification.phoneHint;
   const [preferredContact, setPreferredContact] =
     useState<ContactPreference>('WHATSAPP');
   const [submission, setSubmission] = useState<SubmissionState>({
@@ -74,7 +77,7 @@ export function EnquiryForm({
       fr: 'Saisissez un nom d’au moins deux caractères.',
       en: 'Enter a name of at least two characters.',
     }[locale],
-    phone: qualification.phoneHint,
+    phone: phoneHint,
     email: {
       ar: 'أدخل عنوان بريد إلكتروني صالحًا.',
       fr: 'Saisissez une adresse e-mail valide.',
@@ -105,11 +108,13 @@ export function EnquiryForm({
     const formData = new FormData(form);
     if (
       !requiresEmail &&
-      !enquiryPhoneSchema.safeParse(formData.get('phone')).success
+      !(nativeWaitlist ? waitlistPhoneSchema : enquiryPhoneSchema).safeParse(
+        formData.get('phone'),
+      ).success
     ) {
       setErrors((previous) => ({
         ...previous,
-        phone: qualification.phoneHint,
+        phone: phoneHint,
       }));
       const phoneField = form.elements.namedItem('phone');
       if (phoneField instanceof HTMLInputElement) phoneField.focus();
@@ -133,7 +138,7 @@ export function EnquiryForm({
         name: formData.get('name'),
         email: formData.get('email') ?? '',
         phone: formData.get('phone') ?? '',
-        city: formData.get('city'),
+        city: formData.get('city') ?? undefined,
         preferredContact: formData.get('preferredContact'),
         deliveryPreference: formData.get('deliveryPreference') || undefined,
         timingPreference: formData.get('timingPreference') || undefined,
@@ -364,7 +369,7 @@ export function EnquiryForm({
                 type="tel"
               />
               {fieldError('phone')}
-              <small>{qualification.phoneHint}</small>
+              <small>{phoneHint}</small>
             </label>
           )}
           {nativeWaitlist ? (

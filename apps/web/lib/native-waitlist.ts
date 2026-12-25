@@ -18,6 +18,8 @@ export const waitlistCopy = {
     action: 'Join the waitlist',
     success:
       'Your interest has been recorded. This is not a reservation or payment.',
+    phoneHint:
+      'Use an Algerian mobile number (05, 06, 07) or an international number with country code, e.g. +213.',
     role: 'Professional role',
     choose: 'Choose your role',
     psychologist: 'Psychologist',
@@ -37,6 +39,8 @@ export const waitlistCopy = {
     action: 'Rejoindre la liste d’attente',
     success:
       'Votre intérêt a été enregistré. Il ne s’agit ni d’une réservation ni d’un paiement.',
+    phoneHint:
+      'Saisissez un mobile algérien (05, 06, 07) ou un numéro international avec indicatif, par ex. +213.',
     role: 'Statut professionnel',
     choose: 'Choisissez votre statut',
     psychologist: 'Psychologue',
@@ -55,6 +59,8 @@ export const waitlistCopy = {
     form: 'طلب الانضمام إلى قائمة الانتظار',
     action: 'انضم إلى قائمة الانتظار',
     success: 'تم تسجيل اهتمامك. لا يعني ذلك حجز المقعد أو الدفع.',
+    phoneHint:
+      'أدخل رقم هاتف محمول جزائري (05 أو 06 أو 07) أو رقمًا دوليًا مع رمز البلد، مثل +213.',
     role: 'الصفة المهنية',
     choose: 'اختر صفتك المهنية',
     psychologist: 'أخصائي/ة نفسي/ة',

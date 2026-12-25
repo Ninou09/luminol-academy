@@ -3,6 +3,7 @@ import { crmIntakeConfig, db, dispatchCrmIntakeBatch } from '@luminol/database';
 const config = crmIntakeConfig();
 if (!config.enabled) {
   console.info('CRM intake delivery is disabled or not verified');
+  if (process.argv.includes('--require-enabled')) process.exitCode = 1;
 } else {
   let stopping = false;
   const stop = () => {

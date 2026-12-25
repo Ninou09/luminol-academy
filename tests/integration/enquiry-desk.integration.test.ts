@@ -359,6 +359,57 @@ describe.skipIf(!testUrl)(
       }
     });
 
+    it('never restores a deleted Clerk identity when stale events arrive out of order', async () => {
+      const subject = id('deleted-before-create');
+      const data = {
+        id: subject,
+        first_name: 'Synthetic',
+        last_name: null,
+        email_addresses: [
+          { id: 'primary', email_address: email('deleted-before-create') },
+        ],
+        primary_email_address_id: 'primary',
+      };
+      await synchronizeClerkUser({
+        type: 'user.deleted',
+        data: { id: subject },
+      });
+      await synchronizeClerkUser({ type: 'user.created', data });
+      await synchronizeClerkUser({ type: 'user.updated', data });
+      const tombstone = await db.user.findUniqueOrThrow({
+        where: { clerkId: subject },
+        include: { roles: true },
+      });
+      expect(tombstone.deletedAt).not.toBeNull();
+      expect(tombstone.email).toBe(`deleted+${subject}@invalid.local`);
+      expect(tombstone.roles).toHaveLength(0);
+      runtime.clerkId = subject;
+      await expect(requireUser()).rejects.toThrow('not synchronized');
+
+      const existing = id('deleted-after-create');
+      const existingData = {
+        ...data,
+        id: existing,
+        email_addresses: [
+          { id: 'primary', email_address: email('deleted-after-create') },
+        ],
+      };
+      await synchronizeClerkUser({ type: 'user.created', data: existingData });
+      await synchronizeClerkUser({
+        type: 'user.deleted',
+        data: { id: existing },
+      });
+      await synchronizeClerkUser({ type: 'user.created', data: existingData });
+      runtime.clerkId = existing;
+      await expect(requireUser()).rejects.toThrow('not synchronized');
+      const redacted = await db.user.findUniqueOrThrow({
+        where: { clerkId: existing },
+      });
+      expect(redacted.firstName).toBeNull();
+      expect(redacted.deletedAt).not.toBeNull();
+      runtime.clerkId = null;
+    });
+
     it('rejects anonymous, unsynced and deactivated identities; a learner cannot work the staff desk', async () => {
       runtime.clerkId = null;
       await expect(requireUser()).rejects.toThrow('Authentication required');

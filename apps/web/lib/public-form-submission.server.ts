@@ -40,6 +40,7 @@ export function shouldCapturePublicEnquiry(source: string | null | undefined) {
   const config = crmIntakeConfig();
   return (
     config.enabled &&
+    process.env.LUMINOL_CRM_WORKER_VERIFIED === '1' &&
     (source === 'website-waitlist'
       ? config.waitlistVerified
       : source !== 'newsletter' &&

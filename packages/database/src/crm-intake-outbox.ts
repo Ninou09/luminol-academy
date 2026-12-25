@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { isIP } from 'node:net';
 import { z } from 'zod';
+import { normalizeWaitlistPhone } from '@luminol/validation';
 import type { Prisma, PrismaClient } from '../generated/prisma/client';
 
 export const crmIntakeEndpoint =
@@ -68,17 +69,6 @@ const receiptSchema = z.object({
 const MAX_ATTEMPTS = 8;
 const LEASE_MS = 60_000;
 
-function normalizedPhone(value: string | null | undefined) {
-  let phone = (value ?? '')
-    .replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 1632))
-    .replace(/[۰-۹]/g, (c) => String(c.charCodeAt(0) - 1776))
-    .replace(/[\s().\-\u200e\u200f]/g, '');
-  if (phone.startsWith('00')) phone = '+' + phone.slice(2);
-  if (/^0[567]\d{8}$/.test(phone)) phone = '+213' + phone.slice(1);
-  if (/^213[567]\d{8}$/.test(phone)) phone = '+' + phone;
-  return phone;
-}
-
 type IntakeOptions = { waitlistRole?: z.infer<typeof roleSchema> };
 export function buildCrmIntakePayload(
   enquiry: Pick<
@@ -112,7 +102,7 @@ export function buildCrmIntakePayload(
   // waitlist explicitly requires a phone and allows an optional reply email.
   const phone =
     isWaitlist || enquiry.preferredContact !== 'EMAIL'
-      ? normalizedPhone(enquiry.phone)
+      ? (normalizeWaitlistPhone(enquiry.phone ?? '') ?? '')
       : '';
   const email =
     isWaitlist || enquiry.preferredContact === 'EMAIL'

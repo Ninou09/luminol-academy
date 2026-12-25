@@ -7,6 +7,7 @@ export function nativeWaitlistEnabled() {
   const config = crmIntakeConfig();
   return (
     process.env.LUMINOL_NATIVE_WAITLIST_ENABLED === '1' &&
+    process.env.LUMINOL_CRM_WORKER_VERIFIED === '1' &&
     config.enabled &&
     config.waitlistVerified
   );
