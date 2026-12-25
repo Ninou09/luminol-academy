@@ -221,11 +221,11 @@ export default async function SchoolPage({ params }: SchoolPageProps) {
 
   return (
     <>
-      <SiteHeader />
-      <script
-        type="application/ld+json"
-        data-breadcrumb-jsonld
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }}
+      <SiteHeader
+        locationDetail={[
+          { href: '/schools', label: copy.schoolsLabel },
+          { href: `/schools/${slug}`, label: school.name },
+        ]}
       />
       <main
         data-edition="schools-school"
@@ -234,24 +234,19 @@ export default async function SchoolPage({ params }: SchoolPageProps) {
         className={`${styles.page} ${schoolTone[school.slug]}`}
         data-editorial-surface
       >
+        <script
+          type="application/ld+json"
+          data-breadcrumb-jsonld
+          dangerouslySetInnerHTML={{
+            __html: serializeJsonLd(breadcrumbJsonLd),
+          }}
+        />
         <section
           className={styles.hero}
           aria-labelledby="school-hero-title"
           data-school-hero={school.slug}
         >
           <div className={styles.heroCopy} data-reveal>
-            <nav className={styles.breadcrumb} aria-label={copy.schoolsLabel}>
-              <Link
-                href={localizeHref(locale, '/schools')}
-                style={{ color: 'inherit', textDecoration: 'none' }}
-              >
-                {copy.schoolsLabel}
-              </Link>
-              <span aria-hidden="true">/</span>
-              <span aria-current="page" dir="auto">
-                {school.name}
-              </span>
-            </nav>
             <p data-kicker className={styles.eyebrow}>
               {school.eyebrow}
             </p>

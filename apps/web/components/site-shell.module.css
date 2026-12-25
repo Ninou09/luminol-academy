@@ -1129,3 +1129,67 @@ header .contactLink:focus-visible,
   outline: 2px solid var(--color-editorial-brass-light);
   outline-offset: 3px;
 }
+
+/* A small, non-sticky chapter marker: navigation remains clear without
+   placing another large panel over the existing editorial artwork. */
+.locationBar {
+  background: var(--color-brand-night);
+  border-block-end: 1px solid
+    color-mix(in srgb, var(--color-editorial-brass) 25%, transparent);
+  color: var(--color-editorial-cream);
+}
+.locationNav {
+  width: min(calc(100% - 2 * var(--luminol-page-gutter)), 92rem);
+  margin-inline: auto;
+}
+.locationNav ol {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 0.65rem;
+  list-style: none;
+  padding: 0.2rem 0;
+  margin: 0;
+  min-height: 2.45rem;
+}
+.locationNav li {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  gap: 0.65rem;
+  max-width: 100%;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+.locationNav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  color: var(--color-editorial-cream);
+  text-decoration: none;
+}
+.locationNav a:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  color: var(--color-editorial-brass-light);
+}
+.locationSeparator {
+  color: var(--color-editorial-brass-light);
+  font-size: 1.15rem;
+  flex: none;
+}
+.locationCurrent {
+  color: var(--color-editorial-brass-light);
+  font-weight: 750;
+  overflow-wrap: anywhere;
+  padding-block: 0.25rem;
+}
+.header .nav > a[aria-current='page'] {
+  color: var(--color-editorial-cream);
+  background: color-mix(in srgb, var(--color-editorial-brass) 12%, transparent);
+  box-shadow: inset 0 -2px 0 var(--color-editorial-brass-light);
+}
+.header .contactLink[aria-current='page'] {
+  outline: 1px solid var(--color-editorial-cream);
+  outline-offset: 3px;
+}

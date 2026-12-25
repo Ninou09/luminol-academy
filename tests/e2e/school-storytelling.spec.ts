@@ -138,6 +138,7 @@ test('Arabic school primary CTA keeps readable foreground contrast', async ({
   await expect(primaryCta).toBeVisible();
   await expect(primaryCta).toContainText('استكشف البرامج');
 
+  await expect(primaryCta).toHaveCSS('color', /^rgb\(/);
   const colors = await primaryCta.evaluate((element) => {
     const styles = window.getComputedStyle(element);
     return {
@@ -179,9 +180,9 @@ test('localized school pages publish matching breadcrumb structured data', async
     expect(response).not.toBeNull();
     expect(response!.ok()).toBeTruthy();
 
-    const rawJsonLd = await page
-      .locator('script[data-breadcrumb-jsonld]')
-      .textContent();
+    const breadcrumbScript = page.locator('script[data-breadcrumb-jsonld]');
+    await expect(breadcrumbScript).toHaveCount(1);
+    const rawJsonLd = await breadcrumbScript.textContent();
     expect(rawJsonLd).toBeTruthy();
 
     const parsedJsonLd: unknown = JSON.parse(rawJsonLd!);
@@ -199,10 +200,10 @@ test('localized school pages publish matching breadcrumb structured data', async
     expect(currentUrl.pathname).toBe(route);
     expect(currentUrl.origin).toBe(firstUrl.origin);
 
-    const ancestorLink = page
-      .locator(`main a[href="${firstUrl.pathname}${firstUrl.hash}"]`)
-      .first();
-    const visibleBreadcrumb = ancestorLink.locator('..');
+    const visibleBreadcrumb = page.locator('[data-site-location]');
+    const ancestorLink = visibleBreadcrumb.locator(
+      `a[href="${firstUrl.pathname}${firstUrl.hash}"]`,
+    );
     const currentCrumb = visibleBreadcrumb.locator('[aria-current="page"]');
 
     await expect(ancestorLink).toHaveText(jsonLd.itemListElement[0]!.name);

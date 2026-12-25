@@ -6,31 +6,34 @@ const routes = [
   ['/en/schools/psychology', 'psychology', 390],
   ['/ar/schools/languages', 'languages', 1440],
   ['/fr/schools/training', 'training', 390],
-  ['/en/programmes', 'training', 1440],
+  ['/en/programmes', 'programmes', 1440],
   ['/ar/psy-library', 'library', 390],
   ['/fr/psy-library/visual-resources', 'library', 1440],
-  ['/en/journal', 'library', 390],
+  ['/en/journal', 'journal', 390],
   ['/ar/events', 'events', 1440],
   ['/fr/contact', 'contact', 390],
-  ['/en/privacy', 'contact', 1440],
+  ['/en/privacy', 'privacy', 1440],
   ['/ar/consultations', 'psychology', 390],
-  ['/en/about', 'home', 1920],
-  ['/fr/approach', 'home', 1920],
+  ['/en/about', 'about', 1920],
+  ['/fr/approach', 'our-approach', 1920],
   ['/en/events', 'events', 1920],
   ['/ar/psy-library', 'library', 1920],
-  ['/en/search', 'library', 1920],
-  ['/fr/journal', 'library', 1920],
+  ['/en/search', 'search', 1920],
+  ['/fr/journal', 'journal', 1920],
   ['/en/consultations', 'psychology', 1920],
   ['/fr/schools/psychology', 'psychology', 1920],
   ['/en/schools/languages', 'languages', 1920],
   ['/ar/schools/training', 'training', 1920],
   ['/en/contact', 'contact', 1920],
-  ['/ar/approach', 'home', 320],
-  ['/ar/search', 'library', 320],
+  ['/ar/approach', 'our-approach', 320],
+  ['/ar/search', 'search', 320],
+  ['/en/schools', 'schools', 1440],
+  ['/fr/schools', 'schools', 390],
+  ['/ar/programmes', 'programmes', 320],
 ] as const;
 
 for (const [route, art, width] of routes) {
-  test(`${route} at ${width}px preserves the original approved decorative background`, async ({
+  test(`${route} at ${width}px preserves the approved decorative background`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 844 });
@@ -38,33 +41,45 @@ for (const [route, art, width] of routes) {
     await page.goto(route);
     const main = page.getByRole('main');
     await expect(main).toBeVisible();
-    const background = await main.evaluate((element) => {
-      const styles = getComputedStyle(element);
-      return {
-        image: styles.backgroundImage,
-        position: styles.backgroundPositionY,
-        display: styles.display,
-        rect: {
-          left: element.getBoundingClientRect().left,
-          right: element.getBoundingClientRect().right,
-          top: element.getBoundingClientRect().top,
-          bottom: element.getBoundingClientRect().bottom,
-        },
-        viewport: document.documentElement.clientWidth,
-        scrollWidth: document.documentElement.scrollWidth,
-        headerBottom: document.querySelector('header')?.getBoundingClientRect()
-          .bottom,
-        footerTop: document.querySelector('footer')?.getBoundingClientRect()
-          .top,
-        sizes: styles.backgroundSize.split(',').map((size) => size.trim()),
-        repeats: styles.backgroundRepeat
-          .split(',')
-          .map((repeat) => repeat.trim()),
-      };
-    });
-    expect(background.image).toContain(
-      `/media/page-backgrounds/continuous/${art}.svg`,
+    await expect(main).toHaveCSS(
+      'background-image',
+      new RegExp(`/media/page-backgrounds/continuous/${art}\\.svg`),
     );
+    const readBackground = () =>
+      main.evaluate((element) => {
+        const styles = getComputedStyle(element);
+        const location = document
+          .querySelector('[data-site-location]')
+          ?.getBoundingClientRect();
+        return {
+          image: styles.backgroundImage,
+          position: styles.backgroundPositionY,
+          display: styles.display,
+          rect: {
+            left: element.getBoundingClientRect().left,
+            right: element.getBoundingClientRect().right,
+            top: element.getBoundingClientRect().top,
+            bottom: element.getBoundingClientRect().bottom,
+          },
+          viewport: document.documentElement.clientWidth,
+          scrollWidth: document.documentElement.scrollWidth,
+          headerBottom: document
+            .querySelector('header')
+            ?.getBoundingClientRect().bottom,
+          locationTop: location?.top,
+          locationBottom: location?.bottom,
+          footerTop: document.querySelector('footer')?.getBoundingClientRect()
+            .top,
+          sizes: styles.backgroundSize.split(',').map((size) => size.trim()),
+          repeats: styles.backgroundRepeat
+            .split(',')
+            .map((repeat) => repeat.trim()),
+        };
+      });
+    await expect
+      .poll(async () => (await readBackground()).image)
+      .toContain(`/media/page-backgrounds/continuous/${art}.svg`);
+    const background = await readBackground();
     expect(background.repeats).toEqual(['no-repeat', 'repeat-y']);
     expect(background.sizes).toHaveLength(2);
     const [tileWidth, tileHeight] =
@@ -77,8 +92,20 @@ for (const [route, art, width] of routes) {
     expect(
       Math.abs(background.rect.right - background.viewport),
     ).toBeLessThanOrEqual(1);
+    if (route === '/ar') {
+      expect(background.locationTop).toBeUndefined();
+    } else {
+      expect(background.locationTop).toBeDefined();
+      expect(background.locationBottom).toBeDefined();
+      expect(
+        Math.abs(background.locationTop! - background.headerBottom!),
+      ).toBeLessThanOrEqual(1);
+    }
     expect(
-      Math.abs(background.rect.top - background.headerBottom!),
+      Math.abs(
+        background.rect.top -
+          (background.locationBottom ?? background.headerBottom!),
+      ),
     ).toBeLessThanOrEqual(1);
     expect(
       Math.abs(background.rect.bottom - background.footerTop!),
@@ -93,6 +120,37 @@ for (const [route, art, width] of routes) {
   });
 }
 
+for (const [route, width] of [
+  ['/en/approach', 1440],
+  ['/fr/about', 390],
+  ['/ar/journal', 320],
+  ['/en/privacy', 1920],
+  ['/fr/search', 1440],
+  ['/ar/programmes', 390],
+  ['/en/schools', 1440],
+] as const) {
+  test(`${route} softens bright artwork behind exposed text at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(route);
+    const main = page.getByRole('main');
+    const heading = main.getByRole('heading', { level: 1 });
+    await expect(heading).toBeVisible();
+    await expect(heading).not.toHaveCSS('text-shadow', 'none');
+    await expect(heading).toHaveCSS('text-shadow', /9px/);
+    await expect(main).toHaveCSS('--academy-art-veil', '30%');
+    const intro = heading.locator('xpath=following-sibling::p[1]');
+    if (await intro.count()) {
+      await expect(intro).toHaveCSS('text-shadow', /9px/);
+    }
+    await page.emulateMedia({ media: 'print' });
+    await expect(main).toHaveCSS('background-image', 'none');
+    await expect(heading).toHaveCSS('text-shadow', 'none');
+  });
+}
+
 for (const route of ['/en/search', '/fr/approach', '/ar/contact'] as const) {
   test(`${route} protects exposed headings and keeps the art beneath the header`, async ({
     page,
@@ -102,17 +160,20 @@ for (const route of ['/en/search', '/fr/approach', '/ar/contact'] as const) {
     await page.goto(route);
     const heading = page.getByRole('main').getByRole('heading', { level: 1 });
     await expect(heading).toBeVisible();
-    const result = await heading.evaluate((el) => {
-      const style = getComputedStyle(el);
-      const halo = getComputedStyle(el, '::after');
-      const main = getComputedStyle(el.closest('main')!);
-      return {
-        shadow: style.textShadow,
-        halo: halo.backgroundImage,
-        position: main.backgroundPositionY,
-        veil: main.getPropertyValue('--academy-art-veil').trim(),
-      };
-    });
+    const readResult = () =>
+      heading.evaluate((el) => {
+        const style = getComputedStyle(el);
+        const halo = getComputedStyle(el, '::after');
+        const main = getComputedStyle(el.closest('main')!);
+        return {
+          shadow: style.textShadow,
+          halo: halo.backgroundImage,
+          position: main.backgroundPositionY,
+          veil: main.getPropertyValue('--academy-art-veil').trim(),
+        };
+      });
+    await expect.poll(async () => (await readResult()).veil).toBe('30%');
+    const result = await readResult();
     expect(result.shadow).not.toBe('none');
     expect(result.halo).not.toContain('radial-gradient');
     expect(result.veil).toBe('30%');
@@ -136,23 +197,29 @@ for (const [locale, width] of [
     await page.goto(`/${locale}/consultations`);
     const consultationTitle = page.locator('#consultation-title');
     await expect(consultationTitle).toBeVisible();
-    const contrast = await consultationTitle.evaluate((heading) => {
-      const section = heading.closest('section')!;
-      const copy = heading.parentElement!;
-      return {
-        gradient: getComputedStyle(copy, '::before').backgroundImage,
-        position: getComputedStyle(copy, '::before').position,
-        inlineInset: parseFloat(
-          getComputedStyle(copy, '::before').insetInlineStart,
-        ),
-        otherSection: getComputedStyle(section.nextElementSibling!, '::before')
-          .backgroundImage,
-        overflow:
-          document.documentElement.scrollWidth -
-          document.documentElement.clientWidth,
-      };
-    });
-    expect(contrast.gradient).toContain('radial-gradient');
+    const readContrast = () =>
+      consultationTitle.evaluate((heading) => {
+        const section = heading.closest('section')!;
+        const copy = heading.parentElement!;
+        return {
+          gradient: getComputedStyle(copy, '::before').backgroundImage,
+          position: getComputedStyle(copy, '::before').position,
+          inlineInset: parseFloat(
+            getComputedStyle(copy, '::before').insetInlineStart,
+          ),
+          otherSection: getComputedStyle(
+            section.nextElementSibling!,
+            '::before',
+          ).backgroundImage,
+          overflow:
+            document.documentElement.scrollWidth -
+            document.documentElement.clientWidth,
+        };
+      });
+    await expect
+      .poll(async () => (await readContrast()).gradient)
+      .toContain('radial-gradient');
+    const contrast = await readContrast();
     expect(contrast.gradient).toContain('100%');
     expect(contrast.inlineInset).toBeLessThan(0);
     expect(contrast.position).toBe('absolute');

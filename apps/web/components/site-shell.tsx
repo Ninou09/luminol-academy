@@ -17,6 +17,7 @@ import { SocialIcons } from './social-icons';
 import { getPublicCopy } from '../lib/public-localization';
 import { getRequestLocale } from '../lib/request-locale';
 import { CurrentPageLink } from './current-page-link';
+import { SiteLocation, type LocationCrumb } from './site-location';
 import { LanguageSwitcher } from './language-switcher';
 import { getPortalHref, portalLabel } from '../lib/portal-link';
 import { MobileMenu } from './mobile-menu';
@@ -108,10 +109,14 @@ const learningLabel = {
   ar: 'الدراسة في لومينول',
 } as const;
 
-type SiteShellProps = { founderTheme?: boolean };
+type SiteShellProps = {
+  founderTheme?: boolean;
+  locationDetail?: LocationCrumb[];
+};
 
 export async function SiteHeader({
   founderTheme = false,
+  locationDetail,
 }: SiteShellProps = {}) {
   const locale = await getRequestLocale();
   const copy = getPublicCopy(locale);
@@ -333,6 +338,7 @@ export async function SiteHeader({
           </div>
         </div>
       </header>
+      <SiteLocation locale={locale} detail={locationDetail} />
     </>
   );
 }
