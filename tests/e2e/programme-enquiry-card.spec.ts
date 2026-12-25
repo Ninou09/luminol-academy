@@ -201,10 +201,27 @@ for (const [locale, width, reducedMotion] of [
       'data-motion',
       reducedMotion === 'reduce' ? 'reduced' : 'full',
     );
-    await expect(cover).toHaveCSS(
-      'animation-name',
-      reducedMotion === 'reduce' ? 'none' : /act-cover-arrival/,
-    );
+    // The frame stays still while the photo alone opens on entry. Scroll
+    // it into view explicitly because its position varies by locale/viewport.
+    await cover.scrollIntoViewIfNeeded();
+    const photo = cover.locator('img');
+    await expect(cover).toHaveCSS('animation-name', 'none');
+    await expect(cover).toHaveCSS('transform', 'none');
+    await expect(cover).toHaveCSS('opacity', '1');
+    await expect(photo).toBeVisible();
+    await expect(cover).toHaveAttribute('data-programme-photo-reveal', 'true');
+    if (reducedMotion === 'reduce') {
+      await expect(photo).toHaveCSS('animation-name', 'none');
+      await expect(photo).toHaveCSS('opacity', '1');
+    } else {
+      await expect(cover).toHaveAttribute('data-photo-revealed', '');
+      await expect(photo).toHaveCSS(
+        'animation-name',
+        /programme-photo-arrival/,
+      );
+      await expect(photo).toHaveCSS('animation-duration', '1.7s');
+      await expect(photo).toHaveCSS('opacity', '1');
+    }
     const model = main.locator('section[aria-labelledby="act-hexaflex-title"]');
     const radios = model.getByRole('radio');
     await expect(radios).toHaveCount(6);
