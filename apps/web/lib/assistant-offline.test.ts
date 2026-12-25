@@ -51,6 +51,29 @@ describe('assistant answers from site facts', () => {
     );
   });
 
+  it.each([
+    ['Do you offer CBT training?', 'en', '/programmes/cbt-techniques-course'],
+    [
+      'Votre formation EFT est disponible ?',
+      'fr',
+      '/programmes/eft-training-course',
+    ],
+    [
+      'اريد التسجيل في دورة العلاج بالتقبل والالتزام',
+      'ar',
+      '/programmes/acceptance-commitment-therapy-act',
+    ],
+  ] as const)(
+    'links a named course inside the academy: %s',
+    (question, locale, path) => {
+      expect(assistantPages(question)).toContain(path);
+      expect(answerFromSite(question, locale)).not.toContain('18 hours');
+    },
+  );
+  it('does not send general therapy definitions to enrolment', () => {
+    expect(assistantPages('What is CBT?')).toEqual([]);
+  });
+
   it('does not confuse contact with the ACT course', () => {
     const answer = answerFromSite('how can I contact you', 'en');
     expect(answer).toContain('WhatsApp');

@@ -67,12 +67,12 @@ test('a public draft is marked as such and opens from suggestions on a phone', a
   );
 });
 
-test('course outline suggestions link to the localized library entry', async ({
+test('course suggestions link to the localized internal programme', async ({
   page,
 }) => {
   await page.goto('/fr/search');
   await page.getByRole('combobox').fill('techniques de therapie cognitivo');
   await page.getByRole('option').first().click();
-  await expect(page).toHaveURL('/fr/psy-library#topic-cbt-techniques-course');
-  await expect(page.locator('#topic-cbt-techniques-course h3')).toBeVisible();
+  await expect(page).toHaveURL('/fr/programmes/cbt-techniques-course');
+  await expect(page.locator('#programme-detail-title')).toBeVisible();
 });

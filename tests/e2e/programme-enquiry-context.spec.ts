@@ -26,8 +26,14 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
     const slug = programmeHref!.split('/').at(-1)!;
     const expectedContactHref = `/${locale}/contact?programme=${slug}`;
 
-    const enquiryLink = card.locator(`a[href="${expectedContactHref}"]`);
+    const intakeHref = `${expectedContactHref}&intake=programme#contact-form`;
+    const enquiryLink = card.locator(`a[href="${intakeHref}"]`);
     await expect(enquiryLink).toHaveCount(1);
+    await enquiryLink.click();
+    await expect(
+      page.locator(`dialog[data-programme-interest="${slug}"][open]`),
+    ).toBeVisible();
+    await page.keyboard.press('Escape');
 
     await programmeLink.click();
     await expect(page).toHaveURL(new RegExp(`/${locale}/programmes/${slug}$`));

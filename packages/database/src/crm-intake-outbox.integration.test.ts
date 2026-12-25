@@ -98,4 +98,73 @@ suite('CRM intake PostgreSQL outbox', () => {
       receiptTaskId: '17',
     });
   });
+  it.each(['en', 'fr', 'ar'] as const)(
+    'delivers an ordinary programme request in %s without duplicate work',
+    async (locale) => {
+      vi.stubEnv('LUMINOL_CRM_INTAKE_CAPTURE_ENABLED', '1');
+      const id = `${prefix}-course-${locale}`;
+      const course = {
+        ...fixture,
+        locale,
+        source: 'website',
+        preferredContact: 'EMAIL' as const,
+        programmeSlug: 'cbt-techniques-course',
+        programmeTitleSnapshot: {
+          en: 'Cognitive behavioural therapy techniques',
+          fr: 'Techniques de thérapie cognitivo-comportementale',
+          ar: 'فنيات العلاج المعرفي السلوكي',
+        }[locale],
+      };
+      expect((await storeCrmQueuedEnquiry(db, id, course)).created).toBe(true);
+      expect((await storeCrmQueuedEnquiry(db, id, course)).created).toBe(false);
+      const queued = await db.crmIntakeOutbox.findUniqueOrThrow({
+        where: { enquiryId: id },
+      });
+      expect(queued.payload).toMatchObject({
+        external_id: `website:enquiry:${id}`,
+        programme_slug: course.programmeSlug,
+        course_interest: course.programmeTitleSnapshot,
+        email: course.email,
+        phone: '',
+        language: { en: 'English', fr: 'Français', ar: 'العربية' }[locale],
+        source: 'website',
+        preferred_contact: 'EMAIL',
+      });
+      expect(queued.payload).not.toHaveProperty('waitlist_role');
+      const transport = vi.fn<typeof fetch>().mockResolvedValue(
+        Response.json({
+          contract_version: 2,
+          ok: true,
+          external_id: `website:enquiry:${id}`,
+          intake_id: 101,
+          task_id: 102,
+          replayed: false,
+        }),
+      );
+      expect(
+        (
+          await dispatchCrmIntakeBatch(db, crmIntakeConfig(flags), {
+            transport,
+          })
+        ).processed,
+      ).toBe(1);
+      expect(
+        (
+          await dispatchCrmIntakeBatch(db, crmIntakeConfig(flags), {
+            transport,
+          })
+        ).processed,
+      ).toBe(0);
+      expect(transport).toHaveBeenCalledOnce();
+      expect(
+        await db.crmIntakeOutbox.findUniqueOrThrow({
+          where: { enquiryId: id },
+        }),
+      ).toMatchObject({
+        status: 'DELIVERED',
+        receiptId: '101',
+        receiptTaskId: '102',
+      });
+    },
+  );
 });

@@ -9,7 +9,7 @@ import { TurnstileField } from './turnstile-field';
 import { localizeHref, type Locale } from '@luminol/localization';
 import { Button } from '@luminol/ui';
 import { enquiryPhoneSchema, waitlistPhoneSchema } from '@luminol/validation';
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 
 import {
   getCurrentEnquiryAttribution,
@@ -19,7 +19,13 @@ import { getEnquiryQualificationCopy } from '../lib/enquiry-qualification-locali
 import { publicEvents, trackPublicEvent } from '../lib/public-analytics-events';
 import { type PublicEnquirySchool } from '../lib/programme-enquiry';
 import { publicLegal } from '../lib/public-legal';
-import { waitlistCopy, nativeWaitlistSlug } from '../lib/native-waitlist';
+import {
+  waitlistCopy,
+  nativeWaitlistSlug,
+  programmeInterestCopy,
+  type ProgrammeInterestSource,
+  type ProgrammeInterestIntent,
+} from '../lib/native-waitlist';
 import { privacyPolicy } from '../lib/privacy-policy';
 import type { getPublicCopy } from '../lib/public-localization';
 
@@ -43,7 +49,10 @@ type EnquiryFormProps = {
   initialProgrammeSlug?: string | undefined;
   headingId?: string;
   nativeWaitlist?: boolean;
+  programmeInterest?: ProgrammeInterestSource | undefined;
+  programmeIntent?: ProgrammeInterestIntent;
   readOnlyPreview?: boolean;
+  confirmInPlace?: boolean;
 };
 
 export function EnquiryForm({
@@ -56,13 +65,22 @@ export function EnquiryForm({
   initialProgrammeSlug,
   headingId = 'enquiry-form-title',
   nativeWaitlist = false,
+  programmeInterest,
+  programmeIntent = 'interest',
   readOnlyPreview = false,
+  confirmInPlace = false,
 }: EnquiryFormProps) {
   const qualification = getEnquiryQualificationCopy(locale);
   const waitlist = waitlistCopy[locale];
-  const phoneHint = nativeWaitlist
-    ? waitlist.phoneHint
-    : qualification.phoneHint;
+  const interest = programmeInterestCopy[locale];
+  const compactProgramme = Boolean(programmeInterest);
+  const compactWaitlist =
+    programmeIntent === 'waitlist' &&
+    programmeInterest === 'published-programme';
+  const phoneHint =
+    nativeWaitlist || compactProgramme
+      ? waitlist.phoneHint
+      : qualification.phoneHint;
   const [preferredContact, setPreferredContact] =
     useState<ContactPreference>('WHATSAPP');
   const [submission, setSubmission] = useState<SubmissionState>({
@@ -85,9 +103,14 @@ export function EnquiryForm({
     }[locale],
     consent: copy.consent,
   };
+  function errorId(name: string) {
+    return headingId === 'enquiry-form-title'
+      ? 'error-' + name
+      : headingId + '-error-' + name;
+  }
   function fieldError(name: string) {
     return errors[name] ? (
-      <small id={'error-' + name} role="alert">
+      <small id={errorId(name)} role="alert">
         {errors[name]}
       </small>
     ) : null;
@@ -99,18 +122,25 @@ export function EnquiryForm({
 
   const [challenge, setChallenge] = useState(0);
   const isSubmitting = submission.status === 'submitting';
+  const confirmationShown = confirmInPlace && submission.status === 'success';
+  const successStatus = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (confirmationShown) successStatus.current?.focus();
+  }, [confirmationShown]);
   const requiresEmail = preferredContact === 'EMAIL';
 
   async function submitEnquiry(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (readOnlyPreview || submissionLock.current) return;
+    if (readOnlyPreview || confirmationShown || submissionLock.current) return;
     const form = event.currentTarget;
     const formData = new FormData(form);
     if (
       !requiresEmail &&
-      !(nativeWaitlist ? waitlistPhoneSchema : enquiryPhoneSchema).safeParse(
-        formData.get('phone'),
-      ).success
+      !(
+        nativeWaitlist || compactProgramme
+          ? waitlistPhoneSchema
+          : enquiryPhoneSchema
+      ).safeParse(formData.get('phone')).success
     ) {
       setErrors((previous) => ({
         ...previous,
@@ -153,6 +183,7 @@ export function EnquiryForm({
             }
           : {}),
         programmeSlug: initialProgrammeSlug,
+        programmeInterest,
         ...attribution,
         message: formData.get('message') ?? '',
         locale,
@@ -176,6 +207,10 @@ export function EnquiryForm({
         submitted?: boolean;
         code?: string;
       };
+      if (payload.code === 'programme_intake_unavailable') {
+        setSubmission({ status: 'error', message: interest.unavailable });
+        return;
+      }
       if (payload.code === 'waitlist_unavailable') {
         setSubmission({ status: 'error', message: waitlist.unavailable });
         return;
@@ -214,7 +249,13 @@ export function EnquiryForm({
       setSubmission({
         status: 'success',
         message:
-          (nativeWaitlist ? waitlist.success : copy.success) +
+          (nativeWaitlist
+            ? waitlist.success
+            : compactProgramme
+              ? compactWaitlist
+                ? interest.waitlistSuccess
+                : interest.success
+              : copy.success) +
           ' ' +
           {
             en: 'We will reply via',
@@ -230,17 +271,23 @@ export function EnquiryForm({
           ' · ' +
           destination +
           ' ' +
-          (initialProgrammeSlug || nativeWaitlist
+          (compactProgramme && !compactWaitlist
             ? {
-                en: 'Your place is confirmed after the academy confirms your registration in writing.',
-                fr: 'Votre place est confirmée après validation écrite de votre inscription par l’académie.',
-                ar: 'يتأكد مقعدك بعد أن تؤكد الأكاديمية تسجيلك كتابيًا.',
+                en: 'No place or payment has been arranged.',
+                fr: 'Aucune place ni aucun paiement n’a été confirmé.',
+                ar: 'لم يتم تأكيد أي مقعد أو دفع.',
               }
-            : {
-                en: 'If you requested a consultation, your appointment is confirmed when the team confirms the agreed time.',
-                fr: 'Si vous avez demandé une consultation, le rendez-vous est confirmé quand l’équipe valide l’horaire convenu.',
-                ar: 'إذا طلبت استشارة، يتأكد الموعد بعد أن يؤكد الفريق الوقت المتفق عليه.',
-              })[locale],
+            : initialProgrammeSlug || nativeWaitlist
+              ? {
+                  en: 'Your place is confirmed after the academy confirms your registration in writing.',
+                  fr: 'Votre place est confirmée après validation écrite de votre inscription par l’académie.',
+                  ar: 'يتأكد مقعدك بعد أن تؤكد الأكاديمية تسجيلك كتابيًا.',
+                }
+              : {
+                  en: 'If you requested a consultation, your appointment is confirmed when the team confirms the agreed time.',
+                  fr: 'Si vous avez demandé une consultation, le rendez-vous est confirmé quand l’équipe valide l’horaire convenu.',
+                  ar: 'إذا طلبت استشارة، يتأكد الموعد بعد أن يؤكد الفريق الوقت المتفق عليه.',
+                })[locale],
       });
     } catch {
       setSubmission({ status: 'error', message: copy.error });
@@ -259,6 +306,8 @@ export function EnquiryForm({
       }
       aria-busy={isSubmitting}
       aria-labelledby={headingId}
+      data-native-programme={compactProgramme || undefined}
+      data-enquiry-confirmed={confirmationShown || undefined}
       onInvalidCapture={(event) => {
         const field = event.target;
         if (field instanceof HTMLInputElement && fieldHints[field.name])
@@ -287,9 +336,38 @@ export function EnquiryForm({
       <div className="enquiry-fields">
         <div className="form-heading">
           <p className="eyebrow">{copy.eyebrow}</p>
-          <h2 id={headingId}>{nativeWaitlist ? waitlist.form : copy.title}</h2>
-          <p>{nativeWaitlist ? waitlist.intro : copy.intro}</p>
-          {readOnlyPreview && <p role="status">{waitlist.demo}</p>}
+          <h2 id={headingId}>
+            {nativeWaitlist
+              ? waitlist.form
+              : compactProgramme
+                ? interest.form
+                : copy.title}
+          </h2>
+          <p>
+            {nativeWaitlist
+              ? waitlist.intro
+              : compactProgramme
+                ? compactWaitlist
+                  ? interest.waitlistIntro
+                  : interest.intro
+                : copy.intro}
+          </p>
+          {readOnlyPreview && (
+            <p role="status">
+              {waitlist.demo}
+              {compactProgramme && (
+                <>
+                  {' '}
+                  ·{' '}
+                  <a
+                    href={localizeHref(locale, '/contact#contact-direct-title')}
+                  >
+                    {interest.contact}
+                  </a>
+                </>
+              )}
+            </p>
+          )}
         </div>
 
         {initialMessage && showInitialMessage ? (
@@ -304,7 +382,7 @@ export function EnquiryForm({
               maxLength={100}
               minLength={2}
               aria-invalid={Boolean(errors.name)}
-              aria-describedby={errors.name ? 'error-name' : undefined}
+              aria-describedby={errors.name ? errorId('name') : undefined}
               name="name"
               required
               type="text"
@@ -343,7 +421,7 @@ export function EnquiryForm({
                 dir="ltr"
                 maxLength={254}
                 aria-invalid={Boolean(errors.email)}
-                aria-describedby={errors.email ? 'error-email' : undefined}
+                aria-describedby={errors.email ? errorId('email') : undefined}
                 name="email"
                 required
                 type="email"
@@ -363,7 +441,7 @@ export function EnquiryForm({
                 dir="ltr"
                 maxLength={30}
                 aria-invalid={Boolean(errors.phone)}
-                aria-describedby={errors.phone ? 'error-phone' : undefined}
+                aria-describedby={errors.phone ? errorId('phone') : undefined}
                 name="phone"
                 required
                 type="tel"
@@ -407,6 +485,20 @@ export function EnquiryForm({
                 </select>
               </label>
             </>
+          ) : compactProgramme ? (
+            <label>
+              <span>
+                {qualification.deliveryPreference}{' '}
+                <small>{copy.optional}</small>
+              </span>
+              <select defaultValue="" name="deliveryPreference">
+                <option value="">{qualification.chooseDelivery}</option>
+                <option value="IN_PERSON">{qualification.inPerson}</option>
+                <option value="ONLINE">{qualification.online}</option>
+                <option value="FLEXIBLE">{qualification.flexible}</option>
+                <option value="NOT_SURE">{qualification.notSure}</option>
+              </select>
+            </label>
           ) : (
             <label>
               <span>{copy.interest}</span>
@@ -425,7 +517,7 @@ export function EnquiryForm({
           )}
         </div>
 
-        {!nativeWaitlist && (
+        {!nativeWaitlist && !compactProgramme && (
           <details
             className="enquiry-details"
             onInvalidCapture={(event) => {
@@ -498,7 +590,7 @@ export function EnquiryForm({
         {!readOnlyPreview && <TurnstileField key={challenge} locale={locale} />}
 
         <p className="form-note">
-          {nativeWaitlist
+          {nativeWaitlist || compactProgramme
             ? {
                 en: 'Use your own contact details. Do not share clinical or client information. The team will discuss dates and questions when they reply.',
                 fr: 'Utilisez vos propres coordonnées. Ne communiquez aucune donnée clinique ou information sur des patients. L’équipe précisera les dates et répondra à vos questions.',
@@ -513,7 +605,7 @@ export function EnquiryForm({
         <label className="consent-field">
           <input
             aria-invalid={Boolean(errors.consent)}
-            aria-describedby={errors.consent ? 'error-consent' : undefined}
+            aria-describedby={errors.consent ? errorId('consent') : undefined}
             name="consent"
             required
             type="checkbox"
@@ -556,9 +648,15 @@ export function EnquiryForm({
               ? copy.sending
               : nativeWaitlist
                 ? waitlist.action
-                : copy.submit}
+                : compactProgramme
+                  ? compactWaitlist
+                    ? interest.waitlistAction
+                    : interest.action
+                  : copy.submit}
           </Button>
           <p
+            ref={successStatus}
+            tabIndex={confirmationShown ? -1 : undefined}
             className={`form-status form-status-${submission.status}`}
             role="status"
             aria-atomic="true"

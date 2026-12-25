@@ -1,13 +1,20 @@
 import {
   isNativeWaitlistOpen,
   nativeWaitlistEnabled,
+  nativeProgrammeInterestEnabled,
 } from '../../lib/native-waitlist.server';
 import {
   nativeWaitlist,
   nativeWaitlistSlug,
   waitlistCopy,
+  programmeInterestCopy,
+  type ProgrammeInterestSource,
 } from '../../lib/native-waitlist';
-import { localizeProgrammePublicCopy } from '../../lib/programme-presentation';
+import {
+  isProgrammeWaitlist,
+  localizeProgrammePublicCopy,
+} from '../../lib/programme-presentation';
+import { getReviewedProgrammeOutline } from '../../lib/reviewed-programme-outlines';
 import { localizeHref } from '@luminol/localization';
 import type { Metadata } from 'next';
 
@@ -88,9 +95,34 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
     typeof rawProgramme === 'string' && isPublicProgrammeSlug(rawProgramme)
       ? rawProgramme
       : null;
-  const programme = programmeSlug
-    ? await getPublicProgrammeBySlug(programmeSlug)
-    : null;
+  const compactProgramme = params.intake === 'programme' && !waitlistRequested;
+  const programmeSource: ProgrammeInterestSource =
+    params.source === 'reviewed-outline'
+      ? 'reviewed-outline'
+      : 'published-programme';
+  const reviewedOutline =
+    compactProgramme &&
+    programmeSource === 'reviewed-outline' &&
+    programmeSlug &&
+    !isProgrammeWaitlist(programmeSlug)
+      ? getReviewedProgrammeOutline(programmeSlug)
+      : null;
+  const programme =
+    programmeSlug &&
+    !(compactProgramme && programmeSource === 'reviewed-outline')
+      ? await getPublicProgrammeBySlug(programmeSlug)
+      : null;
+  const compactTitle =
+    reviewedOutline?.title[locale] ??
+    (programme && localizeProgrammePublicCopy(locale, programme).title);
+  const compactWaitlist =
+    compactProgramme &&
+    programmeSource === 'published-programme' &&
+    Boolean(programme && isProgrammeWaitlist(programme.slug.current));
+  const compactCopy = programmeInterestCopy[locale];
+  const compactReady =
+    !compactProgramme ||
+    (Boolean(compactTitle) && nativeProgrammeInterestEnabled());
   const waitlist = waitlistRequested ? waitlistCopy[locale] : null;
   const waitlistReady =
     !waitlist ||
@@ -171,10 +203,24 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
               {copy.eyebrow}
             </p>
             <h1 id="contact-hero-title" data-editorial-heading="hero">
-              {waitlist?.title ?? actContact?.title ?? copy.heroTitle}
+              {waitlist?.title ??
+                (compactProgramme
+                  ? compactWaitlist
+                    ? compactCopy.waitlistTitle
+                    : compactCopy.title
+                  : undefined) ??
+                actContact?.title ??
+                copy.heroTitle}
             </h1>
             <p className={styles.heroBody}>
-              {waitlist?.intro ?? actContact?.intro ?? copy.heroBody}
+              {waitlist?.intro ??
+                (compactProgramme
+                  ? compactWaitlist
+                    ? compactCopy.waitlistIntro
+                    : compactCopy.intro
+                  : undefined) ??
+                actContact?.intro ??
+                copy.heroBody}
             </p>
             <div className={styles.heroActions}>
               <a
@@ -229,7 +275,7 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
             className={`${styles.formSurface} ${enquiryStyles.compact}`}
             data-contact-form
           >
-            {programme && (
+            {(programme || reviewedOutline) && (
               <p className={styles.selectedProgramme}>
                 {
                   {
@@ -239,12 +285,10 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
                   }[locale]
                 }
                 {' · '}
-                <strong dir="auto">
-                  {localizeProgrammePublicCopy(locale, programme).title}
-                </strong>
+                <strong dir="auto">{compactTitle}</strong>
               </p>
             )}
-            {programmeSlug && !programme && (
+            {programmeSlug && !programme && !compactProgramme && (
               <p role="status">
                 {
                   {
@@ -266,28 +310,45 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
                 </a>
               </div>
             )}
-            <EnquiryForm
-              locale={locale}
-              copy={publicCopy.form}
-              nativeWaitlist={Boolean(waitlist)}
-              readOnlyPreview={!waitlistReady}
-              initialSchool={
-                (waitlist ? nativeWaitlist.school : undefined) ??
-                enquiryDefaults?.school ??
-                (params.school === 'languages'
-                  ? 'LANGUAGES'
-                  : params.school === 'psychology'
-                    ? 'PSYCHOLOGY'
-                    : params.school === 'training'
-                      ? 'TRAINING'
-                      : undefined)
-              }
-              initialMessage={enquiryDefaults?.message}
-              showInitialMessage={!programme && !waitlist}
-              initialProgrammeSlug={
-                waitlist ? undefined : (programmeSlug ?? undefined)
-              }
-            />
+            {compactProgramme && !compactTitle && (
+              <div role="status">
+                <p>{compactCopy.unavailable}</p>
+                <a href="#contact-direct-title">{compactCopy.contact}</a>
+              </div>
+            )}
+            {(!compactProgramme || Boolean(compactTitle)) && (
+              <EnquiryForm
+                locale={locale}
+                copy={publicCopy.form}
+                nativeWaitlist={Boolean(waitlist)}
+                readOnlyPreview={!waitlistReady || !compactReady}
+                programmeInterest={
+                  compactProgramme ? programmeSource : undefined
+                }
+                programmeIntent={compactWaitlist ? 'waitlist' : 'interest'}
+                initialSchool={
+                  (waitlist ? nativeWaitlist.school : undefined) ??
+                  (reviewedOutline ? 'PSYCHOLOGY' : undefined) ??
+                  enquiryDefaults?.school ??
+                  (params.school === 'languages'
+                    ? 'LANGUAGES'
+                    : params.school === 'psychology'
+                      ? 'PSYCHOLOGY'
+                      : params.school === 'training'
+                        ? 'TRAINING'
+                        : undefined)
+                }
+                initialMessage={
+                  compactProgramme ? undefined : enquiryDefaults?.message
+                }
+                showInitialMessage={
+                  !programme && !waitlist && !compactProgramme
+                }
+                initialProgrammeSlug={
+                  waitlist ? undefined : (programmeSlug ?? undefined)
+                }
+              />
+            )}
           </div>
           <div className={styles.enquiryContext} data-reveal>
             <p className={`${styles.eyebrow} ${styles.eyebrowLight}`}>

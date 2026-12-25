@@ -747,3 +747,179 @@
     gap: 0.75rem;
   }
 }
+
+/* Editorial syllabus pages retain the existing Academy photo language and
+ * provide a collected, navigable course outline without a separate microsite. */
+.enquiryAction {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  min-block-size: 3rem;
+  padding: 0.85rem 1.4rem;
+  color: var(--color-brand-night);
+  background: linear-gradient(
+    115deg,
+    var(--color-editorial-brass-light),
+    var(--color-editorial-brass)
+  );
+  border: 1px solid var(--color-editorial-brass-light);
+  border-radius: var(--radius-pill);
+  font-weight: 750;
+  text-decoration: none;
+}
+.enquiryAction:is(:hover, :focus-visible) {
+  background: var(--color-editorial-brass-light);
+  color: var(--color-brand-night);
+}
+.page[data-reviewed-programme] .hero {
+  padding-block: clamp(1.75rem, 3.8vw, 4rem) clamp(2.5rem, 5vw, 5rem);
+}
+.page[data-reviewed-programme] .heroCopy h1 {
+  max-width: 21ch;
+  color: var(--color-editorial-cream);
+  font-size: clamp(2rem, 4.15vw, 4.1rem);
+}
+.page[data-reviewed-programme] .heroCopy h1:dir(rtl) {
+  font-size: clamp(1.8rem, 3.6vw, 3.5rem);
+  line-height: 1.6;
+}
+.page[data-reviewed-programme] .summary {
+  color: var(--color-brand-surface);
+  text-shadow: 0 1px 5px var(--color-brand-night);
+}
+.page[data-reviewed-programme] .meta li {
+  border-color: color-mix(
+    in srgb,
+    var(--color-editorial-brass) 50%,
+    transparent
+  );
+  color: var(--color-editorial-cream);
+  background: color-mix(in srgb, var(--color-brand-night) 88%, transparent);
+}
+.page[data-reviewed-programme] .coverPhoto {
+  position: relative;
+  isolation: isolate;
+  border-color: var(--color-editorial-brass-light);
+  box-shadow: var(--gilt-shadow);
+}
+.page[data-reviewed-programme] .coverPhoto img {
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+.page[data-reviewed-programme] .coverPhoto::after {
+  content: '';
+  position: absolute;
+  inset: 0.55rem;
+  border: 1px solid
+    color-mix(in srgb, var(--color-editorial-brass-light) 75%, transparent);
+  border-radius: 0.7rem;
+  pointer-events: none;
+}
+.page[data-reviewed-programme] .content {
+  background: none;
+}
+.page[data-reviewed-programme] .detailGrid .detailCard {
+  border-block-start: 2px solid var(--color-editorial-brass) !important;
+}
+.syllabus:not(:first-child),
+.related,
+.programmeFaq {
+  margin-block-start: clamp(2.5rem, 6vw, 5rem);
+}
+.syllabus .detailGrid {
+  margin-block-start: 1.4rem;
+}
+.syllabus .detailGrid:has(> :only-child) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.syllabus .sectionLabel,
+.editorialTitle {
+  color: var(--color-editorial-brass-light);
+}
+.sourceNote,
+.learningResources p {
+  max-inline-size: 65ch;
+  color: var(--color-editorial-cream);
+  line-height: 1.7;
+}
+.syllabus .facts dd a {
+  color: inherit;
+  text-underline-offset: 0.2rem;
+}
+.syllabus .facts .learningResources {
+  margin-block-start: 1.5rem;
+  padding: clamp(1rem, 2.5vw, 1.8rem);
+  border-inline-start: 2px solid var(--color-editorial-brass);
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--color-brand-night) 90%, transparent);
+}
+.learningResources h3 {
+  color: var(--color-editorial-brass-light);
+  font-size: 1.15rem;
+}
+.learningResources ul {
+  display: grid;
+  gap: 0.5rem;
+  padding-inline-start: 1.4rem;
+  line-height: 1.6;
+}
+.editorialTitle {
+  margin-block: 0 1.2rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 3vw, 2.6rem);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.editorialTitle:dir(rtl) {
+  font-family: var(--font-arabic);
+}
+.programmeFaq details {
+  margin-block-start: 0.65rem;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid
+    color-mix(in srgb, var(--color-editorial-brass) 42%, transparent);
+  border-radius: 0.9rem;
+  background: color-mix(in srgb, var(--color-brand-night) 90%, transparent);
+}
+.programmeFaq summary {
+  color: var(--color-editorial-cream);
+  font-weight: 650;
+  cursor: pointer;
+  line-height: 1.6;
+}
+.programmeFaq p {
+  color: var(--color-editorial-cream);
+  opacity: 0.9;
+  line-height: 1.7;
+}
+.related ul {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 0.9rem;
+  padding: 0;
+}
+.related li {
+  min-width: 0;
+  padding: clamp(1rem, 2vw, 1.4rem);
+  border: 1px solid
+    color-mix(in srgb, var(--color-editorial-brass) 45%, transparent);
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--color-brand-night) 92%, transparent);
+}
+.related a {
+  color: var(--color-editorial-brass-light);
+  font-weight: 650;
+  line-height: 1.5;
+  text-underline-offset: 0.2rem;
+}
+.related p {
+  color: var(--color-editorial-cream);
+  line-height: 1.65;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global(html[data-motion='full']) .page[data-reviewed-programme] .coverPhoto {
+    animation: act-cover-arrival 2s var(--luminol-ease-out, ease) both;
+  }
+}

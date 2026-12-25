@@ -72,3 +72,67 @@ export const waitlistCopy = {
     demo: 'معاينة فقط · لا يرسل هذا النموذج أي طلب',
   },
 } as const;
+
+// Programme enquiries share the visual treatment, but not the specialised
+// short-term course's role, contact restrictions or Tally registration.
+export type ProgrammeInterestSource =
+  'published-programme' | 'reviewed-outline';
+export type ProgrammeInterestIntent = 'interest' | 'waitlist';
+export const programmeInterestCopy = {
+  en: {
+    title: 'Request programme information',
+    waitlistTitle: 'Join the programme waitlist',
+    intro:
+      'Share your contact details and preferred format. The academy team will help you confirm availability and the next step.',
+    waitlistIntro:
+      'Register your interest in the next group. The academy team will confirm the date and available places separately.',
+    form: 'Your programme enquiry',
+    action: 'Send my enquiry',
+    waitlistAction: 'Join the waitlist',
+    success:
+      'Your enquiry has been recorded. The academy will contact you about the selected programme.',
+    waitlistSuccess:
+      'Your interest has been recorded. This is not a reservation or payment.',
+    unavailable:
+      'Online programme enquiries are temporarily unavailable. Please contact the academy directly.',
+    contact: 'Contact the academy directly',
+    demo: 'Preview only · this form does not send requests',
+  },
+  fr: {
+    title: 'Demander des informations sur la formation',
+    waitlistTitle: 'Rejoindre la liste d’attente',
+    intro:
+      'Indiquez vos coordonnées et le format souhaité. L’équipe de l’académie vous aidera à confirmer les disponibilités et la suite.',
+    waitlistIntro:
+      'Signalez votre intérêt pour le prochain groupe. L’équipe de l’académie confirmera séparément la date et les places disponibles.',
+    form: 'Votre demande de formation',
+    action: 'Envoyer ma demande',
+    waitlistAction: 'Rejoindre la liste d’attente',
+    success:
+      'Votre demande a été enregistrée. L’académie vous contactera au sujet de la formation sélectionnée.',
+    waitlistSuccess:
+      'Votre intérêt a été enregistré. Il ne s’agit ni d’une réservation ni d’un paiement.',
+    unavailable:
+      'Les demandes de formation en ligne sont temporairement indisponibles. Veuillez contacter directement l’académie.',
+    contact: 'Contacter directement l’académie',
+    demo: 'Aperçu uniquement · ce formulaire n’envoie aucune demande',
+  },
+  ar: {
+    title: 'طلب معلومات عن البرنامج',
+    waitlistTitle: 'الانضمام إلى قائمة انتظار البرنامج',
+    intro:
+      'أدخل بيانات التواصل وطريقة الحضور المفضلة. سيساعدك فريق الأكاديمية على التأكد من التوفر والخطوة التالية.',
+    waitlistIntro:
+      'سجّل اهتمامك بالفوج القادم. يؤكد فريق الأكاديمية الموعد وتوفر المقاعد بصورة منفصلة.',
+    form: 'طلب معلومات عن البرنامج',
+    action: 'إرسال طلبي',
+    waitlistAction: 'انضم إلى قائمة الانتظار',
+    success:
+      'تم تسجيل طلبك. سيتواصل معك فريق الأكاديمية بخصوص البرنامج المختار.',
+    waitlistSuccess: 'تم تسجيل اهتمامك. لا يعني ذلك حجز المقعد أو الدفع.',
+    unavailable:
+      'طلبات التسجيل في البرامج عبر الإنترنت غير متاحة مؤقتًا. تواصل مع الأكاديمية مباشرة.',
+    contact: 'تواصل مباشرة مع الأكاديمية',
+    demo: 'معاينة فقط · لا يرسل هذا النموذج أي طلب',
+  },
+} as const;

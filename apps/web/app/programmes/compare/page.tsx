@@ -29,6 +29,8 @@ import {
 import { discoverCopy } from '../../../lib/discover-copy';
 import { eventsCopy } from '../../../lib/events';
 import { isPublicProgrammeSlug } from '../../../lib/programme-detail';
+import { canonicalReviewedProgrammeSlug } from '../../../lib/reviewed-programme-outlines';
+import { localizeProgrammeViewAction } from '../../../lib/programme-presentation';
 import {
   isProgrammeWaitlist,
   localizeProgrammeDelivery,
@@ -69,9 +71,9 @@ export default async function ComparePage({
   const catalogue = localizeHref(locale, '/programmes');
   const published = (programmes ?? []).map((programme) => ({
     ...localizeProgrammePublicCopy(locale, programme),
-    slug: programme.slug.current,
+    slug: canonicalReviewedProgrammeSlug(programme.slug.current),
     school: programme.school,
-    href: localizeHref(locale, `/programmes/${programme.slug.current}`),
+    href: localizeHref(locale, catalogueOutlineHref(programme.slug.current)),
     action: copy.open,
     status: isProgrammeWaitlist(programme.slug.current)
       ? localizeProgrammeWaitlistLabel(locale)
@@ -84,8 +86,8 @@ export default async function ComparePage({
       title: entry.title[locale],
       summary: entry.summary[locale],
       school: 'psychology' as const,
-      href: catalogueOutlineHref(entry.slug),
-      action: copy.practice,
+      href: localizeHref(locale, catalogueOutlineHref(entry.slug)),
+      action: localizeProgrammeViewAction(locale),
       status: text.outline,
       variants: getOutlineVariants(entry.slug, locale),
       audience: getOutlineAudience(entry.slug, locale),
@@ -130,7 +132,13 @@ export default async function ComparePage({
   const rawSelection = Array.isArray(params.programme)
     ? params.programme.slice(0, comparisonLimit)
     : [params.programme];
-  const selected = [...new Set(rawSelection)].flatMap((slug) => {
+  const selected = [
+    ...new Set(
+      rawSelection.map((slug) =>
+        slug ? canonicalReviewedProgrammeSlug(slug) : slug,
+      ),
+    ),
+  ].flatMap((slug) => {
     const entry =
       slug && isPublicProgrammeSlug(slug) ? entries.get(slug) : undefined;
     return entry ? [entry] : [];

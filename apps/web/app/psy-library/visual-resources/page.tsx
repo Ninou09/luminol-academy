@@ -4,6 +4,7 @@ import {
   clinicalPathways,
   familyPathways,
 } from '../../../lib/psychology-library';
+import { reviewedProgrammePath } from '../../../lib/reviewed-programme-outlines';
 import { getSchools } from '../../../lib/schools';
 import { localizeHref } from '@luminol/localization';
 import type { Metadata } from 'next';
@@ -78,7 +79,7 @@ export default async function VisualResourcesPage() {
                 title: item.title[locale],
                 description: item.summary[locale],
                 label: copy.library,
-                href: localizeHref(locale, '/psy-library#topic-' + item.slug),
+                href: localizeHref(locale, reviewedProgrammePath(item.slug)),
               })),
               ...Object.values(getSchools(locale)).map((item) => ({
                 id: item.slug,

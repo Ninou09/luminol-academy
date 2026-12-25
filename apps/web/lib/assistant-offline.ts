@@ -6,6 +6,10 @@ import {
   openingHours,
 } from './contact-channels';
 import { clinicalPathways } from './psychology-library';
+import {
+  reviewedProgrammeOutlines,
+  reviewedProgrammePath,
+} from './reviewed-programme-outlines';
 import { getUpcomingEvents } from './events';
 import { founderCopy } from './founder';
 import { getUpcomingWorkshops } from './workshop-plan';
@@ -569,6 +573,41 @@ function upcomingEvents(locale: Locale): string[] {
   return scheduled;
 }
 
+// Only route explicit course/enrolment questions, not general explanations
+// of therapies or personal health questions.
+function matchingReviewedProgramme(question: string) {
+  const text = normaliseQuestion(question);
+  if (
+    !/\b(course|courses|programme|programmes|program|programs|training|enrol|enroll|register|formation|formations|cours|inscription)\b|دوره|دورات|تكوين|برنامج|التسجيل/u.test(
+      text,
+    )
+  )
+    return null;
+  const aliases: Record<string, readonly string[]> = {
+    'cbt-techniques-course': ['cbt', 'tcc', 'العلاج المعرفي السلوكي'],
+    'eft-training-course': ['eft', 'تحرير المشاعر'],
+    'schema-therapy-course': [
+      'schema therapy',
+      'therapie des schemas',
+      'العلاج بالمخططات',
+    ],
+    'acceptance-commitment-therapy-act': [
+      'act',
+      'acceptance and commitment therapy',
+      'التقبل والالتزام',
+      'العلاج بالتقبل والالتزام',
+    ],
+  };
+  const matches = reviewedProgrammeOutlines.filter((entry) =>
+    [
+      ...Object.values(entry.title),
+      ...(aliases[reviewedProgrammePath(entry.slug).split('/').at(-1) ?? ''] ??
+        []),
+    ].some((alias) => ` ${text} `.includes(` ${normaliseQuestion(alias)} `)),
+  );
+  return matches.length === 1 ? matches[0] : null;
+}
+
 function catalogueAnswer(
   locale: Locale,
   programmes: readonly PublicCmsProgramme[] | null,
@@ -593,13 +632,13 @@ function catalogueAnswer(
   return {
     en: titles
       ? `Published programmes: ${titles}. Open Programmes for details and the enquiry link.`
-      : `The Psychology Library has course outlines including ${examples}. See Programmes for current listings. Please check dates and places with the team.`,
+      : `The catalogue includes detailed course outlines such as ${examples}. See Programmes for current listings. Please check dates and places with the team.`,
     fr: titles
       ? `Formations publiées : ${titles}. La page Programmes donne les détails et permet de se renseigner.`
-      : `La Bibliothèque de psychologie propose des présentations de cours, dont ${examples}. Consultez le catalogue et vérifiez les dates et les places avec l’équipe.`,
+      : `Le catalogue comprend des programmes détaillés, dont ${examples}. Consultez le catalogue et vérifiez les dates et les places avec l’équipe.`,
     ar: titles
       ? `البرامج المنشورة: ${titles}. اطّلع على صفحة البرامج للتفاصيل والاستفسار.`
-      : `تجد في المكتبة النفسية محاور دورات منها ${examples}. اطّلع على دليل البرامج وتأكد من المواعيد والمقاعد مع الفريق.`,
+      : `يتضمن دليل البرامج محاور دورات مفصلة، منها ${examples}. اطّلع على دليل البرامج وتأكد من المواعيد والمقاعد مع الفريق.`,
   }[locale];
 }
 
@@ -834,8 +873,10 @@ const pages: Record<Intent, string> = {
 
 export function assistantPages(question: string) {
   if (isGeneralAcademicQuestion(question)) return [];
+  const specific = matchingReviewedProgramme(question);
   const topics = questionTopics(question).slice(0, 2);
   const paths = topics.map((key) => pages[key]);
+  if (specific) paths.unshift(reviewedProgrammePath(specific.slug));
   if (topics.includes('psychology')) paths.push('/programmes');
   if (topics.includes('courses')) paths.push('/psy-library');
   if (topics.includes('online')) paths.push('/consultations');
@@ -867,6 +908,15 @@ export function answerFromSite(
   if (boundary) return boundary;
   if (isGeneralAcademicQuestion(question))
     return generalOfflineAnswer(question, locale);
+  const specific = matchingReviewedProgramme(question);
+  if (specific) {
+    const title = specific.title[locale];
+    return {
+      en: `${title}: ${specific.summary.en} Read the programme details on our website and ask the academy to confirm current availability, dates and fees.`,
+      fr: `${title} : ${specific.summary.fr} Consultez les détails du programme et demandez à l’académie de confirmer les disponibilités, les dates et les tarifs.`,
+      ar: `${title}: ${specific.summary.ar} اطّلع على تفاصيل البرنامج واطلب من الأكاديمية تأكيد توفره والمواعيد والرسوم.`,
+    }[locale];
+  }
   const intents = questionTopics(question);
   if (intents.length === 0) return fallback[locale];
   return intents

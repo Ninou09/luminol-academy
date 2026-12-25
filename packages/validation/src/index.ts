@@ -74,6 +74,9 @@ export const contactSchema = z
     timingPreference: enquiryTimingPreferenceSchema.optional(),
     school: enquirySchoolSchema,
     programmeSlug: publicProgrammeSlugSchema.optional(),
+    programmeInterest: z
+      .enum(['published-programme', 'reviewed-outline'])
+      .optional(),
     waitlistSlug: z.literal('short-term-therapies').optional(),
     waitlistRole: z.enum(['PSYCHOLOGIST', 'PRACTITIONER']).optional(),
     landingPath: enquiryLandingPathSchema,
@@ -87,6 +90,27 @@ export const contactSchema = z
     website: z.string().max(0).optional(),
   })
   .superRefine((data, context) => {
+    if (data.programmeInterest) {
+      if (
+        !data.programmeSlug ||
+        data.waitlistSlug ||
+        data.waitlistRole ||
+        data.message ||
+        data.city ||
+        data.timingPreference ||
+        (data.preferredContact === 'EMAIL' && Boolean(data.phone)) ||
+        (data.preferredContact !== 'EMAIL' && Boolean(data.email)) ||
+        (data.preferredContact !== 'EMAIL' &&
+          !waitlistPhoneSchema.safeParse(data.phone).success)
+      ) {
+        context.addIssue({
+          code: 'custom',
+          message:
+            'A programme interest request needs a verified programme and a reply channel, without personal notes.',
+          path: ['programmeInterest'],
+        });
+      }
+    }
     if (data.waitlistSlug) {
       if (!waitlistPhoneSchema.safeParse(data.phone).success)
         context.addIssue({

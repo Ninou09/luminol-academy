@@ -188,3 +188,27 @@ test('assistant launcher cannot silently accept an early click without JavaScrip
     await page.close();
   }
 });
+
+test('assistant links to a specific reviewed course rather than an external catalogue', async ({
+  page,
+}) => {
+  await page.goto('/en');
+  const launcher = page.getByRole('button', { name: 'Ask Luminol Assistant' });
+  await expect(launcher).toBeEnabled();
+  await launcher.click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: 'I understand — start' }).click();
+  await dialog.getByRole('textbox').fill('Do you offer CBT training?');
+  await dialog.getByRole('textbox').press('Enter');
+  const link = dialog
+    .locator('[data-turn="assistant"]')
+    .last()
+    .getByRole('link', { name: /Cognitive behavioural therapy techniques/ });
+  await expect(link).toHaveAttribute(
+    'href',
+    '/en/programmes/cbt-techniques-course',
+  );
+  await link.click();
+  await expect(page).toHaveURL('/en/programmes/cbt-techniques-course');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+});

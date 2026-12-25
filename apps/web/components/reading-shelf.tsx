@@ -1,5 +1,6 @@
 import type { Locale } from '@luminol/localization';
 import { clinicalPathways, familyPathways } from '../lib/psychology-library';
+import { reviewedProgrammePath } from '../lib/reviewed-programme-outlines';
 import { localizeProgrammePublicCopy } from '../lib/programme-presentation';
 import type { PublicCmsProgramme } from '../lib/sanity';
 import { getVisualResources } from '../lib/visual-resources/data';
@@ -22,7 +23,7 @@ export function ReadingShelf({
     ...[...clinicalPathways, ...familyPathways].map(({ slug, title }) => ({
       id: 'o:' + slug,
       title: title[locale],
-      path: '/psy-library#topic-' + slug,
+      path: reviewedProgrammePath(slug),
     })),
     ...(programmes ?? []).map((p) => ({
       id: 'p:' + p.slug.current,

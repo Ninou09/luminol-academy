@@ -196,6 +196,115 @@ describe('POST /api/enquiries', () => {
     expect(createEnquiry).not.toHaveBeenCalled();
   });
 
+  const programmeModeFlags = [
+    'LUMINOL_NATIVE_WAITLIST_ENABLED',
+    'LUMINOL_CRM_INTAKE_CAPTURE_ENABLED',
+    'LUMINOL_CRM_INTAKE_DELIVERY_ENABLED',
+    'LUMINOL_CRM_WORKER_VERIFIED',
+    'LUMINOL_CRM_INTAKE_CONTRACT_VERIFIED',
+    'LUMINOL_CRM_GENERAL_ENQUIRIES_VERIFIED',
+  ] as const;
+  const outlineInterest = {
+    ...validEnquiry,
+    locale: 'fr',
+    programmeSlug: 'cbt-techniques-course',
+    programmeInterest: 'reviewed-outline',
+    school: 'GENERAL',
+    city: '',
+    message: '',
+    timingPreference: undefined,
+  };
+
+  it.each(programmeModeFlags)(
+    'fails closed until general programme gate %s is enabled',
+    async (missingFlag) => {
+      programmeModeFlags.forEach((flag) =>
+        vi.stubEnv(flag, flag === missingFlag ? '0' : '1'),
+      );
+      const response = await POST(createRequest(outlineInterest));
+      expect(response.status).toBe(503);
+      expect(await response.json()).toMatchObject({
+        code: 'programme_intake_unavailable',
+      });
+      expect(storeCrmQueuedEnquiry).not.toHaveBeenCalled();
+      expect(createEnquiry).not.toHaveBeenCalled();
+    },
+  );
+
+  it('queues a historical outline only as ordinary programme information, using exact source title', async () => {
+    programmeModeFlags.forEach((flag) => vi.stubEnv(flag, '1'));
+    const response = await POST(createRequest(outlineInterest));
+    expect(response.status).toBe(201);
+    expect(storeCrmQueuedEnquiry).toHaveBeenCalledWith(
+      expect.anything(),
+      undefined,
+      expect.objectContaining({
+        programmeSlug: 'cbt-techniques-course',
+        programmeTitleSnapshot:
+          'Techniques de thérapie cognitivo-comportementale',
+        school: 'PSYCHOLOGY',
+        message: '',
+      }),
+      {},
+    );
+    expect(getPublicProgrammeBySlug).not.toHaveBeenCalled();
+    expect(scheduleAfter).not.toHaveBeenCalled();
+    expect(createEnquiry).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    'unknown-programme',
+    'short-term-therapies',
+    'acceptance-commitment-therapy-act',
+    'act-therapy-techniques-course',
+  ])(
+    'rejects unreviewed or CMS-only slug %s as outline interest',
+    async (programmeSlug) => {
+      programmeModeFlags.forEach((flag) => vi.stubEnv(flag, '1'));
+      const response = await POST(
+        createRequest({ ...outlineInterest, programmeSlug }),
+      );
+      expect(response.status).toBe(410);
+      expect(createEnquiry).not.toHaveBeenCalled();
+      expect(storeCrmQueuedEnquiry).not.toHaveBeenCalled();
+    },
+  );
+
+  it('does not use the historical outline to bypass CMS verification', async () => {
+    programmeModeFlags.forEach((flag) => vi.stubEnv(flag, '1'));
+    const response = await POST(
+      createRequest({
+        ...outlineInterest,
+        programmeInterest: 'published-programme',
+      }),
+    );
+    expect(response.status).toBe(410);
+    expect(getPublicProgrammeBySlug).toHaveBeenCalledWith(
+      'cbt-techniques-course',
+      true,
+    );
+    expect(storeCrmQueuedEnquiry).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { programmeSlug: undefined },
+    { waitlistSlug: 'short-term-therapies' },
+    { waitlistRole: 'PRACTITIONER' },
+    { city: 'Blida' },
+    { message: 'Unexpected free text' },
+    { timingPreference: 'SOON' },
+    { preferredContact: 'PHONE', email: '', phone: '123456' },
+    { phone: '+213555123456' },
+    { preferredContact: 'PHONE', phone: '+213555123456' },
+  ])('rejects invalid compact programme intake %j', async (fields) => {
+    programmeModeFlags.forEach((flag) => vi.stubEnv(flag, '1'));
+    const response = await POST(
+      createRequest({ ...outlineInterest, ...fields }),
+    );
+    expect(response.status).toBe(400);
+    expect(storeCrmQueuedEnquiry).not.toHaveBeenCalled();
+  });
+
   it('keeps newsletter and ordinary enquiries separate until independently verified', async () => {
     const { shouldCapturePublicEnquiry } =
       await import('../../../lib/public-form-submission.server');

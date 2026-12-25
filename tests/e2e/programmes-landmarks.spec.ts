@@ -110,11 +110,14 @@ for (const locale of ['en', 'fr'] as const) {
       `/${locale}/programmes/acceptance-commitment-therapy-act`,
     );
 
-    // CI intentionally runs without requiring public Sanity content. When the
-    // ACT document is unavailable there, the public detail route correctly
-    // fails closed with a 404. Production verification covers the live record.
-    if (!response?.ok()) {
-      expect(response?.status()).toBe(404);
+    expect(response?.ok()).toBe(true);
+    // When the CMS is unavailable, the reviewed editorial outline provides
+    // localized informational content without implying an open cohort.
+    if (await page.locator('[data-reviewed-programme]').count()) {
+      const syllabus = page.locator('[data-reviewed-syllabus]');
+      await expect(syllabus).toBeVisible();
+      expect(await syllabus.locator('li').count()).toBeGreaterThan(0);
+      expect(await syllabus.textContent()).not.toMatch(/[\u0600-\u06FF]/);
       return;
     }
 

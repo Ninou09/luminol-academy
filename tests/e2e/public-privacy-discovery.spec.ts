@@ -80,7 +80,7 @@ test('compare uses published course outlines and keeps the selected order', asyn
   );
   await expect(cards.nth(0).getByRole('link')).toHaveAttribute(
     'href',
-    'https://luminolacademy.nl/schema-therapy-course',
+    '/en/programmes/schema-therapy-course',
   );
 
   await main
@@ -170,7 +170,7 @@ test('public search can open an outline and start a comparison', async ({
   const main = page.getByRole('main');
   await expect(
     main.getByRole('link', { name: 'Schema therapy', exact: true }),
-  ).toHaveAttribute('href', 'https://luminolacademy.nl/schema-therapy-course');
+  ).toHaveAttribute('href', '/en/programmes/schema-therapy-course');
   await main
     .getByRole('link', { name: 'Compare programmes · Schema therapy' })
     .click();

@@ -67,6 +67,8 @@ This index lists every document in the repository, grouped by purpose. Guides ma
 | [Public enquiry readiness](public-enquiry-readiness.md)     | Shorter enquiry paths and their rules             |
 | [Public runtime readiness](public-runtime-readiness.md)     | Verify AI provider mode and rate limiter          |
 
+[Каталог программ и единая очередь заявок (RU)](programme-catalogue-intake.ru.md)
+
 ## Operations and security
 
 | Document                                                          | What it covers                                    |

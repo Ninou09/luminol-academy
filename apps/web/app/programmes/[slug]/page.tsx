@@ -12,7 +12,7 @@ import { ButtonLink } from '@luminol/ui';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 
 import { ActHexaflex } from '../../../components/act-hexaflex';
 import { ArchiveGallery } from '../../../components/archive-gallery';
@@ -23,6 +23,21 @@ import {
   illustrativePhotoCredit,
 } from '../../../lib/people-photos';
 import { ProgrammeEnquiryCard } from '../../../components/programme-enquiry-card';
+import { NativeWaitlistDialog } from '../../../components/native-waitlist-dialog';
+import { nativeProgrammeInterestEnabled } from '../../../lib/native-waitlist.server';
+import { getPublicCopy } from '../../../lib/public-localization';
+import {
+  getProgrammeCover,
+  programmeCoverCredit,
+} from '../../../lib/programme-covers';
+import {
+  canonicalReviewedProgrammeSlug,
+  getReviewedProgrammeOutline,
+  reviewedProgrammePath,
+  type ReviewedProgrammeOutline,
+} from '../../../lib/reviewed-programme-outlines';
+import { founderPath } from '../../../lib/founder';
+import { getOutlineVariants } from '../../../lib/catalogue-facts';
 import { SiteFooter, SiteHeader } from '../../../components/site-shell';
 import { buildProgrammeContactHref } from '../../../lib/programme-contact';
 import { getPublicProgrammeBySlug } from '../../../lib/programme-detail';
@@ -31,7 +46,6 @@ import {
   localizeProgrammeDelivery,
   localizeProgrammeDetailContent,
   localizeProgrammePublicCopy,
-  localizeProgrammeWaitlistAction,
   localizeProgrammeWaitlistLabel,
 } from '../../../lib/programme-presentation';
 import { getRequestLocale } from '../../../lib/request-locale';
@@ -156,6 +170,477 @@ type ProgrammeDetailPageProps = {
   params: Promise<{ slug: string }>;
 };
 
+const detailEditorialCopy = {
+  en: {
+    status: 'Availability to confirm',
+    modules: 'What you will study',
+    benefits: 'Learning resources',
+    instructor: 'Course instructor',
+    title: 'Published course outline',
+    history:
+      'Based on the original academy syllabus. The next cohort, current conditions and eligibility must be confirmed by our team.',
+    resources:
+      'The original outline describes the following learning resources; ask the team what is included in the next cohort.',
+    audienceUnknown: 'Contact the academy to check the entry requirements.',
+    programmeTitle: 'Programme information',
+    format: 'Formats in the original outline',
+    date: 'Next cohort',
+    dateValue: 'To be confirmed',
+    durationUnknown: 'Duration to be confirmed',
+    fees: 'How much does the programme cost?',
+    schedule: 'When is the next session?',
+    reserve: 'Does submitting an enquiry reserve a place?',
+    feesAnswer:
+      'The academy will confirm the applicable fee and payment terms before registration.',
+    scheduleAnswer:
+      'Ask the team to confirm the next cohort, location and format.',
+    reserveAnswer:
+      'No. The team will review your enquiry and explain the next steps before registration. No payment is requested here.',
+    faq: 'Before you apply',
+    related: 'Explore related programmes',
+    interestLabel: 'Request information',
+    waitlistLabel: 'Join the waitlist',
+  },
+  fr: {
+    status: 'Disponibilité à confirmer',
+    modules: 'Ce que vous allez étudier',
+    benefits: 'Ressources pédagogiques',
+    instructor: 'Intervenante',
+    title: 'Plan de formation publié',
+    history:
+      'D’après le programme initial de l’académie. La prochaine cohorte, les conditions actuelles et les critères d’admission doivent être confirmés par notre équipe.',
+    resources:
+      'Le programme initial mentionne les ressources suivantes ; vérifiez auprès de l’équipe ce qui est inclus dans la prochaine cohorte.',
+    audienceUnknown:
+      'Contactez l’académie pour connaître les conditions d’admission.',
+    programmeTitle: 'Informations sur le programme',
+    format: 'Modalités du programme initial',
+    date: 'Prochaine cohorte',
+    dateValue: 'À confirmer',
+    durationUnknown: 'Durée à confirmer',
+    fees: 'Quel est le tarif de la formation ?',
+    schedule: 'Quand aura lieu la prochaine session ?',
+    reserve: 'Une demande réserve-t-elle une place ?',
+    feesAnswer:
+      'L’académie confirmera le tarif et les modalités de paiement avant l’inscription.',
+    scheduleAnswer:
+      'Vérifiez la prochaine cohorte, le lieu et la modalité auprès de l’équipe.',
+    reserveAnswer:
+      'Non. L’équipe examinera votre demande et vous expliquera les étapes avant l’inscription. Aucun paiement n’est demandé ici.',
+    faq: 'Avant votre demande',
+    related: 'Découvrir les formations associées',
+    interestLabel: 'Demander des informations',
+    waitlistLabel: 'Rejoindre la liste d’attente',
+  },
+  ar: {
+    status: 'التوفّر بحاجة إلى تأكيد',
+    modules: 'ماذا ستدرس؟',
+    benefits: 'الموارد التعليمية',
+    instructor: 'مقدّمة التكوين',
+    title: 'محاور البرنامج المنشورة',
+    history:
+      'استنادًا إلى المنهج الأصلي المنشور للأكاديمية. يؤكّد فريقنا موعد الفوج القادم والشروط الحالية ومعايير الالتحاق.',
+    resources:
+      'تذكر المحاور الأصلية الموارد التعليمية التالية؛ اسأل الفريق عمّا يشمله الفوج القادم.',
+    audienceUnknown: 'تواصل مع الأكاديمية لمعرفة شروط الالتحاق.',
+    programmeTitle: 'معلومات البرنامج',
+    format: 'صيغ التقديم في المنهج الأصلي',
+    date: 'الفوج القادم',
+    dateValue: 'يُحدّد لاحقًا',
+    durationUnknown: 'المدة بحاجة إلى تأكيد',
+    fees: 'ما رسوم التكوين؟',
+    schedule: 'متى تُعقد الدورة القادمة؟',
+    reserve: 'هل يحجز إرسال الاستفسار مقعدًا؟',
+    feesAnswer: 'تؤكّد الأكاديمية الرسوم وشروط الدفع قبل التسجيل.',
+    scheduleAnswer: 'اسأل الفريق عن موعد الفوج القادم ومكانه وصيغة التقديم.',
+    reserveAnswer:
+      'لا. يراجع الفريق طلبك ويوضح خطوات التسجيل قبل تأكيده. لا يُطلب أي دفع هنا.',
+    faq: 'قبل تقديم طلبك',
+    related: 'اكتشف البرامج ذات الصلة',
+    interestLabel: 'اطلب معلومات',
+    waitlistLabel: 'انضم إلى قائمة الانتظار',
+  },
+} as const;
+
+const schoolCodes = {
+  psychology: 'PSYCHOLOGY',
+  languages: 'LANGUAGES',
+  training: 'TRAINING',
+} as const;
+
+async function getDetailSources(slug: string) {
+  const canonical = canonicalReviewedProgrammeSlug(slug);
+  const reviewed = getReviewedProgrammeOutline(canonical);
+  // Editorial course descriptions exist independently of CMS enrollment status.
+  // Submission verification still uses the strict CMS-specific path.
+  const programme = await getPublicProgrammeBySlug(canonical, false, !reviewed);
+  return { canonical, reviewed, programme };
+}
+
+function DialogueAction({
+  locale,
+  title,
+  slug,
+  school,
+  published,
+  waitlist,
+}: {
+  locale: Locale;
+  title: string;
+  slug: string;
+  school: keyof typeof schoolCodes;
+  published: boolean;
+  waitlist: boolean;
+}) {
+  const useReviewedOutline = !published && slug !== ACT_SLUG;
+  const href = `${buildProgrammeContactHref(locale, slug)}&intake=programme${useReviewedOutline ? '&source=reviewed-outline' : ''}#contact-form`;
+  const copy = detailEditorialCopy[locale];
+  return (
+    <NativeWaitlistDialog
+      locale={locale}
+      copy={getPublicCopy(locale).form}
+      className={styles.enquiryAction}
+      label={waitlist ? copy.waitlistLabel : copy.interestLabel}
+      title={title}
+      href={href}
+      preview={
+        (!published && !useReviewedOutline) || !nativeProgrammeInterestEnabled()
+      }
+      programme={{
+        slug,
+        school: schoolCodes[school],
+        source: useReviewedOutline ? 'reviewed-outline' : 'published-programme',
+      }}
+      intent={waitlist ? 'waitlist' : 'interest'}
+    />
+  );
+}
+
+function RelatedProgrammes({
+  locale,
+  reviewed,
+}: {
+  locale: Locale;
+  reviewed: ReviewedProgrammeOutline;
+}) {
+  const related = reviewed.relatedSlugs.flatMap((slug) => {
+    const entry = getReviewedProgrammeOutline(slug);
+    return entry ? [entry] : [];
+  });
+  return related.length ? (
+    <section
+      className={styles.related}
+      aria-labelledby="related-programmes-title"
+    >
+      <h2 id="related-programmes-title" className={styles.editorialTitle}>
+        {detailEditorialCopy[locale].related}
+      </h2>
+      <ul>
+        {related.map((entry) => (
+          <li key={entry.slug}>
+            <Link
+              href={localizeHref(locale, reviewedProgrammePath(entry.slug))}
+            >
+              {entry.title[locale]}{' '}
+              <span aria-hidden="true">{locale === 'ar' ? '←' : '→'}</span>
+            </Link>
+            <p>{entry.summary[locale]}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ) : null;
+}
+
+function ReviewedSyllabus({
+  locale,
+  reviewed,
+  includeOriginalFacts,
+}: {
+  locale: Locale;
+  reviewed: ReviewedProgrammeOutline;
+  includeOriginalFacts: boolean;
+}) {
+  const text = detailEditorialCopy[locale];
+  const copy = DETAIL_COPY[locale];
+  const variants = getOutlineVariants(reviewed.slug, locale);
+  return (
+    <div className={styles.syllabus} data-reviewed-syllabus>
+      <p className={styles.sectionLabel}>{text.title}</p>
+      <p className={styles.sourceNote}>{text.history}</p>
+      <div className={styles.detailGrid}>
+        <section
+          className={styles.detailCard}
+          aria-labelledby="syllabus-modules-title"
+          data-programme-detail-region="syllabus"
+        >
+          <h2 id="syllabus-modules-title">{text.modules}</h2>
+          <ul>
+            {reviewed.modules[locale].map((module) => (
+              <li key={module} dir="auto">
+                {module}
+              </li>
+            ))}
+          </ul>
+        </section>
+        {includeOriginalFacts ? (
+          <section
+            className={styles.detailCard}
+            aria-labelledby="syllabus-audience-title"
+          >
+            <h2 id="syllabus-audience-title">{copy.audience}</h2>
+            {reviewed.audience[locale].length > 0 ? (
+              <ul>
+                {reviewed.audience[locale].map((audience) => (
+                  <li key={audience}>{audience}</li>
+                ))}
+              </ul>
+            ) : (
+              <p>{text.audienceUnknown}</p>
+            )}
+          </section>
+        ) : null}
+      </div>
+      {includeOriginalFacts ? (
+        <section
+          className={styles.facts}
+          aria-labelledby="reviewed-facts-title"
+          data-programme-detail-region="facts"
+        >
+          <h2 id="reviewed-facts-title" className={styles.sectionLabel}>
+            {text.programmeTitle}
+          </h2>
+          <dl>
+            <div>
+              <dt>{text.instructor}</dt>
+              <dd>
+                <Link href={localizeHref(locale, founderPath)}>
+                  {reviewed.instructor[locale]}
+                </Link>
+              </dd>
+            </div>
+            <div>
+              <dt>{text.format}</dt>
+              <dd>
+                {variants.length
+                  ? variants
+                      .map(({ label, duration }) =>
+                        [label, duration].filter(Boolean).join(' · '),
+                      )
+                      .join(' / ')
+                  : copy.unspecified}
+              </dd>
+            </div>
+            <div>
+              <dt>{text.date}</dt>
+              <dd>{text.dateValue}</dd>
+            </div>
+          </dl>
+          {reviewed.benefits[locale].length > 0 ? (
+            <div className={styles.learningResources}>
+              <h3>{text.benefits}</h3>
+              <p>{text.resources}</p>
+              <ul>
+                {reviewed.benefits[locale].map((benefit) => (
+                  <li key={benefit}>{benefit}</li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+        </section>
+      ) : null}
+    </div>
+  );
+}
+
+function ProgrammeFaq({ locale }: { locale: Locale }) {
+  const text = detailEditorialCopy[locale];
+  return (
+    <section
+      className={styles.programmeFaq}
+      aria-labelledby="programme-faq-title"
+    >
+      <h2 id="programme-faq-title" className={styles.editorialTitle}>
+        {text.faq}
+      </h2>
+      {[
+        [text.fees, text.feesAnswer],
+        [text.schedule, text.scheduleAnswer],
+        [text.reserve, text.reserveAnswer],
+      ].map(([question, answer]) => (
+        <details key={question}>
+          <summary>{question}</summary>
+          <p>{answer}</p>
+        </details>
+      ))}
+    </section>
+  );
+}
+
+function ReviewedCover({ locale, slug }: { locale: Locale; slug: string }) {
+  const cover = getProgrammeCover(slug);
+  if (!cover) return null;
+  const credit = cover.credit ?? programmeCoverCredit;
+  return (
+    <figure
+      className={`${styles.mediaFrame} ${styles.coverPhoto}`}
+      data-editorial-frame
+      data-media-source={credit.source}
+      data-media-license={credit.license}
+      data-media-crop={cover.credit?.crop ?? 'center-center'}
+    >
+      <Image
+        src={cover.src}
+        alt={cover.alt[locale]}
+        width={cover.width}
+        height={cover.height}
+        priority
+        sizes="(max-width: 900px) 100vw, 46vw"
+      />
+    </figure>
+  );
+}
+
+function ReviewedProgrammePage({
+  locale,
+  reviewed,
+}: {
+  locale: Locale;
+  reviewed: ReviewedProgrammeOutline;
+}) {
+  const text = detailEditorialCopy[locale];
+  const copy = DETAIL_COPY[locale];
+  const school = getSchools(locale).psychology;
+  const pathname = reviewedProgrammePath(reviewed.slug);
+  const href = localizeHref(locale, pathname);
+  const jsonLd = buildCourseJsonLd({
+    name: reviewed.title[locale],
+    description: reviewed.summary[locale],
+    href,
+    languages: [],
+  });
+  const variants = getOutlineVariants(reviewed.slug, locale);
+  return (
+    <>
+      <SiteHeader
+        locationDetail={[
+          { href: '/programmes', label: copy.catalogue },
+          { href: '/schools/psychology', label: school.name },
+          { href: pathname, label: reviewed.title[locale] },
+        ]}
+      />
+      <script
+        type="application/ld+json"
+        data-course-jsonld
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+      />
+      <main
+        data-edition="programmes-slug"
+        id="main-content"
+        tabIndex={-1}
+        className={styles.page}
+        data-editorial-surface
+        data-reviewed-programme
+      >
+        <section
+          className={styles.hero}
+          aria-labelledby="programme-detail-title"
+          data-programme-detail-region="hero"
+        >
+          <div className={styles.heroGrid}>
+            <div className={styles.heroCopy}>
+              <p className="eyebrow">{text.title}</p>
+              <h1
+                id="programme-detail-title"
+                data-editorial-heading="hero"
+                dir="auto"
+              >
+                {reviewed.title[locale]}
+              </h1>
+              <GoldWeave form="arc" />
+              <p className={styles.summary} dir="auto">
+                {reviewed.summary[locale]}
+              </p>
+              <ul className={styles.meta} aria-label={copy.facts}>
+                <li>{school.name}</li>
+                <li>{text.status}</li>
+                {variants.map(({ mode, label, duration }) => (
+                  <li key={mode}>
+                    {[label, duration].filter(Boolean).join(' · ')}
+                  </li>
+                ))}
+              </ul>
+              <div className={styles.actions}>
+                <DialogueAction
+                  locale={locale}
+                  title={reviewed.title[locale]}
+                  slug={reviewed.slug}
+                  school="psychology"
+                  published={false}
+                  waitlist={false}
+                />
+                <ButtonLink
+                  href={localizeHref(locale, '/schools/psychology#programs')}
+                  variant="secondary"
+                >
+                  {copy.exploreSchool}
+                </ButtonLink>
+                <ButtonLink
+                  href={comparisonHref(locale, [reviewed.slug])}
+                  variant="secondary"
+                >
+                  {shortlistCopy[locale].compare}
+                </ButtonLink>
+              </div>
+            </div>
+            <div className={styles.heroAside}>
+              <ReviewedCover locale={locale} slug={reviewed.slug} />
+            </div>
+          </div>
+        </section>
+        <HistoryPreference locale={locale} current={'p:' + reviewed.slug} />
+        <section id="programme-outline" className={styles.content}>
+          <div className={styles.contentInner}>
+            <ReviewedSyllabus
+              locale={locale}
+              reviewed={reviewed}
+              includeOriginalFacts
+            />
+            <ProgrammeFaq locale={locale} />
+            <RelatedProgrammes locale={locale} reviewed={reviewed} />
+          </div>
+        </section>
+        <section
+          className={styles.footerCta}
+          aria-labelledby="programme-next-title"
+          data-programme-detail-region="next-step"
+        >
+          <p className={styles.sectionLabel}>{copy.nextEyebrow}</p>
+          <h2 id="programme-next-title">{copy.nextTitle}</h2>
+          <p>{copy.nextBody}</p>
+          <div className={styles.footerActions}>
+            <DialogueAction
+              locale={locale}
+              title={reviewed.title[locale]}
+              slug={reviewed.slug}
+              school="psychology"
+              published={false}
+              waitlist={false}
+            />
+            <ButtonLink
+              href={localizeHref(locale, '/programmes')}
+              variant="secondary"
+            >
+              {copy.back}
+            </ButtonLink>
+          </div>
+        </section>
+      </main>
+      <SiteFooter />
+    </>
+  );
+}
+
 const actSearchTitles = {
   en: 'Acceptance and Commitment Therapy (ACT) Training',
   fr: 'Formation à la thérapie d’acceptation et d’engagement (ACT)',
@@ -166,37 +651,47 @@ export async function generateMetadata({
   params,
 }: ProgrammeDetailPageProps): Promise<Metadata> {
   const [{ slug }, locale] = await Promise.all([params, getRequestLocale()]);
-  const programme = await getPublicProgrammeBySlug(slug, false, true);
+  const { canonical, reviewed, programme } = await getDetailSources(slug);
   const copy = DETAIL_COPY[locale];
 
-  if (!programme) {
+  if (!programme && !reviewed) {
     return {
       title: copy.unavailableTitle,
       robots: { index: false, follow: false },
     };
   }
 
-  const publicCopy = localizeProgrammePublicCopy(locale, programme);
+  const publicCopy = programme
+    ? localizeProgrammePublicCopy(locale, programme)
+    : { title: reviewed!.title[locale], summary: reviewed!.summary[locale] };
   const summary =
-    programme.slug.current === ACT_SLUG
+    programme?.slug.current === ACT_SLUG
       ? ACT_INTRO[locale]
       : publicCopy.summary;
   const title =
-    programme.slug.current === ACT_SLUG
-      ? actSearchTitles[locale]
-      : publicCopy.title;
-  const pathname = `/programmes/${programme.slug.current}`;
+    canonical === ACT_SLUG ? actSearchTitles[locale] : publicCopy.title;
+  const pathname = reviewedProgrammePath(canonical);
   const route = localizePathname(locale, pathname);
-  const isWaitlist = isProgrammeWaitlist(programme.slug.current);
+  const isWaitlist = Boolean(
+    programme && isProgrammeWaitlist(programme.slug.current),
+  );
+  const reviewedCover = reviewed ? getProgrammeCover(canonical) : null;
   const socialImage =
-    !isWaitlist && programme.image
+    !isWaitlist && programme?.image
       ? {
           url: buildSanityProgrammeImageUrl(programme.image),
           width: 1200,
           height: 675,
           alt: programme.image.alt,
         }
-      : getSocialPreviewImage(locale);
+      : reviewedCover
+        ? {
+            url: reviewedCover.src,
+            width: reviewedCover.width,
+            height: reviewedCover.height,
+            alt: reviewedCover.alt[locale],
+          }
+        : getSocialPreviewImage(locale);
 
   return {
     title,
@@ -227,8 +722,17 @@ export default async function ProgrammeDetailPage({
   params,
 }: ProgrammeDetailPageProps) {
   const [{ slug }, locale] = await Promise.all([params, getRequestLocale()]);
-  const programme = await getPublicProgrammeBySlug(slug, false, true);
-  if (!programme) notFound();
+  const canonicalSlug = canonicalReviewedProgrammeSlug(slug);
+  if (canonicalSlug !== slug)
+    permanentRedirect(
+      localizeHref(locale, reviewedProgrammePath(canonicalSlug)),
+    );
+  const { reviewed, programme } = await getDetailSources(slug);
+  if (!programme) {
+    if (reviewed)
+      return <ReviewedProgrammePage locale={locale} reviewed={reviewed} />;
+    notFound();
+  }
 
   const copy = DETAIL_COPY[locale];
   const publicCopy = localizeProgrammePublicCopy(locale, programme);
@@ -247,9 +751,6 @@ export default async function ProgrammeDetailPage({
   const waitlistLabel = isWaitlist
     ? localizeProgrammeWaitlistLabel(locale)
     : null;
-  const primaryActionLabel = isWaitlist
-    ? localizeProgrammeWaitlistAction(locale)
-    : copy.ask;
   const guide = programme.courseGuide?.[locale];
   const guideLabels = {
     en: ['Instructor', 'Entry requirements', 'Try an activity'],
@@ -272,7 +773,6 @@ export default async function ProgrammeDetailPage({
     : localizeProgrammeDelivery(locale, programme.delivery);
   const programmePathname = `/programmes/${programme.slug.current}`;
   const localizedProgrammeHref = localizeHref(locale, programmePathname);
-  const contactHref = buildProgrammeContactHref(locale, programme.slug.current);
   const courseJsonLd = buildCourseJsonLd({
     name: publicCopy.title,
     description: summary,
@@ -346,12 +846,14 @@ export default async function ProgrammeDetailPage({
               </ul>
 
               <div className={styles.actions}>
-                <ButtonLink
-                  href={contactHref}
-                  data-public-action="Programme enquiry opened"
-                >
-                  {primaryActionLabel}
-                </ButtonLink>
+                <DialogueAction
+                  locale={locale}
+                  title={publicCopy.title}
+                  slug={programme.slug.current}
+                  school={programme.school}
+                  published
+                  waitlist={isWaitlist}
+                />
                 <ButtonLink
                   href={localizeHref(
                     locale,
@@ -407,6 +909,8 @@ export default async function ProgrammeDetailPage({
                     quality={90}
                   />
                 </figure>
+              ) : reviewed ? (
+                <ReviewedCover locale={locale} slug={programme.slug.current} />
               ) : null}
               {!isAct ? enquiryCard : null}
             </div>
@@ -586,6 +1090,17 @@ export default async function ProgrammeDetailPage({
               </section>
               {isAct ? enquiryCard : null}
             </div>
+            {reviewed && (
+              <>
+                <ReviewedSyllabus
+                  locale={locale}
+                  reviewed={reviewed}
+                  includeOriginalFacts={false}
+                />
+                <ProgrammeFaq locale={locale} />
+                <RelatedProgrammes locale={locale} reviewed={reviewed} />
+              </>
+            )}
           </div>
         </section>
 
@@ -603,12 +1118,14 @@ export default async function ProgrammeDetailPage({
             </h2>
             <p>{isWaitlist ? copy.waitlistNextBody : copy.nextBody}</p>
             <div className={styles.footerActions}>
-              <ButtonLink
-                href={contactHref}
-                data-public-action="Programme enquiry opened"
-              >
-                {primaryActionLabel}
-              </ButtonLink>
+              <DialogueAction
+                locale={locale}
+                title={publicCopy.title}
+                slug={programme.slug.current}
+                school={programme.school}
+                published
+                waitlist={isWaitlist}
+              />
               <ButtonLink
                 href={localizeHref(locale, '/programmes')}
                 variant="secondary"

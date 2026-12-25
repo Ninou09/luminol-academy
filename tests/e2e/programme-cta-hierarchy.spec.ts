@@ -32,7 +32,9 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
     );
     await expect(links.nth(1)).toHaveAttribute(
       'href',
-      new RegExp(`^/${locale}/contact\\?programme=[^&#]+$`),
+      new RegExp(
+        `^/${locale}/contact\\?programme=[^&#]+&intake=programme#contact-form$`,
+      ),
     );
     await expect(links.nth(2)).toHaveAttribute(
       'href',
@@ -45,7 +47,9 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
     const enquiryHref = await enquiry.getAttribute('href');
     expect(programmeHref).toBeTruthy();
     expect(enquiryHref).toMatch(
-      new RegExp(`^/${locale}/contact\\?programme=[^&#]+$`),
+      new RegExp(
+        `^/${locale}/contact\\?programme=[^&#]+&intake=programme#contact-form$`,
+      ),
     );
 
     await page.goto(programmeHref!);

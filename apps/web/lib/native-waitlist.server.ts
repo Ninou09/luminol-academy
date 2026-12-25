@@ -13,6 +13,17 @@ export function nativeWaitlistEnabled() {
   );
 }
 
+/** Independent gate for programme enquiries, which use the general CRM contract,
+ * never the specialised short-term-therapies contract. */
+export function nativeProgrammeInterestEnabled() {
+  return (
+    process.env.LUMINOL_NATIVE_WAITLIST_ENABLED === '1' &&
+    process.env.LUMINOL_CRM_WORKER_VERIFIED === '1' &&
+    process.env.LUMINOL_CRM_GENERAL_ENQUIRIES_VERIFIED === '1' &&
+    crmIntakeConfig().enabled
+  );
+}
+
 export function nativeWaitlistHref(locale: Locale) {
   return localizeHref(
     locale,

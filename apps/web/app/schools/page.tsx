@@ -3,6 +3,7 @@ import {
   getCatalogueOutlines,
   getPaidTrainingRows,
 } from '../../lib/catalogue-entries';
+import { reviewedProgrammePath } from '../../lib/reviewed-programme-outlines';
 import { getPublicProgrammes } from '../../lib/sanity';
 import { getOutlineVariants, trainingFormat } from '../../lib/catalogue-facts';
 import {
@@ -195,7 +196,7 @@ export default async function SchoolsPage() {
                   published,
                 ).map((entry) => ({
                   title: entry.title[locale],
-                  path: '/psy-library#topic-' + entry.slug,
+                  path: reviewedProgrammePath(entry.slug),
                   formats: getOutlineVariants(entry.slug, locale).map(
                     (v) => v.mode,
                   ),

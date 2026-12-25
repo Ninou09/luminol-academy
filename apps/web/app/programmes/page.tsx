@@ -31,10 +31,8 @@ import {
 import {
   isProgrammeWaitlist,
   localizeProgrammeDelivery,
-  localizeProgrammeEnquiryAction,
   localizeProgrammePublicCopy,
   localizeProgrammeViewAction,
-  localizeProgrammeWaitlistAction,
   localizeProgrammeWaitlistLabel,
   normalizeProgrammeDelivery,
   programmeDeliveryModes,
@@ -45,6 +43,9 @@ import {
   parseProgrammeDiscoveryParams,
 } from '../../lib/programme-discovery';
 import { getPublicCopy } from '../../lib/public-localization';
+import { reviewedProgrammePath } from '../../lib/reviewed-programme-outlines';
+import { NativeWaitlistDialog } from '../../components/native-waitlist-dialog';
+import { nativeProgrammeInterestEnabled } from '../../lib/native-waitlist.server';
 import { getRequestLocale } from '../../lib/request-locale';
 import {
   buildSanityProgrammeImageUrl,
@@ -96,6 +97,12 @@ export async function generateMetadata({
   );
 }
 
+const schoolCodes = {
+  psychology: 'PSYCHOLOGY',
+  languages: 'LANGUAGES',
+  training: 'TRAINING',
+} as const;
+
 const familySlugs = new Set([
   ...familyPathways.map(({ slug }) => slug),
   'learning-difficulties-course',
@@ -139,7 +146,6 @@ export default async function ProgrammesPage({
   const copy = getPublicCopy(locale).programmes;
   const schools = getSchools(locale);
   const viewProgrammeLabel = localizeProgrammeViewAction(locale);
-  const enquiryProgrammeLabel = localizeProgrammeEnquiryAction(locale);
   const filters = parseProgrammeDiscoveryParams(await searchParams);
   const [sourceProgrammes, events] = await Promise.all([
     getPublicProgrammes(),
@@ -219,15 +225,21 @@ export default async function ProgrammesPage({
     isUnfilteredCatalogue && publishedRows.length <= 4
       ? publishedRows[0]
       : undefined;
+  const catalogueList = [
+    ...publishedRows.map((programme) => ({
+      name: localizeProgrammePublicCopy(locale, programme).title,
+      href: localizeHref(locale, reviewedProgrammePath(programme.slug.current)),
+    })),
+    ...outlines.map((entry) => ({
+      name: entry.title[locale],
+      href: localizeHref(locale, reviewedProgrammePath(entry.slug)),
+    })),
+  ];
   const programmeListJsonLd =
-    programmes !== null && programmes.length > 0 && isUnfilteredCatalogue
-      ? buildProgrammeListJsonLd(
-          programmes.map((programme) => ({
-            name: localizeProgrammePublicCopy(locale, programme).title,
-            href: localizeHref(locale, `/programmes/${programme.slug.current}`),
-          })),
-        )
+    isUnfilteredCatalogue && catalogueList.length
+      ? buildProgrammeListJsonLd(catalogueList)
       : null;
+  const programmeInterestEnabled = nativeProgrammeInterestEnabled();
 
   if (programmes !== null && filters.query.length >= 2) {
     await recordSearchTelemetry({
@@ -244,14 +256,22 @@ export default async function ProgrammesPage({
       ? localizeProgrammeWaitlistLabel(locale)
       : null;
     const contactLabel = isWaitlist
-      ? localizeProgrammeWaitlistAction(locale)
-      : enquiryProgrammeLabel;
+      ? {
+          en: 'Join the waitlist',
+          fr: 'Rejoindre la liste d’attente',
+          ar: 'انضم إلى قائمة الانتظار',
+        }[locale]
+      : {
+          en: 'Request information',
+          fr: 'Demander des informations',
+          ar: 'اطلب معلومات',
+        }[locale];
     const deliveryLabel = isWaitlist
       ? null
       : localizeProgrammeDelivery(locale, programme.delivery);
     const programmeHref = localizeHref(
       locale,
-      `/programmes/${programme.slug.current}`,
+      reviewedProgrammePath(programme.slug.current),
     );
     const contactHref = buildProgrammeContactHref(
       locale,
@@ -260,7 +280,6 @@ export default async function ProgrammesPage({
     const schoolName = schools[programme.school].name;
     const programmeActionLabel = `${viewProgrammeLabel}: ${publicCopy.title}`;
     const schoolActionLabel = `${copy.viewSchool}: ${schoolName}`;
-    const contactActionLabel = `${contactLabel}: ${publicCopy.title}`;
     const titleId = `programme-card-${programme.slug.current}-title`;
 
     const dedicatedCover = getProgrammeCover(programme.slug.current);
@@ -366,14 +385,20 @@ export default async function ProgrammesPage({
             >
               {viewProgrammeLabel}
             </Link>
-            <Link
+            <NativeWaitlistDialog
+              locale={locale}
+              copy={getPublicCopy(locale).form}
               className={styles.secondaryAction}
-              href={contactHref}
-              aria-label={contactActionLabel}
-              data-programme-enquiry-action
-            >
-              {contactLabel}
-            </Link>
+              label={contactLabel}
+              title={publicCopy.title}
+              href={`${contactHref}&intake=programme#contact-form`}
+              preview={!programmeInterestEnabled}
+              programme={{
+                slug: programme.slug.current,
+                school: schoolCodes[programme.school],
+              }}
+              intent={isWaitlist ? 'waitlist' : 'interest'}
+            />
             <Link
               className={styles.tertiaryAction}
               href={localizeHref(

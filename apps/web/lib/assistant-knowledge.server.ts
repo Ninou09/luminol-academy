@@ -18,6 +18,10 @@ import type { PublicCmsProgramme } from './sanity';
 import { contactFaq, consultationFaq } from './faq';
 import { getSchools } from './schools';
 import { founderCopy } from './founder';
+import {
+  reviewedProgrammeOutlines,
+  reviewedProgrammePath,
+} from './reviewed-programme-outlines';
 
 /**
  * The assistant's only source for claims about the academy: published site facts.
@@ -71,6 +75,17 @@ function siteFacts(programmes: readonly PublicCmsProgramme[] | null): string {
     })
     .join('\n');
 
+  const cmsPaths = new Set(
+    (programmes ?? []).map(({ slug }) => `/programmes/${slug.current}`),
+  );
+  const outlines = reviewedProgrammeOutlines
+    .filter((entry) => !cmsPaths.has(reviewedProgrammePath(entry.slug)))
+    .map(
+      (entry) =>
+        `- ${JSON.stringify(entry.title.en)} / ${JSON.stringify(entry.title.fr)} / ${JSON.stringify(entry.title.ar)} — informational course outline; current enrolment, dates and fees must be confirmed by the academy; ${reviewedProgrammePath(entry.slug)}`,
+    )
+    .join('\n');
+
   const team = psychologyTeam
     .map(
       (member) =>
@@ -107,7 +122,9 @@ A person sends a request (form, WhatsApp or a call). Staff then confirm the spec
 
 ### Courses and fees
 - The public catalogue below lists currently published programmes. Delivery, cohort dates and duration vary. Ask the team for details that are not published.
-${catalogue || '- No current catalogue results available. Point to /programmes or the team.'}
+${catalogue || '- No current CMS catalogue results available. Point to /programmes or the team.'}
+- Reviewed educational course outlines (not proof of an open cohort):
+${outlines}
 - Fees: never state amounts. Refer visitors to reception for confirmation.
 
 ### Upcoming events and open waitlists
