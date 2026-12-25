@@ -1596,6 +1596,16 @@
 .galleryNote {
   font-size: 0.85rem;
 }
+/* One editorial disclosure, paired with the learning context rather than
+ * repeated on top of photographs. */
+.page[data-programme-theme] .archiveVisual .galleryIntro .mediaNote {
+  margin-block-start: 0.8rem;
+  padding-inline-start: 0.7rem;
+  border-inline-start: 1px solid var(--course-gold-rule);
+  color: var(--color-editorial-cream);
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
 .practiceGallery {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -1776,14 +1786,6 @@
   inline-size: 2rem;
   block-size: 2rem;
 }
-.artCredit {
-  max-inline-size: 22ch;
-  font-size: 0.73rem;
-  line-height: 1.4;
-  text-align: end;
-  color: var(--color-editorial-cream);
-  text-shadow: 0 1px 3px var(--color-brand-night);
-}
 .page[data-programme-theme] .cmsArchive {
   margin-block-start: 0;
 }
@@ -1870,17 +1872,10 @@
     padding: 1.25rem 0.8rem 0.75rem;
     gap: 0.35rem;
   }
-  .artCredit {
-    max-inline-size: 17ch;
-  }
 }
 @media (max-width: 380px) {
   .page[data-programme-theme] .artCaption {
     flex-wrap: nowrap;
-  }
-  .artCredit {
-    font-size: 0.69rem;
-    max-inline-size: 14ch;
   }
 }
 /* Never hide a photo waiting for JS. Only the image animates; labels,
@@ -1930,9 +1925,5 @@
     position: static;
     background: none;
     color: black;
-  }
-  .artCredit {
-    color: black;
-    text-shadow: none;
   }
 }

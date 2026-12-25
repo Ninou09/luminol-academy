@@ -20,6 +20,11 @@ const visuals = {
 export const programmeVisualCopy = {
   en: {
     illustration: 'AI-generated artwork',
+    disclosure:
+      'Visuals created with AI present the subject; they are not photographs of actual Academy sessions.',
+    formCredit: 'Course artwork, not a session photograph.',
+    archiveNote:
+      'The separate archive photographs above are from Luminol Academy.',
     training: 'Discover the course',
     outline: 'Explore the syllabus',
     original: 'Explore the learning context',
@@ -31,6 +36,11 @@ export const programmeVisualCopy = {
   },
   fr: {
     illustration: 'Création visuelle par IA',
+    disclosure:
+      'Les visuels créés à l’aide de l’IA présentent le sujet ; ils ne sont pas des photographies de séances réelles de l’académie.',
+    formCredit: 'Visuel du programme, pas une photo de séance.',
+    archiveNote:
+      'Les photographies d’archives présentées séparément ci-dessus proviennent de Luminol Academy.',
     training: 'Découvrir le programme',
     outline: 'Explorer le programme',
     original: 'Découvrir le contexte pédagogique',
@@ -42,6 +52,10 @@ export const programmeVisualCopy = {
   },
   ar: {
     illustration: 'عمل بصري مولّد بالذكاء الاصطناعي',
+    disclosure:
+      'تُقدّم الصور المنشأة بمساعدة الذكاء الاصطناعي موضوع التكوين، ولا توثّق حصصًا تدريبية حقيقية للأكاديمية.',
+    formCredit: 'عمل بصري عن البرنامج، وليس صورة لجلسة فعلية.',
+    archiveNote: 'صور الأرشيف المعروضة بصورة منفصلة أعلاه من أكاديمية لومينول.',
     training: 'اكتشف البرنامج',
     outline: 'استكشف المحاور',
     original: 'استكشف سياق التعلّم',

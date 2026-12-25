@@ -15,7 +15,6 @@ import {
   getProgrammeCover,
   programmeCoverCredit,
 } from '../lib/programme-covers';
-import { illustrativePhotoCredit } from '../lib/people-photos';
 import {
   type ProgrammeInterestSource,
   type ProgrammeInterestIntent,
@@ -51,6 +50,7 @@ export function NativeWaitlistDialog({
   const trigger = useRef<HTMLAnchorElement>(null);
   const heading = useId();
   const description = useId();
+  const mediaDescription = useId();
   const closeButton = useRef<HTMLButtonElement>(null);
   const [opened, setOpened] = useState(false);
   const [mountedForm, setMountedForm] = useState(false);
@@ -96,6 +96,10 @@ export function NativeWaitlistDialog({
         license: 'Luminol Academy site illustration',
       }
     : (courseCover?.credit ?? programmeCoverCredit);
+  const archiveCredit =
+    !visual && courseCover?.credit?.source.startsWith('Luminol Academy /')
+      ? courseCover.credit.label[locale]
+      : null;
   const close = { en: 'Close', fr: 'Fermer', ar: 'إغلاق' }[locale];
   const presentation = {
     en: {
@@ -216,37 +220,41 @@ export function NativeWaitlistDialog({
             <div className={styles.context} data-enquiry-context>
               <p className={styles.contextLabel}>{presentation.course}</p>
               {visual || courseCover ? (
-                <figure
-                  className={styles.cover}
-                  data-media-source={coverCredit.source}
-                  data-media-license={coverCredit.license}
-                  data-media-crop={
-                    visual
-                      ? 'center-center'
-                      : (courseCover?.credit?.crop ?? 'center-center')
-                  }
-                >
-                  {mountedForm && (
-                    <Image
-                      src={visual?.src ?? courseCover!.src}
-                      alt={
-                        visual
-                          ? programmeVisualCopy[locale].illustration
-                          : courseCover!.alt[locale]
-                      }
-                      width={visual ? 1200 : courseCover!.width}
-                      height={visual ? 800 : courseCover!.height}
-                      sizes="240px"
-                      className={styles.coverImage}
-                    />
-                  )}
-                  <figcaption>
-                    {visual
-                      ? programmeVisualCopy[locale].illustration
-                      : (courseCover?.credit?.label ??
-                          illustrativePhotoCredit.label)[locale]}
-                  </figcaption>
-                </figure>
+                <>
+                  <figure
+                    className={styles.cover}
+                    aria-describedby={mediaDescription}
+                    data-media-source={coverCredit.source}
+                    data-media-license={coverCredit.license}
+                    data-media-crop={
+                      visual
+                        ? 'center-center'
+                        : (courseCover?.credit?.crop ?? 'center-center')
+                    }
+                  >
+                    {mountedForm && (
+                      <Image
+                        src={visual?.src ?? courseCover!.src}
+                        alt={
+                          visual
+                            ? programmeVisualCopy[locale].illustration
+                            : courseCover!.alt[locale]
+                        }
+                        width={visual ? 1200 : courseCover!.width}
+                        height={visual ? 800 : courseCover!.height}
+                        sizes="240px"
+                        className={styles.coverImage}
+                      />
+                    )}
+                  </figure>
+                  <p
+                    id={mediaDescription}
+                    className={styles.contextCredit}
+                    data-programme-form-media-note
+                  >
+                    {archiveCredit ?? programmeVisualCopy[locale].formCredit}
+                  </p>
+                </>
               ) : (
                 <div className={styles.contextEmblem} aria-hidden="true">
                   <span>✦</span>

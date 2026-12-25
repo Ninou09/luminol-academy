@@ -34,15 +34,11 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
       await expect(art).toBeVisible();
       await expect(art.locator('[data-academy-logo]')).toBeVisible();
       await expect(art).toHaveAttribute('data-media-source', /AI-generated/);
-      await expect(art.locator('figcaption')).toContainText(
-        {
-          en: 'AI-generated artwork',
-          fr: 'Création visuelle par IA',
-          ar: 'عمل بصري مولّد بالذكاء الاصطناعي',
-        }[locale],
-      );
+      await expect(art.locator('figcaption')).toHaveText(/^Luminol\s*Academy$/);
+      await expect(art).toHaveAttribute('data-media-license', /.+/);
+      await expect(art).toHaveAttribute('data-media-crop', /.+/);
       await expect(main).not.toContainText(
-        /Thematic illustration|Illustrative image|Educational illustration|Illustration thématique|Illustration pédagogique|صورة توضيحية للموضوع|صورة تعليمية توضيحية/i,
+        /Thematic illustration|Illustrative image|Educational illustration|AI-generated artwork|AI-assisted scene|Illustration thématique|Illustration pédagogique|Création visuelle par IA|Scène créée avec IA|صورة توضيحية للموضوع|صورة تعليمية توضيحية|عمل بصري مولّد بالذكاء الاصطناعي|مشهد أُنشئ بمساعدة الذكاء الاصطناعي/i,
       );
 
       await expect
@@ -79,9 +75,21 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
       }
       const gallery = main.locator('[data-programme-practice-gallery]');
       await expect(gallery).toBeVisible();
+      const note = main.locator('[data-programme-media-note]');
+      await expect(note).toHaveCount(1);
+      await expect(note).toBeVisible();
+      await expect(note).toContainText(
+        {
+          en: 'Visuals created with AI present the subject; they are not photographs of actual Academy sessions.',
+          fr: 'Les visuels créés à l’aide de l’IA présentent le sujet ; ils ne sont pas des photographies de séances réelles de l’académie.',
+          ar: 'تُقدّم الصور المنشأة بمساعدة الذكاء الاصطناعي موضوع التكوين، ولا توثّق حصصًا تدريبية حقيقية للأكاديمية.',
+        }[locale],
+      );
       const photo = gallery.locator('figure').first();
       await expect(photo.locator('img')).toHaveAttribute('alt', /.+/);
       await expect(photo).toHaveAttribute('data-media-source', /.+/);
+      await expect(photo).toHaveAttribute('data-media-license', /.+/);
+      await expect(photo).toHaveAttribute('data-media-crop', /.+/);
       await expect(photo).toHaveAttribute(
         'data-photo-origin',
         /archive|ai-assisted/,
@@ -93,10 +101,18 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
         ].includes(slug)
       ) {
         await expect(photo).toHaveAttribute('data-photo-origin', 'archive');
+        await expect(photo.locator('figcaption')).toBeVisible();
+        await expect(photo.locator('figcaption')).toHaveText(
+          {
+            en: 'Luminol Academy archive',
+            fr: 'Archives de Luminol Academy',
+            ar: 'أرشيف أكاديمية لومينول',
+          }[locale],
+        );
       } else {
         await expect(photo).toHaveAttribute('data-photo-origin', 'ai-assisted');
+        await expect(photo.locator('figcaption')).toHaveCount(0);
       }
-      await expect(photo.locator('figcaption')).toBeVisible();
     }
     expect(themes.size).toBe(courses.length);
     expect(backgrounds.size).toBe(courses.length);
@@ -123,7 +139,8 @@ test('strong-colour programme keeps exposed text legible, artwork and extensible
       ).toBeVisible();
       const gallery = main.locator('[data-programme-practice-gallery] figure');
       await expect(gallery).toHaveCount(1);
-      await expect(gallery.locator('figcaption')).toBeVisible();
+      await expect(gallery.locator('figcaption')).toHaveCount(0);
+      await expect(main.locator('[data-programme-media-note]')).toBeVisible();
       await expect(gallery.locator('img')).toHaveAttribute('alt', /.+/);
       for (const width of [320, 390, 1024, 1920]) {
         await page.setViewportSize({ width, height: 900 });
