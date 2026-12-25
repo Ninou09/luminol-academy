@@ -35,6 +35,53 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
       await expect(print).toContainText(visualResourcesCopy[locale].review);
       await expect(print).toContainText(visualResourcesCopy[locale].notice);
       await expect(print.locator('button')).toHaveCount(0);
+      // Opaque, uniform outer outlines prevent the clipped-edge appearance.
+      const panels = print.locator(
+        'figure > figcaption, figure li, table, ol li, [class*="example"]',
+      );
+      expect(
+        await panels.evaluateAll(
+          (elements) =>
+            elements.length > 0 &&
+            elements.every((element) => {
+              const style = getComputedStyle(element);
+              const widths = [
+                style.borderTopWidth,
+                style.borderRightWidth,
+                style.borderBottomWidth,
+                style.borderLeftWidth,
+              ];
+              const colors = [
+                style.borderTopColor,
+                style.borderRightColor,
+                style.borderBottomColor,
+                style.borderLeftColor,
+              ];
+              const kinds = [
+                style.borderTopStyle,
+                style.borderRightStyle,
+                style.borderBottomStyle,
+                style.borderLeftStyle,
+              ];
+              const bounds = element.getBoundingClientRect();
+              const sheet = element
+                .closest('[data-print-resource]')!
+                .getBoundingClientRect();
+              return (
+                widths.every(
+                  (width) => width === widths[0] && parseFloat(width) >= 1.5,
+                ) &&
+                colors.every(
+                  (color) =>
+                    color === colors[0] && !color.includes('transparent'),
+                ) &&
+                kinds.every((kind) => kind === 'solid') &&
+                bounds.left >= sheet.left - 0.5 &&
+                bounds.right <= sheet.right + 0.5
+              );
+            }),
+        ),
+      ).toBe(true);
       expect(
         await print.evaluate((el) => el.scrollWidth <= el.clientWidth),
       ).toBe(true);
