@@ -39,7 +39,12 @@ for (const scenario of scenarios) {
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(`/${scenario.locale}`);
-    await page.getByRole('button', { name: scenario.launcher }).click();
+    const launcher = page.getByRole('button', { name: scenario.launcher });
+    await expect(launcher).toBeEnabled();
+    await launcher.click();
+    await expect(
+      page.locator('button[aria-controls="luminol-assistant"]'),
+    ).toHaveAttribute('aria-expanded', 'true');
     const dialog = page.getByRole('dialog');
     await expect(
       dialog.getByRole('button', { name: scenario.consent }),
@@ -139,7 +144,12 @@ for (const [locale, modeLabel, restartLabel, question] of [
     const scenario = scenarios.find((item) => item.locale === locale)!;
     await page.setViewportSize({ width: 320, height: 568 });
     await page.goto(`/${locale}`);
-    await page.getByRole('button', { name: scenario.launcher }).click();
+    const launcher = page.getByRole('button', { name: scenario.launcher });
+    await expect(launcher).toBeEnabled();
+    await launcher.click();
+    await expect(
+      page.locator('button[aria-controls="luminol-assistant"]'),
+    ).toHaveAttribute('aria-expanded', 'true');
     const dialog = page.getByRole('dialog');
     await dialog.getByRole('button', { name: scenario.consent }).click();
     const input = dialog.getByRole('textbox');
@@ -160,3 +170,21 @@ for (const [locale, modeLabel, restartLabel, question] of [
     ).toBeVisible();
   });
 }
+
+test('assistant launcher cannot silently accept an early click without JavaScript', async ({
+  browser,
+}) => {
+  const page = await browser.newPage({
+    javaScriptEnabled: false,
+    viewport: { width: 390, height: 844 },
+  });
+  try {
+    await page.goto('/ar');
+    await expect(
+      page.getByRole('button', { name: scenarios[2].launcher }),
+    ).toBeDisabled();
+    await expect(page.locator('#luminol-assistant')).toHaveCount(0);
+  } finally {
+    await page.close();
+  }
+});
