@@ -27,6 +27,7 @@ import {
   illustrativePhotoCredit,
 } from '../../../lib/people-photos';
 import { ProgrammeEnquiryCard } from '../../../components/programme-enquiry-card';
+import { ProgrammePhotoMotion } from '../../../components/programme-photo-motion';
 import { NativeWaitlistDialog } from '../../../components/native-waitlist-dialog';
 import {
   nativeProgrammeInterestEnabled,
@@ -569,6 +570,7 @@ function ReviewedCover({ locale, slug }: { locale: Locale; slug: string }) {
       data-media-source={credit.source}
       data-media-license={credit.license}
       data-media-crop={cover.credit?.crop ?? 'center-center'}
+      data-programme-photo-reveal
     >
       <Image
         src={cover.src}
@@ -585,20 +587,20 @@ const practiceGalleryCopy = {
   en: {
     title: 'The subject in context',
     intro:
-      'A visual illustration of the learning context. Confirm the programme’s actual exercises and teaching arrangements with the academy.',
-    figure: 'Educational illustration',
+      'Ask the academy to confirm the exercises and teaching arrangements included in this programme.',
+    figure: 'AI-assisted scene · not an actual session',
   },
   fr: {
     title: 'Le sujet en contexte',
     intro:
-      'Une illustration du contexte pédagogique. Confirmez auprès de l’académie les exercices et les modalités réels de la formation.',
-    figure: 'Illustration pédagogique',
+      'L’académie peut vous préciser les exercices et les modalités de cette formation.',
+    figure: 'Scène créée avec IA · pas une séance réelle',
   },
   ar: {
     title: 'الموضوع في سياقه',
     intro:
-      'صورة توضيحية لسياق التعلّم. تحقّق من التمارين الفعلية وترتيبات التكوين لدى الأكاديمية.',
-    figure: 'صورة تعليمية توضيحية',
+      'اسأل الأكاديمية عن التمارين وترتيبات التكوين المدرجة في هذا البرنامج.',
+    figure: 'مشهد أُنشئ بمساعدة الذكاء الاصطناعي · ليس جلسة حقيقية',
   },
 } as const;
 
@@ -642,6 +644,12 @@ function ProgrammePracticeGallery({
               data-media-source={credit.source}
               data-media-license={credit.license}
               data-media-crop={photo.credit?.crop ?? 'center-center'}
+              data-photo-origin={
+                photo.credit?.source.startsWith('Luminol Academy /')
+                  ? 'archive'
+                  : 'ai-assisted'
+              }
+              data-programme-photo-reveal
             >
               <Image
                 src={photo.src}
@@ -650,7 +658,7 @@ function ProgrammePracticeGallery({
                 height={photo.height}
                 sizes="(max-width: 760px) 90vw, 48vw"
               />
-              <figcaption>
+              <figcaption className={styles.photoCredit}>
                 {photo.credit?.label[locale] ?? copy.figure}
               </figcaption>
             </figure>
@@ -688,7 +696,9 @@ function ProgrammeThematicArt({
       />
       <figcaption className={styles.artCaption}>
         <AcademyLogo className={styles.artLogo ?? ''} />
-        <span>{programmeVisualCopy[locale].illustration}</span>
+        <span className={styles.artCredit}>
+          {programmeVisualCopy[locale].illustration}
+        </span>
       </figcaption>
     </figure>
   );
@@ -797,6 +807,7 @@ async function ReviewedProgrammePage({
         data-reviewed-programme
         data-programme-theme={getProgrammeVisual(reviewed.slug)?.theme}
       >
+        <ProgrammePhotoMotion slug={reviewed.slug} />
         <section
           className={styles.hero}
           aria-labelledby="programme-detail-title"
@@ -1066,6 +1077,7 @@ export default async function ProgrammeDetailPage({
         data-act-programme={isAct || undefined}
         data-programme-theme={getProgrammeVisual(programme.slug.current)?.theme}
       >
+        <ProgrammePhotoMotion slug={programme.slug.current} />
         <section
           className={styles.hero}
           aria-labelledby="programme-detail-title"
@@ -1149,7 +1161,10 @@ export default async function ProgrammeDetailPage({
                 }
               >
                 {!isAct && !isWaitlist && programme.image ? (
-                  <figure className={styles.mediaFrame}>
+                  <figure
+                    className={styles.mediaFrame}
+                    data-programme-photo-reveal
+                  >
                     <Image
                       src={buildSanityProgrammeImageUrl(programme.image)}
                       alt={programme.image.alt}
@@ -1168,6 +1183,7 @@ export default async function ProgrammeDetailPage({
                     data-media-source={illustrativePhotoCredit.source}
                     data-media-license={illustrativePhotoCredit.license}
                     data-media-crop="center-center"
+                    data-programme-photo-reveal
                   >
                     <Image
                       src={(actCover ?? newEditorialPhotos.actExercise).src}

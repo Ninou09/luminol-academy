@@ -9,3 +9,5 @@
 - Public editorial media must preserve its source, alt text, and crop intent; use governed branch fallbacks instead of unreviewed or fabricated imagery, and preserve approval metadata wherever the source provides it.
 - Before committing, run `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm build`.
 - Milestone work must remain scoped; do not add unfinished routes or placeholder integrations.
+
+- For public website design work, use the project-specific [Luminol design skill](.agents/skills/luminol-website-design/SKILL.md) and [pinned references](.agents/skills/luminol-website-design/references.md). Reuse locked tools; no automatic third-party hooks or unnecessary runtime libraries.

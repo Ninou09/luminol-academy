@@ -2,11 +2,7 @@
 
 Adapted for Luminol Academy from Joanna Stoffregen’s _9 Claude skills for websites that don’t look AI-made_. These are references to consult as needed.
 
-The repository's `skills-lock.json` pins 13 upstream `SKILL.md` files from eight sets. To restore them into the project’s Codex skills directory:
-
-```sh
-pnpm dlx skills@1.10.1 install --agent codex --frozen-lockfile
-```
+The repository's `skills-lock.json` pins 13 upstream `SKILL.md` files from eight sets. The project keeps read-only references in this directory; inspect any upstream package and its install behavior before using it. Do not install or activate external hooks as part of routine design work.
 
 Use the linked upstream repositories for companion references, scripts, and demos. The ninth resource, ThreeUI Community, is installed via the workspace lockfile. Luminol loads its `CondensationBackground` on demand in the breathing exercise. The school threshold follows the drawing approach from Paint Ink on Scroll, and the founder page uses a sticky reading panel and photo parallax.
 
@@ -23,3 +19,17 @@ Use the linked upstream repositories for companion references, scripts, and demo
 | [Meng To’s Skills](https://github.com/MengTo/Skills)                                               | Explicitly supports Codex reading individual skills                                                    | The [Paint Ink on Scroll](https://github.com/MengTo/Skills/tree/main/agent-skills/web-design/paint-ink-on-scroll) reference inspired the line into the school section. |
 
 [OpenAI Codex skills documentation](https://developers.openai.com/codex/skills/)
+
+## Additional pinned skill references
+
+Impeccable and Taste are already pinned in `skills-lock.json`; do not duplicate them. The following references complement the existing project skill without installing new runtime dependencies or executing external scripts:
+
+| Tool           | Reviewed source at pinned revision                                                                                                    | License and project role                                                                                                                                     |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Impeccable     | [Skill](https://github.com/pbakaus/impeccable/blob/446a8aa66ce04ca9cfc5290c8b6352507cb57942/.agents/skills/impeccable/SKILL.md)       | Apache-2.0; visual review and refinement                                                                                                                     |
+| Taste          | [Skill](https://github.com/Leonxlnx/taste-skill/blob/952435f63acece7d2fcb4b4d3c1786c1c43603e0/skills/taste-skill/SKILL.md)            | MIT; existing-project editorial hierarchy and taste; do not activate hooks                                                                                   |
+| Playwright CLI | [Skill](https://github.com/microsoft/playwright-cli/blob/e21cc1fbaaff0f57dedc4e1a07f174978f729403/skills/playwright-cli/SKILL.md)     | Apache-2.0; rely on the already locked `@playwright/test` runtime and `pnpm exec playwright`                                                                 |
+| img2threejs    | [Skill](https://github.com/img2threejs/img2threejs/blob/d4a67955a83f4b8c9a2a4da02fe9443f13c560e4/SKILL.md)                            | Apache-2.0; optional approved 3D asset work, prefer procedural offline, no unreviewed installer or paid service                                              |
+| Remotion       | [Skill](https://github.com/remotion-dev/skills/blob/2d814248b8204fd4ee081ec67a8d334f020a3b88/skills/remotion-best-practices/SKILL.md) | Upstream reference only; runtime [license](https://www.remotion.dev/docs/license/faq) eligibility must be verified before use. No copying or installing yet. |
+
+Use [the Russian improvement prompt](../../../docs/UI_QUALITY_BRIEF_RU.md) to plan cohesive changes and QA. If any reference changes upstream, review its license and instructions again before updating its pin.

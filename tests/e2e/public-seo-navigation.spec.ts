@@ -89,3 +89,20 @@ test('direct multilingual link preserves route, query and fragment', async ({
     /\/en\/schools\/psychology\?source=qa#school-hero-title$/,
   );
 });
+
+test('locale activation preserves the live fragment after history changes without hashchange', async ({
+  page,
+}) => {
+  await page.goto('/en/schools/psychology?source=qa#school-hero-title');
+  const french = page.getByRole('link', { name: 'Français FR', exact: true });
+  await expect(french).toHaveAttribute('href', /#school-hero-title$/);
+  // replaceState changes the browser fragment without dispatching hashchange.
+  await page.evaluate(() =>
+    history.replaceState(history.state, '', '#programs'),
+  );
+  await french.click();
+  await expect(page).toHaveURL(
+    /\/fr\/schools\/psychology\?source=qa#programs$/,
+  );
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+});

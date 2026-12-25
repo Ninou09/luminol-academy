@@ -33,6 +33,18 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
       const art = main.locator('[data-programme-thematic-art]');
       await expect(art).toBeVisible();
       await expect(art.locator('[data-academy-logo]')).toBeVisible();
+      await expect(art).toHaveAttribute('data-media-source', /AI-generated/);
+      await expect(art.locator('figcaption')).toContainText(
+        {
+          en: 'AI-generated artwork',
+          fr: 'Création visuelle par IA',
+          ar: 'عمل بصري مولّد بالذكاء الاصطناعي',
+        }[locale],
+      );
+      await expect(main).not.toContainText(
+        /Thematic illustration|Illustrative image|Educational illustration|Illustration thématique|Illustration pédagogique|صورة توضيحية للموضوع|صورة تعليمية توضيحية/i,
+      );
+
       await expect
         .poll(() =>
           art
@@ -65,9 +77,26 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
           .evaluate((el) => [el.scrollWidth, el.clientWidth]);
         expect(dimensions[0]).toBeLessThanOrEqual(dimensions[1]! + 1);
       }
-      await expect(
-        main.locator('[data-programme-practice-gallery]'),
-      ).toBeVisible();
+      const gallery = main.locator('[data-programme-practice-gallery]');
+      await expect(gallery).toBeVisible();
+      const photo = gallery.locator('figure').first();
+      await expect(photo.locator('img')).toHaveAttribute('alt', /.+/);
+      await expect(photo).toHaveAttribute('data-media-source', /.+/);
+      await expect(photo).toHaveAttribute(
+        'data-photo-origin',
+        /archive|ai-assisted/,
+      );
+      if (
+        [
+          'learning-difficulties-course',
+          'learning-difficulties-parents-teachers',
+        ].includes(slug)
+      ) {
+        await expect(photo).toHaveAttribute('data-photo-origin', 'archive');
+      } else {
+        await expect(photo).toHaveAttribute('data-photo-origin', 'ai-assisted');
+      }
+      await expect(photo.locator('figcaption')).toBeVisible();
     }
     expect(themes.size).toBe(courses.length);
     expect(backgrounds.size).toBe(courses.length);
@@ -110,4 +139,36 @@ test('strong-colour programme keeps exposed text legible, artwork and extensible
       );
     }
   }
+});
+
+test('programme photograph reveals once, respects reduced motion and Calm Mode', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/en/programmes/self-hypnosis');
+  await expect(page.locator('html')).toHaveAttribute('data-motion', 'full');
+  const main = page.locator('main[data-programme-theme]');
+  const hero = main.locator('[data-programme-thematic-art] > img');
+  await expect(hero).toHaveCSS('animation-duration', '1.85s');
+  const photo = main
+    .locator('[data-programme-practice-gallery] figure')
+    .first();
+  await photo.scrollIntoViewIfNeeded();
+  await expect(photo).toHaveAttribute('data-photo-revealed', '');
+  await expect(photo.locator('img')).toHaveCSS('animation-duration', '1.7s');
+  await expect(photo.locator('img')).toHaveCSS('opacity', '1');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(hero).toHaveCSS('animation-name', 'none');
+  await expect(photo.locator('img')).toHaveCSS('animation-name', 'none');
+  await expect(photo.locator('img')).toHaveCSS('opacity', '1');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.evaluate(() => {
+    localStorage.setItem('luminol-calm-mode', '1');
+    window.dispatchEvent(new Event('luminol:calm-mode'));
+  });
+  await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced');
+  await expect(hero).toHaveCSS('animation-name', 'none');
+  await expect(photo.locator('img')).toHaveCSS('animation-name', 'none');
+  await expect(photo.locator('img')).toBeVisible();
 });

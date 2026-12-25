@@ -27,19 +27,33 @@ export function LanguageSwitcher({ locale, label }: LanguageSwitcherProps) {
     const syncHash = () => setHash(window.location.hash);
     syncHash();
     window.addEventListener('hashchange', syncHash);
-    return () => window.removeEventListener('hashchange', syncHash);
-  }, []);
+    window.addEventListener('popstate', syncHash);
+    return () => {
+      window.removeEventListener('hashchange', syncHash);
+      window.removeEventListener('popstate', syncHash);
+    };
+  }, [pathname, search]);
 
   return (
     <nav className="locale-switcher" aria-label={label}>
       {SUPPORTED_LOCALES.map((target) => {
         const localizedPathname = localizePathname(target, basePathname);
-        const href = `${localizedPathname}${search ? `?${search}` : ''}${hash}`;
+        const localizedHref = `${localizedPathname}${search ? `?${search}` : ''}`;
+        const href = `${localizedHref}${hash}`;
+        // A fragment is browser-only. State may lag hydration or a history
+        // update, so refresh the native link synchronously before activation.
+        const syncLinkHash = (link: HTMLAnchorElement) => {
+          link.setAttribute('href', `${localizedHref}${window.location.hash}`);
+        };
         const definition = LOCALE_DEFINITIONS[target];
 
         return (
           <a
             href={href}
+            onPointerDown={(event) => syncLinkHash(event.currentTarget)}
+            onClick={(event) => syncLinkHash(event.currentTarget)}
+            onAuxClick={(event) => syncLinkHash(event.currentTarget)}
+            onFocus={(event) => syncLinkHash(event.currentTarget)}
             key={target}
             lang={target}
             hrefLang={target}
