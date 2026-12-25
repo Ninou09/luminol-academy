@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { getPortalHref } from './portal-link';
+import {
+  getPortalAccountHref,
+  getPortalHref,
+  isPortalReady,
+} from './portal-link';
 
 describe('getPortalHref', () => {
   afterEach(() => vi.unstubAllEnvs());
@@ -29,5 +33,28 @@ describe('getPortalHref', () => {
     expect(getPortalHref('en')).toBe(
       'https://luminol-academy-portal.vercel.app/en',
     );
+  });
+});
+
+describe('public portal entry and readiness', () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it('keeps the language when preparing explicit entry routes', () => {
+    expect(getPortalAccountHref('ar')).toBe('/ar/account');
+    expect(getPortalHref('fr', 'sign-up')).toBe(
+      'https://luminol-academy-portal.vercel.app/fr/sign-up',
+    );
+    expect(getPortalHref('en', 'sign-in')).toBe(
+      'https://luminol-academy-portal.vercel.app/en/sign-in',
+    );
+  });
+
+  it('keeps public registration unavailable unless explicitly enabled', () => {
+    vi.stubEnv('LUMINOL_LEARNER_PORTAL_READY', undefined);
+    expect(isPortalReady()).toBe(false);
+    vi.stubEnv('LUMINOL_LEARNER_PORTAL_READY', 'true');
+    expect(isPortalReady()).toBe(false);
+    vi.stubEnv('LUMINOL_LEARNER_PORTAL_READY', '1');
+    expect(isPortalReady()).toBe(true);
   });
 });

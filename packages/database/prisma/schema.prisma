@@ -1488,8 +1488,9 @@ model Enquiry {
   followUpEvents         EnquiryFollowUpEvent[]
   outcomeEvents          EnquiryOutcomeEvent[]
 
-  client     Client?
-  activities CrmActivity[]
+  client      Client?
+  crmIntake   CrmIntakeOutbox?
+  activities  CrmActivity[]
   deals      CrmDeal[]
 
   @@index([createdAt])
@@ -1502,6 +1503,41 @@ model Enquiry {
   @@index([email])
   @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "Enquiry_name_trgm_idx")
   @@index([email(ops: raw("gin_trgm_ops"))], type: Gin, map: "Enquiry_email_trgm_idx")
+}
+
+// The site retains an intake receipt; the standalone CRM owns operational work.
+enum CrmIntakeStatus {
+  PENDING
+  PROCESSING
+  DELIVERED
+  NEEDS_REVIEW
+}
+
+enum CrmIntakeWaitlistRole {
+  PSYCHOLOGIST
+  PRACTITIONER
+}
+
+model CrmIntakeOutbox {
+  id            String                 @id @default(cuid())
+  enquiryId     String                 @unique
+  enquiry       Enquiry                @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  payload       Json
+  waitlistRole  CrmIntakeWaitlistRole?
+  status        CrmIntakeStatus        @default(PENDING)
+  attempts      Int                    @default(0)
+  nextAttemptAt DateTime               @default(now())
+  lockedUntil   DateTime?
+  lockToken     String?
+  errorCode     String?
+  receiptId     String?
+  receiptTaskId String?
+  deliveredAt   DateTime?
+  createdAt     DateTime               @default(now())
+  updatedAt     DateTime               @updatedAt
+
+  @@index([status, nextAttemptAt])
+  @@index([status, lockedUntil])
 }
 
 model EnquiryStatusEvent {

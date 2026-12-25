@@ -1,3 +1,4 @@
+import { eventRegistrationHref } from '../../../lib/native-waitlist.server';
 import { localizeHref } from '@luminol/localization';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -102,8 +103,12 @@ export default async function ComparePage({
     school,
     href: event.pageHref
       ? localizeHref(locale, event.pageHref)
-      : (event.registerHref ?? localizeHref(locale, '/events')),
-    action: eventsCopy[locale].details,
+      : (eventRegistrationHref(locale, event) ??
+        localizeHref(locale, '/events')),
+    action:
+      event.status === 'waitlist'
+        ? eventsCopy[locale].joinWaitlist
+        : eventsCopy[locale].details,
     status:
       event.status === 'waitlist'
         ? eventsCopy[locale].waitlist

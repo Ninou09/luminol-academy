@@ -69,6 +69,8 @@ export const contactSchema = z
     timingPreference: enquiryTimingPreferenceSchema.optional(),
     school: enquirySchoolSchema,
     programmeSlug: publicProgrammeSlugSchema.optional(),
+    waitlistSlug: z.literal('short-term-therapies').optional(),
+    waitlistRole: z.enum(['PSYCHOLOGIST', 'PRACTITIONER']).optional(),
     landingPath: enquiryLandingPathSchema,
     utmSource: enquiryCampaignValueSchema,
     utmMedium: enquiryCampaignValueSchema,
@@ -80,6 +82,28 @@ export const contactSchema = z
     website: z.string().max(0).optional(),
   })
   .superRefine((data, context) => {
+    if (data.waitlistSlug) {
+      if (
+        data.programmeSlug ||
+        !data.waitlistRole ||
+        !data.phone ||
+        !['PHONE', 'WHATSAPP'].includes(data.preferredContact) ||
+        !['IN_PERSON', 'ONLINE'].includes(data.deliveryPreference ?? '')
+      ) {
+        context.addIssue({
+          code: 'custom',
+          message:
+            'A waitlist request needs a role, phone and participation format.',
+          path: ['waitlistSlug'],
+        });
+      }
+    } else if (data.waitlistRole) {
+      context.addIssue({
+        code: 'custom',
+        message: 'Unexpected waitlist role.',
+        path: ['waitlistRole'],
+      });
+    }
     if (data.preferredContact === 'EMAIL' && !data.email) {
       context.addIssue({
         code: 'custom',

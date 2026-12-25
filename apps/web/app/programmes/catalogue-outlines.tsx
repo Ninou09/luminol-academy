@@ -8,6 +8,7 @@ import {
 } from '../../lib/catalogue-facts';
 import { localizeProgrammeDelivery } from '../../lib/programme-presentation';
 import { eventsCopy } from '../../lib/events';
+import { eventRegistrationHref } from '../../lib/native-waitlist.server';
 import Image from 'next/image';
 
 import {
@@ -182,6 +183,7 @@ export function CataloguePaidTraining({
   const copy = eventsCopy[locale];
   const date = event.date ? catalogueDate(locale, event.date) : copy.dateTbc;
   const format = localizeProgrammeDelivery(locale, trainingFormat(event));
+  const registrationHref = eventRegistrationHref(locale, event);
   return (
     <ReferenceCard
       id={event.id}
@@ -197,9 +199,9 @@ export function CataloguePaidTraining({
       ]}
       fallbackImage={image}
       action={
-        event.registerHref
+        registrationHref
           ? {
-              href: event.registerHref,
+              href: registrationHref,
               label:
                 event.status === 'waitlist' ? copy.joinWaitlist : copy.details,
             }

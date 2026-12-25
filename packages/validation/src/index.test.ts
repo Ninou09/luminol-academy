@@ -232,3 +232,31 @@ describe('localeSchema', () => {
   it('rejects unsupported locales', () =>
     expect(() => localeSchema.parse('de')).toThrow());
 });
+
+describe('native waitlist validation', () => {
+  const draft = {
+    ...validEnquiry,
+    phone: '+213555123456',
+    preferredContact: 'WHATSAPP',
+    deliveryPreference: 'IN_PERSON',
+    waitlistSlug: 'short-term-therapies',
+    waitlistRole: 'PSYCHOLOGIST',
+  };
+  it('requires a phone, role and format for the known waitlist', () => {
+    expect(contactSchema.safeParse(draft).success).toBe(true);
+    for (const change of [
+      { waitlistRole: undefined },
+      { phone: '' },
+      { preferredContact: 'EMAIL' },
+      { deliveryPreference: 'FLEXIBLE' },
+      { waitlistSlug: 'not-published' },
+      { programmeSlug: 'another-programme' },
+    ])
+      expect(contactSchema.safeParse({ ...draft, ...change }).success).toBe(
+        false,
+      );
+    expect(
+      contactSchema.safeParse({ ...draft, waitlistSlug: undefined }).success,
+    ).toBe(false);
+  });
+});

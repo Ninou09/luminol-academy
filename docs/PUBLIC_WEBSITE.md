@@ -63,7 +63,7 @@ A full-width seminar photograph opens the homepage. Three school cards align at 
 
 ### Learner portal link
 
-The header shows a **My account** link to the learner portal, localized to the current language. Its target comes from `NEXT_PUBLIC_PORTAL_URL`.
+The header and footer open the localized **My account** information page (`/account`). It displays public sign-in and registration links only after `LUMINOL_LEARNER_PORTAL_READY=1` is deliberately enabled on both web and portal, following verification of production Clerk and synchronization. Until then, it provides the academy contact path and blocks any invitation to enter test credentials. When enabled, the entry targets come from `NEXT_PUBLIC_PORTAL_URL`; the portal independently requires a production Clerk publishable key before displaying its forms.
 
 ## Localization rules
 

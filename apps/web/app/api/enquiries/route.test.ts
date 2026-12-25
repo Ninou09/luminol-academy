@@ -9,8 +9,10 @@ const {
   getPublicProgrammeBySlug,
   scheduleAfter,
   queryRaw,
+  storeCrmQueuedEnquiry,
 } = vi.hoisted(() => ({
   queryRaw: vi.fn(),
+  storeCrmQueuedEnquiry: vi.fn(),
   afterTasks: [] as Array<() => Promise<unknown> | unknown>,
   createEnquiry: vi.fn(),
   createKeyedEnquiry: vi.fn(),
@@ -23,6 +25,17 @@ const {
 }));
 
 vi.mock('@luminol/database', () => ({
+  crmIntakeConfig: () => ({
+    enabled:
+      process.env.LUMINOL_CRM_INTAKE_CAPTURE_ENABLED === '1' &&
+      process.env.LUMINOL_CRM_INTAKE_DELIVERY_ENABLED === '1' &&
+      process.env.LUMINOL_CRM_INTAKE_CONTRACT_VERIFIED === '1',
+    waitlistVerified:
+      process.env.LUMINOL_CRM_WAITLIST_CONTRACT_VERIFIED === '1',
+  }),
+  crmIntakeCaptureEnabled: () =>
+    process.env.LUMINOL_CRM_INTAKE_CAPTURE_ENABLED === '1',
+  storeCrmQueuedEnquiry,
   db: {
     enquiry: {
       create: createEnquiry,
@@ -33,6 +46,12 @@ vi.mock('@luminol/database', () => ({
       task: (transaction: { $queryRaw: typeof queryRaw }) => unknown,
     ) => task({ $queryRaw: queryRaw }),
   },
+}));
+
+vi.mock('../../../lib/public-events', () => ({
+  getPublicEvents: async () => [
+    { id: 'short-term-therapies', status: 'waitlist' },
+  ],
 }));
 
 vi.mock('../../../lib/programme-detail', () => ({
@@ -82,6 +101,12 @@ function createRequest(
 describe('POST /api/enquiries', () => {
   beforeEach(() => {
     vi.stubEnv('VERCEL', '1');
+    vi.stubEnv('LUMINOL_CRM_INTAKE_CAPTURE_ENABLED', '0');
+    vi.stubEnv('LUMINOL_NATIVE_WAITLIST_ENABLED', '0');
+    vi.stubEnv('LUMINOL_CRM_GENERAL_ENQUIRIES_VERIFIED', '0');
+    storeCrmQueuedEnquiry
+      .mockReset()
+      .mockResolvedValue({ id: 'queued_1', created: true });
     vi.stubEnv(
       'DATABASE_URL',
       'postgresql://fixture:fixture@localhost:5432/fixture',
@@ -113,6 +138,79 @@ describe('POST /api/enquiries', () => {
 
   afterEach(() => {
     vi.unstubAllEnvs();
+  });
+
+  it('rejects the native waitlist until the approved delivery contract is ready', async () => {
+    const response = await POST(
+      createRequest({
+        ...validEnquiry,
+        preferredContact: 'PHONE',
+        phone: '+213555123456',
+        deliveryPreference: 'ONLINE',
+        waitlistSlug: 'short-term-therapies',
+        waitlistRole: 'PRACTITIONER',
+      }),
+    );
+    expect(response.status).toBe(503);
+    expect(createEnquiry).not.toHaveBeenCalled();
+    expect(storeCrmQueuedEnquiry).not.toHaveBeenCalled();
+  });
+
+  it('queues an approved waitlist with verified server context and no parallel staff notification', async () => {
+    for (const flag of [
+      'LUMINOL_NATIVE_WAITLIST_ENABLED',
+      'LUMINOL_CRM_INTAKE_CAPTURE_ENABLED',
+      'LUMINOL_CRM_INTAKE_DELIVERY_ENABLED',
+      'LUMINOL_CRM_INTAKE_CONTRACT_VERIFIED',
+      'LUMINOL_CRM_WAITLIST_CONTRACT_VERIFIED',
+    ])
+      vi.stubEnv(flag, '1');
+    vi.stubEnv(
+      'LUMINOL_CRM_INTAKE_TOKEN',
+      'synthetic-only-token-012345678901234',
+    );
+    const response = await POST(
+      createRequest({
+        ...validEnquiry,
+        preferredContact: 'PHONE',
+        phone: '+213555123456',
+        deliveryPreference: 'ONLINE',
+        waitlistSlug: 'short-term-therapies',
+        waitlistRole: 'PRACTITIONER',
+      }),
+    );
+    expect(response.status).toBe(201);
+    expect(storeCrmQueuedEnquiry).toHaveBeenCalledWith(
+      expect.anything(),
+      undefined,
+      expect.objectContaining({
+        source: 'website-waitlist',
+        school: 'TRAINING',
+        programmeSlug: 'short-term-therapies',
+        deliveryPreference: 'ONLINE',
+      }),
+      { waitlistRole: 'PRACTITIONER' },
+    );
+    expect(scheduleAfter).not.toHaveBeenCalled();
+    expect(createEnquiry).not.toHaveBeenCalled();
+  });
+
+  it('keeps newsletter and ordinary enquiries separate until independently verified', async () => {
+    const { shouldCapturePublicEnquiry } =
+      await import('../../../lib/public-form-submission.server');
+    for (const flag of [
+      'LUMINOL_CRM_INTAKE_CAPTURE_ENABLED',
+      'LUMINOL_CRM_INTAKE_DELIVERY_ENABLED',
+      'LUMINOL_CRM_INTAKE_CONTRACT_VERIFIED',
+      'LUMINOL_CRM_WAITLIST_CONTRACT_VERIFIED',
+    ])
+      vi.stubEnv(flag, '1');
+    expect(shouldCapturePublicEnquiry('newsletter')).toBe(false);
+    expect(shouldCapturePublicEnquiry(undefined)).toBe(false);
+    expect(shouldCapturePublicEnquiry('website-waitlist')).toBe(true);
+    vi.stubEnv('LUMINOL_CRM_GENERAL_ENQUIRIES_VERIFIED', '1');
+    expect(shouldCapturePublicEnquiry('newsletter')).toBe(false);
+    expect(shouldCapturePublicEnquiry(undefined)).toBe(true);
   });
 
   it('stores a qualified same-origin enquiry without retaining request metadata', async () => {

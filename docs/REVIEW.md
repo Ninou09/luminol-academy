@@ -18,6 +18,8 @@ The public [owner listing](https://github.com/Ninou09?tab=repositories) containe
 
 **First decision for the academy:** name the system responsible for contacts, enrolments and payments. The two repositories implement overlapping workflows. There is no assumption of synchronization. Before transferring records, agree on identifiers, duplicate handling, consent and recovery. Try a fictional enquiry twice and verify a single owner and one follow-up task. The [standalone architecture](https://github.com/Ninou09/luminol-academy-crm/blob/b681da30ca3c8875e35f8c654ec9fc94f1c19130/ARCHITECTURE.md) is a useful reference for retaining staff context. Its README still describes the repository as private. Review public onboarding material and visibility with the owner.
 
+**Owner decision (25 December 2026):** the standalone CRM is the authoritative staff system. The integrated admin intake is not a second operational CRM. See the [Russian cutover and account plan](standalone-crm-cutover.ru.md) for the safe one-way bridge and remaining prerequisites.
+
 ## Design priorities
 
 | Priority and evidence                                                                                       | Proposed change                                                                                                                                                     | How to decide whether it works                                                                                                      |

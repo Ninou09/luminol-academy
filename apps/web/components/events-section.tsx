@@ -1,3 +1,4 @@
+import { eventRegistrationHref } from '../lib/native-waitlist.server';
 import { localizeHref, type Locale } from '@luminol/localization';
 import Image from 'next/image';
 
@@ -257,9 +258,9 @@ export function EventsSection({
                   <EventTime startsAt={event.startsAt} locale={locale} />
                 </div>
                 <div className={styles.eventActions}>
-                  {event.registerHref && (
+                  {eventRegistrationHref(locale, event) && (
                     <a
-                      href={event.registerHref}
+                      href={eventRegistrationHref(locale, event)}
                       data-public-action="Event registration"
                     >
                       {copy.details}

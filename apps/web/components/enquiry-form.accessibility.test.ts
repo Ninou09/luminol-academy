@@ -15,6 +15,8 @@ describe('EnquiryForm accessibility contract', () => {
     expect(source).toContain('aria-busy={isSubmitting}');
     expect(source).toContain('aria-atomic="true"');
     expect(source).toContain('aria-live="polite"');
-    expect(source).toContain('disabled={!formReady || isSubmitting}');
+    expect(source).toContain(
+      'disabled={!formReady || isSubmitting || readOnlyPreview}',
+    );
   });
 });

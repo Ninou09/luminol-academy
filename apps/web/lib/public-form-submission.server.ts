@@ -1,5 +1,10 @@
 import { createHmac } from 'node:crypto';
-import { db, type Prisma } from '@luminol/database';
+import {
+  db,
+  type Prisma,
+  storeCrmQueuedEnquiry,
+  crmIntakeConfig,
+} from '@luminol/database';
 import { z } from 'zod';
 
 const operationKey = z.uuidv4();
@@ -29,10 +34,31 @@ export async function savedPublicSubmission(id: string) {
   );
 }
 
+// The existing newsletter is independent. Waitlist and ordinary intake can be
+// accepted at different rollout milestones without diverting an unready queue.
+export function shouldCapturePublicEnquiry(source: string | null | undefined) {
+  const config = crmIntakeConfig();
+  return (
+    config.enabled &&
+    (source === 'website-waitlist'
+      ? config.waitlistVerified
+      : source !== 'newsletter' &&
+        process.env.LUMINOL_CRM_GENERAL_ENQUIRIES_VERIFIED === '1')
+  );
+}
+
 export async function storePublicSubmission(
   id: string | undefined,
   data: Prisma.EnquiryCreateManyInput,
+  options: { waitlistRole?: 'PSYCHOLOGIST' | 'PRACTITIONER' | undefined } = {},
 ): Promise<{ id: string; created: boolean }> {
+  if (shouldCapturePublicEnquiry(data.source))
+    return storeCrmQueuedEnquiry(
+      db,
+      id,
+      data,
+      options.waitlistRole ? { waitlistRole: options.waitlistRole } : {},
+    );
   if (!id) {
     const saved = await db.enquiry.create({ data });
     return { id: saved.id, created: true };

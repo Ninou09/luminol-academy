@@ -1,4 +1,4 @@
-import { requireUser } from '@luminol/auth';
+import { AuthorizationError, requireUser } from '@luminol/auth';
 import {
   formatLocalizedDate,
   formatLocalizedNumber,
@@ -17,7 +17,8 @@ import { getPortalArrow } from '../lib/portal-direction';
 import { getPortalRequestLocale } from '../lib/request-locale';
 import { setCertificateVisibility } from './certificates/actions';
 
-import { resolveWebsiteOrigin } from '../lib/website-url';
+import { getWebsiteHref, resolveWebsiteOrigin } from '../lib/website-url';
+import { portalRecoveryCopy } from '../lib/portal-access';
 
 const dashboardExtras = {
   en: {
@@ -78,8 +79,31 @@ const dashboardExtras = {
 >;
 
 export default async function Page() {
-  const user = await requireUser();
   const locale = await getPortalRequestLocale();
+  let user: Awaited<ReturnType<typeof requireUser>>;
+  try {
+    user = await requireUser();
+  } catch (error) {
+    if (
+      !(error instanceof AuthorizationError) ||
+      error.message !== 'User account is not synchronized'
+    )
+      throw error;
+    const text = portalRecoveryCopy[locale];
+    return (
+      <main className="portal-recovery-page">
+        <section
+          className="portal-recovery-card"
+          aria-labelledby="portal-recovery-title"
+        >
+          <h1 id="portal-recovery-title">{text.syncTitle}</h1>
+          <p>{text.syncBody}</p>
+          <a href={localizeHref(locale, '/')}>{text.retry}</a>
+          <a href={getWebsiteHref(locale, '/contact')}>{text.contact}</a>
+        </section>
+      </main>
+    );
+  }
   const copy = getPortalCopy(locale).dashboard;
   const extras = dashboardExtras[locale];
   const dashboard = await getLearnerDashboard(user.id);

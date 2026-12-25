@@ -11,7 +11,9 @@
     "build": "tsc --noEmit",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run --passWithNoTests",
+    "start:crm": "tsx --conditions=react-server src/crm-intake-main.ts",
+    "run:crm:once": "tsx --conditions=react-server src/crm-intake-main.ts --once"
   },
   "dependencies": {
     "@luminol/database": "workspace:*",

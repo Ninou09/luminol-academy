@@ -19,6 +19,7 @@ import { getEnquiryQualificationCopy } from '../lib/enquiry-qualification-locali
 import { publicEvents, trackPublicEvent } from '../lib/public-analytics-events';
 import { type PublicEnquirySchool } from '../lib/programme-enquiry';
 import { publicLegal } from '../lib/public-legal';
+import { waitlistCopy, nativeWaitlistSlug } from '../lib/native-waitlist';
 import { privacyPolicy } from '../lib/privacy-policy';
 import type { getPublicCopy } from '../lib/public-localization';
 
@@ -41,6 +42,8 @@ type EnquiryFormProps = {
   embedded?: boolean;
   initialProgrammeSlug?: string | undefined;
   headingId?: string;
+  nativeWaitlist?: boolean;
+  readOnlyPreview?: boolean;
 };
 
 export function EnquiryForm({
@@ -52,8 +55,11 @@ export function EnquiryForm({
   embedded = false,
   initialProgrammeSlug,
   headingId = 'enquiry-form-title',
+  nativeWaitlist = false,
+  readOnlyPreview = false,
 }: EnquiryFormProps) {
   const qualification = getEnquiryQualificationCopy(locale);
+  const waitlist = waitlistCopy[locale];
   const [preferredContact, setPreferredContact] =
     useState<ContactPreference>('WHATSAPP');
   const [submission, setSubmission] = useState<SubmissionState>({
@@ -94,7 +100,7 @@ export function EnquiryForm({
 
   async function submitEnquiry(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (submissionLock.current) return;
+    if (readOnlyPreview || submissionLock.current) return;
     const form = event.currentTarget;
     const formData = new FormData(form);
     if (
@@ -131,7 +137,16 @@ export function EnquiryForm({
         preferredContact: formData.get('preferredContact'),
         deliveryPreference: formData.get('deliveryPreference') || undefined,
         timingPreference: formData.get('timingPreference') || undefined,
-        school: initialProgrammeSlug ? initialSchool : formData.get('school'),
+        school:
+          initialProgrammeSlug || nativeWaitlist
+            ? initialSchool
+            : formData.get('school'),
+        ...(nativeWaitlist
+          ? {
+              waitlistSlug: nativeWaitlistSlug,
+              waitlistRole: formData.get('waitlistRole'),
+            }
+          : {}),
         programmeSlug: initialProgrammeSlug,
         ...attribution,
         message: formData.get('message') ?? '',
@@ -156,6 +171,10 @@ export function EnquiryForm({
         submitted?: boolean;
         code?: string;
       };
+      if (payload.code === 'waitlist_unavailable') {
+        setSubmission({ status: 'error', message: waitlist.unavailable });
+        return;
+      }
       if (
         payload.code === 'programme_unavailable' ||
         payload.code === 'programme_retired'
@@ -183,14 +202,14 @@ export function EnquiryForm({
       setErrors({});
       setContacts({ email: '', phone: '' });
       trackPublicEvent(publicEvents.enquirySubmitted);
-      if (initialProgrammeSlug)
+      if (initialProgrammeSlug || nativeWaitlist)
         trackPublicEvent(publicEvents.programmeEnquirySubmitted);
       analyticsStarted.current = false;
       setPreferredContact('WHATSAPP');
       setSubmission({
         status: 'success',
         message:
-          copy.success +
+          (nativeWaitlist ? waitlist.success : copy.success) +
           ' ' +
           {
             en: 'We will reply via',
@@ -206,7 +225,7 @@ export function EnquiryForm({
           ' · ' +
           destination +
           ' ' +
-          (initialProgrammeSlug
+          (initialProgrammeSlug || nativeWaitlist
             ? {
                 en: 'Your place is confirmed after the academy confirms your registration in writing.',
                 fr: 'Votre place est confirmée après validation écrite de votre inscription par l’académie.',
@@ -246,6 +265,7 @@ export function EnquiryForm({
       onInput={(event) => {
         if (
           !analyticsStarted.current &&
+          !readOnlyPreview &&
           trackPublicEvent(publicEvents.enquiryStarted)
         )
           analyticsStarted.current = true;
@@ -262,8 +282,9 @@ export function EnquiryForm({
       <div className="enquiry-fields">
         <div className="form-heading">
           <p className="eyebrow">{copy.eyebrow}</p>
-          <h2 id={headingId}>{copy.title}</h2>
-          <p>{copy.intro}</p>
+          <h2 id={headingId}>{nativeWaitlist ? waitlist.form : copy.title}</h2>
+          <p>{nativeWaitlist ? waitlist.intro : copy.intro}</p>
+          {readOnlyPreview && <p role="status">{waitlist.demo}</p>}
         </div>
 
         {initialMessage && showInitialMessage ? (
@@ -299,7 +320,9 @@ export function EnquiryForm({
             >
               <option value="WHATSAPP">{qualification.contactWhatsapp}</option>
               <option value="PHONE">{qualification.contactPhone}</option>
-              <option value="EMAIL">{qualification.contactEmail}</option>
+              {!nativeWaitlist && (
+                <option value="EMAIL">{qualification.contactEmail}</option>
+              )}
             </select>
           </label>
           {requiresEmail ? (
@@ -344,20 +367,57 @@ export function EnquiryForm({
               <small>{qualification.phoneHint}</small>
             </label>
           )}
-          <label>
-            <span>{copy.interest}</span>
-            <select
-              disabled={Boolean(initialProgrammeSlug)}
-              defaultValue={initialSchool}
-              name="school"
-              required
-            >
-              <option value="GENERAL">{copy.choose}</option>
-              <option value="PSYCHOLOGY">{copy.psychology}</option>
-              <option value="LANGUAGES">{copy.languages}</option>
-              <option value="TRAINING">{copy.training}</option>
-            </select>
-          </label>
+          {nativeWaitlist ? (
+            <>
+              <label>
+                <span>
+                  {copy.email} <small>{copy.optional}</small>
+                </span>
+                <input
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  maxLength={254}
+                  dir="ltr"
+                />
+              </label>
+              <label>
+                <span>{waitlist.role}</span>
+                <select name="waitlistRole" required defaultValue="">
+                  <option value="" disabled>
+                    {waitlist.choose}
+                  </option>
+                  <option value="PSYCHOLOGIST">{waitlist.psychologist}</option>
+                  <option value="PRACTITIONER">{waitlist.practitioner}</option>
+                </select>
+              </label>
+              <label>
+                <span>{waitlist.format}</span>
+                <select name="deliveryPreference" required defaultValue="">
+                  <option value="" disabled>
+                    {qualification.chooseDelivery}
+                  </option>
+                  <option value="IN_PERSON">{qualification.inPerson}</option>
+                  <option value="ONLINE">{qualification.online}</option>
+                </select>
+              </label>
+            </>
+          ) : (
+            <label>
+              <span>{copy.interest}</span>
+              <select
+                disabled={Boolean(initialProgrammeSlug)}
+                defaultValue={initialSchool}
+                name="school"
+                required
+              >
+                <option value="GENERAL">{copy.choose}</option>
+                <option value="PSYCHOLOGY">{copy.psychology}</option>
+                <option value="LANGUAGES">{copy.languages}</option>
+                <option value="TRAINING">{copy.training}</option>
+              </select>
+            </label>
+          )}
         </div>
 
         <details
@@ -371,7 +431,13 @@ export function EnquiryForm({
           <div className="form-grid">
             <label className="message-field">
               <span>
-                {copy.message} <small>{copy.optional}</small>
+                {nativeWaitlist ? (
+                  waitlist.note
+                ) : (
+                  <>
+                    {copy.message} <small>{copy.optional}</small>
+                  </>
+                )}
               </span>
               <textarea
                 defaultValue={initialMessage}
@@ -391,19 +457,21 @@ export function EnquiryForm({
                 type="text"
               />
             </label>
-            <label>
-              <span>
-                {qualification.deliveryPreference}{' '}
-                <small>{copy.optional}</small>
-              </span>
-              <select defaultValue="" name="deliveryPreference">
-                <option value="">{qualification.chooseDelivery}</option>
-                <option value="IN_PERSON">{qualification.inPerson}</option>
-                <option value="ONLINE">{qualification.online}</option>
-                <option value="FLEXIBLE">{qualification.flexible}</option>
-                <option value="NOT_SURE">{qualification.notSure}</option>
-              </select>
-            </label>
+            {!nativeWaitlist && (
+              <label>
+                <span>
+                  {qualification.deliveryPreference}{' '}
+                  <small>{copy.optional}</small>
+                </span>
+                <select defaultValue="" name="deliveryPreference">
+                  <option value="">{qualification.chooseDelivery}</option>
+                  <option value="IN_PERSON">{qualification.inPerson}</option>
+                  <option value="ONLINE">{qualification.online}</option>
+                  <option value="FLEXIBLE">{qualification.flexible}</option>
+                  <option value="NOT_SURE">{qualification.notSure}</option>
+                </select>
+              </label>
+            )}
             <label>
               <span>
                 {qualification.timingPreference} <small>{copy.optional}</small>
@@ -427,7 +495,7 @@ export function EnquiryForm({
           <input autoComplete="off" name="website" tabIndex={-1} type="text" />
         </label>
 
-        <TurnstileField key={challenge} locale={locale} />
+        {!readOnlyPreview && <TurnstileField key={challenge} locale={locale} />}
 
         <p className="form-note">
           {
@@ -475,8 +543,16 @@ export function EnquiryForm({
         </p>
         <div className="form-actions">
           {!formReady && <PublicFormFallback locale={locale} />}
-          <Button disabled={!formReady || isSubmitting} size="lg" type="submit">
-            {isSubmitting ? copy.sending : copy.submit}
+          <Button
+            disabled={!formReady || isSubmitting || readOnlyPreview}
+            size="lg"
+            type="submit"
+          >
+            {isSubmitting
+              ? copy.sending
+              : nativeWaitlist
+                ? waitlist.action
+                : copy.submit}
           </Button>
           <p
             className={`form-status form-status-${submission.status}`}
