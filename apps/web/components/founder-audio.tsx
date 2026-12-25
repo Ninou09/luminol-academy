@@ -62,9 +62,20 @@ export function FounderAudio({
         controls
         preload="none"
         aria-label={title}
-        src={audio.file}
         onError={() => setUnavailable(true)}
-      />
+      >
+        {!recording && (
+          <source
+            src={narration.file.replace(/\.mp3$/, '.ogg')}
+            type="audio/ogg; codecs=opus"
+          />
+        )}
+        <source
+          src={audio.file}
+          type="audio/mpeg"
+          onError={() => setUnavailable(true)}
+        />
+      </audio>
       {unavailable && <p role="status">{labels[2]}</p>}
       <details className={styles.transcript}>
         <summary>{labels[4]}</summary>

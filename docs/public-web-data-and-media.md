@@ -31,7 +31,7 @@ Before enabling a public electronic checkout, confirm the official identity, NIF
 
 ## Founder biography audio
 
-The owner reviewed and approved the three synthetic TTSMaker narrations on 26 December 2026. They are pre-rendered MP3 files in the website's public media directory. No API key, account, third-party player or external speech request is needed when a visitor plays them. The voice is narration, not a recording or impersonation of the founder.
+The owner reviewed and approved the three synthetic TTSMaker narrations on 26 December 2026. They are pre-rendered MP3 and Ogg/Opus files in the website's public media directory. The browser selects a supported source; the alternative is encoded from the identical approved audio. No API key, account, third-party player or external speech request is needed when a visitor plays them. The voice is narration, not a recording or impersonation of the founder.
 
 - English: Alayna V2, voice 1480 (31 seconds).
 - French: Dore, voice 256 (29 seconds).

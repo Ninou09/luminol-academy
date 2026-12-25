@@ -22,6 +22,10 @@ describe('Founder biography audio', () => {
       expect(existsSync(file)).toBe(true);
       expect(statSync(file).size).toBeGreaterThan(80_000);
       expect(statSync(file).size).toBeLessThan(800_000);
+      const alternate = file.replace(/\.mp3$/, '.ogg');
+      expect(existsSync(alternate)).toBe(true);
+      expect(statSync(alternate).size).toBeGreaterThan(80_000);
+      expect(statSync(alternate).size).toBeLessThan(800_000);
     });
   }
 });

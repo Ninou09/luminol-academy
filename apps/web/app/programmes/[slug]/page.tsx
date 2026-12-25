@@ -1,4 +1,5 @@
 import { AcademyLogo } from '../../../components/academy-logo';
+import { ProgrammeEmblem } from '../../../components/programme-emblem';
 import {
   getProgrammeVisual,
   programmeVisualCopy,
@@ -625,6 +626,10 @@ function ProgrammePracticeGallery({
       data-programme-practice-gallery
     >
       <div className={styles.galleryIntro}>
+        <div className={styles.contextEmblem} data-programme-photo-reveal>
+          <ProgrammeEmblem slug={slug} />
+          <span aria-hidden="true" />
+        </div>
         <p className={styles.sectionLabel}>
           {programmeVisualCopy[locale].original}
         </p>
@@ -697,6 +702,70 @@ function ProgrammeThematicArt({ slug }: { slug: string }) {
         <AcademyLogo className={styles.artLogo ?? ''} />
       </figcaption>
     </figure>
+  );
+}
+
+const programmeNavigationCopy = {
+  en: {
+    label: 'On this programme',
+    outline: 'Course outline',
+    context: 'Learning context',
+    faq: 'Before you apply',
+  },
+  fr: {
+    label: 'Dans ce programme',
+    outline: 'Plan de formation',
+    context: 'Contexte pédagogique',
+    faq: 'Avant votre demande',
+  },
+  ar: {
+    label: 'في هذا البرنامج',
+    outline: 'محاور التكوين',
+    context: 'سياق التعلّم',
+    faq: 'قبل إرسال الطلب',
+  },
+} as const;
+
+function ProgrammeChapterNav({
+  locale,
+  slug,
+}: {
+  locale: Locale;
+  slug: string;
+}) {
+  if (!getProgrammeVisual(slug)) return null;
+  const copy = programmeNavigationCopy[locale];
+  const chapters = [
+    ['programme-outline', copy.outline],
+    ['programme-context-title', copy.context],
+    ['programme-faq-title', copy.faq],
+  ] as const;
+  return (
+    <nav
+      className={styles.chapterNav}
+      aria-label={copy.label}
+      data-programme-chapters
+    >
+      <span className={styles.chapterIdentity}>
+        <ProgrammeEmblem slug={slug} />
+        <span>{copy.label}</span>
+      </span>
+      <ol>
+        {chapters.map(([id, label], index) => (
+          <li key={id}>
+            <a href={'#' + id}>
+              <span className={styles.chapterNumber} aria-hidden="true">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <span>{label}</span>
+              <span className={styles.chapterArrow} aria-hidden="true">
+                ↓
+              </span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
   );
 }
 
@@ -864,6 +933,7 @@ async function ReviewedProgrammePage({
             </div>
           </div>
         </section>
+        <ProgrammeChapterNav locale={locale} slug={reviewed.slug} />
         <div className={styles.historyRow}>
           <HistoryPreference locale={locale} current={'p:' + reviewed.slug} />
         </div>
@@ -1204,6 +1274,9 @@ export default async function ProgrammeDetailPage({
           </div>
         </section>
 
+        {reviewed && (
+          <ProgrammeChapterNav locale={locale} slug={reviewed.slug} />
+        )}
         {programme.slug.current.startsWith('acceptance-commitment-therapy') ? (
           <>
             <ActHexaflex locale={locale} />

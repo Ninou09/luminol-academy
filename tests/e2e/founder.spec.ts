@@ -157,19 +157,34 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
     const player = page.locator('[data-founder-voice]');
     const audio = player.locator('audio');
     const path = `/media/founder/founder-biography-${locale}.mp3`;
-    await expect(audio).toHaveAttribute('src', path);
+    const alternate = path.replace(/\.mp3$/, '.ogg');
+    await expect(audio.locator('source[type="audio/mpeg"]')).toHaveAttribute(
+      'src',
+      path,
+    );
+    await expect(audio.locator('source[type^="audio/ogg"]')).toHaveAttribute(
+      'src',
+      alternate,
+    );
     await expect(audio).toHaveAttribute('preload', 'none');
     await expect(audio).not.toHaveAttribute('autoplay', '');
     const response = await request.get(path);
     expect(response.ok()).toBe(true);
     expect(response.headers()['content-type']).toContain('audio/mpeg');
     expect((await response.body()).length).toBeGreaterThan(80_000);
+    const alternateResponse = await request.get(alternate);
+    expect(alternateResponse.ok()).toBe(true);
+    expect(alternateResponse.headers()['content-type']).toContain('audio/ogg');
+    expect((await alternateResponse.body()).length).toBeGreaterThan(80_000);
     await audio.evaluate((el: HTMLAudioElement) => {
       el.load();
     });
     await expect
       .poll(() => audio.evaluate((el: HTMLAudioElement) => el.duration))
       .toBeGreaterThan(20);
+    expect(
+      await audio.evaluate((el: HTMLAudioElement) => el.currentSrc),
+    ).toMatch(/founder-biography-(en|fr|ar)\.(ogg|mp3)$/);
     await expect
       .poll(() => audio.evaluate((el: HTMLAudioElement) => el.duration))
       .toBeLessThan(60);
