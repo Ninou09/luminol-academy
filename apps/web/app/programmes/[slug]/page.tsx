@@ -390,7 +390,10 @@ export default async function ProgrammeDetailPage({
               </div>
             </div>
 
-            <div className={styles.heroAside}>
+            <div
+              className={styles.heroAside}
+              data-act-cover={isAct || undefined}
+            >
               {!isAct && !isWaitlist && programme.image ? (
                 <figure className={styles.mediaFrame}>
                   <Image
@@ -433,7 +436,7 @@ export default async function ProgrammeDetailPage({
         {programme.slug.current.startsWith('acceptance-commitment-therapy') ? (
           <>
             <ActHexaflex locale={locale} />
-            <p className="study-path">
+            <p className={isAct ? styles.actWorksheet : 'study-path'}>
               <a
                 href={localizeHref(
                   locale,

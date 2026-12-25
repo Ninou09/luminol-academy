@@ -157,3 +157,43 @@ test('reading history remembers a public course by ID only and can be disabled',
     await page.evaluate(() => localStorage.getItem('luminol-reading-v1')),
   ).toBeNull();
 });
+
+for (const [locale, width, reducedMotion] of [
+  ['en', 1440, 'no-preference'],
+  ['fr', 390, 'reduce'],
+  ['ar', 320, 'reduce'],
+] as const) {
+  test(`${locale} ACT editorial cover and model respect motion and keyboard input at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ reducedMotion });
+    await page.goto(`/${locale}/programmes/${slug}`);
+    const main = page.getByRole('main');
+    const cover = main.locator('[data-act-cover] figure');
+    await expect(cover).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-motion',
+      reducedMotion === 'reduce' ? 'reduced' : 'full',
+    );
+    await expect(cover).toHaveCSS(
+      'animation-name',
+      reducedMotion === 'reduce' ? 'none' : /act-cover-arrival/,
+    );
+    const model = main.locator('section[aria-labelledby="act-hexaflex-title"]');
+    const radios = model.getByRole('radio');
+    await expect(radios).toHaveCount(6);
+    await radios.first().focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(radios.nth(1)).toBeChecked();
+    await expect(model.locator('#act-process-description-1')).toBeVisible();
+    await expect(model.locator('#act-process-description-0')).toBeHidden();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width + 1);
+    await expect(main.locator('[data-programme-panel-action]')).toHaveAttribute(
+      'href',
+      `/${locale}/contact?programme=${slug}`,
+    );
+  });
+}
