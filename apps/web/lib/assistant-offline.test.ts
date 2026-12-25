@@ -194,3 +194,42 @@ describe('reviewed general learning concepts offline', () => {
     expect(assistantPages(question)).toContain('/programmes');
   });
 });
+
+describe('specific public navigation and verified enquiry process', () => {
+  it.each([
+    ['Tell me about your psychology school', 'en', 'School of Psychology'],
+    ['Votre école de psychologie', 'fr', 'École de psychologie'],
+    ['مدرسة علم النفس عندكم', 'ar', 'مدرسة علم النفس'],
+  ] as const)(
+    'guides education rather than treating %s as a consultation',
+    (question, locale, expected) => {
+      expect(answerFromSite(question, locale)).toContain(expected);
+      expect(assistantPages(question)).toContain('/schools/psychology');
+      expect(assistantPages(question)).not.toContain('/consultations');
+    },
+  );
+
+  it.each([
+    ['What is your official Instagram?', 'en', 'Instagram'],
+    ['Vos réseaux sociaux Facebook', 'fr', 'Facebook'],
+    ['حسابكم على إنستغرام', 'ar', 'إنستغرام'],
+  ] as const)(
+    'directs %s to verified social links on Contact',
+    (question, locale, expected) => {
+      expect(answerFromSite(question, locale)).toContain(expected);
+      expect(assistantPages(question)).toContain('/contact');
+    },
+  );
+
+  it.each([
+    ['How can I book a consultation?', 'en', 'before an appointment is booked'],
+    ['Comment réserver une consultation ?', 'fr', 'avant toute réservation'],
+    ['كيف أحجز استشارة؟', 'ar', 'قبل إجراء أي حجز'],
+  ] as const)(
+    'makes booking confirmation explicit for %s',
+    (question, locale, expected) => {
+      expect(answerFromSite(question, locale)).toContain(expected);
+      expect(assistantPages(question)).toContain('/consultations');
+    },
+  );
+});

@@ -540,3 +540,25 @@
 :global(html[data-motion='reduced']) :is(.panel, .launcher .pulse, .dots i) {
   animation: none;
 }
+
+.mode {
+  color: var(--assistant-muted);
+  font-size: 0.72rem;
+  line-height: 1.4;
+  max-width: 94%;
+}
+.restart {
+  align-self: flex-end;
+  border: 1px solid var(--assistant-rule);
+  border-radius: 0.6rem;
+  background: transparent;
+  color: var(--assistant-gold);
+  font: inherit;
+  font-size: 0.78rem;
+  min-height: 44px;
+  padding-inline: 0.75rem;
+  cursor: pointer;
+}
+.restart:hover {
+  background: var(--gilt-wash);
+}

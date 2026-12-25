@@ -8,12 +8,14 @@ import {
 } from './contact-channels';
 import { getUpcomingEvents, psychologyTeam } from './events';
 import { getUpcomingWorkshops } from './workshop-plan';
+import { publishedCohortDate, teachingHours } from './catalogue-facts';
 import {
   isProgrammeWaitlist,
+  localizeProgrammeDelivery,
   localizeProgrammePublicCopy,
 } from './programme-presentation';
 import type { PublicCmsProgramme } from './sanity';
-import { contactFaq } from './faq';
+import { contactFaq, consultationFaq } from './faq';
 import { getSchools } from './schools';
 import { founderCopy } from './founder';
 
@@ -25,7 +27,7 @@ function siteFacts(programmes: readonly PublicCmsProgramme[] | null): string {
   const schools = Object.values(getSchools('en'))
     .map(
       (school) =>
-        `- ${school.name} (/schools/${school.slug}): ${school.promise}`,
+        `- ${school.name} (/schools/${school.slug}): ${school.introduction} ${school.programs.map(({ title }) => title).join('; ')}. ${school.note}`,
     )
     .join('\n');
 
@@ -58,10 +60,15 @@ function siteFacts(programmes: readonly PublicCmsProgramme[] | null): string {
     )
     .join('\n');
   const catalogue = programmes
-    ?.map(
-      (programme) =>
-        `- ${JSON.stringify(localizeProgrammePublicCopy('en', programme).title)} — ${programme.school}; ${isProgrammeWaitlist(programme.slug.current) ? 'next cohort waitlist, no confirmed date' : 'contact Luminol to enquire'}; /programmes/${programme.slug.current}`,
-    )
+    ?.map((programme) => {
+      const waitlist = isProgrammeWaitlist(programme.slug.current);
+      const date = waitlist
+        ? null
+        : publishedCohortDate(programme.confirmedStartDate, now);
+      const delivery = localizeProgrammeDelivery('en', programme.delivery);
+      const title = localizeProgrammePublicCopy('en', programme).title;
+      return `- ${JSON.stringify(title)} — ${programme.school}; ${waitlist ? 'next cohort waitlist, no confirmed date' : date ? `next announced date: ${date}, confirm with the team` : 'contact Luminol to enquire'}${delivery ? `; published format: ${delivery}` : ''}${programme.durationHours ? `; published duration: ${teachingHours('en', programme.durationHours)}` : ''}; /programmes/${programme.slug.current}`;
+    })
     .join('\n');
 
   const team = psychologyTeam
@@ -71,7 +78,7 @@ function siteFacts(programmes: readonly PublicCmsProgramme[] | null): string {
     )
     .join('\n');
 
-  const faq = contactFaq.en.items
+  const faq = [...contactFaq.en.items, ...consultationFaq.en.items]
     .map((item) => `Q: ${item.question}\nA: ${item.answer}`)
     .join('\n');
 
@@ -129,6 +136,7 @@ export function buildAssistantSystemPrompt(
 - For a general academic question, explain established concepts in simple language. Label it clearly as general educational guidance (in the visitor's language), not an academy policy, course offer or professional opinion. Give a short example or learning step when helpful. Do not invent citations, current facts, or credentials. If uncertain, say so. If the question mixes academy information and general learning, explicitly separate the two.
 - Support learning, not cheating: explain the method, give hints or analogous examples, and invite the visitor to try their own work. Do not claim that you have browsed or verified external sources.
 - Never invent names, qualifications, prices, dates, links or promises. Do not output URLs. The interface provides links. Do not promise confidentiality, deletion or a retention period.
+- Social links are available on the Contact page; guide visitors there instead of printing an external URL. When a visitor asks about a psychology course, distinguish educational offerings from personal consultations. For a consultation, the team confirms the specialist, price, format and time; an enquiry does not confirm booking. Only describe a published course's duration or availability if the relevant facts explicitly include it.
 - When it helps, end with one concrete next step, for example the WhatsApp number or the page to open.
 
 ## Safety rules for a psychology academy
