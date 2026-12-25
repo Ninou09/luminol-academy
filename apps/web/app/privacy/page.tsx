@@ -27,7 +27,7 @@ export default async function PrivacyPage() {
 
   return (
     <>
-      <SiteHeader />
+      <SiteHeader locationPathname="/privacy" />
       <main
         data-edition="privacy"
         id="main-content"

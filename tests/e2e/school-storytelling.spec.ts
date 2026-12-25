@@ -188,12 +188,17 @@ test('localized school pages publish matching breadcrumb structured data', async
     const parsedJsonLd: unknown = JSON.parse(rawJsonLd!);
     const jsonLd = breadcrumbJsonLdSchema.parse(parsedJsonLd);
 
-    expect(jsonLd.itemListElement).toHaveLength(2);
-    expect(jsonLd.itemListElement.map((item) => item.position)).toEqual([1, 2]);
+    expect(jsonLd.itemListElement).toHaveLength(3);
+    expect(jsonLd.itemListElement.map((item) => item.position)).toEqual([
+      1, 2, 3,
+    ]);
 
     const expectedLocale = route.split('/')[1];
-    const firstUrl = new URL(jsonLd.itemListElement[0]!.item);
-    const currentUrl = new URL(jsonLd.itemListElement[1]!.item);
+    const firstUrl = new URL(jsonLd.itemListElement[1]!.item);
+    expect(new URL(jsonLd.itemListElement[0]!.item).pathname).toBe(
+      `/${expectedLocale}`,
+    );
+    const currentUrl = new URL(jsonLd.itemListElement[2]!.item);
 
     expect(firstUrl.pathname).toBe(`/${expectedLocale}/schools`);
     expect(firstUrl.hash).toBe('');
@@ -206,8 +211,8 @@ test('localized school pages publish matching breadcrumb structured data', async
     );
     const currentCrumb = visibleBreadcrumb.locator('[aria-current="page"]');
 
-    await expect(ancestorLink).toHaveText(jsonLd.itemListElement[0]!.name);
-    await expect(currentCrumb).toContainText(jsonLd.itemListElement[1]!.name);
+    await expect(ancestorLink).toHaveText(jsonLd.itemListElement[1]!.name);
+    await expect(currentCrumb).toContainText(jsonLd.itemListElement[2]!.name);
     await expect(currentCrumb).not.toHaveAttribute('href');
   }
 });

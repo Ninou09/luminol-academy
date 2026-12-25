@@ -39,7 +39,7 @@ export default async function ApproachPage() {
 
   return (
     <>
-      <SiteHeader />
+      <SiteHeader locationPathname="/approach" />
       <main
         data-edition="approach"
         id="main-content"

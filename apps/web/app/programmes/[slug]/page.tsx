@@ -51,7 +51,6 @@ import {
 } from '../../../lib/comparison-selection';
 import { getSocialPreviewImage } from '../../../lib/social-preview-metadata';
 import {
-  buildBreadcrumbJsonLd,
   buildCourseJsonLd,
   serializeJsonLd,
 } from '../../../lib/structured-data';
@@ -274,20 +273,6 @@ export default async function ProgrammeDetailPage({
   const programmePathname = `/programmes/${programme.slug.current}`;
   const localizedProgrammeHref = localizeHref(locale, programmePathname);
   const contactHref = buildProgrammeContactHref(locale, programme.slug.current);
-  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
-    {
-      name: copy.catalogue,
-      href: localizeHref(locale, '/programmes'),
-    },
-    {
-      name: school.name,
-      href: localizeHref(locale, `/schools/${programme.school}`),
-    },
-    {
-      name: publicCopy.title,
-      href: localizedProgrammeHref,
-    },
-  ]);
   const courseJsonLd = buildCourseJsonLd({
     name: publicCopy.title,
     description: summary,
@@ -306,11 +291,6 @@ export default async function ProgrammeDetailPage({
           { href: `/schools/${programme.school}`, label: school.name },
           { href: programmePathname, label: publicCopy.title },
         ]}
-      />
-      <script
-        type="application/ld+json"
-        data-breadcrumb-jsonld
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }}
       />
       <script
         type="application/ld+json"

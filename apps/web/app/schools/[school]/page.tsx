@@ -36,10 +36,6 @@ import {
   getProgrammesForSchool,
 } from '../../../lib/sanity';
 import { getSchools, isSchoolSlug, schools } from '../../../lib/schools';
-import {
-  buildBreadcrumbJsonLd,
-  serializeJsonLd,
-} from '../../../lib/structured-data';
 import styles from './page.module.css';
 import Image from 'next/image';
 import { PhotoCard } from '../../../components/live-photo';
@@ -140,16 +136,6 @@ export default async function SchoolPage({ params }: SchoolPageProps) {
   const copy = publicCopy.schoolPage;
   const localizedSchools = getSchools(locale);
   const school = localizedSchools[slug];
-  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
-    {
-      name: copy.schoolsLabel,
-      href: localizeHref(locale, '/schools'),
-    },
-    {
-      name: school.name,
-      href: localizeHref(locale, `/schools/${school.slug}`),
-    },
-  ]);
   const browseProgrammes = {
     en: 'Explore programmes',
     fr: 'Voir les programmes',
@@ -234,13 +220,6 @@ export default async function SchoolPage({ params }: SchoolPageProps) {
         className={`${styles.page} ${schoolTone[school.slug]}`}
         data-editorial-surface
       >
-        <script
-          type="application/ld+json"
-          data-breadcrumb-jsonld
-          dangerouslySetInnerHTML={{
-            __html: serializeJsonLd(breadcrumbJsonLd),
-          }}
-        />
         <section
           className={styles.hero}
           aria-labelledby="school-hero-title"

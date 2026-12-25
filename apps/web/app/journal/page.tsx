@@ -28,7 +28,7 @@ export default async function JournalPage() {
 
   return (
     <>
-      <SiteHeader />
+      <SiteHeader locationPathname="/journal" />
       <main
         data-edition="journal"
         id="main-content"

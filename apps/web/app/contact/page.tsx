@@ -136,7 +136,7 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
 
   return (
     <>
-      <SiteHeader />
+      <SiteHeader locationPathname="/contact" />
       <main
         data-edition="contact"
         id="main-content"

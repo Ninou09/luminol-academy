@@ -42,7 +42,13 @@ import { getSchools } from '../../../lib/schools';
 import { comparisonCopy } from './copy';
 import styles from './page.module.css';
 
-export const metadata = { robots: { index: false, follow: true } };
+export async function generateMetadata() {
+  const locale = await getRequestLocale();
+  return {
+    title: discoverCopy[locale].compare,
+    robots: { index: false, follow: true },
+  };
+}
 
 export default async function ComparePage({
   searchParams,
@@ -187,7 +193,7 @@ export default async function ComparePage({
   const arrow = locale === 'ar' ? '←' : '→';
   return (
     <>
-      <SiteHeader />
+      <SiteHeader locationPathname="/programmes/compare" />
       <main
         data-edition="programmes-compare"
         id="main-content"

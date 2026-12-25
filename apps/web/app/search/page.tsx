@@ -25,7 +25,13 @@ import {
 } from '../../lib/visual-resources/search';
 import styles from './search.module.css';
 
-export const metadata = { robots: { index: false, follow: true } };
+export async function generateMetadata() {
+  const locale = await getRequestLocale();
+  return {
+    title: discoverCopy[locale].search,
+    robots: { index: false, follow: true },
+  };
+}
 type Result = {
   title: string;
   description: string;
@@ -156,7 +162,7 @@ export default async function SearchPage({
 
   return (
     <>
-      <SiteHeader />
+      <SiteHeader locationPathname="/search" />
       <main
         data-edition="search"
         id="main-content"

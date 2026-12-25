@@ -66,7 +66,7 @@ export default async function SchoolsPage() {
 
   return (
     <>
-      <SiteHeader />
+      <SiteHeader locationPathname="/schools" />
       <main
         data-edition="schools"
         id="main-content"

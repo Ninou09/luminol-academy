@@ -98,7 +98,7 @@ export default async function FounderPage() {
           }),
         }}
       />
-      <SiteHeader founderTheme />
+      <SiteHeader founderTheme locationPathname="/about/founder" />
       <main
         data-edition="about-founder"
         id="main-content"

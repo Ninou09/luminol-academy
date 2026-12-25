@@ -466,7 +466,7 @@ export default async function ProgrammesPage({
           }}
         />
       ) : null}
-      <SiteHeader />
+      <SiteHeader locationPathname="/programmes" />
       <main
         data-edition="programmes"
         id="main-content"

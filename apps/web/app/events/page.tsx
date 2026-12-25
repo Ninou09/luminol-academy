@@ -62,7 +62,7 @@ export default async function EventsArchive() {
   const schedule = await getEventSchedule(now);
   return (
     <>
-      <SiteHeader />
+      <SiteHeader locationPathname="/events" />
       <main
         data-edition="events"
         id="main-content"

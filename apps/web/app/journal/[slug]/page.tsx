@@ -40,7 +40,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       languages: buildLanguageAlternates(path),
     },
     // Drafts stay out of search results until Luminol approves them.
-    robots: article.draft ? { index: false, follow: true } : undefined,
+    ...(article.draft ||
+    process.env.VERCEL_ENV === 'preview' ||
+    process.env.LUMINOL_PUBLIC_NOINDEX === '1'
+      ? { robots: { index: false, follow: true } }
+      : {}),
     openGraph: {
       title: article.title[locale],
       description: article.summary[locale],
@@ -95,6 +99,7 @@ export default async function JournalArticlePage({ params }: Props) {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
       <SiteHeader
+        locationIndexable={!article.draft}
         locationDetail={[
           {
             href: '/journal',

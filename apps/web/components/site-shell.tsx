@@ -16,6 +16,7 @@ import { privacyPolicy } from '../lib/privacy-policy';
 import { SocialIcons } from './social-icons';
 import { getPublicCopy } from '../lib/public-localization';
 import { getRequestLocale } from '../lib/request-locale';
+import { resolvePublicSiteOrigin } from '../lib/site-url';
 import { CurrentPageLink } from './current-page-link';
 import { SiteLocation, type LocationCrumb } from './site-location';
 import { LanguageSwitcher } from './language-switcher';
@@ -112,11 +113,15 @@ const learningLabel = {
 type SiteShellProps = {
   founderTheme?: boolean;
   locationDetail?: LocationCrumb[];
+  locationIndexable?: boolean;
+  locationPathname?: string;
 };
 
 export async function SiteHeader({
   founderTheme = false,
   locationDetail,
+  locationIndexable = true,
+  locationPathname,
 }: SiteShellProps = {}) {
   const locale = await getRequestLocale();
   const copy = getPublicCopy(locale);
@@ -338,7 +343,13 @@ export async function SiteHeader({
           </div>
         </div>
       </header>
-      <SiteLocation locale={locale} detail={locationDetail} />
+      <SiteLocation
+        locale={locale}
+        detail={locationDetail}
+        origin={resolvePublicSiteOrigin()}
+        indexable={locationIndexable}
+        pathname={locationPathname}
+      />
     </>
   );
 }
