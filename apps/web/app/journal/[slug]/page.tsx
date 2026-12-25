@@ -19,6 +19,7 @@ import {
 } from '../../../lib/journal';
 import { getRequestLocale } from '../../../lib/request-locale';
 import { serializeJsonLd } from '../../../lib/structured-data';
+import { resolvePublicSiteOrigin } from '../../../lib/site-url';
 import styles from '../journal.module.css';
 
 type Props = { params: Promise<{ slug: string }> };
@@ -79,6 +80,11 @@ export default async function JournalArticlePage({ params }: Props) {
     ],
     ar: ['موارد ذات صلة', 'استكشف مواد التعلّم في المكتبة النفسية'],
   }[locale];
+  const origin = resolvePublicSiteOrigin();
+  const canonical = new URL(
+    localizePathname(locale, `/journal/${article.slug}`),
+    origin,
+  ).href;
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Article',
@@ -87,17 +93,30 @@ export default async function JournalArticlePage({ params }: Props) {
     datePublished: article.date,
     dateModified: article.updatedAt,
     inLanguage: locale,
-    image: article.articleImage.src,
-    author: { '@type': 'Person', name: journalAuthor[locale].name },
-    publisher: { '@type': 'Organization', name: 'Luminol Academy' },
+    image: new URL(article.articleImage.src, origin).href,
+    mainEntityOfPage: canonical,
+    author: {
+      '@type': 'Person',
+      '@id': `${origin}/#founder-kheddaoui-fettouma`,
+      name: journalAuthor[locale].name,
+      url: new URL(localizePathname(locale, '/about/founder'), origin).href,
+    },
+    publisher: {
+      '@type': 'EducationalOrganization',
+      '@id': `${origin}/#organization`,
+      name: 'Luminol Academy',
+    },
   };
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
-      />
+      {!article.draft && (
+        <script
+          data-journal-jsonld
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+        />
+      )}
       <SiteHeader
         locationIndexable={!article.draft}
         locationDetail={[

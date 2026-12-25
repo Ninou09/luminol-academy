@@ -61,7 +61,7 @@ export const contactFaq: Record<Locale, FaqCopy> = {
       {
         question: 'When do courses start, and can I attend online?',
         answer:
-          'All psychology and language courses are open for registration. Each group starts as soon as it is full, and you can choose to attend in person in Blida or online. Psychology courses run for 18 hours, in Arabic with some Darija and French.',
+          'Dates, duration, teaching languages, delivery format and registration status vary by programme. Check the programme catalogue and ask the team to confirm the next group. A waitlist is an expression of interest, not a confirmed course place.',
       },
       {
         question: 'How much do consultations and courses cost?',
@@ -121,7 +121,7 @@ export const contactFaq: Record<Locale, FaqCopy> = {
         question:
           'Quand les formations commencent-elles, et puis-je les suivre en ligne ?',
         answer:
-          'Toutes les formations en psychologie et en langues sont ouvertes aux inscriptions. Chaque groupe démarre dès qu’il est complet, en présentiel à Blida ou en ligne, selon votre choix. Les formations en psychologie durent 18 heures, en arabe avec un peu de darija et de français.',
+          'Les dates, la durée, les langues d’enseignement, les modalités et l’état des inscriptions varient selon la formation. Consultez le catalogue et demandez à l’équipe de confirmer la prochaine session. Une liste d’attente constitue une manifestation d’intérêt, pas une place confirmée.',
       },
       {
         question: 'Combien coûtent les consultations et les formations ?',
@@ -179,7 +179,7 @@ export const contactFaq: Record<Locale, FaqCopy> = {
       {
         question: 'متى تبدأ الدورات، وهل يمكنني متابعتها عن بُعد؟',
         answer:
-          'جميع دورات علم النفس واللغات مفتوحة للتسجيل. تبدأ كل مجموعة بمجرد اكتمالها، ويمكنك اختيار الحضور في البليدة أو المتابعة عن بُعد. تمتد دورات علم النفس 18 ساعة، بالعربية مع شيء من الدارجة والفرنسية.',
+          'تختلف المواعيد والمدة ولغات التدريس وطريقة الحضور وحالة التسجيل بحسب البرنامج. اطّلع على دليل الدورات واطلب من الفريق تأكيد موعد المجموعة المقبلة. التسجيل في قائمة الانتظار تعبير عن الاهتمام وليس تأكيدًا للمقعد.',
       },
       {
         question: 'كم تكلّف الاستشارات والدورات؟',
@@ -190,6 +190,78 @@ export const contactFaq: Record<Locale, FaqCopy> = {
         question: 'كيف تُستخدم بياناتي؟',
         answer:
           'تُستخدم بياناتك فقط لفهم طلبك والرد عليه. توضّح سياسة الخصوصية ما يُحفظ ولماذا وكيف تطلب الاطلاع على بياناتك أو حذفها.',
+      },
+    ],
+  },
+};
+
+/** Operational answers based on the existing consultation request flow. */
+export const consultationFaq: Record<Locale, FaqCopy> = {
+  en: {
+    eyebrow: 'Before your appointment',
+    title: 'What to know before contacting us',
+    intro: 'A few practical answers to help you take the first step.',
+    items: [
+      {
+        question: 'Can I choose an individual, couples or family consultation?',
+        answer:
+          'Yes. Tell the team which kind of support you are looking for. If you are unsure, the team can discuss your request and help identify the next step.',
+      },
+      {
+        question: 'Can I ask for an appointment in Blida or online?',
+        answer:
+          'Both formats are offered. The team contacts you to confirm the specialist, price, format and time before an appointment is booked.',
+      },
+      {
+        question: 'What information should I provide at first contact?',
+        answer:
+          'Your contact details, preferred contact method and a brief description of the type of support you are seeking are enough. Keep sensitive personal or medical details for a private conversation with the specialist.',
+      },
+    ],
+  },
+  fr: {
+    eyebrow: 'Avant votre rendez-vous',
+    title: 'Ce qu’il faut savoir avant de nous contacter',
+    intro:
+      'Quelques réponses pratiques pour vous aider à faire le premier pas.',
+    items: [
+      {
+        question:
+          'Puis-je choisir une consultation individuelle, de couple ou familiale ?',
+        answer:
+          'Oui. Indiquez à l’équipe le type d’accompagnement recherché. En cas de doute, l’équipe peut échanger avec vous sur votre demande et vous aider à identifier la prochaine étape.',
+      },
+      {
+        question: 'Puis-je demander un rendez-vous à Blida ou à distance ?',
+        answer:
+          'Les deux modalités sont proposées. L’équipe vous contacte pour confirmer le spécialiste, le tarif, la modalité et l’horaire avant toute réservation.',
+      },
+      {
+        question: 'Quelles informations fournir lors du premier contact ?',
+        answer:
+          'Vos coordonnées, votre moyen de contact préféré et une brève description du type d’accompagnement recherché suffisent. Réservez les informations personnelles ou médicales sensibles à un échange privé avec le spécialiste.',
+      },
+    ],
+  },
+  ar: {
+    eyebrow: 'قبل موعدك',
+    title: 'ما ينبغي معرفته قبل التواصل معنا',
+    intro: 'إجابات عملية تساعدك على اتخاذ الخطوة الأولى.',
+    items: [
+      {
+        question: 'هل يمكنني اختيار استشارة فردية أو زوجية أو أسرية؟',
+        answer:
+          'نعم. أخبر الفريق بنوع الدعم الذي تبحث عنه. وإذا لم تكن متأكدًا، يمكن للفريق مناقشة طلبك معك ومساعدتك على تحديد الخطوة التالية.',
+      },
+      {
+        question: 'هل يمكنني طلب موعد في البليدة أو عن بُعد؟',
+        answer:
+          'كلا الخيارين متاحان. يتواصل معك الفريق لتأكيد المختص والسعر وطريقة اللقاء والموعد قبل إجراء أي حجز.',
+      },
+      {
+        question: 'ما المعلومات التي أقدّمها عند التواصل الأول؟',
+        answer:
+          'تكفي بيانات الاتصال ووسيلة التواصل المفضلة ووصف مختصر لنوع الدعم الذي تبحث عنه. احتفظ بالتفاصيل الشخصية أو الطبية الحساسة لمناقشتها مع المختص على انفراد.',
       },
     ],
   },

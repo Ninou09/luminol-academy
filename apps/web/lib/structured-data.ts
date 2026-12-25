@@ -167,6 +167,34 @@ export function buildCourseJsonLd({
   } as const;
 }
 
+// Describes the actual public consultation request, not a clinical credential or a confirmed booking.
+export function buildConsultationServiceJsonLd({
+  name,
+  description,
+  href,
+}: {
+  name: string;
+  description: string;
+  href: string;
+}) {
+  const origin = resolvePublicSiteOrigin();
+  const url = new URL(href, `${origin}/`).href;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    '@id': `${url}#service`,
+    name,
+    description,
+    url,
+    provider: {
+      '@id': `${origin}/#organization`,
+      '@type': 'EducationalOrganization',
+      name: 'Luminol Academy',
+      url: origin,
+    },
+  } as const;
+}
+
 export function buildProgrammeListJsonLd(items: readonly ProgrammeListItem[]) {
   const origin = resolvePublicSiteOrigin();
 

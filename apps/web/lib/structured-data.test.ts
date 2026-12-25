@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   buildBreadcrumbJsonLd,
   buildCourseJsonLd,
+  buildConsultationServiceJsonLd,
   buildFounderJsonLd,
   buildOrganizationJsonLd,
   buildWebsiteJsonLd,
@@ -244,5 +245,32 @@ describe('JSON-LD serialization', () => {
     expect(serialized).not.toContain('&');
     expect(serialized).toContain('\\u003cscript\\u003e');
     expect(serialized).toContain('\\u0026');
+  });
+});
+
+describe('public consultation service structured data', () => {
+  it('uses the localized visible copy, stable provider identity and no medical credentials or ratings', () => {
+    vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'https://academy.example.com');
+    const service = buildConsultationServiceJsonLd({
+      name: 'Consultations à Blida',
+      description: 'Demandez un rendez-vous.',
+      href: '/fr/consultations',
+    });
+    expect(service).toEqual({
+      '@context': 'https://schema.org',
+      '@type': 'Service',
+      '@id': 'https://academy.example.com/fr/consultations#service',
+      url: 'https://academy.example.com/fr/consultations',
+      name: 'Consultations à Blida',
+      description: 'Demandez un rendez-vous.',
+      provider: {
+        '@id': 'https://academy.example.com/#organization',
+        '@type': 'EducationalOrganization',
+        name: 'Luminol Academy',
+        url: 'https://academy.example.com',
+      },
+    });
+    expect(service).not.toHaveProperty('offers');
+    expect(service).not.toHaveProperty('aggregateRating');
   });
 });

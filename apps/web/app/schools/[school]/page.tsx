@@ -37,6 +37,7 @@ import {
 } from '../../../lib/sanity';
 import { getSchools, isSchoolSlug, schools } from '../../../lib/schools';
 import styles from './page.module.css';
+import { SchoolAnswerSection } from './school-answer-section';
 import Image from 'next/image';
 import { PhotoCard } from '../../../components/live-photo';
 import {
@@ -496,6 +497,8 @@ export default async function SchoolPage({ params }: SchoolPageProps) {
           <span>{copy.important}</span>
           <p>{school.note}</p>
         </aside>
+
+        <SchoolAnswerSection locale={locale} school={slug} />
 
         <section
           className={`${styles.section} ${styles.related}`}

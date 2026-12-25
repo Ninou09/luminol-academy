@@ -48,6 +48,7 @@ Start with the [documentation index](docs/README.md). The most useful entry poin
 - [Architecture](docs/ARCHITECTURE.md): applications, shared packages, data flow and request lifecycle
 - [Configuration and deployment](docs/CONFIGURATION.md): service configuration, Vercel projects and release flow
 - [Public website](docs/PUBLIC_WEBSITE.md): features, localization, media rules and the AI assistant
+- [Search and AI discovery growth (Russian)](docs/ai-discovery-growth.ru.md): local listing reconciliation, 42-query evaluation, editorial calendar and measurement
 - [Public site review](docs/PUBLIC_SITE_REVIEW.md): annotated screenshots of the consultation and programme journeys
 - [Handoff](docs/HANDOFF.md): current state and the next actions
 - [Project status](docs/PROJECT_STATUS.md) and [master roadmap](docs/MASTER_ROADMAP.md)
