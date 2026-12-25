@@ -37,7 +37,8 @@ main[data-edition='journal'],
 main[data-edition='journal-slug'] {
   --academy-art: url('/media/page-backgrounds/continuous/journal.svg');
 }
-main[data-edition='privacy'] {
+main[data-edition='privacy'],
+main[data-edition='legal-document'] {
   --academy-art: url('/media/page-backgrounds/continuous/privacy.svg');
 }
 main[data-edition='search'] {

@@ -1,0 +1,89 @@
+.dialog {
+  position: fixed;
+  inset: 0;
+  inline-size: min(32rem, calc(100% - 2rem));
+  max-block-size: calc(100dvh - 2.5rem);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--gilt-rule);
+  border-radius: 1.15rem;
+  background: var(--color-brand-night);
+  color: var(--color-editorial-cream);
+  box-shadow: var(--gilt-shadow);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.dialog::backdrop {
+  background: color-mix(in srgb, var(--color-brand-night) 78%, transparent);
+}
+.sheet {
+  padding: clamp(1.25rem, 3.5vw, 2rem);
+  background: linear-gradient(140deg, var(--gilt-wash), transparent 58%);
+}
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-block-end: 1px solid var(--gilt-rule);
+  padding-block-end: 0.5rem;
+  color: var(--color-editorial-brass-light);
+  font-weight: 700;
+  font-size: 0.82rem;
+}
+.bar button {
+  display: grid;
+  place-content: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border: 1px solid var(--gilt-rule);
+  border-radius: 50%;
+  color: var(--color-editorial-cream);
+  background: var(--color-brand-night);
+  cursor: pointer;
+}
+.sheet .copy h2 {
+  margin: 1.25rem 0 0.75rem;
+  color: var(--color-editorial-cream);
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 4vw, 2.6rem);
+  font-weight: 600;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.dialog .sheet .copy p {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.65;
+  font-weight: 400;
+  color: var(--color-editorial-cream);
+  letter-spacing: normal;
+  text-transform: none;
+}
+.dialog .sheet a.full {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-block-size: 44px;
+  margin-block-start: 1.25rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--gilt-rule);
+  border-radius: 0.5rem;
+  background: var(--color-editorial-cream);
+  color: var(--color-brand-night);
+  font-weight: 700;
+  text-decoration: none;
+}
+.full:dir(rtl) span {
+  transform: scaleX(-1);
+}
+.dialog :is(a, button):focus-visible {
+  outline: 2px solid var(--color-editorial-brass-light);
+  outline-offset: 3px;
+}
+@media print {
+  .dialog {
+    display: none;
+  }
+}

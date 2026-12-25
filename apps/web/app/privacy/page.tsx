@@ -6,6 +6,7 @@ import { buildPublicMetadata } from '../../lib/public-metadata';
 import { publicSearch } from '../../lib/public-seo';
 import Image from 'next/image';
 
+import { CookiePreferencesButton } from '../../components/public-analytics';
 import { SiteFooter, SiteHeader } from '../../components/site-shell';
 import { illustrativePhotoCredit } from '../../lib/people-photos';
 import { privacyPolicy } from '../../lib/privacy-policy';
@@ -90,10 +91,14 @@ export default async function PrivacyPage() {
                 {section.body.map((paragraph) => (
                   <p key={paragraph.slice(0, 32)}>{paragraph}</p>
                 ))}
+                {section.id === 'cookies' && (
+                  <CookiePreferencesButton locale={locale} />
+                )}
               </section>
             ))}
             <ButtonLink href={localizeHref(locale, '/contact')} size="lg">
-              {copy.contactCta} <span aria-hidden="true">→</span>
+              {copy.contactCta}{' '}
+              <span aria-hidden="true">{locale === 'ar' ? '←' : '→'}</span>
             </ButtonLink>
           </div>
         </div>

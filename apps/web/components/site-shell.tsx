@@ -12,7 +12,9 @@ import {
   openingHours,
 } from '../lib/contact-channels';
 import { founderNav, founderPath } from '../lib/founder';
-import { privacyPolicy } from '../lib/privacy-policy';
+import { getPolicyLinks, policyUi } from '../lib/policy-navigation';
+import { FooterPolicyLinks } from './footer-policy-links';
+import { CookiePreferencesButton } from './public-analytics';
 import { SocialIcons } from './social-icons';
 import { getPublicCopy } from '../lib/public-localization';
 import { getRequestLocale } from '../lib/request-locale';
@@ -23,7 +25,7 @@ import { LanguageSwitcher } from './language-switcher';
 import { getPortalHref, portalLabel } from '../lib/portal-link';
 import { MobileMenu } from './mobile-menu';
 import { ResourcesMenu } from './resources-menu';
-import { legalDocuments, publicLegal, dataMailto } from '../lib/public-legal';
+import { publicLegal, dataMailto } from '../lib/public-legal';
 import { discoverCopy } from '../lib/discover-copy';
 import { NewsletterSignup } from './newsletter-signup';
 import { AcademyLogo as Wordmark } from './academy-logo';
@@ -470,20 +472,10 @@ export async function SiteFooter({
         <div className={styles.footerUtility}>
           <nav className={styles.legalLinks} aria-labelledby="footer-policies">
             <h2 id="footer-policies">{footerLegalLabels[locale].policies}</h2>
-            <ul>
-              <li>
-                <Link href={localizeHref(locale, '/privacy')}>
-                  {privacyPolicy[locale].linkLabel}
-                </Link>
-              </li>
-              {legalDocuments.map((document) => (
-                <li key={document}>
-                  <Link href={localizeHref(locale, `/legal/${document}`)}>
-                    {publicLegal[locale].documents[document].title}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <FooterPolicyLinks
+              items={getPolicyLinks(locale)}
+              text={policyUi[locale]}
+            />
           </nav>
           <nav className={styles.legalLinks} aria-labelledby="footer-data">
             <h2 id="footer-data">{footerLegalLabels[locale].data}</h2>
@@ -502,6 +494,9 @@ export async function SiteFooter({
                 <Link href={localizeHref(locale, '/newsletter/unsubscribe')}>
                   {publicLegal[locale].unsubscribe}
                 </Link>
+              </li>
+              <li>
+                <CookiePreferencesButton locale={locale} />
               </li>
             </ul>
           </nav>

@@ -2,6 +2,7 @@ export const analyticsChoiceKey = 'luminol:analytics-choice:v1';
 export const analyticsChoiceChange = 'luminol:analytics-choice';
 export type AnalyticsChoice = 'accepted' | 'declined';
 let current: AnalyticsChoice | null = null;
+let memoryOnly = false;
 
 export const publicEvents = {
   programmeOpened: 'Programme opened',
@@ -23,6 +24,7 @@ type AnalyticsWindow = Window & {
 };
 
 export function getAnalyticsChoice(): AnalyticsChoice | null {
+  if (memoryOnly) return current;
   try {
     const value = localStorage.getItem(analyticsChoiceKey);
     return value === 'accepted' || value === 'declined' ? value : null;
@@ -35,8 +37,19 @@ export function storeAnalyticsChoice(choice: AnalyticsChoice) {
   current = choice;
   try {
     localStorage.setItem(analyticsChoiceKey, choice);
+    memoryOnly = false;
   } catch {
-    // The choice is available only in the current document.
+    // Reads can still succeed when writes are blocked. Respect this document's
+    // decision (especially a withdrawal) instead of reading stale consent.
+    memoryOnly = true;
+    if (choice === 'declined') {
+      // A full store can reject writes but still allow removal of an old grant.
+      try {
+        localStorage.removeItem(analyticsChoiceKey);
+      } catch {
+        /* Storage is unavailable. */
+      }
+    }
   }
   window.dispatchEvent(new Event(analyticsChoiceChange));
 }
