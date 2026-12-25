@@ -1,20 +1,16 @@
-import { localizeHref, type Locale } from '@luminol/localization';
+import type { Locale } from '@luminol/localization';
 import type { ReactNode } from 'react';
 
 import { AcademyLogo } from '../../../components/academy-logo';
-import {
-  visualResourcesCopy,
-  visualResourcesPath,
-} from '../../../lib/visual-resources/copy';
-import { resolvePublicSiteOrigin } from '../../../lib/site-url';
+import { visualResourcesCopy } from '../../../lib/visual-resources/copy';
 import type { VisualResource } from '../../../lib/visual-resources/data';
 import { ResourceFigure } from './resource-figure';
 import styles from './atlas.module.css';
 
 const printLabels = {
-  en: { source: 'Original resource', date: 'Date', notes: 'Notes' },
-  fr: { source: 'Ressource originale', date: 'Date', notes: 'Notes' },
-  ar: { source: 'المورد الأصلي', date: 'التاريخ', notes: 'ملاحظات' },
+  en: { date: 'Date', notes: 'Notes' },
+  fr: { date: 'Date', notes: 'Notes' },
+  ar: { date: 'التاريخ', notes: 'ملاحظات' },
 } as const;
 
 function PrintDate({ locale }: { locale: Locale }) {
@@ -40,11 +36,6 @@ export function ResourceDocument({
   children?: ReactNode;
 }) {
   const copy = visualResourcesCopy[locale];
-  const source = new URL(
-    localizeHref(locale, visualResourcesPath),
-    resolvePublicSiteOrigin(),
-  );
-  source.searchParams.set('resource', resource.id);
 
   return (
     <article
@@ -113,14 +104,6 @@ export function ResourceDocument({
       <div className={styles.documentNotice}>
         <strong>{copy.review}</strong>
         <p>{copy.notice}</p>
-        {print && (
-          <p className={styles.printSource} data-resource-source>
-            <strong>{printLabels[locale].source}:</strong>{' '}
-            <a href={source.href} dir="ltr">
-              {source.href}
-            </a>
-          </p>
-        )}
       </div>
       {children}
     </article>

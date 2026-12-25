@@ -1750,26 +1750,6 @@ main:global(#main-content).page .paper h2:dir(rtl) {
     inline-size: 28mm;
     border-block-end: 0.6pt solid var(--color-editorial-brass);
   }
-  .printSheet .printSource {
-    display: flex;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: 0 1.5mm;
-    margin-block-start: 1.75mm;
-    font-size: 8pt;
-    line-height: 1.4;
-  }
-  .printSheet .printSource strong {
-    margin: 0;
-    font-size: inherit;
-  }
-  .printSheet .printSource a {
-    color: var(--atlas-ink);
-    min-inline-size: 0;
-    overflow-wrap: anywhere;
-    text-decoration: underline;
-    text-underline-offset: 0.12em;
-  }
   .printSheet :is(h2, figcaption, thead) {
     break-after: avoid;
   }

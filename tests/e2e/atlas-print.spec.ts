@@ -80,14 +80,10 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
       await expect(print).toContainText(visualResourcesCopy[locale].review);
       await expect(print).toContainText(visualResourcesCopy[locale].notice);
       await expect(print.locator('button')).toHaveCount(0);
-      const canonical = new URL(
-        (await page.locator('link[rel="canonical"]').getAttribute('href'))!,
+      await expect(print.locator('a, [data-resource-source]')).toHaveCount(0);
+      await expect(print).not.toContainText(
+        /https?:\/\/\S*\/psy-library\/visual-resources/,
       );
-      canonical.searchParams.set('resource', id);
-      const source = print.locator('[data-resource-source] a');
-      await expect(source).toBeVisible();
-      await expect(source).toHaveAttribute('href', canonical.href);
-      await expect(source).toHaveText(canonical.href);
       await expect(print.locator('[data-resource-date]')).toBeVisible();
       await expect(print.locator('[data-resource-date] input')).toHaveCount(0);
       await expect(
