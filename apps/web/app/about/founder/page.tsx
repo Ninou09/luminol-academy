@@ -1,3 +1,4 @@
+import { FounderPhotoReveal } from '../../../components/founder-photo-reveal';
 import { FounderAudio } from '../../../components/founder-audio';
 import { founderGreeting } from '../../../lib/founder-greeting';
 import type { Metadata } from 'next';
@@ -117,6 +118,7 @@ export default async function FounderPage() {
     ...founderPhotos.vertical,
     alt: founderPhotos.vertical.alt[locale],
     sizes: '(max-width: 600px) 92vw, 560px',
+    quality: 90,
   });
   const { '@context': context, ...person } = buildFounderJsonLd({
     name: copy.name,
@@ -149,6 +151,7 @@ export default async function FounderPage() {
         className={styles.page}
         data-founder-theme
       >
+        <FounderPhotoReveal />
         <section
           className={styles.hero}
           aria-labelledby="founder-title"
@@ -183,6 +186,7 @@ export default async function FounderPage() {
               alt={copy.name}
               fill
               priority
+              quality={90}
               sizes="(max-width: 760px) 92vw, (max-width: 1200px) 94vw, 1152px"
             />
             <figcaption>
@@ -220,16 +224,16 @@ export default async function FounderPage() {
               data-media-license={academyArchive.ceremony.credit?.license}
               data-media-crop="full-frame"
               data-founder-archive-photo
+              data-founder-photo-reveal
             >
               <Image
                 src={academyArchive.ceremony.src}
                 alt={academyArchive.ceremony.alt[locale]}
                 fill
+                unoptimized
                 sizes="(max-width: 760px) 90vw, (max-width: 1200px) 46vw, 560px"
               />
-              <figcaption className={styles.archiveCaption}>
-                {academyArchive.ceremony.alt[locale]}
-              </figcaption>
+              <GildedFlourish className={styles.photoOrnament} />
             </figure>
           </section>
           <section aria-labelledby="founder-education" data-reveal>
@@ -252,11 +256,13 @@ export default async function FounderPage() {
               data-media-source={founderPhotoCredit.source}
               data-media-license={founderPhotoCredit.license}
               data-media-crop="desk-and-books"
+              data-founder-photo-reveal
             >
               <Image
                 src={founderPhotos.milestones.src}
                 alt={founderPhotos.milestones.alt[locale]}
                 fill
+                quality={90}
                 sizes="(max-width: 760px) 90vw, (max-width: 1200px) 46vw, 560px"
               />
             </figure>
@@ -286,6 +292,7 @@ export default async function FounderPage() {
             data-media-source={founderPhotoCredit.source}
             data-media-license={founderPhotoCredit.license}
             data-media-crop="wide-right-and-vertical"
+            data-founder-photo-reveal
           >
             <picture>
               <source
@@ -297,6 +304,7 @@ export default async function FounderPage() {
                 src={founderPhotos.wide.src}
                 alt={founderPhotos.wide.alt[locale]}
                 fill
+                quality={90}
                 sizes="(max-width: 760px) 90vw, (max-width: 1200px) 45vw, 560px"
               />
             </picture>
@@ -310,11 +318,13 @@ export default async function FounderPage() {
               data-media-source={founderPhotoCredit.source}
               data-media-license={founderPhotoCredit.license}
               data-media-crop="right-portrait"
+              data-founder-photo-reveal
             >
               <Image
                 src={founderPhotos.academy.src}
                 alt={founderPhotos.academy.alt[locale]}
                 fill
+                quality={90}
                 sizes="(max-width: 480px) 200px, 290px"
               />
             </figure>

@@ -80,7 +80,9 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
       /recognition-ceremony-dec2026\.webp/,
     );
     await expect(ceremony.locator('img')).toHaveCSS('object-fit', 'contain');
-    await expect(ceremony.locator('figcaption')).toBeVisible();
+    await expect(ceremony.locator('figcaption')).toHaveCount(0);
+    await expect(ceremony.locator('img')).toHaveAttribute('alt', /.+/);
+    await expect(ceremony.locator('img')).toHaveCSS('animation-name', 'none');
     for (const width of [320, 390, 768, 1280, 1920]) {
       await page.setViewportSize({ width, height: 900 });
       expect(
@@ -104,3 +106,29 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
     ).toBeVisible();
   });
 }
+
+test('founder photographs unfold on scroll and respect calm mode', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/en/about/founder');
+  const main = page.getByRole('main');
+  const pictures = main.locator('[data-founder-photo-reveal]');
+  await expect(pictures).toHaveCount(5);
+  for (const picture of await pictures.all()) {
+    await picture.scrollIntoViewIfNeeded();
+    await expect(picture).toHaveAttribute(
+      'data-founder-photo-state',
+      'arrived',
+    );
+    await expect(picture.locator('img')).toHaveCSS(
+      'animation-duration',
+      '2.45s',
+    );
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(pictures.first().locator('img')).toHaveCSS(
+    'animation-name',
+    'none',
+  );
+});

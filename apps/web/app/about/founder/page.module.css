@@ -401,19 +401,18 @@
   object-fit: contain;
   object-position: center;
 }
-.archiveCaption {
+.photoOrnament {
   position: absolute;
-  inset-inline: 0;
-  inset-block-end: 0;
-  padding: 0.6rem 0.8rem;
-  color: var(--founder-ink);
-  font-size: 0.73rem;
-  line-height: 1.45;
-  background: linear-gradient(
-    0deg,
-    var(--portrait-night),
-    color-mix(in srgb, var(--portrait-night) 85%, transparent)
-  );
+  inset-block-start: 0.45rem;
+  inset-inline-start: 0.45rem;
+  z-index: 3;
+  inline-size: clamp(2.5rem, 5vw, 4.6rem);
+  color: var(--portrait-gold);
+  pointer-events: none;
+  filter: drop-shadow(0 1px 3px var(--portrait-night));
+}
+.page:dir(rtl) .photoOrnament {
+  scale: -1 1;
 }
 .milestonePhoto {
   aspect-ratio: 2.3;
@@ -756,14 +755,15 @@
   :global(html[data-motion='full']) .timeline details[open] p {
     animation: text-arrive 0.3s ease-out both;
   }
-  @supports (animation-timeline: view()) {
-    :global(html[data-motion='full'])
-      :is(.studyPhoto, .milestonePhoto, .editorialPhoto)
-      img {
-      animation: photo-unfold linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 80%;
-    }
+  :global(html[data-motion='full'])
+    .page
+    :global([data-founder-photo-reveal][data-founder-photo-state='arrived'])
+    img {
+    animation: founder-photo-presentation 2.45s cubic-bezier(0.2, 0.72, 0.22, 1)
+      both;
+  }
+  :global(html[data-motion='full']) .photoOrnament {
+    animation: gilded-breathe 3.8s ease-in-out infinite alternate;
   }
 }
 @keyframes portrait-unveil {
@@ -807,13 +807,15 @@
     translate: 0 0;
   }
 }
-@keyframes photo-unfold {
+@keyframes founder-photo-presentation {
   from {
-    opacity: 0.6;
-    clip-path: inset(5% 4% 5% 4%);
+    opacity: 0.45;
+    clip-path: inset(0 0 70% 0);
+    transform: translateY(-2.2rem) scale(1.025);
   }
   to {
     opacity: 1;
     clip-path: inset(0);
+    transform: none;
   }
 }

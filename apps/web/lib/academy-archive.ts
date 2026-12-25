@@ -172,9 +172,9 @@ export const academyArchive = {
     1085,
     'full-frame',
     {
-      en: 'A woman receives a certificate during a formal ceremony',
-      fr: 'Une femme reçoit un certificat lors d’une cérémonie',
-      ar: 'امرأة تتسلّم شهادة خلال حفل رسمي',
+      en: 'Two people hold a certificate at an event',
+      fr: 'Deux personnes tiennent un certificat lors d’une cérémonie',
+      ar: 'شخصان يحملان شهادة خلال حفل',
     },
     'Owner-supplied photographs, December 2026',
   ),
