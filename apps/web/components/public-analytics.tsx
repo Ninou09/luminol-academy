@@ -5,41 +5,25 @@ import Link from 'next/link';
 import { useEffect, useSyncExternalStore } from 'react';
 import styles from './public-consent.module.css';
 
-const key = 'luminol:analytics-choice:v1';
-const change = 'luminol:analytics-choice';
-type Choice = 'accepted' | 'declined';
-let current: Choice | null = null;
-type AnalyticsWindow = Window & {
-  va?: (command: string, value: unknown) => void;
-  vaq?: unknown[][];
-};
-
-function getChoice(): Choice | null {
-  try {
-    const value = localStorage.getItem(key);
-    return value === 'accepted' || value === 'declined' ? value : null;
-  } catch {
-    return current;
-  }
-}
+import { usePathname } from 'next/navigation';
+import { useRef } from 'react';
+import {
+  analyticsChoiceChange,
+  getAnalyticsChoice,
+  storeAnalyticsChoice,
+  installPublicAnalytics,
+  trackPublicAction,
+  trackPublicEvent,
+  publicEvents,
+} from '../lib/public-analytics-events';
 
 function subscribe(update: () => void) {
-  window.addEventListener(change, update);
+  window.addEventListener(analyticsChoiceChange, update);
   window.addEventListener('storage', update);
   return () => {
-    window.removeEventListener(change, update);
+    window.removeEventListener(analyticsChoiceChange, update);
     window.removeEventListener('storage', update);
   };
-}
-
-function storeChoice(choice: Choice) {
-  current = choice;
-  try {
-    localStorage.setItem(key, choice);
-  } catch {
-    // Optional tracking requires an affirmative choice on every navigation.
-  }
-  window.dispatchEvent(new Event(change));
 }
 
 const labels = {
@@ -76,15 +60,19 @@ const labels = {
 } as const;
 
 export function ConsentControls({ locale }: { locale: Locale }) {
-  const choice = useSyncExternalStore(subscribe, getChoice, () => null);
+  const choice = useSyncExternalStore(
+    subscribe,
+    getAnalyticsChoice,
+    () => null,
+  );
   const text = labels[locale];
   return (
     <>
       <div className={styles.actions}>
-        <button type="button" onClick={() => storeChoice('declined')}>
+        <button type="button" onClick={() => storeAnalyticsChoice('declined')}>
           {text.decline}
         </button>
-        <button type="button" onClick={() => storeChoice('accepted')}>
+        <button type="button" onClick={() => storeAnalyticsChoice('accepted')}>
           {text.accept}
         </button>
       </div>
@@ -106,7 +94,11 @@ export function PublicAnalytics({
   locale: Locale;
   enabled: boolean;
 }) {
-  const choice = useSyncExternalStore(subscribe, getChoice, () => null);
+  const choice = useSyncExternalStore(
+    subscribe,
+    getAnalyticsChoice,
+    () => null,
+  );
   const hydrated = useSyncExternalStore(
     subscribe,
     () => true,
@@ -114,57 +106,41 @@ export function PublicAnalytics({
   );
   const text = labels[locale];
 
+  const pathname = usePathname();
+  const lastProgramme = useRef<string | null>(null);
+
   useEffect(() => {
     if (!enabled || choice !== 'accepted') return;
-    const target = window as AnalyticsWindow;
-    if (!document.getElementById('luminol-analytics')) {
-      target.va ??= (...args) => {
-        (target.vaq ??= []).push(args);
-      };
-      target.va('beforeSend', (event: { url: string; type: string }) => {
-        if (getChoice() !== 'accepted') return null;
-        try {
-          const url = new URL(event.url, location.origin);
-          if (
-            url.origin !== location.origin ||
-            /\/(?:certificates|newsletter\/unsubscribe)(?:\/|$)/.test(
-              url.pathname,
-            )
-          )
-            return null;
-          url.search = '';
-          url.hash = '';
-          return { type: event.type, url: url.href };
-        } catch {
-          return null;
-        }
-      });
-      const script = document.createElement('script');
-      script.id = 'luminol-analytics';
-      script.src = '/_vercel/insights/script.js';
-      script.async = true;
-      document.head.append(script);
-    }
+    installPublicAnalytics(window);
     const track = (event: MouseEvent) => {
       const anchor =
         event.target instanceof Element &&
         event.target.closest('a[data-public-action]');
-      const name = anchor && anchor.getAttribute('data-public-action');
-      if (
-        name &&
-        [
-          'Programme opened',
-          'Programme enquiry opened',
-          'Event registration',
-          'Calendar download',
-        ].includes(name)
-      ) {
-        target.va?.('event', { name });
-      }
+      if (anchor) trackPublicAction(anchor.getAttribute('data-public-action'));
     };
     document.addEventListener('click', track, true);
     return () => document.removeEventListener('click', track, true);
   }, [choice, enabled]);
+
+  useEffect(() => {
+    if (!enabled || choice !== 'accepted') return;
+    if (
+      !pathname ||
+      !/^\/(?:en|fr|ar)\/programmes\/(?!compare(?:\/|$))[^/]+\/?$/.test(
+        pathname,
+      )
+    ) {
+      lastProgramme.current = null;
+      return;
+    }
+    if (
+      lastProgramme.current !== pathname &&
+      document.querySelector('[data-edition="programmes-slug"]') &&
+      trackPublicEvent(publicEvents.programmeViewed)
+    ) {
+      lastProgramme.current = pathname;
+    }
+  }, [choice, enabled, pathname]);
 
   if (!enabled || !hydrated || choice) return null;
   return (

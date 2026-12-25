@@ -36,6 +36,7 @@ export function ProgrammeEnquiryCard({
         href={card.href}
         aria-describedby="programme-enquiry-guidance"
         data-programme-panel-action
+        data-public-action="Programme enquiry opened"
       >
         {card.action}
         <span aria-hidden="true">{locale === 'ar' ? '←' : '→'}</span>

@@ -173,6 +173,7 @@ export default async function Page() {
               <div className={styles.heroActions}>
                 <ButtonLink
                   href={localizeHref(locale, '/consultations')}
+                  data-public-action="Consultation CTA clicked"
                   size="lg"
                 >
                   {copy.bookConsultation}
