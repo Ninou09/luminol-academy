@@ -19,6 +19,21 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
     await page.setViewportSize({ width: 320, height: 640 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(`/${locale}/programmes/${slug}`);
+    // Exercise the hydrated dialog, not the native fallback link or a
+    // first-visit cookie notice that can overlap the mobile CTA.
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-motion-ready',
+      'true',
+    );
+    const cookieNotice = page.locator('#luminol-cookie-preferences');
+    if (await cookieNotice.isVisible()) {
+      await cookieNotice
+        .getByRole('button', {
+          name: /Got it|Essential only|Compris|Essentiels uniquement|حسنًا|الضروري فقط/,
+        })
+        .click();
+      await expect(cookieNotice).toHaveCount(0);
+    }
     const trigger = page.locator('[data-programme-enquiry-action]').first();
     await expect(trigger).toHaveAttribute(
       'href',
@@ -79,7 +94,25 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
       ),
     ).toHaveCount(1);
     await expect(context.locator('img')).toHaveAttribute('alt', /.+/);
-    await expect(context.locator('figcaption')).toBeVisible();
+    await expect(context.locator('figcaption')).toHaveCount(0);
+    await expect(context).not.toContainText(
+      /AI-generated artwork|AI-assisted scene|Création visuelle par IA|عمل بصري مولّد بالذكاء الاصطناعي/i,
+    );
+    const mediaNote = context.locator('[data-programme-form-media-note]');
+    await expect(mediaNote).toBeVisible();
+    await expect(mediaNote).toHaveText(
+      {
+        en: 'Course artwork, not a session photograph.',
+        fr: 'Visuel du programme, pas une photo de séance.',
+        ar: 'عمل بصري عن البرنامج، وليس صورة لجلسة فعلية.',
+      }[locale],
+    );
+    const mediaNoteId = await mediaNote.getAttribute('id');
+    expect(mediaNoteId).toBeTruthy();
+    await expect(context.locator('figure')).toHaveAttribute(
+      'aria-describedby',
+      mediaNoteId!,
+    );
     const desktopColumns = await dialog.evaluate((el) => {
       const context = el.querySelector('[data-enquiry-context]')!;
       const form = el.querySelector('[data-native-programme]')!;

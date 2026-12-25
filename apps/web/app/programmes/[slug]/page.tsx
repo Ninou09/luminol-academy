@@ -588,19 +588,16 @@ const practiceGalleryCopy = {
     title: 'The subject in context',
     intro:
       'Ask the academy to confirm the exercises and teaching arrangements included in this programme.',
-    figure: 'AI-assisted scene · not an actual session',
   },
   fr: {
     title: 'Le sujet en contexte',
     intro:
       'L’académie peut vous préciser les exercices et les modalités de cette formation.',
-    figure: 'Scène créée avec IA · pas une séance réelle',
   },
   ar: {
     title: 'الموضوع في سياقه',
     intro:
       'اسأل الأكاديمية عن التمارين وترتيبات التكوين المدرجة في هذا البرنامج.',
-    figure: 'مشهد أُنشئ بمساعدة الذكاء الاصطناعي · ليس جلسة حقيقية',
   },
 } as const;
 
@@ -610,10 +607,12 @@ function ProgrammePracticeGallery({
   locale,
   slug,
   focus,
+  hasSeparateArchive = false,
 }: {
   locale: Locale;
   slug: string;
   focus?: string | undefined;
+  hasSeparateArchive?: boolean;
 }) {
   const cover = getProgrammeCover(slug);
   if (!cover) return null;
@@ -632,10 +631,18 @@ function ProgrammePracticeGallery({
         <h2 id="programme-context-title">{copy.title}</h2>
         <p>{focus ?? copy.intro}</p>
         {focus ? <p className={styles.galleryNote}>{copy.intro}</p> : null}
+        <p className={styles.mediaNote} data-programme-media-note>
+          {programmeVisualCopy[locale].disclosure}
+          {hasSeparateArchive
+            ? ` ${programmeVisualCopy[locale].archiveNote}`
+            : null}
+        </p>
       </div>
       <div className={styles.practiceGallery} data-photo-count={photos.length}>
         {photos.map((photo) => {
           const credit = photo.credit ?? programmeCoverCredit;
+          const archive =
+            photo.credit?.source.startsWith('Luminol Academy /') ?? false;
           return (
             <figure
               key={photo.src}
@@ -644,11 +651,7 @@ function ProgrammePracticeGallery({
               data-media-source={credit.source}
               data-media-license={credit.license}
               data-media-crop={photo.credit?.crop ?? 'center-center'}
-              data-photo-origin={
-                photo.credit?.source.startsWith('Luminol Academy /')
-                  ? 'archive'
-                  : 'ai-assisted'
-              }
+              data-photo-origin={archive ? 'archive' : 'ai-assisted'}
               data-programme-photo-reveal
             >
               <Image
@@ -658,9 +661,11 @@ function ProgrammePracticeGallery({
                 height={photo.height}
                 sizes="(max-width: 760px) 90vw, 48vw"
               />
-              <figcaption className={styles.photoCredit}>
-                {photo.credit?.label[locale] ?? copy.figure}
-              </figcaption>
+              {archive && photo.credit ? (
+                <figcaption className={styles.photoCredit}>
+                  {photo.credit.label[locale]}
+                </figcaption>
+              ) : null}
             </figure>
           );
         })}
@@ -669,13 +674,7 @@ function ProgrammePracticeGallery({
   );
 }
 
-function ProgrammeThematicArt({
-  locale,
-  slug,
-}: {
-  locale: Locale;
-  slug: string;
-}) {
+function ProgrammeThematicArt({ slug }: { slug: string }) {
   const visual = getProgrammeVisual(slug);
   if (!visual) return null;
   return (
@@ -696,9 +695,6 @@ function ProgrammeThematicArt({
       />
       <figcaption className={styles.artCaption}>
         <AcademyLogo className={styles.artLogo ?? ''} />
-        <span className={styles.artCredit}>
-          {programmeVisualCopy[locale].illustration}
-        </span>
       </figcaption>
     </figure>
   );
@@ -864,7 +860,7 @@ async function ReviewedProgrammePage({
               </div>
             </div>
             <div className={styles.heroAside}>
-              <ProgrammeThematicArt locale={locale} slug={reviewed.slug} />
+              <ProgrammeThematicArt slug={reviewed.slug} />
             </div>
           </div>
         </section>
@@ -1148,10 +1144,7 @@ export default async function ProgrammeDetailPage({
             </div>
 
             <div className={styles.heroAside}>
-              <ProgrammeThematicArt
-                locale={locale}
-                slug={programme.slug.current}
-              />
+              <ProgrammeThematicArt slug={programme.slug.current} />
               <div
                 data-act-cover={isAct || undefined}
                 className={
@@ -1397,6 +1390,10 @@ export default async function ProgrammeDetailPage({
                   locale={locale}
                   slug={reviewed.slug}
                   focus={reviewed.discussionPrompt?.[locale]}
+                  hasSeparateArchive={
+                    programme.slug.current ===
+                    'child-psychology-diagnosis-intervention'
+                  }
                 />
                 <ProgrammeJourney locale={locale} />
                 <ProgrammeFaq locale={locale} />

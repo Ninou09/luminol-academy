@@ -238,8 +238,9 @@
   border: 1px solid var(--waitlist-line);
   background: var(--color-brand-night);
 }
-.cover figcaption {
-  font-size: 0.67rem;
+.contextCredit {
+  margin: -0.5rem 0 0;
+  font-size: 0.72rem;
   color: var(--waitlist-muted);
   line-height: 1.4;
 }
