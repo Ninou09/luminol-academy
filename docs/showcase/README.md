@@ -14,7 +14,7 @@ These anonymous screenshots document the updated public interface. The assistant
 | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | [![Desktop conversation](assistant-desktop.jpg)](assistant-desktop.jpg) | [![Arabic right-to-left mobile chat](assistant-mobile-ar.jpg)](assistant-mobile-ar.jpg) |
 
-[View the consent screen](assistant-consent.jpg). The assistant asks for consent before sending a message and provides a route to the academy team. See the [runtime operator check](../public-runtime-readiness.md) for verification of actual provider availability.
+[View the refined consent screen](assistant-consent.jpg) · [Arabic mobile consent](assistant-consent-ar.jpg). The assistant asks for consent before sending a message and provides a route to the academy team. See the [runtime operator check](../public-runtime-readiness.md) for verification of actual provider availability.
 
 ![Localized navigation and highlighted current page](navigation.jpg)
 

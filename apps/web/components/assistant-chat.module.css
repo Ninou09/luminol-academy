@@ -193,12 +193,30 @@
   gap: 0.85rem;
   padding: 1.3rem;
 }
-.consentArt {
-  justify-self: center;
-  width: 6rem;
-  height: auto;
-  border-radius: 1.5rem;
-  mix-blend-mode: screen;
+.consentIntro {
+  display: grid;
+  gap: 0.55rem;
+  padding-block: 0.6rem 0.3rem;
+}
+.consentOrnament {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  color: var(--assistant-gold);
+}
+.consentOrnament::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, var(--assistant-rule), transparent);
+}
+.panel:dir(rtl) .consentOrnament::after {
+  transform: scaleX(-1);
+}
+.consentOrnament svg {
+  width: 4.7rem;
+  height: 2rem;
+  stroke-width: 1;
 }
 .consent h2 {
   margin: 0;
@@ -481,8 +499,8 @@
   .list {
     padding: 0.8rem;
   }
-  .consentArt {
-    width: 4.5rem;
+  .consentIntro {
+    padding-block: 0.15rem;
   }
   .form {
     padding: 0.65rem 0.75rem 0.35rem;
@@ -500,7 +518,7 @@
     inset-block-end: 0.5rem;
   }
   .head small,
-  .consentArt {
+  .consentOrnament {
     display: none;
   }
   .head,

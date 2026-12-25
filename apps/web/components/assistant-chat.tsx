@@ -287,15 +287,16 @@ export function AssistantChat({
 
       {!consented ? (
         <div className={styles.consent} data-lenis-prevent>
-          <Image
-            className={styles.consentArt}
-            src="/media/people/assistant-speech-bubble.webp"
-            alt=""
-            width={1254}
-            height={1254}
-            sizes="12rem"
-          />
-          <h2>{text.consentTitle}</h2>
+          <div className={styles.consentIntro}>
+            <span className={styles.consentOrnament} aria-hidden="true">
+              <svg viewBox="0 0 80 38" fill="none" stroke="currentColor">
+                <path d="M1 19h23m32 0h23M40 1l14 18-14 18-14-18L40 1Z" />
+                <path d="M40 9l8 10-8 10-8-10 8-10Z" />
+                <circle cx="40" cy="19" r="2" fill="currentColor" />
+              </svg>
+            </span>
+            <h2>{text.consentTitle}</h2>
+          </div>
           <div className={styles.consentCard}>
             <p>{text.consentBody}</p>
           </div>

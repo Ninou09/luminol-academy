@@ -41,6 +41,12 @@ for (const scenario of scenarios) {
     await page.goto(`/${scenario.locale}`);
     await page.getByRole('button', { name: scenario.launcher }).click();
     const dialog = page.getByRole('dialog');
+    await expect(
+      dialog.getByRole('button', { name: scenario.consent }),
+    ).toBeVisible();
+    await expect(
+      dialog.locator('img[src*="assistant-speech-bubble"]'),
+    ).toHaveCount(0);
     await dialog.getByRole('button', { name: scenario.consent }).click();
     await expect(dialog).toHaveAttribute('dir', scenario.direction);
     await dialog.getByRole('button', { name: scenario.quick }).click();
