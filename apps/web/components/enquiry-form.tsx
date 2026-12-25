@@ -420,44 +420,38 @@ export function EnquiryForm({
           )}
         </div>
 
-        <details
-          className="enquiry-details"
-          onInvalidCapture={(event) => {
-            event.currentTarget.open = true;
-          }}
-        >
-          <summary>{qualification.optionalDetails}</summary>
-          <p>{qualification.optionalDetailsHint}</p>
-          <div className="form-grid">
-            <label className="message-field">
-              <span>
-                {nativeWaitlist ? (
-                  waitlist.note
-                ) : (
-                  <>
-                    {copy.message} <small>{copy.optional}</small>
-                  </>
-                )}
-              </span>
-              <textarea
-                defaultValue={initialMessage}
-                maxLength={2000}
-                name="message"
-                rows={3}
-              />
-            </label>
-            <label>
-              <span>
-                {qualification.city} <small>{copy.optional}</small>
-              </span>
-              <input
-                autoComplete="address-level2"
-                maxLength={120}
-                name="city"
-                type="text"
-              />
-            </label>
-            {!nativeWaitlist && (
+        {!nativeWaitlist && (
+          <details
+            className="enquiry-details"
+            onInvalidCapture={(event) => {
+              event.currentTarget.open = true;
+            }}
+          >
+            <summary>{qualification.optionalDetails}</summary>
+            <p>{qualification.optionalDetailsHint}</p>
+            <div className="form-grid">
+              <label className="message-field">
+                <span>
+                  {copy.message} <small>{copy.optional}</small>
+                </span>
+                <textarea
+                  defaultValue={initialMessage}
+                  maxLength={2000}
+                  name="message"
+                  rows={3}
+                />
+              </label>
+              <label>
+                <span>
+                  {qualification.city} <small>{copy.optional}</small>
+                </span>
+                <input
+                  autoComplete="address-level2"
+                  maxLength={120}
+                  name="city"
+                  type="text"
+                />
+              </label>
               <label>
                 <span>
                   {qualification.deliveryPreference}{' '}
@@ -471,23 +465,24 @@ export function EnquiryForm({
                   <option value="NOT_SURE">{qualification.notSure}</option>
                 </select>
               </label>
-            )}
-            <label>
-              <span>
-                {qualification.timingPreference} <small>{copy.optional}</small>
-              </span>
-              <select defaultValue="" name="timingPreference">
-                <option value="">{qualification.chooseTiming}</option>
-                <option value="SOON">{qualification.soon}</option>
-                <option value="WITHIN_MONTH">
-                  {qualification.withinMonth}
-                </option>
-                <option value="LATER">{qualification.later}</option>
-                <option value="NOT_SURE">{qualification.notSure}</option>
-              </select>
-            </label>
-          </div>
-        </details>
+              <label>
+                <span>
+                  {qualification.timingPreference}{' '}
+                  <small>{copy.optional}</small>
+                </span>
+                <select defaultValue="" name="timingPreference">
+                  <option value="">{qualification.chooseTiming}</option>
+                  <option value="SOON">{qualification.soon}</option>
+                  <option value="WITHIN_MONTH">
+                    {qualification.withinMonth}
+                  </option>
+                  <option value="LATER">{qualification.later}</option>
+                  <option value="NOT_SURE">{qualification.notSure}</option>
+                </select>
+              </label>
+            </div>
+          </details>
+        )}
       </div>
       <div className="enquiry-confirmation">
         <label className="honeypot" aria-hidden="true">
@@ -498,13 +493,17 @@ export function EnquiryForm({
         {!readOnlyPreview && <TurnstileField key={challenge} locale={locale} />}
 
         <p className="form-note">
-          {
-            {
-              en: 'For a child, a parent or legal guardian should submit this form using their own contact details. Leave out diagnoses, documents and the child’s identifying information.',
-              fr: 'Pour un enfant, le parent ou représentant légal remplit le formulaire avec ses propres coordonnées. Omettez les diagnostics, documents et informations identifiant l’enfant.',
-              ar: 'للطلبات الخاصة بالأطفال، يستخدم الوالد أو الولي القانوني بيانات اتصاله الشخصية. لا تذكر التشخيص أو المستندات أو معلومات تكشف هوية الطفل.',
-            }[locale]
-          }
+          {nativeWaitlist
+            ? {
+                en: 'Use your own contact details. Do not share clinical or client information. The team will discuss dates and questions when they reply.',
+                fr: 'Utilisez vos propres coordonnées. Ne communiquez aucune donnée clinique ou information sur des patients. L’équipe précisera les dates et répondra à vos questions.',
+                ar: 'استخدم بيانات التواصل الخاصة بك. لا تشارك معلومات سريرية أو بيانات تخص المراجعين. سيناقش الفريق المواعيد والأسئلة عند التواصل معك.',
+              }[locale]
+            : {
+                en: 'For a child, a parent or legal guardian should submit this form using their own contact details. Leave out diagnoses, documents and the child’s identifying information.',
+                fr: 'Pour un enfant, le parent ou représentant légal remplit le formulaire avec ses propres coordonnées. Omettez les diagnostics, documents et informations identifiant l’enfant.',
+                ar: 'للطلبات الخاصة بالأطفال، يستخدم الوالد أو الولي القانوني بيانات اتصاله الشخصية. لا تذكر التشخيص أو المستندات أو معلومات تكشف هوية الطفل.',
+              }[locale]}
         </p>
         <label className="consent-field">
           <input

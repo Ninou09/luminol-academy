@@ -34,6 +34,42 @@ for (const [locale, title] of [
       await expect(dialog).toBeVisible();
       const form = dialog.locator('form[action="/api/enquiries"]');
       await expect(form.locator('[name="waitlistRole"]')).toBeVisible();
+      await expect(
+        form.locator(
+          '[name="message"], [name="city"], [name="timingPreference"]',
+        ),
+      ).toHaveCount(0);
+      const scroller = dialog.locator('[data-waitlist-scroll]');
+      const close = dialog.getByRole('button', { name: /Close|Fermer|إغلاق/ });
+      await expect(close).toBeVisible();
+      await expect(dialog).toHaveAttribute(
+        'dir',
+        locale === 'ar' ? 'rtl' : 'ltr',
+      );
+      for (const viewport of [
+        { width: 320, height: 640 },
+        { width: 760, height: 430 },
+        { width: 1440, height: 900 },
+      ]) {
+        await page.setViewportSize(viewport);
+        const metrics = await scroller.evaluate((el) => ({
+          scrollWidth: el.scrollWidth,
+          clientWidth: el.clientWidth,
+          scrollHeight: el.scrollHeight,
+          clientHeight: el.clientHeight,
+        }));
+        expect(metrics.scrollWidth).toBeLessThanOrEqual(
+          metrics.clientWidth + 1,
+        );
+        expect(metrics.clientHeight).toBeGreaterThan(100);
+        await scroller.evaluate((el) => (el.scrollTop = el.scrollHeight));
+        if (metrics.scrollHeight > metrics.clientHeight)
+          expect(await scroller.evaluate((el) => el.scrollTop)).toBeGreaterThan(
+            0,
+          );
+        await expect(close).toBeInViewport();
+        await expect(form.locator('button[type="submit"]')).toBeInViewport();
+      }
       if (preview)
         await expect(form.locator('button[type="submit"]')).toBeDisabled();
       else await expect(form.locator('button[type="submit"]')).toBeEnabled();
