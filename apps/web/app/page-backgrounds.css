@@ -245,7 +245,7 @@ main#main-content[data-edition='programmes-slug'][data-programme-theme] {
   --academy-art: var(--course-art);
   --course-art-width: max(42rem, 100vw);
   --course-art-height: calc(var(--course-art-width) * 3344 / 941);
-  --academy-art-veil: 18%;
+  --academy-art-veil: 24%;
   background-color: var(--color-brand-night);
   background-image:
     linear-gradient(var(--academy-art-shade), var(--academy-art-shade)),
@@ -267,9 +267,18 @@ main#main-content[data-edition='programmes-slug'][data-programme-theme] {
     center calc(-1 * var(--academy-art-lift));
   background-repeat: no-repeat, no-repeat, repeat-y;
 }
+main#main-content[data-programme-theme]:is(
+    [data-programme-theme='wine'],
+    [data-programme-theme='garnet'],
+    [data-programme-theme='indigo'],
+    [data-programme-theme='jade'],
+    [data-programme-theme='chestnut']
+  ) {
+  --academy-art-veil: 33%;
+}
 @media (max-width: 720px) {
   main#main-content[data-edition='programmes-slug'][data-programme-theme] {
-    --academy-art-veil: 27%;
+    --academy-art-veil: 34%;
   }
 }
 @media print {

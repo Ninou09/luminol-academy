@@ -4,7 +4,6 @@ import {
   programmeVisualCopy,
 } from '../../../lib/programme-visuals';
 import { HistoryPreference } from '../../../components/reading-history';
-import { GoldWeave } from '../../../components/gold-weave';
 import { discoverCopy } from '../../../lib/discover-copy';
 import {
   buildLanguageAlternates,
@@ -582,6 +581,86 @@ function ReviewedCover({ locale, slug }: { locale: Locale; slug: string }) {
   );
 }
 
+const practiceGalleryCopy = {
+  en: {
+    title: 'The subject in context',
+    intro:
+      'A visual illustration of the learning context. Confirm the programme’s actual exercises and teaching arrangements with the academy.',
+    figure: 'Educational illustration',
+  },
+  fr: {
+    title: 'Le sujet en contexte',
+    intro:
+      'Une illustration du contexte pédagogique. Confirmez auprès de l’académie les exercices et les modalités réels de la formation.',
+    figure: 'Illustration pédagogique',
+  },
+  ar: {
+    title: 'الموضوع في سياقه',
+    intro:
+      'صورة توضيحية لسياق التعلّم. تحقّق من التمارين الفعلية وترتيبات التكوين لدى الأكاديمية.',
+    figure: 'صورة تعليمية توضيحية',
+  },
+} as const;
+
+// A future approved demonstration photo can be appended here without adding a
+// blank frame or implying an actual clinical session. Preserve media provenance.
+function ProgrammePracticeGallery({
+  locale,
+  slug,
+  focus,
+}: {
+  locale: Locale;
+  slug: string;
+  focus?: string | undefined;
+}) {
+  const cover = getProgrammeCover(slug);
+  if (!cover) return null;
+  const copy = practiceGalleryCopy[locale];
+  const photos = [cover];
+  return (
+    <section
+      className={styles.archiveVisual}
+      aria-labelledby="programme-context-title"
+      data-programme-practice-gallery
+    >
+      <div className={styles.galleryIntro}>
+        <p className={styles.sectionLabel}>
+          {programmeVisualCopy[locale].original}
+        </p>
+        <h2 id="programme-context-title">{copy.title}</h2>
+        <p>{focus ?? copy.intro}</p>
+        {focus ? <p className={styles.galleryNote}>{copy.intro}</p> : null}
+      </div>
+      <div className={styles.practiceGallery} data-photo-count={photos.length}>
+        {photos.map((photo) => {
+          const credit = photo.credit ?? programmeCoverCredit;
+          return (
+            <figure
+              key={photo.src}
+              className={styles.practicePhoto}
+              data-editorial-frame
+              data-media-source={credit.source}
+              data-media-license={credit.license}
+              data-media-crop={photo.credit?.crop ?? 'center-center'}
+            >
+              <Image
+                src={photo.src}
+                alt={photo.alt[locale]}
+                width={photo.width}
+                height={photo.height}
+                sizes="(max-width: 760px) 90vw, 48vw"
+              />
+              <figcaption>
+                {photo.credit?.label[locale] ?? copy.figure}
+              </figcaption>
+            </figure>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
 function ProgrammeThematicArt({
   locale,
   slug,
@@ -737,7 +816,9 @@ async function ReviewedProgrammePage({
               >
                 {reviewed.title[locale]}
               </h1>
-              <GoldWeave form="arc" />
+              <div className={styles.heroDivider} aria-hidden="true">
+                <span />
+              </div>
               <p className={styles.summary} dir="auto">
                 {reviewed.summary[locale]}
               </p>
@@ -776,7 +857,9 @@ async function ReviewedProgrammePage({
             </div>
           </div>
         </section>
-        <HistoryPreference locale={locale} current={'p:' + reviewed.slug} />
+        <div className={styles.historyRow}>
+          <HistoryPreference locale={locale} current={'p:' + reviewed.slug} />
+        </div>
         <section id="programme-outline" className={styles.content}>
           <div className={styles.contentInner}>
             <ReviewedSyllabus
@@ -784,19 +867,11 @@ async function ReviewedProgrammePage({
               reviewed={reviewed}
               includeOriginalFacts
             />
-            <section
-              className={styles.archiveVisual}
-              aria-label={programmeVisualCopy[locale].original}
-            >
-              <div>
-                <p className={styles.sectionLabel}>
-                  {programmeVisualCopy[locale].original}
-                </p>
-                <h2>{reviewed.title[locale]}</h2>
-                <p>{reviewed.summary[locale]}</p>
-              </div>
-              <ReviewedCover locale={locale} slug={reviewed.slug} />
-            </section>
+            <ProgrammePracticeGallery
+              locale={locale}
+              slug={reviewed.slug}
+              focus={reviewed.discussionPrompt?.[locale]}
+            />
             <ProgrammeJourney locale={locale} />
             <ProgrammeFaq locale={locale} />
             <RelatedProgrammes locale={locale} reviewed={reviewed} />
@@ -1006,7 +1081,9 @@ export default async function ProgrammeDetailPage({
               >
                 {publicCopy.title}
               </h1>
-              <GoldWeave form="arc" />
+              <div className={styles.heroDivider} aria-hidden="true">
+                <span />
+              </div>
               <p className={styles.summary} dir="auto">
                 {summary}
               </p>
@@ -1169,10 +1246,12 @@ export default async function ProgrammeDetailPage({
               </Link>
             </p>
           )}
-        <HistoryPreference
-          locale={locale}
-          current={'p:' + programme.slug.current}
-        />
+        <div className={styles.historyRow}>
+          <HistoryPreference
+            locale={locale}
+            current={'p:' + programme.slug.current}
+          />
+        </div>
         <section id="programme-outline" className={styles.content}>
           <div className={styles.contentInner}>
             {bodyParagraphs.length > 0 ? (
@@ -1297,6 +1376,11 @@ export default async function ProgrammeDetailPage({
                   locale={locale}
                   reviewed={reviewed}
                   includeOriginalFacts={false}
+                />
+                <ProgrammePracticeGallery
+                  locale={locale}
+                  slug={reviewed.slug}
+                  focus={reviewed.discussionPrompt?.[locale]}
                 />
                 <ProgrammeJourney locale={locale} />
                 <ProgrammeFaq locale={locale} />

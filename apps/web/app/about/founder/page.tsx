@@ -23,6 +23,7 @@ import {
   founderEditorialPortrait,
   founderWebsite,
 } from '../../../lib/founder';
+import { academyArchive } from '../../../lib/academy-archive';
 import { founderPhotoCredit, founderPhotos } from '../../../lib/founder-photos';
 import { getRequestLocale } from '../../../lib/request-locale';
 import {
@@ -167,13 +168,13 @@ export default async function FounderPage() {
             />
             <figure
               className={styles.studyPhoto}
-              data-media-source={founderPhotoCredit.source}
-              data-media-license={founderPhotoCredit.license}
-              data-media-crop="center-center"
+              data-media-source={academyArchive.seminar.credit?.source}
+              data-media-license={academyArchive.seminar.credit?.license}
+              data-media-crop="full-frame"
             >
               <Image
-                src={founderPhotos.notes.src}
-                alt={founderPhotos.notes.alt[locale]}
+                src={academyArchive.seminar.src}
+                alt={academyArchive.seminar.alt[locale]}
                 fill
                 sizes="(max-width: 760px) 90vw, (max-width: 1200px) 46vw, 560px"
               />

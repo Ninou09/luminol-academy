@@ -946,3 +946,10 @@
   outline: 3px solid var(--color-editorial-brass-light);
   outline-offset: 4px;
 }
+
+.studyPhoto {
+  aspect-ratio: 1670 / 941;
+}
+.studyPhoto img {
+  object-position: center;
+}

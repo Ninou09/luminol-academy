@@ -58,12 +58,56 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
       expect(
         await main.evaluate((el) => getComputedStyle(el).backgroundRepeat),
       ).toBe('no-repeat, no-repeat, repeat-y');
-      const dimensions = await page
-        .locator('html')
-        .evaluate((el) => [el.scrollWidth, el.clientWidth]);
-      expect(dimensions[0]).toBeLessThanOrEqual(dimensions[1]! + 1);
+      for (const width of [320, 768, 1920]) {
+        await page.setViewportSize({ width, height: 850 });
+        const dimensions = await page
+          .locator('html')
+          .evaluate((el) => [el.scrollWidth, el.clientWidth]);
+        expect(dimensions[0]).toBeLessThanOrEqual(dimensions[1]! + 1);
+      }
+      await expect(
+        main.locator('[data-programme-practice-gallery]'),
+      ).toBeVisible();
     }
     expect(themes.size).toBe(courses.length);
     expect(backgrounds.size).toBe(courses.length);
   });
 }
+
+test('strong-colour programme keeps exposed text legible, artwork and extensible gallery at mobile and desktop sizes', async ({
+  page,
+}) => {
+  for (const locale of ['en', 'fr', 'ar'] as const) {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    for (const slug of [
+      'self-hypnosis',
+      'schema-therapy-course',
+      'family-counselor-course',
+    ]) {
+      await page.goto(`/${locale}/programmes/${slug}`);
+      const main = page.locator('main[data-programme-theme]');
+      const heading = main.getByRole('heading', { level: 1 });
+      await expect(heading).toBeVisible();
+      await expect(heading).not.toHaveCSS('text-shadow', 'none');
+      await expect(
+        main.locator('[data-programme-practice-gallery]'),
+      ).toBeVisible();
+      const gallery = main.locator('[data-programme-practice-gallery] figure');
+      await expect(gallery).toHaveCount(1);
+      await expect(gallery.locator('figcaption')).toBeVisible();
+      await expect(gallery.locator('img')).toHaveAttribute('alt', /.+/);
+      for (const width of [320, 390, 1024, 1920]) {
+        await page.setViewportSize({ width, height: 900 });
+        const metrics = await page.locator('html').evaluate((el) => ({
+          width: el.clientWidth,
+          scroll: el.scrollWidth,
+        }));
+        expect(metrics.scroll).toBeLessThanOrEqual(metrics.width + 1);
+      }
+      await expect(main.getByRole('heading', { level: 1 })).not.toHaveCSS(
+        'text-shadow',
+        'none',
+      );
+    }
+  }
+});
