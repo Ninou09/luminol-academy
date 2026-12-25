@@ -39,7 +39,12 @@ for (const scenario of scenarios) {
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(`/${scenario.locale}`);
-    await page.getByRole('button', { name: scenario.launcher }).click();
+    const launcher = page.getByRole('button', { name: scenario.launcher });
+    await expect(launcher).toBeEnabled();
+    await launcher.click();
+    await expect(
+      page.locator('button[aria-controls="luminol-assistant"]'),
+    ).toHaveAttribute('aria-expanded', 'true');
     const dialog = page.getByRole('dialog');
     await expect(
       dialog.getByRole('button', { name: scenario.consent }),
@@ -139,7 +144,12 @@ for (const [locale, modeLabel, restartLabel, question] of [
     const scenario = scenarios.find((item) => item.locale === locale)!;
     await page.setViewportSize({ width: 320, height: 568 });
     await page.goto(`/${locale}`);
-    await page.getByRole('button', { name: scenario.launcher }).click();
+    const launcher = page.getByRole('button', { name: scenario.launcher });
+    await expect(launcher).toBeEnabled();
+    await launcher.click();
+    await expect(
+      page.locator('button[aria-controls="luminol-assistant"]'),
+    ).toHaveAttribute('aria-expanded', 'true');
     const dialog = page.getByRole('dialog');
     await dialog.getByRole('button', { name: scenario.consent }).click();
     const input = dialog.getByRole('textbox');
@@ -160,3 +170,45 @@ for (const [locale, modeLabel, restartLabel, question] of [
     ).toBeVisible();
   });
 }
+
+test('assistant launcher cannot silently accept an early click without JavaScript', async ({
+  browser,
+}) => {
+  const page = await browser.newPage({
+    javaScriptEnabled: false,
+    viewport: { width: 390, height: 844 },
+  });
+  try {
+    await page.goto('/ar');
+    await expect(
+      page.getByRole('button', { name: scenarios[2].launcher }),
+    ).toBeDisabled();
+    await expect(page.locator('#luminol-assistant')).toHaveCount(0);
+  } finally {
+    await page.close();
+  }
+});
+
+test('assistant links to a specific reviewed course rather than an external catalogue', async ({
+  page,
+}) => {
+  await page.goto('/en');
+  const launcher = page.getByRole('button', { name: 'Ask Luminol Assistant' });
+  await expect(launcher).toBeEnabled();
+  await launcher.click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: 'I understand — start' }).click();
+  await dialog.getByRole('textbox').fill('Do you offer CBT training?');
+  await dialog.getByRole('textbox').press('Enter');
+  const link = dialog
+    .locator('[data-turn="assistant"]')
+    .last()
+    .getByRole('link', { name: /Cognitive behavioural therapy techniques/ });
+  await expect(link).toHaveAttribute(
+    'href',
+    '/en/programmes/cbt-techniques-course',
+  );
+  await link.click();
+  await expect(page).toHaveURL('/en/programmes/cbt-techniques-course');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+});

@@ -33,3 +33,17 @@ export function normalizeEnquiryPhone(value: string) {
     ? normalized.replace(/[() .-]/g, '')
     : normalized;
 }
+
+/** CRM waitlist accepts explicit international or Algerian mobile numbers. */
+export function normalizeWaitlistPhone(value: string) {
+  let phone = asciiDigits(value).replace(/[() .-]/g, '');
+  if (phone.startsWith('00')) phone = '+' + phone.slice(2);
+  if (/^0[567]\d{8}$/.test(phone)) phone = '+213' + phone.slice(1);
+  if (/^213[567]\d{8}$/.test(phone)) phone = '+' + phone;
+  return /^\+[1-9]\d{7,14}$/.test(phone) ? phone : null;
+}
+
+export const waitlistPhoneSchema = enquiryPhoneSchema.refine(
+  (value) => normalizeWaitlistPhone(value) !== null,
+  'Enter an Algerian mobile number or an international number with country code',
+);

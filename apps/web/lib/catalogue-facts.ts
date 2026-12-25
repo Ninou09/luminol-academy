@@ -1,6 +1,10 @@
 import type { Locale } from '@luminol/localization';
 import { algeriaDay } from './events';
 import type { PublishedEvent } from './public-events';
+import {
+  getReviewedProgrammeOutline,
+  canonicalReviewedProgrammeSlug,
+} from './reviewed-programme-outlines';
 
 type Duration = { hours: number; moreThan?: true } | { days: number };
 type OutlineFacts = { inPerson?: Duration; online?: Duration | true };
@@ -23,57 +27,20 @@ const outlineFacts: Readonly<Record<string, OutlineFacts>> = {
     inPerson: { hours: 30, moreThan: true },
     online: { hours: 30, moreThan: true },
   },
-  'act-therapy-techniques-course': {
+  'acceptance-commitment-therapy-act': {
     inPerson: { hours: 30 },
     online: { hours: 30 },
   },
+  'effective-parenting-program': { online: true },
   'learning-difficulties-parents-teachers': { inPerson: { days: 3 } },
 };
 
-const outlineAudience = {
-  psychologists: {
-    en: 'Psychologists',
-    fr: 'Psychologues',
-    ar: 'الأخصائيون النفسانيون',
-  },
-  eft: {
-    en: 'Psychologists and physicians',
-    fr: 'Psychologues et médecins',
-    ar: 'الأخصائيون النفسانيون والأطباء',
-  },
-  family: {
-    en: 'Psychologists, family counsellors and professionals supporting families',
-    fr: 'Psychologues, conseillers familiaux et professionnels de l’accompagnement des familles',
-    ar: 'الأخصائيون النفسانيون والمستشارون الأسريون والعاملون في دعم الأسرة',
-  },
-  learning: {
-    en: 'Clinical, school and educational psychologists',
-    fr: 'Psychologues cliniciens, scolaires et spécialistes de l’éducation',
-    ar: 'الأخصائيون النفسانيون العياديون والمدرسيون والمتخصصون في التربية العلاجية',
-  },
-  parents: {
-    en: 'Parents, teachers and education support professionals',
-    fr: 'Parents, enseignants et professionnels de l’accompagnement éducatif',
-    ar: 'الأولياء والمعلمون والمتخصصون في المرافقة التربوية',
-  },
-} as const;
-
-const audienceByOutline: Readonly<
-  Record<string, keyof typeof outlineAudience>
-> = {
-  'cbt-techniques-course': 'psychologists',
-  'eft-training-course': 'eft',
-  'marriage-counseling-course': 'psychologists',
-  'family-counselor-course': 'family',
-  'learning-difficulties-course': 'learning',
-  'child-psychology-diagnosis-intervention': 'psychologists',
-  'act-therapy-techniques-course': 'psychologists',
-  'learning-difficulties-parents-teachers': 'parents',
-};
-
 export function getOutlineAudience(slug: string, locale: Locale) {
-  const key = audienceByOutline[slug];
-  return key ? outlineAudience[key][locale] : null;
+  return (
+    getReviewedProgrammeOutline(canonicalReviewedProgrammeSlug(slug))?.audience[
+      locale
+    ].join(' · ') || null
+  );
 }
 
 export const catalogueFactsCopy = {
@@ -109,7 +76,7 @@ export function teachingHours(locale: Locale, hours: number) {
 }
 
 export function getOutlineVariants(slug: string, locale: Locale) {
-  const facts = outlineFacts[slug];
+  const facts = outlineFacts[canonicalReviewedProgrammeSlug(slug)];
   if (!facts) return [];
   const copy = catalogueFactsCopy[locale];
   const format = (duration: Duration | true) => {

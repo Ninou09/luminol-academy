@@ -20,9 +20,10 @@ export function DeferredScrollExperience() {
   const enabled = useMotionAllowed();
   const eligible =
     !/^\/(?:ar|fr|en)?\/?$/.test(pathname) &&
-    !/\/(?:contact|programmes\/compare|privacy|legal\/[^/]+)\/?$/.test(
-      pathname,
-    );
+    // Course detail pages already have their own CSS entrance effects. Keep
+    // their forms, interactive models and native fragment navigation outside
+    // the global GSAP/Lenis layout-measurement and smooth-scroll lifecycle.
+    !/\/(?:contact|programmes\/[^/]+|privacy|legal\/[^/]+)\/?$/.test(pathname);
   return enabled && eligible ? <InnerScroll /> : null;
 }
 

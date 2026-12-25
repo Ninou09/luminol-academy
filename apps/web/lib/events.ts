@@ -118,6 +118,7 @@ export const luminolEvents: readonly LuminolEvent[] = [
       fr: 'Programme de formation',
     },
     presenters: ['linda'],
+    pageHref: '/programmes/self-hypnosis',
   },
   {
     id: 'short-term-therapies',
@@ -137,6 +138,7 @@ export const luminolEvents: readonly LuminolEvent[] = [
     },
     presenters: ['fettouma'],
     registerHref: 'https://tally.so/r/Ek9gVA',
+    pageHref: '/programmes/short-term-therapies',
   },
   {
     id: 'clinical-interview-mistakes-2026-11-06',

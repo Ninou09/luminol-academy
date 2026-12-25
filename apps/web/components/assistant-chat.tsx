@@ -4,13 +4,17 @@ import { localizeHref, type Locale } from '@luminol/localization';
 import Image from 'next/image';
 import { z } from 'zod';
 import { publicSearch } from '../lib/public-seo';
+import {
+  reviewedProgrammeOutlines,
+  reviewedProgrammePath,
+} from '../lib/reviewed-programme-outlines';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 
 import styles from './assistant-chat.module.css';
 
-const pageSchema = z
-  .array(
-    z.enum([
+const assistantPageTitles = new Map<string, Record<Locale, { title: string }>>([
+  ...(
+    [
       '/contact',
       '/consultations',
       '/programmes',
@@ -21,8 +25,24 @@ const pageSchema = z
       '/schools/training',
       '/about/founder',
       '/events',
-    ]),
-  )
+    ] as const
+  ).map((path): [string, Record<Locale, { title: string }>] => [
+    path,
+    publicSearch[path],
+  ]),
+  ...reviewedProgrammeOutlines.map(
+    (entry): [string, Record<Locale, { title: string }>] => [
+      reviewedProgrammePath(entry.slug),
+      {
+        en: { title: entry.title.en },
+        fr: { title: entry.title.fr },
+        ar: { title: entry.title.ar },
+      },
+    ],
+  ),
+]);
+const pageSchema = z
+  .array(z.string().refine((path) => assistantPageTitles.has(path)))
   .max(3);
 
 type Message = {
@@ -370,7 +390,7 @@ export function AssistantChat({
                 ) : null}
                 {message.pages?.map((path) => (
                   <a key={path} href={localizeHref(locale, path)}>
-                    {publicSearch[path][locale].title}
+                    {assistantPageTitles.get(path)?.[locale].title}
                     <span aria-hidden="true">
                       {locale === 'ar' ? '←' : '→'}
                     </span>

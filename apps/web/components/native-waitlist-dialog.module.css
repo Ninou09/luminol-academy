@@ -1,0 +1,662 @@
+.dialog {
+  --waitlist-gutter: clamp(1rem, 2.8vw, 2rem);
+  --waitlist-muted: color-mix(
+    in srgb,
+    var(--color-editorial-cream) 78%,
+    var(--color-brand-night)
+  );
+  --waitlist-line: color-mix(
+    in srgb,
+    var(--color-editorial-brass) 38%,
+    transparent
+  );
+  --waitlist-available-height: 100dvh;
+  --waitlist-visible-top: 0px;
+  position: fixed;
+  inset-inline: 0;
+  top: calc(var(--waitlist-visible-top) + var(--waitlist-available-height) / 2);
+  bottom: auto;
+  margin-inline: auto;
+  margin-block: 0;
+  transform: translateY(-50%);
+  inline-size: min(calc(100% - 2.5rem), 62rem);
+  max-inline-size: 100%;
+  max-block-size: min(calc(var(--waitlist-available-height) - 2rem), 54rem);
+  padding: 0;
+  border: 1px solid var(--waitlist-line);
+  border-radius: 1.5rem;
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--color-editorial-cream);
+  background: color-mix(
+    in srgb,
+    var(--color-brand-night) 92%,
+    var(--color-brand-surface)
+  );
+  box-shadow:
+    0 2rem 6rem color-mix(in srgb, var(--color-brand-night) 82%, transparent),
+    inset 0 1px 0
+      color-mix(in srgb, var(--color-editorial-brass-light) 14%, transparent);
+  box-sizing: border-box;
+}
+.dialog[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  animation: waitlist-enter 300ms ease-out both;
+}
+.dialog::backdrop {
+  background: color-mix(in srgb, var(--color-brand-night) 77%, transparent);
+  backdrop-filter: blur(7px);
+}
+:global(html:has(dialog[data-waitlist-scroll-lock][open])) {
+  overflow: hidden;
+  scrollbar-gutter: auto;
+}
+.header {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: clamp(1rem, 2.5vw, 1.55rem) var(--waitlist-gutter);
+  border-block-end: 1px solid var(--waitlist-line);
+  background:
+    radial-gradient(
+      ellipse at 14% 0%,
+      color-mix(in srgb, var(--color-editorial-brass) 17%, transparent),
+      transparent 56%
+    ),
+    linear-gradient(
+      135deg,
+      color-mix(
+        in srgb,
+        var(--color-brand-night) 75%,
+        var(--color-brand-surface)
+      ),
+      var(--color-brand-night)
+    );
+}
+.heading {
+  min-inline-size: 0;
+}
+.header h2 {
+  margin: 0.45rem 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 3vw, 2.28rem);
+  font-weight: 500;
+  line-height: 1.16;
+  color: var(--color-editorial-cream);
+  overflow-wrap: anywhere;
+}
+.eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  font-size: 0.79rem;
+  font-weight: 650;
+  letter-spacing: 0.025em;
+  color: var(--color-editorial-brass-light);
+}
+.brandMark {
+  display: grid;
+  place-items: center;
+  inline-size: 1.65rem;
+  block-size: 1.65rem;
+  flex: none;
+  border: 1px solid var(--waitlist-line);
+  border-radius: 0.48rem;
+  color: var(--color-editorial-brass-light);
+  font-size: 1rem;
+  line-height: 1;
+  background: color-mix(in srgb, var(--color-editorial-brass) 9%, transparent);
+}
+.eyebrow b {
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--color-editorial-cream);
+}
+.section {
+  color: var(--waitlist-muted);
+  font-size: 0.75rem;
+}
+.header::after {
+  content: '';
+  position: absolute;
+  inset-inline: var(--waitlist-gutter);
+  inset-block-end: -1px;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--color-editorial-brass-light),
+    transparent
+  );
+}
+.separator {
+  width: 1rem;
+  height: 1px;
+  background: var(--color-editorial-brass);
+}
+.badge {
+  display: inline-block;
+  margin: 0.7rem 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  color: var(--color-editorial-brass-light);
+  font-size: 0.83rem;
+  line-height: 1.3;
+  font-weight: 680;
+}
+.close {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  min-block-size: 44px;
+  border: 1px solid var(--waitlist-line);
+  border-radius: 0.85rem;
+  color: var(--color-editorial-brass-light);
+  background: color-mix(in srgb, var(--color-brand-night) 64%, transparent);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background 180ms ease,
+    border-color 180ms ease;
+}
+.close:hover {
+  border-color: var(--color-editorial-brass-light);
+  background: color-mix(
+    in srgb,
+    var(--color-editorial-brass) 15%,
+    var(--color-brand-night)
+  );
+}
+.close:focus-visible,
+.dialog
+  :global(:is(input, select, textarea, summary, button, a):focus-visible) {
+  outline: 2px solid var(--color-editorial-brass-light);
+  outline-offset: 3px;
+}
+.body {
+  min-block-size: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-editorial-brass) var(--color-brand-night);
+  scroll-padding-block: 0.9rem;
+  padding: 1.15rem var(--waitlist-gutter) 1.3rem;
+}
+.interior {
+  display: grid;
+  grid-template-columns: minmax(0, 0.79fr) minmax(0, 1.67fr);
+  align-items: start;
+  gap: clamp(1rem, 2.2vw, 1.85rem);
+}
+.context {
+  display: grid;
+  gap: 1rem;
+  min-inline-size: 0;
+  padding: 1rem;
+  border: 1px solid var(--waitlist-line);
+  border-radius: 1rem;
+  background:
+    linear-gradient(
+      155deg,
+      color-mix(in srgb, var(--color-editorial-brass) 7%, transparent),
+      transparent 48%
+    ),
+    color-mix(
+      in srgb,
+      var(--color-brand-night) 92%,
+      var(--color-editorial-cream)
+    );
+}
+.contextLabel {
+  margin: 0;
+  color: var(--color-editorial-brass-light);
+  font-size: 0.72rem;
+  font-weight: 650;
+}
+.cover {
+  display: grid;
+  gap: 0.42rem;
+  margin: 0;
+  min-inline-size: 0;
+}
+.coverImage {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  max-block-size: 12rem;
+  object-fit: contain;
+  border-radius: 0.62rem;
+  border: 1px solid var(--waitlist-line);
+  background: var(--color-brand-night);
+}
+.cover figcaption {
+  font-size: 0.67rem;
+  color: var(--waitlist-muted);
+  line-height: 1.4;
+}
+.contextEmblem {
+  display: grid;
+  place-items: center;
+  min-block-size: 7rem;
+  border: 1px solid var(--waitlist-line);
+  border-radius: 0.75rem;
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, var(--color-editorial-brass) 18%, transparent),
+    transparent 70%
+  );
+}
+.contextEmblem span {
+  display: grid;
+  place-items: center;
+  inline-size: 3.8rem;
+  block-size: 3.8rem;
+  border: 1px solid var(--waitlist-line);
+  transform: rotate(45deg);
+  color: var(--color-editorial-brass-light);
+  font-size: 2rem;
+  line-height: 1;
+}
+.contextTitle {
+  margin: 0;
+  padding-block-start: 0.7rem;
+  border-block-start: 1px solid var(--waitlist-line);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.13rem;
+  color: var(--color-editorial-cream);
+}
+.nextSteps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.72rem;
+}
+.nextSteps li {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  align-items: start;
+  gap: 0.56rem;
+  color: var(--waitlist-muted);
+  font-size: 0.81rem;
+  line-height: 1.5;
+}
+.nextSteps li span {
+  display: grid;
+  place-items: center;
+  inline-size: 1.4rem;
+  block-size: 1.4rem;
+  border: 1px solid var(--waitlist-line);
+  border-radius: 50%;
+  color: var(--color-editorial-brass-light);
+  font-size: 0.64rem;
+  line-height: 1;
+}
+.contextPrivacy {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0;
+  padding-block-start: 0.8rem;
+  border-block-start: 1px solid var(--waitlist-line);
+  color: var(--waitlist-muted);
+  font-size: 0.72rem;
+  line-height: 1.5;
+}
+.contextPrivacy svg {
+  flex: none;
+  color: var(--color-editorial-brass-light);
+}
+.formPanel {
+  min-inline-size: 0;
+}
+.sectionLabel {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: var(--color-editorial-brass-light);
+  font-size: 0.85rem;
+  font-weight: 680;
+}
+.marker {
+  display: grid;
+  place-items: center;
+  flex: 0 0 1.8rem;
+  block-size: 1.8rem;
+  border: 1px solid var(--waitlist-line);
+  border-radius: 50%;
+  font-variant-numeric: tabular-nums;
+}
+.rule {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--waitlist-line), transparent);
+}
+.dialog[dir='rtl'] .rule {
+  rotate: 180deg;
+}
+.dialog :global(.enquiry-form) {
+  inline-size: 100%;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.85rem;
+  grid-template-columns: minmax(0, 1fr);
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  color: var(--color-editorial-cream);
+}
+.dialog :global(.enquiry-form .form-heading) {
+  margin-block-start: 0.5rem;
+}
+.dialog :global(.enquiry-form .form-heading p) {
+  margin-block: 0;
+  color: var(--waitlist-muted);
+  font-size: 0.94rem;
+  line-height: 1.55;
+}
+.dialog :global(.enquiry-form .form-heading [role='status']) {
+  margin-block-start: 0.6rem;
+  padding: 0.65rem 0.8rem;
+  border-inline-start: 2px solid var(--color-editorial-brass);
+  background: color-mix(in srgb, var(--color-editorial-brass) 8%, transparent);
+  color: var(--color-editorial-brass-light);
+  font-size: 0.82rem;
+}
+.dialog :global(.enquiry-form .form-grid) {
+  margin: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem 1rem;
+}
+.dialog :global(.enquiry-form .form-grid label) {
+  min-inline-size: 0;
+  gap: 0.28rem;
+}
+.dialog :global(.enquiry-form .form-grid label > span) {
+  color: var(--color-editorial-cream);
+  font-size: 0.88rem;
+  letter-spacing: normal;
+  font-weight: 650;
+}
+.dialog :global(.enquiry-form .form-grid small),
+.dialog :global(.enquiry-form .form-note),
+.dialog :global(.enquiry-form .enquiry-details > p) {
+  color: var(--waitlist-muted);
+  font-size: 0.83rem;
+  line-height: 1.55;
+  margin: 0;
+}
+.dialog :global(.enquiry-form .form-grid :is(input, select, textarea)) {
+  min-inline-size: 0;
+  box-sizing: border-box;
+  min-block-size: 2.9rem;
+  border: 1px solid
+    color-mix(
+      in srgb,
+      var(--color-editorial-brass) 55%,
+      var(--color-brand-night)
+    );
+  border-radius: 0.75rem;
+  background: color-mix(
+    in srgb,
+    var(--color-brand-night) 90%,
+    var(--color-editorial-cream)
+  );
+  color: var(--color-editorial-cream);
+  color-scheme: dark;
+  font-size: max(16px, 1rem);
+  scroll-margin-block: 0.8rem;
+}
+.dialog :global(.enquiry-form .form-grid :is(input, select, textarea):hover) {
+  border-color: var(--color-editorial-brass);
+}
+.dialog :global(.enquiry-form .enquiry-details) {
+  margin: 0;
+  padding: 0.65rem 0;
+  border-color: var(--waitlist-line);
+}
+.dialog :global(.enquiry-form .enquiry-details summary) {
+  color: var(--color-editorial-brass-light);
+  min-block-size: 44px;
+}
+.dialog :global(.enquiry-form .enquiry-details .form-grid) {
+  margin-block-start: 1rem;
+}
+.dialog :global(.enquiry-form .consent-field) {
+  margin: 0;
+  padding: 0.8rem;
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--color-editorial-brass) 6%, transparent);
+  border: 1px solid var(--waitlist-line);
+  color: var(--color-editorial-cream);
+  font-size: 0.85rem;
+  line-height: 1.55;
+  font-weight: 500;
+}
+.dialog :global(.enquiry-form .consent-field input) {
+  flex: 0 0 1.15rem;
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
+  accent-color: var(--color-editorial-brass);
+}
+.dialog :global(.enquiry-form :is(.consent-field, .form-note) a) {
+  color: var(--color-editorial-brass-light);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.dialog :global(.enquiry-form .form-actions) {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0;
+  padding-block-start: 0.35rem;
+}
+.dialog :global(.enquiry-form .form-actions button) {
+  inline-size: 100%;
+  min-block-size: 3.25rem;
+  border: 1px solid var(--color-editorial-brass-light);
+  border-radius: 0.75rem;
+  background: linear-gradient(
+    110deg,
+    var(--color-editorial-brass),
+    var(--color-editorial-brass-light)
+  );
+  color: var(--color-brand-night);
+  font-weight: 760;
+  letter-spacing: 0.01em;
+  transition:
+    filter 180ms ease,
+    box-shadow 180ms ease;
+}
+.dialog :global(.enquiry-form .form-actions button:not(:disabled):hover) {
+  filter: brightness(1.08);
+  box-shadow: 0 0 1.5rem
+    color-mix(in srgb, var(--color-editorial-brass) 20%, transparent);
+}
+.dialog :global(.enquiry-form .form-actions button:disabled) {
+  opacity: 1;
+  background: color-mix(
+    in srgb,
+    var(--color-brand-night) 75%,
+    var(--color-editorial-brass)
+  );
+  color: var(--color-editorial-cream);
+  border-color: var(--waitlist-line);
+  cursor: not-allowed;
+}
+.dialog :global(.enquiry-form .form-status:empty) {
+  display: none;
+}
+.dialog :global(.enquiry-form .form-status:not(:empty)) {
+  color: var(--color-editorial-cream);
+  font-size: 0.9rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.dialog :global(.enquiry-form .form-status-error),
+.dialog :global(.enquiry-form [aria-invalid='true']) {
+  border-inline-start: 2px solid var(--color-brand-danger);
+}
+.footer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0.75rem var(--waitlist-gutter)
+    max(0.75rem, env(safe-area-inset-bottom));
+  border-block-start: 1px solid var(--waitlist-line);
+  color: var(--waitlist-muted);
+  font-size: 0.8rem;
+  text-align: center;
+  background: var(--color-brand-night);
+}
+.footerIcon {
+  color: var(--color-editorial-brass-light);
+}
+.dialog :global(.enquiry-form .form-heading [role='status'] a) {
+  color: inherit;
+  font-weight: 750;
+  text-decoration: underline;
+}
+.dialog :global(.enquiry-form .form-status-success:not(:empty)) {
+  border: 1px solid var(--waitlist-line);
+  padding: 0.8rem 1rem;
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--color-editorial-brass) 8%, transparent);
+}
+.dialog :global(.enquiry-form .form-status-success:not(:empty))::before {
+  display: block;
+  font-size: 1.4rem;
+  color: var(--color-editorial-brass-light);
+  content: '✓' / '';
+}
+.dialog :global(.enquiry-form[data-enquiry-confirmed='true'] .enquiry-fields),
+.dialog
+  :global(
+    .enquiry-form[data-enquiry-confirmed='true']
+      .enquiry-confirmation
+      > :not(.form-actions)
+  ),
+.dialog
+  :global(
+    .enquiry-form[data-enquiry-confirmed='true']
+      .form-actions
+      > :not(.form-status)
+  ) {
+  display: none;
+}
+.dialog :global(.enquiry-form[data-enquiry-confirmed='true'] .form-actions) {
+  padding: 1rem 0 0;
+}
+@media (max-width: 48rem) {
+  .dialog {
+    inline-size: min(calc(100% - 1rem), 36rem);
+    max-block-size: calc(var(--waitlist-available-height) - 1rem);
+    border-radius: 1rem;
+  }
+  .interior {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* The title and action remain fixed at mobile sizes; the editorial
+     sidebar never consumes the space needed by the form and keyboard. */
+  .context {
+    display: none;
+  }
+  .body {
+    padding-block: 0.85rem;
+  }
+}
+@media (max-width: 34rem) {
+  .dialog :global(.enquiry-form .form-grid) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .eyebrow .section,
+  .eyebrow .separator {
+    display: none;
+  }
+  .header {
+    gap: 0.65rem;
+    padding-block: 0.85rem;
+  }
+  .header h2 {
+    font-size: clamp(1.2rem, 4vw, 1.45rem);
+    line-height: 1.22;
+  }
+  .badge {
+    margin-block-start: 0.42rem;
+  }
+}
+/* Short visible viewport (e.g. on-screen keyboard). */
+@media (max-height: 480px) {
+  .header {
+    padding-block: 0.5rem;
+  }
+  .header h2 {
+    font-size: 1.15rem;
+    margin-block-start: 0.3rem;
+  }
+  .eyebrow .section,
+  .eyebrow .separator,
+  .badge,
+  .footer,
+  .context {
+    display: none;
+  }
+  .interior {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.dialog[data-compact-height='true'] .header {
+  padding-block: 0.5rem;
+}
+.dialog[data-compact-height='true'] .header h2 {
+  font-size: 1.15rem;
+  margin-block-start: 0.3rem;
+}
+.dialog[data-compact-height='true']
+  :is(.badge, .footer, .context, .eyebrow .section, .eyebrow .separator) {
+  display: none;
+}
+.dialog[data-compact-height='true'] .interior {
+  grid-template-columns: minmax(0, 1fr);
+}
+.dialog[open] .body:focus-within {
+  scroll-padding-block: 1.3rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dialog[open] {
+    animation: none;
+  }
+  .close,
+  .dialog :global(.enquiry-form .form-actions button) {
+    transition: none;
+  }
+}
+@keyframes waitlist-enter {
+  from {
+    opacity: 0;
+    scale: 0.99;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+.dialogLogo {
+  --academy-logo-unit: 0.54rem;
+}

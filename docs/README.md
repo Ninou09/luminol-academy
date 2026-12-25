@@ -67,6 +67,8 @@ This index lists every document in the repository, grouped by purpose. Guides ma
 | [Public enquiry readiness](public-enquiry-readiness.md)     | Shorter enquiry paths and their rules             |
 | [Public runtime readiness](public-runtime-readiness.md)     | Verify AI provider mode and rate limiter          |
 
+[Каталог программ и единая очередь заявок (RU)](programme-catalogue-intake.ru.md)
+
 ## Operations and security
 
 | Document                                                          | What it covers                                    |
@@ -98,3 +100,5 @@ This index lists every document in the repository, grouped by purpose. Guides ma
 - Keep identifiers, commands, paths and environment variable names in `code` format and in English in both languages.
 - When you change an **AR** guide, update its Arabic counterpart in the same pull request.
 - Never include secrets, client data or personal details of learners in documentation or screenshots.
+
+- [Единая CRM и личный кабинет](standalone-crm-cutover.ru.md): решение владельца, встроенная форма и контролируемый переход.

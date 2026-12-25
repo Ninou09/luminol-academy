@@ -137,12 +137,36 @@ for (const locale of ['ar', 'fr', 'en'] as const) {
 test('reading history remembers a public course by ID only and can be disabled', async ({
   page,
 }) => {
-  await page.goto(
+  const runtimeErrors: string[] = [];
+  page.on('pageerror', (error) => {
+    runtimeErrors.push(error.message);
+    console.error('Programme fixture browser error:', error.message);
+  });
+  // React/Next may catch an exception in their global error boundary instead
+  // of emitting pageerror; preserve that diagnostic in the CI log as well.
+  page.on('console', (message) => {
+    if (message.type() === 'error')
+      console.error('Programme fixture console error:', message.text());
+  });
+  // Exercise the real full-motion deep link, including the anchor and query.
+  // A decorative scroll enhancement must never prevent access to the course.
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const response = await page.goto(
     '/en/programmes/' + slug + '?source=example#programme-outline',
   );
+  expect(response?.ok()).toBe(true);
+  await expect(page.locator('html')).toHaveAttribute('data-motion', 'full');
+  await expect(page.locator('#programme-outline')).toBeVisible();
+  await expect(page.locator('html')).not.toHaveClass(/(?:^|\s)lenis(?:\s|$)/);
   await page.locator('html[data-motion-ready]').waitFor({ state: 'attached' });
+  const cookie = page.getByRole('button', {
+    name: /Got it|Essential only/,
+  });
+  if (await cookie.isVisible()) await cookie.click();
   const preference = page.locator('[data-reading-preference] input');
-  await preference.check();
+  await preference.focus();
+  await page.keyboard.press('Space');
+  await expect(preference).toBeChecked();
   await expect
     .poll(() => page.evaluate(() => localStorage.getItem('luminol-reading-v1')))
     .toBe(JSON.stringify(['p:' + slug]));
@@ -156,6 +180,7 @@ test('reading history remembers a public course by ID only and can be disabled',
   expect(
     await page.evaluate(() => localStorage.getItem('luminol-reading-v1')),
   ).toBeNull();
+  expect(runtimeErrors).toEqual([]);
 });
 
 for (const [locale, width, reducedMotion] of [

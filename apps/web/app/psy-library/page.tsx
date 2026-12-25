@@ -22,6 +22,7 @@ import {
   familyPathways,
   founderProgrammeSource,
 } from '../../lib/psychology-library';
+import { reviewedProgrammePath } from '../../lib/reviewed-programme-outlines';
 import { getRequestLocale } from '../../lib/request-locale';
 import {
   visualResourcesCopy,
@@ -46,7 +47,7 @@ const copy = {
     clinical: 'Clinical approaches and practice',
     family: 'Learning and parenting',
     source: 'Based on Kheddaoui Fettouma’s published course outlines.',
-    outline: 'Read the original syllabus (Arabic)',
+    outline: 'View programme',
     act: 'View the Academy’s ACT programme',
     personal: 'See all programmes on her site',
   },
@@ -67,7 +68,7 @@ const copy = {
     clinical: 'Approches et pratique cliniques',
     family: 'Apprentissage et parentalité',
     source: 'D’après les plans de formation publiés par Kheddaoui Fettouma.',
-    outline: 'Lire le programme d’origine (arabe)',
+    outline: 'Voir le programme',
     act: 'Voir la formation ACT de l’académie',
     personal: 'Voir toutes les formations sur son site',
   },
@@ -87,7 +88,7 @@ const copy = {
     clinical: 'المقاربات والممارسة السريرية',
     family: 'التعلّم والتنشئة',
     source: 'استنادًا إلى محاور التكوين المنشورة على موقع خداوي فطومة.',
-    outline: 'اقرأ محاور الدورة الأصلية',
+    outline: 'عرض البرنامج',
     act: 'اطّلع على برنامج ACT في الأكاديمية',
     personal: 'استعرض جميع الدورات على موقعها',
   },
@@ -257,12 +258,10 @@ export default async function PsychologyLibrary() {
             <ul className={styles.pathways}>
               {pathways.map((entry) => {
                 const isAct = entry.slug === 'act-therapy-techniques-course';
-                const href = isAct
-                  ? localizeHref(
-                      locale,
-                      '/programmes/acceptance-commitment-therapy-act',
-                    )
-                  : `https://luminolacademy.nl/${entry.slug}`;
+                const href = localizeHref(
+                  locale,
+                  reviewedProgrammePath(entry.slug),
+                );
                 return (
                   <li
                     id={'topic-' + entry.slug}
@@ -277,12 +276,7 @@ export default async function PsychologyLibrary() {
                       aria-label={`${isAct ? text.act : text.outline} — ${entry.title[locale]}`}
                     >
                       {isAct ? text.act : text.outline}{' '}
-                      <span
-                        className={isAct ? undefined : 'external-arrow'}
-                        aria-hidden="true"
-                      >
-                        {isAct ? direction : null}
-                      </span>
+                      <span aria-hidden="true">{direction}</span>
                     </a>
                   </li>
                 );

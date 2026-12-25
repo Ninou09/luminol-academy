@@ -1,3 +1,8 @@
+import {
+  isNativeWaitlistOpen,
+  nativeWaitlistEnabled,
+  nativeProgrammeInterestEnabled,
+} from '../../../lib/native-waitlist.server';
 import { readJsonBody } from '@luminol/validation/http-body';
 import {
   responseHeaders,
@@ -10,14 +15,23 @@ import {
   readSubmissionId,
   savedPublicSubmission,
   storePublicSubmission,
+  shouldCapturePublicEnquiry,
 } from '../../../lib/public-form-submission.server';
 import { contactSchema, normalizeEnquiryPhone } from '@luminol/validation';
 import { after } from 'next/server';
 
 import { dispatchEnquiryCommunications } from '../../../lib/enquiry-communications.server';
 import { getPublicProgrammeBySlug } from '../../../lib/programme-detail';
+import { getReviewedProgrammeOutline } from '../../../lib/reviewed-programme-outlines';
+import {
+  isProgrammeWaitlist,
+  localizeProgrammePublicCopy,
+} from '../../../lib/programme-presentation';
 import { sendTelegramEnquiryAlert } from '../../../lib/telegram-notify.server';
 import { verifyTurnstileToken } from '../../../lib/turnstile.server';
+import { nativeWaitlist } from '../../../lib/native-waitlist';
+
+import { getPublicEvents } from '../../../lib/public-events';
 
 const MAX_BODY_SIZE = 20_000;
 export async function POST(request: Request): Promise<Response> {
@@ -88,8 +102,28 @@ export async function POST(request: Request): Promise<Response> {
     );
   }
 
+  const waitlist = result.data.waitlistSlug ? nativeWaitlist : null;
+  if (
+    waitlist &&
+    (!nativeWaitlistEnabled() ||
+      !(await getPublicEvents()).some(isNativeWaitlistOpen))
+  )
+    return jsonResponse({ code: 'waitlist_unavailable' }, 503);
+  if (result.data.programmeInterest && !nativeProgrammeInterestEnabled())
+    return jsonResponse({ code: 'programme_intake_unavailable' }, 503);
   let programme = null;
-  if (result.data.programmeSlug) {
+  // Reviewed historical outlines are information requests only. They are a
+  // separate exact allowlist, not a bypass of active CMS programme lookup.
+  const outline =
+    result.data.programmeInterest === 'reviewed-outline' &&
+    result.data.programmeSlug
+      ? isProgrammeWaitlist(result.data.programmeSlug)
+        ? undefined
+        : getReviewedProgrammeOutline(result.data.programmeSlug)
+      : null;
+  if (result.data.programmeInterest === 'reviewed-outline' && !outline)
+    return jsonResponse({ code: 'programme_retired' }, 410);
+  if (result.data.programmeSlug && !outline) {
     try {
       programme = await getPublicProgrammeBySlug(
         result.data.programmeSlug,
@@ -100,9 +134,24 @@ export async function POST(request: Request): Promise<Response> {
     }
     if (!programme) return jsonResponse({ code: 'programme_retired' }, 410);
   }
-  const school = programme
-    ? getProgrammeEnquiryDefaults(result.data.locale, programme).school
-    : result.data.school;
+  const school =
+    waitlist?.school ??
+    (outline ? 'PSYCHOLOGY' : undefined) ??
+    (programme
+      ? getProgrammeEnquiryDefaults(result.data.locale, programme).school
+      : result.data.school);
+  const programmeSlug =
+    waitlist?.slug ?? outline?.slug ?? programme?.slug.current ?? null;
+  const programmeTitle =
+    waitlist?.title[result.data.locale] ??
+    outline?.title[result.data.locale] ??
+    (programme && result.data.programmeInterest
+      ? localizeProgrammePublicCopy(result.data.locale, programme).title
+      : programme?.title) ??
+    null;
+  const message = waitlist
+    ? `[Waitlist role: ${result.data.waitlistRole}]${result.data.message ? `\n${result.data.message}` : ''}`
+    : result.data.message;
 
   // Normalize only the saved contact number. Keep the validated draft used
   // for idempotent retry lookup identical across the validation upgrade.
@@ -111,26 +160,31 @@ export async function POST(request: Request): Promise<Response> {
     : null;
   let enquiry: { id: string; created: boolean };
   try {
-    enquiry = await storePublicSubmission(operation.id, {
-      name: result.data.name,
-      email: result.data.email,
-      phone,
-      city: result.data.city || null,
-      preferredContact: result.data.preferredContact,
-      deliveryPreference: result.data.deliveryPreference ?? null,
-      timingPreference: result.data.timingPreference ?? null,
-      school,
-      programmeSlug: programme?.slug.current ?? null,
-      programmeTitleSnapshot: programme?.title ?? null,
-      landingPath: result.data.landingPath ?? null,
-      utmSource: result.data.utmSource ?? null,
-      utmMedium: result.data.utmMedium ?? null,
-      utmCampaign: result.data.utmCampaign ?? null,
-      utmContent: result.data.utmContent ?? null,
-      message: result.data.message,
-      locale: result.data.locale,
-      consent: result.data.consent,
-    });
+    enquiry = await storePublicSubmission(
+      operation.id,
+      {
+        name: result.data.name,
+        email: result.data.email,
+        phone,
+        city: result.data.city || null,
+        preferredContact: result.data.preferredContact,
+        deliveryPreference: result.data.deliveryPreference ?? null,
+        timingPreference: result.data.timingPreference ?? null,
+        school,
+        programmeSlug,
+        programmeTitleSnapshot: programmeTitle,
+        ...(waitlist ? { source: 'website-waitlist' } : {}),
+        landingPath: result.data.landingPath ?? null,
+        utmSource: result.data.utmSource ?? null,
+        utmMedium: result.data.utmMedium ?? null,
+        utmCampaign: result.data.utmCampaign ?? null,
+        utmContent: result.data.utmContent ?? null,
+        message,
+        locale: result.data.locale,
+        consent: result.data.consent,
+      },
+      { waitlistRole: result.data.waitlistRole },
+    );
   } catch {
     return jsonResponse(
       { error: 'We could not save your enquiry. Please try again.' },
@@ -139,6 +193,10 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   if (!enquiry.created) return jsonResponse({ submitted: true }, 200);
+  // When the standalone CRM is selected, its outbox owns the staff handoff.
+  // Do not generate a competing staff queue or external notification.
+  if (shouldCapturePublicEnquiry(waitlist ? 'website-waitlist' : undefined))
+    return jsonResponse({ submitted: true }, 201);
 
   try {
     after(async () => {
@@ -149,14 +207,14 @@ export async function POST(request: Request): Promise<Response> {
         phone,
         preferredContact: result.data.preferredContact,
         school,
-        programmeTitleSnapshot: programme?.title ?? null,
+        programmeTitleSnapshot: programmeTitle,
         locale: result.data.locale,
-        message: result.data.message,
+        message,
       });
       const telegram = await sendTelegramEnquiryAlert({
         id: enquiry.id,
         school,
-        programmeTitle: programme?.title ?? null,
+        programmeTitle,
         locale: result.data.locale,
       });
       if (telegram === 'failed') {

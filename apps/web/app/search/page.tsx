@@ -15,6 +15,7 @@ import { getPublicEvents } from '../../lib/public-events';
 import { discoverCopy } from '../../lib/discover-copy';
 import { journalArticles, journalCopy } from '../../lib/journal';
 import { localizeProgrammePublicCopy } from '../../lib/programme-presentation';
+import { canonicalReviewedProgrammeSlug } from '../../lib/reviewed-programme-outlines';
 import { getRequestLocale } from '../../lib/request-locale';
 import { getPublicProgrammes } from '../../lib/sanity';
 import { visualResourcesCopy } from '../../lib/visual-resources/copy';
@@ -38,7 +39,6 @@ type Result = {
   path: string;
   text?: string;
   programmeSlug?: string;
-  suggestionPath?: string;
 };
 
 export default async function SearchPage({
@@ -69,19 +69,21 @@ export default async function SearchPage({
           return {
             title,
             description: summary,
-            path: `/programmes/${programme.slug.current}`,
-            programmeSlug: programme.slug.current,
+            path: catalogueOutlineHref(programme.slug.current),
+            programmeSlug: canonicalReviewedProgrammeSlug(
+              programme.slug.current,
+            ),
           };
         }),
         ...getCatalogueOutlines({ query: '' }, publications).map((entry) => ({
           title: entry.title[locale],
           description: entry.summary[locale],
           path: catalogueOutlineHref(entry.slug),
-          suggestionPath: '/psy-library#topic-' + entry.slug,
           text: foldSearch(
             [
               ...Object.values(entry.title),
               ...Object.values(entry.summary),
+              ...Object.values(entry.modules).flat(),
             ].join(' '),
           ),
           programmeSlug: entry.slug,
@@ -190,14 +192,12 @@ export default async function SearchPage({
               query={query}
               entries={[
                 ...groups.flatMap((group) =>
-                  group.results.map(
-                    ({ title, description, path, suggestionPath }) => ({
-                      title,
-                      group: group.title,
-                      href: localizeHref(locale, suggestionPath ?? path),
-                      text: foldSearch(title + ' ' + description),
-                    }),
-                  ),
+                  group.results.map(({ title, description, path, text }) => ({
+                    title,
+                    group: group.title,
+                    href: localizeHref(locale, path),
+                    text: text ?? foldSearch(title + ' ' + description),
+                  })),
                 ),
                 ...journalArticles
                   .filter((article) => article.draft)

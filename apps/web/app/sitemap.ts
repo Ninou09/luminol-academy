@@ -7,6 +7,11 @@ import type { MetadataRoute } from 'next';
 
 import { journalArticles } from '../lib/journal';
 import { isPublicProgrammeSlug } from '../lib/programme-detail';
+import {
+  reviewedProgrammeOutlines,
+  reviewedProgrammePath,
+  shortTermProgramme,
+} from '../lib/reviewed-programme-outlines';
 import { legalDocuments } from '../lib/public-legal';
 import { publicSearch } from '../lib/public-seo';
 import { getPublicProgrammes } from '../lib/sanity';
@@ -37,8 +42,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const programme of (await getPublicProgrammes(undefined, true)) ?? []) {
     const slug = programme.slug.current.trim().toLowerCase();
     if (!isPublicProgrammeSlug(slug)) continue;
-    const path = `/programmes/${slug}`;
+    const path = reviewedProgrammePath(slug);
     if (!entries.has(path)) entries.set(path, programme.updatedAt ?? undefined);
+  }
+
+  // Include editorial informational courses even when no CMS entries exist.
+  for (const outline of [...reviewedProgrammeOutlines, shortTermProgramme]) {
+    const path = reviewedProgrammePath(outline.slug);
+    if (!entries.has(path)) entries.set(path, undefined);
   }
 
   return Array.from(entries).flatMap(([path, changedAt]) => {

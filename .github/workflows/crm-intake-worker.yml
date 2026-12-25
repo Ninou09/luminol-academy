@@ -1,0 +1,62 @@
+name: Standalone CRM intake worker
+
+# Manual-only until a separately approved operational schedule is verified.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: standalone-crm-intake-worker
+  cancel-in-progress: false
+
+jobs:
+  deliver:
+    if: github.ref == 'refs/heads/main' && vars.LUMINOL_CRM_WORKER_ENABLED == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Require explicit delivery configuration
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          LUMINOL_CRM_INTAKE_TOKEN: ${{ secrets.LUMINOL_CRM_INTAKE_TOKEN }}
+          LUMINOL_CRM_INTAKE_ENDPOINT: ${{ vars.LUMINOL_CRM_INTAKE_ENDPOINT }}
+          LUMINOL_CRM_INTAKE_VERIFIED_ORIGIN: ${{ vars.LUMINOL_CRM_INTAKE_VERIFIED_ORIGIN }}
+          LUMINOL_CRM_INTAKE_CAPTURE_ENABLED: ${{ vars.LUMINOL_CRM_INTAKE_CAPTURE_ENABLED }}
+          LUMINOL_CRM_INTAKE_DELIVERY_ENABLED: ${{ vars.LUMINOL_CRM_INTAKE_DELIVERY_ENABLED }}
+          LUMINOL_CRM_INTAKE_CONTRACT_VERIFIED: ${{ vars.LUMINOL_CRM_INTAKE_CONTRACT_VERIFIED }}
+          LUMINOL_CRM_WAITLIST_CONTRACT_VERIFIED: ${{ vars.LUMINOL_CRM_WAITLIST_CONTRACT_VERIFIED }}
+        run: |
+          if [ -z "$DATABASE_URL" ] || [ -z "$LUMINOL_CRM_INTAKE_TOKEN" ] || [ -z "$LUMINOL_CRM_INTAKE_ENDPOINT" ] || [ -z "$LUMINOL_CRM_INTAKE_VERIFIED_ORIGIN" ] || [ "$LUMINOL_CRM_INTAKE_CAPTURE_ENABLED" != 1 ] || [ "$LUMINOL_CRM_INTAKE_DELIVERY_ENABLED" != 1 ] || [ "$LUMINOL_CRM_INTAKE_CONTRACT_VERIFIED" != 1 ] || [ "$LUMINOL_CRM_WAITLIST_CONTRACT_VERIFIED" != 1 ]; then
+            echo "::error::Standalone CRM worker configuration is incomplete."
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10.34.5
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm db:generate
+      - name: Deliver one verified CRM batch
+        id: dispatch
+        run: pnpm --filter @luminol/worker run:crm:once --require-enabled
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          LUMINOL_CRM_INTAKE_TOKEN: ${{ secrets.LUMINOL_CRM_INTAKE_TOKEN }}
+          LUMINOL_CRM_INTAKE_ENDPOINT: ${{ vars.LUMINOL_CRM_INTAKE_ENDPOINT }}
+          LUMINOL_CRM_INTAKE_VERIFIED_ORIGIN: ${{ vars.LUMINOL_CRM_INTAKE_VERIFIED_ORIGIN }}
+          LUMINOL_CRM_INTAKE_CAPTURE_ENABLED: ${{ vars.LUMINOL_CRM_INTAKE_CAPTURE_ENABLED }}
+          LUMINOL_CRM_INTAKE_DELIVERY_ENABLED: ${{ vars.LUMINOL_CRM_INTAKE_DELIVERY_ENABLED }}
+          LUMINOL_CRM_INTAKE_CONTRACT_VERIFIED: ${{ vars.LUMINOL_CRM_INTAKE_CONTRACT_VERIFIED }}
+          LUMINOL_CRM_WAITLIST_CONTRACT_VERIFIED: ${{ vars.LUMINOL_CRM_WAITLIST_CONTRACT_VERIFIED }}
+      - name: Check CRM delivery backlog
+        if: "!cancelled() && steps.dispatch.outcome != 'skipped'"
+        timeout-minutes: 2
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: pnpm --filter @luminol/database exec prisma db execute --file operations/check-crm-intake-queue.sql

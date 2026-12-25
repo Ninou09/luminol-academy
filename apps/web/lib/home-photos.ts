@@ -16,12 +16,7 @@ function homePhoto(
 }
 
 export const homePhotos = {
-  seminar: {
-    ...academyArchive.seminar,
-    src: '/media/home/seminar-hd.webp',
-    width: 1920,
-    height: 1082,
-  } satisfies PeoplePhoto,
+  seminar: academyArchive.seminar,
   workshopTable: homePhoto('slider-workshop-table', 'wide', {
     en: 'Workshop folders and a pencil on a sunlit table',
     fr: 'Des dossiers d’atelier et un crayon sur une table éclairée par le soleil',

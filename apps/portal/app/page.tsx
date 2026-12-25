@@ -1,4 +1,8 @@
-import { requireUser } from '@luminol/auth';
+import {
+  requireUser,
+  AuthorizationError,
+  provisionAuthenticatedLearner,
+} from '@luminol/auth';
 import {
   formatLocalizedDate,
   formatLocalizedNumber,
@@ -17,7 +21,7 @@ import { getPortalArrow } from '../lib/portal-direction';
 import { getPortalRequestLocale } from '../lib/request-locale';
 import { setCertificateVisibility } from './certificates/actions';
 
-import { resolveWebsiteOrigin } from '../lib/website-url';
+import { getWebsiteHref, resolveWebsiteOrigin } from '../lib/website-url';
 
 const dashboardExtras = {
   en: {
@@ -78,8 +82,62 @@ const dashboardExtras = {
 >;
 
 export default async function Page() {
-  const user = await requireUser();
   const locale = await getPortalRequestLocale();
+  let user: Awaited<ReturnType<typeof requireUser>>;
+  try {
+    user = await requireUser();
+  } catch (error) {
+    if (
+      !(error instanceof AuthorizationError) ||
+      error.message !== 'User account is not synchronized'
+    )
+      throw error;
+    try {
+      // Only after verified live-provider rollout; never grant a new role from
+      // test credentials or from a failing/missing identity provider.
+      if (
+        process.env.LUMINOL_LEARNER_PROVISIONING_ENABLED !== '1' ||
+        !process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY?.startsWith('pk_live_')
+      )
+        throw error;
+      user = await provisionAuthenticatedLearner();
+    } catch {
+      const copy = {
+        en: [
+          'Your account is being prepared',
+          'We could not load your learner profile yet. Please try again or contact the academy.',
+          'Try again',
+          'Contact the academy',
+        ],
+        fr: [
+          'Votre compte est en préparation',
+          'Votre profil apprenant n’est pas encore accessible. Réessayez ou contactez l’académie.',
+          'Réessayer',
+          'Contacter l’académie',
+        ],
+        ar: [
+          'حسابك قيد الإعداد',
+          'لم نتمكن من تحميل ملفك التعليمي بعد. أعد المحاولة أو تواصل مع الأكاديمية.',
+          'إعادة المحاولة',
+          'تواصل مع الأكاديمية',
+        ],
+      }[locale];
+      return (
+        <main className="dashboard-shell">
+          <section className="dashboard-section" aria-labelledby="sync-title">
+            <div className="section-heading">
+              <h1 id="sync-title">{copy[0]}</h1>
+            </div>
+            <p>{copy[1]}</p>
+            <p>
+              <a href={localizeHref(locale, '/')}>{copy[2]}</a> ·{' '}
+              <a href={getWebsiteHref(locale, '/contact')}>{copy[3]}</a>
+            </p>
+          </section>
+        </main>
+      );
+    }
+  }
   const copy = getPortalCopy(locale).dashboard;
   const extras = dashboardExtras[locale];
   const dashboard = await getLearnerDashboard(user.id);

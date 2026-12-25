@@ -2830,3 +2830,19 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
       drop-shadow(0 0 0.15rem var(--color-editorial-brass));
   }
 }
+
+/* The owner-supplied documentary photograph retains its original orientation. */
+.hero .slides[data-slide='0'] .heroBand img {
+  object-position: 70% 50%;
+  transform: none;
+}
+.hero:dir(rtl) .slides[data-slide='0'] .heroBand img {
+  object-position: 55% 50%;
+  transform: none;
+}
+@media (max-width: 860px) {
+  .hero .slides[data-slide='0'] .heroBand img,
+  .hero:dir(rtl) .slides[data-slide='0'] .heroBand img {
+    object-position: 71% 50%;
+  }
+}

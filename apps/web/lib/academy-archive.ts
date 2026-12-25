@@ -15,6 +15,7 @@ function archivePhoto(
   height: number,
   crop: string,
   alt: Record<Locale, string>,
+  collection = 'Downloads.rar',
 ): PeoplePhoto {
   return {
     src: `/media/academy-archive/${slug}.webp`,
@@ -22,7 +23,7 @@ function archivePhoto(
     height,
     alt,
     credit: {
-      source: `Luminol Academy / Downloads.rar / ${file}`,
+      source: `Luminol Academy / ${collection} / ${file}`,
       license: 'Supplied by Luminol Academy for publication on its website',
       label: academyArchiveLabel,
       crop,
@@ -32,16 +33,17 @@ function archivePhoto(
 
 export const academyArchive = {
   seminar: archivePhoto(
-    'seminar-room',
-    'photo_5228901647143085808_y.jpg',
-    960,
-    541,
+    'seminar-room-dec2026',
+    'photo_5294343350867667219_w.jpg',
+    1670,
+    941,
     'full-frame',
     {
       en: 'A trainer addresses an audience seated at round tables during a seminar',
       fr: 'Une formatrice s’adresse aux personnes assises autour de tables rondes pendant un séminaire',
       ar: 'مدرّبة تتحدث إلى الحضور الجالسين حول طاولات مستديرة خلال ندوة',
     },
+    'Owner-supplied photographs, December 2026',
   ),
   classroom: archivePhoto(
     'classroom-participants',
@@ -164,15 +166,16 @@ export const academyArchive = {
     },
   ),
   ceremony: archivePhoto(
-    'recognition-ceremony',
-    'photo_5228901647143085825_y.jpg',
-    3840,
-    2872,
+    'recognition-ceremony-dec2026',
+    'photo_5294343350867667218_w.jpg',
+    1450,
+    1085,
     'full-frame',
     {
-      en: 'A woman receives a presentation folder on stage during a ceremony',
-      fr: 'Une femme reçoit une pochette sur scène lors d’une cérémonie',
-      ar: 'امرأة تتسلّم ملفًا على المنصة خلال حفل',
+      en: 'Two people hold a certificate at an event',
+      fr: 'Deux personnes tiennent un certificat lors d’une cérémonie',
+      ar: 'شخصان يحملان شهادة خلال حفل',
     },
+    'Owner-supplied photographs, December 2026',
   ),
 };

@@ -1,4 +1,5 @@
-import type { Locale } from '@luminol/localization';
+import { localizeHref, type Locale } from '@luminol/localization';
+import Link from 'next/link';
 import { ShortlistButton } from '../../components/programme-shortlist';
 import {
   catalogueDate,
@@ -6,8 +7,21 @@ import {
   getOutlineVariants,
   trainingFormat,
 } from '../../lib/catalogue-facts';
-import { localizeProgrammeDelivery } from '../../lib/programme-presentation';
+import {
+  localizeProgrammeDelivery,
+  localizeProgrammeViewAction,
+} from '../../lib/programme-presentation';
 import { eventsCopy } from '../../lib/events';
+import {
+  eventRegistrationHref,
+  isNativeWaitlistOpen,
+  nativeWaitlistEnabled,
+  nativeWaitlistPreview,
+  nativeWaitlistHref,
+  nativeProgrammeInterestEnabled,
+} from '../../lib/native-waitlist.server';
+import { NativeWaitlistDialog } from '../../components/native-waitlist-dialog';
+import { getPublicCopy } from '../../lib/public-localization';
 import Image from 'next/image';
 
 import {
@@ -29,19 +43,16 @@ import styles from './page.module.css';
 
 const copy = {
   en: {
-    status: 'Course outline',
-    action: 'View course outline',
-    language: 'Original outline in Arabic',
+    status: 'Enquire about availability',
+    action: 'Request information',
   },
   fr: {
-    status: 'Présentation du cours',
-    action: 'Voir la présentation du cours',
-    language: 'Présentation originale en arabe',
+    status: 'Disponibilité sur demande',
+    action: 'Demander des informations',
   },
   ar: {
-    status: 'محاور الدورة',
-    action: 'اطّلع على محاور الدورة',
-    language: 'المحاور الأصلية بالعربية',
+    status: 'استفسر عن توفر البرنامج',
+    action: 'اطلب معلومات',
   },
 } as const;
 
@@ -57,6 +68,8 @@ function ReferenceCard({
   fallbackImage,
   action,
   outline = false,
+  waitlistDialog,
+  enquiry,
 }: {
   id: string;
   locale: Locale;
@@ -69,6 +82,13 @@ function ReferenceCard({
   fallbackImage: PeoplePhoto;
   action?: { href: string; label: string } | undefined;
   outline?: boolean;
+  waitlistDialog?: { preview: boolean; href: string } | undefined;
+  enquiry?: {
+    label: string;
+    href: string;
+    preview: boolean;
+    source: 'reviewed-outline' | 'published-programme';
+  };
 }) {
   const cover = getProgrammeCover(
     id === 'act-therapy-techniques-course'
@@ -107,9 +127,9 @@ function ReferenceCard({
         </div>
         <h3 id={titleId} dir="auto">
           {action && outline ? (
-            <a className={styles.titleLink} href={action.href}>
+            <Link className={styles.titleLink} href={action.href}>
               {title}
-            </a>
+            </Link>
           ) : (
             title
           )}
@@ -121,17 +141,55 @@ function ReferenceCard({
           ))}
         </ul>
         <div className={styles.cardActions}>
-          {action && (
-            <a
-              className={styles.primaryAction}
-              href={action.href}
-              aria-label={`${action.label} · ${title}`}
-              data-editorial-primary
-            >
-              {action.label}{' '}
-              <span className="external-arrow" aria-hidden="true" />
-            </a>
+          {action &&
+            (waitlistDialog ? (
+              <NativeWaitlistDialog
+                locale={locale}
+                copy={getPublicCopy(locale).form}
+                className={styles.primaryAction}
+                label={action.label}
+                title={title}
+                href={waitlistDialog.href}
+                preview={waitlistDialog.preview}
+              />
+            ) : (
+              <a
+                className={styles.primaryAction}
+                href={action.href}
+                aria-label={`${action.label} · ${title}`}
+                data-editorial-primary
+              >
+                {action.label}{' '}
+                {!outline && (
+                  <span className="external-arrow" aria-hidden="true" />
+                )}
+              </a>
+            ))}
+          {enquiry && (
+            <NativeWaitlistDialog
+              locale={locale}
+              copy={getPublicCopy(locale).form}
+              className={styles.secondaryAction}
+              label={enquiry.label}
+              title={title}
+              href={enquiry.href}
+              preview={enquiry.preview}
+              programme={{
+                slug: id,
+                school: 'PSYCHOLOGY',
+                source: enquiry.source,
+              }}
+              intent="interest"
+            />
           )}
+          {!outline && id === 'short-term-therapies' ? (
+            <Link
+              href={localizeHref(locale, `/programmes/${id}`)}
+              className={styles.secondaryAction}
+            >
+              {localizeProgrammeViewAction(locale)}
+            </Link>
+          ) : null}
           <ShortlistButton slug={id} title={title} locale={locale} />
         </div>
       </div>
@@ -156,15 +214,29 @@ export function CatalogueOutline({
       status={text.status}
       factsLabel={catalogueFactsCopy[locale].outlineFormat}
       details={[
-        text.language,
+        ...(entry.paid ? [eventsCopy[locale].paid] : []),
         ...getOutlineVariants(entry.slug, locale).map(({ label, duration }) =>
           [label, duration].filter(Boolean).join(' · '),
         ),
       ]}
       fallbackImage={peoplePhotos.academyLecture}
       action={{
-        href: catalogueOutlineHref(entry.slug),
+        href: localizeHref(locale, catalogueOutlineHref(entry.slug)),
+        label: localizeProgrammeViewAction(locale),
+      }}
+      enquiry={{
+        href: localizeHref(
+          locale,
+          `/contact?programme=${entry.slug}&intake=programme${entry.slug === 'acceptance-commitment-therapy-act' ? '' : '&source=reviewed-outline'}#contact-form`,
+        ),
         label: text.action,
+        preview:
+          entry.slug === 'acceptance-commitment-therapy-act' ||
+          !nativeProgrammeInterestEnabled(),
+        source:
+          entry.slug === 'acceptance-commitment-therapy-act'
+            ? 'published-programme'
+            : 'reviewed-outline',
       }}
       outline
     />
@@ -182,6 +254,10 @@ export function CataloguePaidTraining({
   const copy = eventsCopy[locale];
   const date = event.date ? catalogueDate(locale, event.date) : copy.dateTbc;
   const format = localizeProgrammeDelivery(locale, trainingFormat(event));
+  const registrationHref = eventRegistrationHref(locale, event);
+  const preview = nativeWaitlistPreview();
+  const dialog =
+    isNativeWaitlistOpen(event) && (nativeWaitlistEnabled() || preview);
   return (
     <ReferenceCard
       id={event.id}
@@ -196,10 +272,13 @@ export function CataloguePaidTraining({
         ...(format ? [format] : []),
       ]}
       fallbackImage={image}
+      waitlistDialog={
+        dialog ? { preview, href: nativeWaitlistHref(locale) } : undefined
+      }
       action={
-        event.registerHref
+        registrationHref
           ? {
-              href: event.registerHref,
+              href: registrationHref,
               label:
                 event.status === 'waitlist' ? copy.joinWaitlist : copy.details,
             }

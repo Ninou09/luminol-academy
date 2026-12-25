@@ -106,7 +106,17 @@ test('public headings animate without clipping and reflow at phone widths', asyn
     await expect(title).toHaveCSS('animation-name', 'luminol-title-arrival');
     await expect(title.locator('div')).toHaveCount(0);
     await page.setViewportSize({ width: 390, height: 844 });
-    await section.scrollIntoViewIfNeeded();
+    await expect(section).toBeVisible();
+    await expect
+      .poll(async () => {
+        try {
+          await section.scrollIntoViewIfNeeded({ timeout: 2500 });
+          return true;
+        } catch {
+          return false;
+        }
+      })
+      .toBe(true);
     await expect(section).toHaveAttribute('data-title-arrived');
     await expect(section.locator('div')).toHaveCount(0);
     await expect(section).toBeInViewport();

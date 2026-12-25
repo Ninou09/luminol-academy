@@ -696,3 +696,10 @@
     }
   }
 }
+
+.hero .heroPhoto {
+  aspect-ratio: 1670 / 941;
+}
+.hero .heroPhoto img {
+  object-position: center;
+}

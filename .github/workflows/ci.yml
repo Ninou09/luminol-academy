@@ -59,6 +59,7 @@ jobs:
         run: |
           pnpm --filter @luminol/worker run:once
           pnpm --filter @luminol/worker run:social:once
+          pnpm --filter @luminol/worker run:crm:once
         env:
           DATABASE_URL: postgresql://luminol:luminol@localhost:5432/luminol
           RESEND_API_KEY: re_ci_fixture
@@ -66,6 +67,10 @@ jobs:
           LUMINOL_SOCIAL_PUBLISHING_WORKER_MODE: 'OFF'
       - name: Check production email-queue SQL on ephemeral PostgreSQL
         run: pnpm --filter @luminol/database exec prisma db execute --file operations/check-email-notification-queue.sql
+        env:
+          DATABASE_URL: postgresql://luminol:luminol@localhost:5432/luminol
+      - name: Check standalone CRM queue SQL on ephemeral PostgreSQL
+        run: pnpm --filter @luminol/database exec prisma db execute --file operations/check-crm-intake-queue.sql
         env:
           DATABASE_URL: postgresql://luminol:luminol@localhost:5432/luminol
       - name: Check documentation links, workspace commands and routes

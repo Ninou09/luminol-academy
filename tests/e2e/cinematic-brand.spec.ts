@@ -63,7 +63,10 @@ test('hero and school photographs retain their source metadata', async ({
 }) => {
   await page.goto('/en');
   const hero = page.locator('#top [data-media-source]');
-  await expect(hero).toHaveAttribute('data-media-source', /Downloads\.rar/);
+  await expect(hero).toHaveAttribute(
+    'data-media-source',
+    /Owner-supplied photographs, December 2026.*photo_5294343350867667219_w\.jpg/,
+  );
   await expect(hero.locator('img')).toHaveAttribute('alt', /round tables/);
   await expect(page.locator('#top canvas')).toHaveCount(0);
   const schoolPhotos = {

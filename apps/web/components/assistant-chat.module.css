@@ -562,3 +562,10 @@
 .restart:hover {
   background: var(--gilt-wash);
 }
+
+.launcher:disabled {
+  cursor: wait;
+}
+.launcher:disabled .pulse {
+  animation: none;
+}

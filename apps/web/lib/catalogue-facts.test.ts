@@ -6,7 +6,9 @@ it('keeps hours scoped to the delivery format in the underlying outline', () => 
     { mode: 'IN_PERSON', label: 'In person', duration: '18 hours' },
     { mode: 'ONLINE', label: 'Online', duration: null },
   ]);
-  expect(getOutlineVariants('effective-parenting-program', 'en')).toEqual([]);
+  expect(getOutlineVariants('effective-parenting-program', 'en')).toEqual([
+    { mode: 'ONLINE', label: 'Online', duration: null },
+  ]);
 });
 
 it('uses the academy timezone when deciding whether a cohort date is still current', () => {

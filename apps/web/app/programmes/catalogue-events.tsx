@@ -1,3 +1,4 @@
+import { eventRegistrationHref } from '../../lib/native-waitlist.server';
 import { localizeHref, type Locale } from '@luminol/localization';
 
 import { eventsCopy, hasEventEnded } from '../../lib/events';
@@ -73,6 +74,7 @@ export function CatalogueEvents({
           <ul className={styles.sourceGrid}>
             {paidEvents.map((event) => {
               const closed = hasEventEnded(event, now);
+              const registrationHref = eventRegistrationHref(locale, event);
               const date = event.secondDate ?? event.date;
               const status = closed
                 ? text.archive
@@ -90,8 +92,8 @@ export function CatalogueEvents({
                   <h3>{event.title[locale]}</h3>
                   {date && <time dateTime={date}>{dateLabel(date)}</time>}
                   {event.audience && <p>{event.audience[locale]}</p>}
-                  {!closed && event.registerHref && (
-                    <a href={event.registerHref}>
+                  {!closed && registrationHref && (
+                    <a href={registrationHref}>
                       {event.status === 'waitlist'
                         ? eventsCopy[locale].joinWaitlist
                         : eventsCopy[locale].details}{' '}

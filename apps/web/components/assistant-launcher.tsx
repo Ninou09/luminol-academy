@@ -3,13 +3,18 @@
 import type { Locale } from '@luminol/localization';
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useRef, useState, useSyncExternalStore } from 'react';
 import styles from './assistant-chat.module.css';
 
 const ChatPanel = dynamic(
   () => import('./assistant-chat').then(({ AssistantChat }) => AssistantChat),
   { ssr: false },
 );
+
+// The launcher is visible in server HTML before React can handle clicks.
+const subscribe = () => () => {};
+const clientReady = () => true;
+const serverReady = () => false;
 
 const labels = {
   en: { open: 'Ask Luminol Assistant', close: 'Close the assistant' },
@@ -24,6 +29,7 @@ export function AssistantLauncher({
   locale: Locale;
   whatsappHref: string | null;
 }) {
+  const ready = useSyncExternalStore(subscribe, clientReady, serverReady);
   const button = useRef<HTMLButtonElement>(null);
   const [started, setStarted] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -37,6 +43,7 @@ export function AssistantLauncher({
       <button
         ref={button}
         type="button"
+        disabled={!ready}
         className={styles.launcher}
         aria-expanded={expanded}
         aria-controls={expanded ? 'luminol-assistant' : undefined}

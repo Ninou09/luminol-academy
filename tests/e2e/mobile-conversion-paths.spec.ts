@@ -36,12 +36,18 @@ test('Arabic programme enquiry handoff stays usable at 320px', async ({
     await expect(enquiry).toBeVisible();
 
     const enquiryHref = await enquiry.getAttribute('href');
-    expect(enquiryHref).toMatch(/^\/ar\/contact\?programme=[^&#]+$/);
+    expect(enquiryHref).toMatch(
+      /^\/ar\/contact\?programme=[^&#]+&intake=programme#contact-form$/,
+    );
 
     await enquiry.click();
-    await expect(page).toHaveURL(/\/ar\/contact\?programme=[^&#]+$/);
     await expect(
-      page.locator('[data-contact-form] form.enquiry-form'),
+      page.locator('dialog[open] [data-native-programme]'),
+    ).toBeVisible();
+    await page.keyboard.press('Escape');
+    await page.goto(enquiryHref!);
+    await expect(
+      page.locator('[data-contact-form] [data-native-programme]'),
     ).toBeVisible();
   }
 

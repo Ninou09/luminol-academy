@@ -1,24 +1,20 @@
 import { getOutlineVariants, trainingFormat } from './catalogue-facts';
 import { hasEventEnded } from './events';
-import {
-  editorialPhotos,
-  newEditorialPhotos,
-  type PeoplePhoto,
-} from './people-photos';
+import { editorialPhotos, type PeoplePhoto } from './people-photos';
 import {
   foldProgrammeSearch,
   type ProgrammeDiscoveryFilters,
 } from './programme-discovery';
 import {
-  clinicalPathways,
-  familyPathways,
-  founderProgrammeSource,
-} from './psychology-library';
+  canonicalReviewedProgrammeSlug,
+  reviewedProgrammeOutlines,
+  reviewedProgrammePath,
+} from './reviewed-programme-outlines';
 import { isEventScheduled, type PublishedEvent } from './public-events';
 import { getSchools, type SchoolSlug } from './schools';
 
 export function catalogueOutlineHref(slug: string) {
-  return new URL('/' + slug, founderProgrammeSource).href;
+  return reviewedProgrammePath(slug);
 }
 
 export function getCatalogueOutlines(
@@ -27,12 +23,13 @@ export function getCatalogueOutlines(
 ) {
   if ((filters.school && filters.school !== 'psychology') || filters.language)
     return [];
-  const slugs = new Set(published?.map(({ slug }) => slug.current) ?? []);
-  if (slugs.has('acceptance-commitment-therapy-act')) {
-    slugs.add('act-therapy-techniques-course');
-  }
-  return [...clinicalPathways, ...familyPathways].filter(
-    ({ slug, title, summary }) =>
+  const slugs = new Set(
+    published?.map(({ slug }) =>
+      canonicalReviewedProgrammeSlug(slug.current),
+    ) ?? [],
+  );
+  return reviewedProgrammeOutlines.filter(
+    ({ slug, title, summary, modules, sourceSlug }) =>
       !slugs.has(slug) &&
       (!filters.format ||
         getOutlineVariants(slug, 'en').some(
@@ -40,8 +37,10 @@ export function getCatalogueOutlines(
         )) &&
       matchesCatalogueText(filters.query, 'psychology', [
         slug,
+        sourceSlug,
         ...Object.values(title),
         ...Object.values(summary),
+        ...Object.values(modules).flat(),
       ]),
   );
 }
@@ -61,10 +60,7 @@ function matchesCatalogueText(
 }
 
 const paidTrainingCovers = {
-  'self-hypnosis': {
-    school: 'psychology',
-    image: newEditorialPhotos.quietRoom,
-  },
+  // Self-hypnosis is now represented by its single reviewed programme page.
   'short-term-therapies': {
     school: 'training',
     image: editorialPhotos.teamWorkshop,

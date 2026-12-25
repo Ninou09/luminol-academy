@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { auth } from '@clerk/nextjs/server';
+import { auth, clerkClient } from '@clerk/nextjs/server';
 import { db } from '@luminol/database';
 import type { PermissionKey } from '@luminol/types';
 import { Webhook } from 'svix';
@@ -111,15 +111,20 @@ export async function synchronizeClerkUser(
   event: ClerkUserEvent,
 ): Promise<void> {
   if (event.type === 'user.deleted') {
-    await db.user.updateMany({
+    // Deletion is terminal for the immutable Clerk subject. Preserve a minimal
+    // tombstone even if its creation webhook has not arrived yet.
+    const redacted = {
+      email: `deleted+${event.data.id}@invalid.local`,
+      firstName: null,
+      lastName: null,
+      imageUrl: null,
+      lastSignInAt: null,
+      deletedAt: new Date(),
+    };
+    await db.user.upsert({
       where: { clerkId: event.data.id },
-      data: {
-        email: `deleted+${event.data.id}@invalid.local`,
-        firstName: null,
-        lastName: null,
-        imageUrl: null,
-        deletedAt: new Date(),
-      },
+      create: { clerkId: event.data.id, ...redacted },
+      update: redacted,
     });
     return;
   }
@@ -129,40 +134,113 @@ export async function synchronizeClerkUser(
   if (!primaryEmail)
     throw new Error('Clerk user does not have a primary email address');
 
-  const lastSignIn =
-    event.data.last_sign_in_at != null
+  const profile = {
+    email: primaryEmail,
+    firstName: event.data.first_name,
+    lastName: event.data.last_name,
+    imageUrl: event.data.image_url ?? null,
+    ...(event.data.last_sign_in_at != null
       ? { lastSignInAt: new Date(event.data.last_sign_in_at) }
-      : {};
+      : {}),
+  };
 
-  const user = await db.user.upsert({
-    where: { clerkId: event.data.id },
-    create: {
-      clerkId: event.data.id,
-      email: primaryEmail,
-      firstName: event.data.first_name,
-      lastName: event.data.last_name,
-      imageUrl: event.data.image_url ?? null,
-      ...lastSignIn,
-    },
-    update: {
-      email: primaryEmail,
-      firstName: event.data.first_name,
-      lastName: event.data.last_name,
-      imageUrl: event.data.image_url ?? null,
-      ...lastSignIn,
-      deletedAt: null,
-    },
+  // The conditional update locks an active row for the rest of this
+  // transaction. It cannot remove a concurrent or previously saved tombstone.
+  // Never reuse a user matching a different provider subject by email.
+  await db.$transaction(async (tx) => {
+    await tx.user.createMany({
+      data: { clerkId: event.data.id, ...profile },
+      skipDuplicates: true,
+    });
+    const updated = await tx.user.updateMany({
+      where: { clerkId: event.data.id, deletedAt: null },
+      data: profile,
+    });
+    if (updated.count !== 1) {
+      const existing = await tx.user.findUnique({
+        where: { clerkId: event.data.id },
+        select: { deletedAt: true },
+      });
+      if (existing?.deletedAt) return;
+      throw new Error('Clerk user could not be synchronized');
+    }
+
+    if (event.type === 'user.created') {
+      const user = await tx.user.findUniqueOrThrow({
+        where: { clerkId: event.data.id },
+        select: { id: true },
+      });
+      const studentRole = await tx.role.upsert({
+        where: { key: 'student' },
+        create: { key: 'student', name: 'Student' },
+        update: {},
+      });
+      await tx.userRole.upsert({
+        where: { userId_roleId: { userId: user.id, roleId: studentRole.id } },
+        create: { userId: user.id, roleId: studentRole.id },
+        update: {},
+      });
+    }
   });
-  if (event.type === 'user.created') {
-    const studentRole = await db.role.upsert({
+}
+
+/**
+ * Learner-only first-visit provisioning. The authenticated Clerk session and
+ * provider's verified primary email are authoritative; no browser-supplied
+ * identifiers, email matching, staff roles or record linkage.
+ * Existing accounts, including deleted ones, remain governed by requireUser.
+ */
+export async function provisionAuthenticatedLearner() {
+  const { userId } = await auth();
+  if (!userId) throw new AuthorizationError('Authentication required');
+  const existing = await db.user.findUnique({
+    where: { clerkId: userId },
+    select: { id: true, deletedAt: true },
+  });
+  if (existing) {
+    if (existing.deletedAt) throw new AuthorizationError();
+    return requireUser();
+  }
+  const provider = await clerkClient();
+  const identity = await provider.users.getUser(userId);
+  const primary = identity.emailAddresses.find(
+    (email) => email.id === identity.primaryEmailAddressId,
+  );
+  if (
+    identity.id !== userId ||
+    !primary ||
+    primary.verification?.status !== 'verified' ||
+    !z.email().safeParse(primary.emailAddress).success
+  ) {
+    throw new AuthorizationError('User account is not synchronized');
+  }
+
+  await db.$transaction(async (tx) => {
+    const created = await tx.user.createMany({
+      data: {
+        clerkId: userId,
+        email: primary.emailAddress,
+        firstName: identity.firstName,
+        lastName: identity.lastName,
+      },
+      skipDuplicates: true,
+    });
+    if (created.count !== 1) return;
+    const user = await tx.user.findUniqueOrThrow({
+      where: { clerkId: userId },
+    });
+    const role = await tx.role.upsert({
       where: { key: 'student' },
       create: { key: 'student', name: 'Student' },
       update: {},
     });
-    await db.userRole.upsert({
-      where: { userId_roleId: { userId: user.id, roleId: studentRole.id } },
-      create: { userId: user.id, roleId: studentRole.id },
+    await tx.userRole.upsert({
+      where: { userId_roleId: { userId: user.id, roleId: role.id } },
+      create: { userId: user.id, roleId: role.id },
       update: {},
     });
-  }
+  });
+  // An email collision must never attach an existing record to a different
+  // Clerk subject. The lookup is by the same authenticated provider ID.
+  return requireUser();
 }

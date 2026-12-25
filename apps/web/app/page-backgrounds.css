@@ -201,3 +201,88 @@ main[data-documentary-home] > [data-home-chapter] {
     --chapter-copy-shadow: none;
   }
 }
+
+/* Each course has original, independently generated arabesque artwork.
+   The seamless vertical reflection preserves the image edge at every repeat.
+   The continuous navy veil keeps headings legible without dark rectangular panels. */
+main[data-edition='programmes-slug'][data-programme-theme='petrol'] {
+  --course-art: url('/media/page-backgrounds/programmes/cbt.svg');
+}
+main[data-edition='programmes-slug'][data-programme-theme='sapphire'] {
+  --course-art: url('/media/page-backgrounds/programmes/eft.svg');
+}
+main[data-edition='programmes-slug'][data-programme-theme='wine'] {
+  --course-art: url('/media/page-backgrounds/programmes/marriage.svg');
+}
+main[data-edition='programmes-slug'][data-programme-theme='jade'] {
+  --course-art: url('/media/page-backgrounds/programmes/family.svg');
+}
+main[data-edition='programmes-slug'][data-programme-theme='garnet'] {
+  --course-art: url('/media/page-backgrounds/programmes/schema.svg');
+}
+main[data-edition='programmes-slug'][data-programme-theme='teal'] {
+  --course-art: url('/media/page-backgrounds/programmes/learning-difficulties.svg');
+}
+main[data-edition='programmes-slug'][data-programme-theme='aubergine'] {
+  --course-art: url('/media/page-backgrounds/programmes/child.svg');
+}
+main[data-edition='programmes-slug'][data-programme-theme='evergreen'] {
+  --course-art: url('/media/page-backgrounds/programmes/act.svg');
+}
+main[data-edition='programmes-slug'][data-programme-theme='chestnut'] {
+  --course-art: url('/media/page-backgrounds/programmes/parenting.svg');
+}
+main[data-edition='programmes-slug'][data-programme-theme='ocean'] {
+  --course-art: url('/media/page-backgrounds/programmes/parents-teachers.svg');
+}
+main[data-edition='programmes-slug'][data-programme-theme='indigo'] {
+  --course-art: url('/media/page-backgrounds/programmes/self-hypnosis.svg');
+}
+main[data-edition='programmes-slug'][data-programme-theme='graphite'] {
+  --course-art: url('/media/page-backgrounds/programmes/short-term.svg');
+}
+main#main-content[data-edition='programmes-slug'][data-programme-theme] {
+  --academy-art: var(--course-art);
+  --course-art-width: max(42rem, 100vw);
+  --course-art-height: calc(var(--course-art-width) * 3344 / 941);
+  --academy-art-veil: 24%;
+  background-color: var(--color-brand-night);
+  background-image:
+    linear-gradient(var(--academy-art-shade), var(--academy-art-shade)),
+    linear-gradient(
+      to bottom,
+      var(--color-brand-night),
+      transparent 6rem,
+      transparent calc(100% - 6rem),
+      var(--color-brand-night)
+    ),
+    var(--course-art);
+  background-size:
+    100% 100%,
+    100% 100%,
+    var(--course-art-width) var(--course-art-height);
+  background-position:
+    center top,
+    center top,
+    center calc(-1 * var(--academy-art-lift));
+  background-repeat: no-repeat, no-repeat, repeat-y;
+}
+main#main-content[data-programme-theme]:is(
+    [data-programme-theme='wine'],
+    [data-programme-theme='garnet'],
+    [data-programme-theme='indigo'],
+    [data-programme-theme='jade'],
+    [data-programme-theme='chestnut']
+  ) {
+  --academy-art-veil: 33%;
+}
+@media (max-width: 720px) {
+  main#main-content[data-edition='programmes-slug'][data-programme-theme] {
+    --academy-art-veil: 34%;
+  }
+}
+@media print {
+  main#main-content[data-edition='programmes-slug'][data-programme-theme] {
+    background: none;
+  }
+}

@@ -48,7 +48,7 @@ describe('public sitemap localization', () => {
       (entry) => entry.url === 'https://academy.example.com/ar/consultations',
     );
 
-    expect(entries).toHaveLength(57);
+    expect(entries).toHaveLength(93);
     for (const locale of ['en', 'fr', 'ar']) {
       expect(entries).toContainEqual(
         expect.objectContaining({
@@ -94,6 +94,35 @@ describe('public sitemap localization', () => {
     });
   });
 
+  it('lists editorial courses in every locale without duplicating the ACT alias', async () => {
+    const entries = await sitemap();
+    for (const locale of ['en', 'fr', 'ar']) {
+      const expected = [
+        'cbt-techniques-course',
+        'eft-training-course',
+        'marriage-counseling-course',
+        'family-counselor-course',
+        'schema-therapy-course',
+        'learning-difficulties-course',
+        'child-psychology-diagnosis-intervention',
+        'acceptance-commitment-therapy-act',
+        'effective-parenting-program',
+        'learning-difficulties-parents-teachers',
+        'self-hypnosis',
+      ];
+      for (const slug of expected)
+        expect(
+          entries.filter(
+            (entry) =>
+              new URL(entry.url).pathname === `/${locale}/programmes/${slug}`,
+          ),
+        ).toHaveLength(1);
+    }
+    expect(
+      entries.some(({ url }) => url.endsWith('/act-therapy-techniques-course')),
+    ).toBe(false);
+  });
+
   it('keeps the safe fallback origin when the configured site URL is invalid', async () => {
     vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'not a url');
 
@@ -118,6 +147,7 @@ describe('public sitemap localization', () => {
         updatedAt: '2026-11-26T10:30:00Z',
       },
       { slug: { current: '../draft-programme' } },
+      { slug: { current: 'act-therapy-techniques-course' } },
     ]);
 
     const entries = await sitemap();
@@ -135,6 +165,11 @@ describe('public sitemap localization', () => {
       'x-default':
         'https://academy.example.com/en/programmes/acceptance-commitment-therapy-act',
     });
+    expect(
+      entries.some((entry) =>
+        entry.url.endsWith('/act-therapy-techniques-course'),
+      ),
+    ).toBe(false);
     expect(entries.some((entry) => entry.url.includes('draft-programme'))).toBe(
       false,
     );

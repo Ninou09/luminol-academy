@@ -208,9 +208,11 @@ pnpm --filter @luminol/validation run typecheck  # tsc --noEmit
 ```sh
 pnpm --filter @luminol/worker run build  # tsc --noEmit
 pnpm --filter @luminol/worker run lint  # eslint .
+pnpm --filter @luminol/worker run run:crm:once  # tsx --conditions=react-server src/crm-intake-main.ts --once
 pnpm --filter @luminol/worker run run:once  # tsx --conditions=react-server src/main.ts --once
 pnpm --filter @luminol/worker run run:social:once  # tsx --conditions=react-server src/social-main.ts --once
 pnpm --filter @luminol/worker run start  # tsx --conditions=react-server src/main.ts
+pnpm --filter @luminol/worker run start:crm  # tsx --conditions=react-server src/crm-intake-main.ts
 pnpm --filter @luminol/worker run start:social  # tsx --conditions=react-server src/social-main.ts
 pnpm --filter @luminol/worker run test  # vitest run --passWithNoTests
 pnpm --filter @luminol/worker run typecheck  # tsc --noEmit

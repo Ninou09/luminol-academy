@@ -71,7 +71,10 @@ export function ScrollExperience() {
       for (const figure of document.querySelectorAll<HTMLElement>(
         'main figure:not([data-tilt]):not([data-no-reveal])',
       )) {
-        if (figure.closest('#top, [data-flip-in]')) continue;
+        // Hidden native dialogs contain repeated course artwork. They are outside
+        // the document scroll choreography; measuring their off-layout boxes
+        // can recursively refresh ScrollTrigger and crash the whole route.
+        if (figure.closest('#top, [data-flip-in], dialog')) continue;
         const image = figure.querySelector('img');
         const timeline = gsap.timeline({
           scrollTrigger: { trigger: figure, start: 'top 88%', once: true },
@@ -160,7 +163,7 @@ export function ScrollExperience() {
       )) {
         const items = Array.from(list.children) as HTMLElement[];
         if (items.length < 2 || items.length > 14) continue;
-        if (list.closest('[data-stagger], #top, [data-no-split], nav'))
+        if (list.closest('[data-stagger], #top, [data-no-split], nav, dialog'))
           continue;
         if (
           list.querySelector('[data-reveal]') ||

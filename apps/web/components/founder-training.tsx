@@ -28,11 +28,13 @@ export function FounderTraining({ locale }: { locale: Locale }) {
         data-media-source={founderPhotoCredit.source}
         data-media-license={founderPhotoCredit.license}
         data-media-crop="speaker-and-learners"
+        data-founder-photo-reveal
       >
         <Image
           src={founderPhotos.teaching.src}
           alt={founderPhotos.teaching.alt[locale]}
           fill
+          quality={90}
           sizes="(max-width: 760px) 90vw, 470px"
         />
       </figure>

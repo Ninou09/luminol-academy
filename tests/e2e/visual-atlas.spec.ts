@@ -90,17 +90,16 @@ test('mobile atlas filters and the print view display the selected worksheet', a
   ).toBeVisible();
 });
 
-test('only the Arabic seminar photograph is mirrored', async ({ page }) => {
+test('owner-supplied seminar photograph preserves its orientation in all languages', async ({
+  page,
+}) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const width of [390, 768, 1440]) {
     await page.setViewportSize({ width, height: 930 });
     await page.goto('/ar');
     const hero = page.locator('[data-home-hero]');
     await expect(hero.getByRole('heading')).toBeVisible();
-    await expect(hero.locator('img')).toHaveCSS(
-      'transform',
-      'matrix(-1, 0, 0, 1, 0, 0)',
-    );
+    await expect(hero.locator('img')).toHaveCSS('transform', 'none');
     const photoBounds = await hero.locator('[data-home-orbit]').boundingBox();
     const textBounds = await hero.getByRole('heading').boundingBox();
     expect(photoBounds).not.toBeNull();
