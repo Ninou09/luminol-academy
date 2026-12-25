@@ -267,35 +267,51 @@ for (const width of [320, 375, 768, 1366, 1920]) {
   });
 }
 
-test('desktop privacy index follows the page without independent scrolling', async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1366, height: 900 });
-  await page.goto('/en/privacy');
-  await page
-    .locator('#luminol-cookie-preferences')
-    .getByRole('button')
-    .first()
-    .click();
-  const index = page.getByRole('main').getByRole('navigation');
-  await index.scrollIntoViewIfNeeded();
-  await page.evaluate(() => window.scrollBy(0, 575));
-  await expect
-    .poll(async () => (await index.boundingBox())?.y ?? -1)
-    .toBeGreaterThan(50);
-  expect(
-    await index.evaluate((el) => el.scrollHeight <= el.clientHeight + 1),
-  ).toBe(true);
-  await expect(index.locator('..')).toHaveCSS('position', 'sticky');
-  const middle = await index.boundingBox();
-  expect(Math.abs(middle!.y + middle!.height / 2 - 498)).toBeLessThan(75);
-  await page.evaluate(() => window.scrollBy(0, 300));
-  await expect
-    .poll(async () => Math.abs((await index.boundingBox())!.y - middle!.y))
-    .toBeLessThan(8);
-  await index.getByRole('link', { name: 'Cookies and analytics' }).click();
-  await expect(page).toHaveURL(/#cookies$/);
-});
+// A sticky declaration alone is not proof: scroll the document instantly
+// through several independent positions, including short laptop windows.
+for (const [locale, width, height] of [
+  ['en', 1366, 900],
+  ['en', 1440, 690],
+  ['fr', 1280, 720],
+  ['ar', 1366, 650],
+  ['fr', 1024, 600],
+] as const) {
+  test(`${locale} privacy index stays vertically centered at ${width}×${height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.addInitScript(() =>
+      localStorage.setItem('luminol:analytics-choice:v1', 'declined'),
+    );
+    await page.goto('/' + locale + '/privacy');
+    await page.evaluate(() => document.fonts.ready);
+    const index = page.getByRole('main').getByRole('navigation');
+    await expect(index.locator('..')).toHaveCSS('position', 'sticky');
+    const samples = [];
+    for (const y of [900, 1200, 1500]) {
+      await page.evaluate(
+        (top) => window.scrollTo({ top, behavior: 'instant' }),
+        y,
+      );
+      await expect
+        .poll(() => page.evaluate(() => window.scrollY))
+        .toBeCloseTo(y, 0);
+      const box = (await index.boundingBox())!;
+      expect(box.y).toBeGreaterThanOrEqual(60);
+      expect(box.y + box.height).toBeLessThanOrEqual(height + 1);
+      const center = box.y + box.height / 2;
+      expect(Math.abs(center - (height + 80) / 2)).toBeLessThan(12);
+      samples.push(center);
+    }
+    expect(Math.max(...samples) - Math.min(...samples)).toBeLessThan(3);
+    expect(
+      await index.evaluate((el) => el.scrollHeight <= el.clientHeight + 1),
+    ).toBe(true);
+    await index.locator('a[href="#cookies"]').click();
+    await expect(page).toHaveURL(/#cookies$/);
+  });
+}
 
 test('footer unsubscribe is a direct email action and the existing signed-link route remains available', async ({
   page,
