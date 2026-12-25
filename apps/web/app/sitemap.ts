@@ -10,6 +10,7 @@ import { isPublicProgrammeSlug } from '../lib/programme-detail';
 import {
   reviewedProgrammeOutlines,
   reviewedProgrammePath,
+  shortTermProgramme,
 } from '../lib/reviewed-programme-outlines';
 import { legalDocuments } from '../lib/public-legal';
 import { publicSearch } from '../lib/public-seo';
@@ -46,7 +47,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   // Include editorial informational courses even when no CMS entries exist.
-  for (const outline of reviewedProgrammeOutlines) {
+  for (const outline of [...reviewedProgrammeOutlines, shortTermProgramme]) {
     const path = reviewedProgrammePath(outline.slug);
     if (!entries.has(path)) entries.set(path, undefined);
   }

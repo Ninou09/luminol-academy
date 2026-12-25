@@ -1,3 +1,8 @@
+import { AcademyLogo } from '../../../components/academy-logo';
+import {
+  getProgrammeVisual,
+  programmeVisualCopy,
+} from '../../../lib/programme-visuals';
 import { HistoryPreference } from '../../../components/reading-history';
 import { GoldWeave } from '../../../components/gold-weave';
 import { discoverCopy } from '../../../lib/discover-copy';
@@ -24,7 +29,16 @@ import {
 } from '../../../lib/people-photos';
 import { ProgrammeEnquiryCard } from '../../../components/programme-enquiry-card';
 import { NativeWaitlistDialog } from '../../../components/native-waitlist-dialog';
-import { nativeProgrammeInterestEnabled } from '../../../lib/native-waitlist.server';
+import {
+  nativeProgrammeInterestEnabled,
+  nativeWaitlistEnabled,
+  nativeWaitlistHref,
+  nativeWaitlistPreview,
+  isNativeWaitlistOpen,
+  eventRegistrationHref,
+} from '../../../lib/native-waitlist.server';
+import { getPublicEvents } from '../../../lib/public-events';
+import { nativeWaitlistSlug } from '../../../lib/native-waitlist';
 import { getPublicCopy } from '../../../lib/public-localization';
 import {
   getProgrammeCover,
@@ -35,8 +49,8 @@ import {
   getReviewedProgrammeOutline,
   reviewedProgrammePath,
   type ReviewedProgrammeOutline,
+  shortTermProgramme,
 } from '../../../lib/reviewed-programme-outlines';
-import { founderPath } from '../../../lib/founder';
 import { getOutlineVariants } from '../../../lib/catalogue-facts';
 import { SiteFooter, SiteHeader } from '../../../components/site-shell';
 import { buildProgrammeContactHref } from '../../../lib/programme-contact';
@@ -172,6 +186,15 @@ type ProgrammeDetailPageProps = {
 
 const detailEditorialCopy = {
   en: {
+    eventTitle: 'Academy training listing',
+    eventHistory:
+      'The academy has listed this training. Its detailed syllabus has not yet been published.',
+    learningFocus: 'Learning focus',
+    discussionPrompt: 'Questions to ask the team',
+    pendingSyllabus: 'Published syllabus not yet available',
+    feeLabel: 'Fee information',
+    paidTraining: 'Paid training · amount to confirm',
+
     status: 'Availability to confirm',
     modules: 'What you will study',
     benefits: 'Learning resources',
@@ -202,6 +225,15 @@ const detailEditorialCopy = {
     waitlistLabel: 'Join the waitlist',
   },
   fr: {
+    eventTitle: 'Formation annoncée par l’académie',
+    eventHistory:
+      'L’académie a annoncé cette formation. Le programme détaillé n’a pas encore été publié.',
+    learningFocus: 'Objectif pédagogique',
+    discussionPrompt: 'Questions à poser à l’équipe',
+    pendingSyllabus: 'Programme détaillé non encore publié',
+    feeLabel: 'Informations tarifaires',
+    paidTraining: 'Formation payante · montant à confirmer',
+
     status: 'Disponibilité à confirmer',
     modules: 'Ce que vous allez étudier',
     benefits: 'Ressources pédagogiques',
@@ -233,6 +265,15 @@ const detailEditorialCopy = {
     waitlistLabel: 'Rejoindre la liste d’attente',
   },
   ar: {
+    eventTitle: 'تكوين معلَن من الأكاديمية',
+    eventHistory:
+      'أعلنت الأكاديمية عن هذا التكوين، ولم تنشر محاوره التفصيلية بعد.',
+    learningFocus: 'محور التعلّم',
+    discussionPrompt: 'أسئلة لطرحها على الفريق',
+    pendingSyllabus: 'المحاور التفصيلية غير منشورة بعد',
+    feeLabel: 'معلومات الرسوم',
+    paidTraining: 'تكوين مدفوع · المبلغ بحاجة إلى تأكيد',
+
     status: 'التوفّر بحاجة إلى تأكيد',
     modules: 'ماذا ستدرس؟',
     benefits: 'الموارد التعليمية',
@@ -270,7 +311,9 @@ const schoolCodes = {
 
 async function getDetailSources(slug: string) {
   const canonical = canonicalReviewedProgrammeSlug(slug);
-  const reviewed = getReviewedProgrammeOutline(canonical);
+  const reviewed =
+    getReviewedProgrammeOutline(canonical) ??
+    (canonical === nativeWaitlistSlug ? shortTermProgramme : undefined);
   // Editorial course descriptions exist independently of CMS enrollment status.
   // Submission verification still uses the strict CMS-specific path.
   const programme = await getPublicProgrammeBySlug(canonical, false, !reviewed);
@@ -366,8 +409,29 @@ function ReviewedSyllabus({
   const variants = getOutlineVariants(reviewed.slug, locale);
   return (
     <div className={styles.syllabus} data-reviewed-syllabus>
-      <p className={styles.sectionLabel}>{text.title}</p>
-      <p className={styles.sourceNote}>{text.history}</p>
+      <p className={styles.sectionLabel}>
+        {reviewed.sourceKind === 'academy-event' ? text.eventTitle : text.title}
+      </p>
+      <p className={styles.sourceNote}>
+        {reviewed.sourceKind === 'academy-event'
+          ? text.eventHistory
+          : text.history}
+      </p>
+      {reviewed.learningFocus ? (
+        <section
+          className={styles.learningFocus}
+          aria-labelledby="learning-focus-title"
+        >
+          <h2 id="learning-focus-title">{text.learningFocus}</h2>
+          <p>{reviewed.learningFocus[locale]}</p>
+          {reviewed.discussionPrompt ? (
+            <div>
+              <h3>{text.discussionPrompt}</h3>
+              <p>{reviewed.discussionPrompt[locale]}</p>
+            </div>
+          ) : null}
+        </section>
+      ) : null}
       <div className={styles.detailGrid}>
         <section
           className={styles.detailCard}
@@ -375,13 +439,17 @@ function ReviewedSyllabus({
           data-programme-detail-region="syllabus"
         >
           <h2 id="syllabus-modules-title">{text.modules}</h2>
-          <ul>
-            {reviewed.modules[locale].map((module) => (
-              <li key={module} dir="auto">
-                {module}
-              </li>
-            ))}
-          </ul>
+          {reviewed.modules[locale].length > 0 ? (
+            <ul>
+              {reviewed.modules[locale].map((module) => (
+                <li key={module} dir="auto">
+                  {module}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>{text.pendingSyllabus}</p>
+          )}
         </section>
         {includeOriginalFacts ? (
           <section
@@ -414,13 +482,21 @@ function ReviewedSyllabus({
             <div>
               <dt>{text.instructor}</dt>
               <dd>
-                <Link href={localizeHref(locale, founderPath)}>
-                  {reviewed.instructor[locale]}
-                </Link>
+                {reviewed.instructorHref ? (
+                  <Link href={localizeHref(locale, reviewed.instructorHref)}>
+                    {reviewed.instructor[locale]}
+                  </Link>
+                ) : (
+                  reviewed.instructor[locale]
+                )}
               </dd>
             </div>
             <div>
-              <dt>{text.format}</dt>
+              <dt>
+                {reviewed.sourceKind === 'academy-event'
+                  ? copy.delivery
+                  : text.format}
+              </dt>
               <dd>
                 {variants.length
                   ? variants
@@ -435,6 +511,12 @@ function ReviewedSyllabus({
               <dt>{text.date}</dt>
               <dd>{text.dateValue}</dd>
             </div>
+            {reviewed.paid ? (
+              <div>
+                <dt>{text.feeLabel}</dt>
+                <dd>{text.paidTraining}</dd>
+              </div>
+            ) : null}
           </dl>
           {reviewed.benefits[locale].length > 0 ? (
             <div className={styles.learningResources}>
@@ -494,14 +576,64 @@ function ReviewedCover({ locale, slug }: { locale: Locale; slug: string }) {
         alt={cover.alt[locale]}
         width={cover.width}
         height={cover.height}
-        priority
         sizes="(max-width: 900px) 100vw, 46vw"
       />
     </figure>
   );
 }
 
-function ReviewedProgrammePage({
+function ProgrammeThematicArt({
+  locale,
+  slug,
+}: {
+  locale: Locale;
+  slug: string;
+}) {
+  const visual = getProgrammeVisual(slug);
+  if (!visual) return null;
+  return (
+    <figure
+      className={styles.thematicArt}
+      data-programme-thematic-art
+      data-media-source="AI-generated conceptual still life"
+      data-media-license="Luminol Academy site illustration"
+      data-media-crop="center-center"
+    >
+      <Image
+        src={visual.src}
+        alt=""
+        width={1200}
+        height={800}
+        priority
+        sizes="(max-width: 760px) 90vw, 46vw"
+      />
+      <figcaption className={styles.artCaption}>
+        <AcademyLogo className={styles.artLogo ?? ''} />
+        <span>{programmeVisualCopy[locale].illustration}</span>
+      </figcaption>
+    </figure>
+  );
+}
+
+function ProgrammeJourney({ locale }: { locale: Locale }) {
+  const copy = programmeVisualCopy[locale];
+  return (
+    <section
+      className={styles.journey}
+      aria-labelledby="programme-journey-title"
+    >
+      <h2 id="programme-journey-title">{copy.next}</h2>
+      <ol>
+        {[copy.step1, copy.step2, copy.step3].map((step) => (
+          <li key={step}>{step}</li>
+        ))}
+      </ol>
+      <p>{copy.note}</p>
+    </section>
+  );
+}
+
+async function ReviewedProgrammePage({
   locale,
   reviewed,
 }: {
@@ -510,7 +642,50 @@ function ReviewedProgrammePage({
 }) {
   const text = detailEditorialCopy[locale];
   const copy = DETAIL_COPY[locale];
-  const school = getSchools(locale).psychology;
+  const isShortTerm = reviewed.slug === nativeWaitlistSlug;
+  const schoolSlug = isShortTerm ? 'training' : 'psychology';
+  const school = getSchools(locale)[schoolSlug];
+  const currentEvent = isShortTerm
+    ? (await getPublicEvents()).find(isNativeWaitlistOpen)
+    : undefined;
+  const nextAction = isShortTerm ? (
+    currentEvent ? (
+      nativeWaitlistEnabled() || nativeWaitlistPreview() ? (
+        <NativeWaitlistDialog
+          locale={locale}
+          copy={getPublicCopy(locale).form}
+          className={styles.enquiryAction}
+          label={text.waitlistLabel}
+          title={reviewed.title[locale]}
+          href={nativeWaitlistHref(locale)}
+          preview={!nativeWaitlistEnabled()}
+        />
+      ) : (
+        <ButtonLink
+          href={
+            eventRegistrationHref(locale, currentEvent) ??
+            localizeHref(locale, '/contact')
+          }
+          variant="primary"
+        >
+          {text.waitlistLabel}
+        </ButtonLink>
+      )
+    ) : (
+      <ButtonLink href={localizeHref(locale, '/contact')} variant="primary">
+        {text.interestLabel}
+      </ButtonLink>
+    )
+  ) : (
+    <DialogueAction
+      locale={locale}
+      title={reviewed.title[locale]}
+      slug={reviewed.slug}
+      school={schoolSlug}
+      published={false}
+      waitlist={false}
+    />
+  );
   const pathname = reviewedProgrammePath(reviewed.slug);
   const href = localizeHref(locale, pathname);
   const jsonLd = buildCourseJsonLd({
@@ -525,7 +700,7 @@ function ReviewedProgrammePage({
       <SiteHeader
         locationDetail={[
           { href: '/programmes', label: copy.catalogue },
-          { href: '/schools/psychology', label: school.name },
+          { href: `/schools/${schoolSlug}`, label: school.name },
           { href: pathname, label: reviewed.title[locale] },
         ]}
       />
@@ -541,6 +716,7 @@ function ReviewedProgrammePage({
         className={styles.page}
         data-editorial-surface
         data-reviewed-programme
+        data-programme-theme={getProgrammeVisual(reviewed.slug)?.theme}
       >
         <section
           className={styles.hero}
@@ -549,7 +725,11 @@ function ReviewedProgrammePage({
         >
           <div className={styles.heroGrid}>
             <div className={styles.heroCopy}>
-              <p className="eyebrow">{text.title}</p>
+              <p className="eyebrow">
+                {reviewed.sourceKind === 'academy-event'
+                  ? text.eventTitle
+                  : text.title}
+              </p>
               <h1
                 id="programme-detail-title"
                 data-editorial-heading="hero"
@@ -563,7 +743,12 @@ function ReviewedProgrammePage({
               </p>
               <ul className={styles.meta} aria-label={copy.facts}>
                 <li>{school.name}</li>
-                <li>{text.status}</li>
+                <li>
+                  {isShortTerm && currentEvent
+                    ? text.waitlistLabel
+                    : text.status}
+                </li>
+                {reviewed.paid ? <li>{text.paidTraining}</li> : null}
                 {variants.map(({ mode, label, duration }) => (
                   <li key={mode}>
                     {[label, duration].filter(Boolean).join(' · ')}
@@ -571,16 +756,9 @@ function ReviewedProgrammePage({
                 ))}
               </ul>
               <div className={styles.actions}>
-                <DialogueAction
-                  locale={locale}
-                  title={reviewed.title[locale]}
-                  slug={reviewed.slug}
-                  school="psychology"
-                  published={false}
-                  waitlist={false}
-                />
+                {nextAction}
                 <ButtonLink
-                  href={localizeHref(locale, '/schools/psychology#programs')}
+                  href={localizeHref(locale, `/schools/${schoolSlug}#programs`)}
                   variant="secondary"
                 >
                   {copy.exploreSchool}
@@ -594,7 +772,7 @@ function ReviewedProgrammePage({
               </div>
             </div>
             <div className={styles.heroAside}>
-              <ReviewedCover locale={locale} slug={reviewed.slug} />
+              <ProgrammeThematicArt locale={locale} slug={reviewed.slug} />
             </div>
           </div>
         </section>
@@ -606,6 +784,20 @@ function ReviewedProgrammePage({
               reviewed={reviewed}
               includeOriginalFacts
             />
+            <section
+              className={styles.archiveVisual}
+              aria-label={programmeVisualCopy[locale].original}
+            >
+              <div>
+                <p className={styles.sectionLabel}>
+                  {programmeVisualCopy[locale].original}
+                </p>
+                <h2>{reviewed.title[locale]}</h2>
+                <p>{reviewed.summary[locale]}</p>
+              </div>
+              <ReviewedCover locale={locale} slug={reviewed.slug} />
+            </section>
+            <ProgrammeJourney locale={locale} />
             <ProgrammeFaq locale={locale} />
             <RelatedProgrammes locale={locale} reviewed={reviewed} />
           </div>
@@ -619,14 +811,7 @@ function ReviewedProgrammePage({
           <h2 id="programme-next-title">{copy.nextTitle}</h2>
           <p>{copy.nextBody}</p>
           <div className={styles.footerActions}>
-            <DialogueAction
-              locale={locale}
-              title={reviewed.title[locale]}
-              slug={reviewed.slug}
-              school="psychology"
-              published={false}
-              waitlist={false}
-            />
+            {nextAction}
             <ButtonLink
               href={localizeHref(locale, '/programmes')}
               variant="secondary"
@@ -804,6 +989,7 @@ export default async function ProgrammeDetailPage({
         className={styles.page}
         data-editorial-surface
         data-act-programme={isAct || undefined}
+        data-programme-theme={getProgrammeVisual(programme.slug.current)?.theme}
       >
         <section
           className={styles.hero}
@@ -876,42 +1062,59 @@ export default async function ProgrammeDetailPage({
               className={styles.heroAside}
               data-act-cover={isAct || undefined}
             >
-              {!isAct && !isWaitlist && programme.image ? (
-                <figure className={styles.mediaFrame}>
-                  <Image
-                    src={buildSanityProgrammeImageUrl(programme.image)}
-                    alt={programme.image.alt}
-                    width={1200}
-                    height={675}
-                    priority
-                    sizes="(max-width: 900px) 100vw, 46vw"
+              <ProgrammeThematicArt
+                locale={locale}
+                slug={programme.slug.current}
+              />
+              <div
+                className={
+                  getProgrammeVisual(programme.slug.current)
+                    ? styles.cmsArchive
+                    : undefined
+                }
+              >
+                {!isAct && !isWaitlist && programme.image ? (
+                  <figure className={styles.mediaFrame}>
+                    <Image
+                      src={buildSanityProgrammeImageUrl(programme.image)}
+                      alt={programme.image.alt}
+                      width={1200}
+                      height={675}
+                      priority
+                      sizes="(max-width: 900px) 100vw, 46vw"
+                    />
+                  </figure>
+                ) : programme.slug.current.startsWith(
+                    'acceptance-commitment-therapy',
+                  ) ? (
+                  <figure
+                    className={`${styles.mediaFrame} ${styles.coverPhoto}`}
+                    data-editorial-frame
+                    data-media-source={illustrativePhotoCredit.source}
+                    data-media-license={illustrativePhotoCredit.license}
+                    data-media-crop="center-center"
+                  >
+                    <Image
+                      src={(actCover ?? newEditorialPhotos.actExercise).src}
+                      alt={
+                        (actCover ?? newEditorialPhotos.actExercise).alt[locale]
+                      }
+                      width={(actCover ?? newEditorialPhotos.actExercise).width}
+                      height={
+                        (actCover ?? newEditorialPhotos.actExercise).height
+                      }
+                      priority
+                      sizes="(max-width: 900px) 100vw, 46vw"
+                      quality={90}
+                    />
+                  </figure>
+                ) : reviewed ? (
+                  <ReviewedCover
+                    locale={locale}
+                    slug={programme.slug.current}
                   />
-                </figure>
-              ) : programme.slug.current.startsWith(
-                  'acceptance-commitment-therapy',
-                ) ? (
-                <figure
-                  className={`${styles.mediaFrame} ${styles.coverPhoto}`}
-                  data-editorial-frame
-                  data-media-source={illustrativePhotoCredit.source}
-                  data-media-license={illustrativePhotoCredit.license}
-                  data-media-crop="center-center"
-                >
-                  <Image
-                    src={(actCover ?? newEditorialPhotos.actExercise).src}
-                    alt={
-                      (actCover ?? newEditorialPhotos.actExercise).alt[locale]
-                    }
-                    width={(actCover ?? newEditorialPhotos.actExercise).width}
-                    height={(actCover ?? newEditorialPhotos.actExercise).height}
-                    priority
-                    sizes="(max-width: 900px) 100vw, 46vw"
-                    quality={90}
-                  />
-                </figure>
-              ) : reviewed ? (
-                <ReviewedCover locale={locale} slug={programme.slug.current} />
-              ) : null}
+                ) : null}
+              </div>
               {!isAct ? enquiryCard : null}
             </div>
           </div>
@@ -962,7 +1165,7 @@ export default async function ProgrammeDetailPage({
         {!isWaitlist &&
           (bodyParagraphs.length > 0 ||
             localizedDetail.outcomes.length > 0) && (
-            <p className={styles.contentInner}>
+            <p className={styles.practiceLink}>
               <Link href="#programme-outline">
                 {discoverCopy[locale].practice}
               </Link>
@@ -1097,6 +1300,7 @@ export default async function ProgrammeDetailPage({
                   reviewed={reviewed}
                   includeOriginalFacts={false}
                 />
+                <ProgrammeJourney locale={locale} />
                 <ProgrammeFaq locale={locale} />
                 <RelatedProgrammes locale={locale} reviewed={reviewed} />
               </>

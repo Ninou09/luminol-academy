@@ -66,6 +66,69 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
       await scroller.evaluate((el) => (el.scrollTop = el.scrollHeight));
       await expect(form.locator('button[type="submit"]')).toBeInViewport();
     }
+    const heading = dialog.getByRole('heading', { level: 2 }).first();
+    // Existing reviewed photography appears only in the desktop sidebar,
+    // alongside the selected course, not as background behind labels.
+    await expect(heading).toBeVisible();
+    await expect(dialog.locator('[data-enquiry-intent]')).toBeVisible();
+    const context = dialog.locator('[data-enquiry-context]');
+    await expect(context).toBeVisible();
+    await expect(
+      context.locator(
+        'figure[data-media-source][data-media-license][data-media-crop]',
+      ),
+    ).toHaveCount(1);
+    await expect(context.locator('img')).toHaveAttribute('alt', /.+/);
+    await expect(context.locator('figcaption')).toBeVisible();
+    const desktopColumns = await dialog.evaluate((el) => {
+      const context = el.querySelector('[data-enquiry-context]')!;
+      const form = el.querySelector('[data-native-programme]')!;
+      const left = context.getBoundingClientRect();
+      const right = form.getBoundingClientRect();
+      return {
+        disjoint: left.right <= right.left || right.right <= left.left,
+        verticalOverlap:
+          Math.min(left.bottom, right.bottom) > Math.max(left.top, right.top),
+      };
+    });
+    expect(desktopColumns).toEqual({ disjoint: true, verticalOverlap: true });
+    // Simulate reduced visual viewport while layout viewport remains wide.
+    // This verifies the actual JS viewport listener used for mobile keyboards.
+    await page.evaluate(() => {
+      const vv = window.visualViewport!;
+      Object.defineProperty(vv, 'height', {
+        configurable: true,
+        get: () => 305,
+      });
+      Object.defineProperty(vv, 'offsetTop', {
+        configurable: true,
+        get: () => 36,
+      });
+      vv.dispatchEvent(new Event('resize'));
+    });
+    await expect(dialog).toHaveAttribute('data-compact-height', 'true');
+    await expect(context).not.toBeVisible();
+    await expect(close).toBeInViewport();
+    await expect
+      .poll(() =>
+        dialog.evaluate((el) => {
+          const rect = el.getBoundingClientRect();
+          return rect.top >= 35 && rect.bottom <= 342;
+        }),
+      )
+      .toBe(true);
+    await scroller.evaluate((el) => {
+      el.scrollTop = el.scrollHeight;
+    });
+    await expect(form.locator('button[type="submit"]')).toBeInViewport();
+    await page.evaluate(() => {
+      const vv = window.visualViewport!;
+      Reflect.deleteProperty(vv, 'height');
+      Reflect.deleteProperty(vv, 'offsetTop');
+      vv.dispatchEvent(new Event('resize'));
+    });
+    await expect(dialog).toHaveAttribute('data-compact-height', 'false');
+    await expect(context).toBeVisible();
     let requests = 0;
     await page.route('**/api/enquiries', async (route) => {
       requests++;

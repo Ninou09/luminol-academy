@@ -11,6 +11,7 @@ const courseSlugs = [
   'acceptance-commitment-therapy-act',
   'effective-parenting-program',
   'learning-difficulties-parents-teachers',
+  'self-hypnosis',
 ] as const;
 
 for (const locale of ['en', 'fr', 'ar'] as const) {
@@ -29,9 +30,23 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
         page.getByRole('main').getByRole('heading', { level: 1 }),
       ).toBeVisible();
       await expect(page.locator('[data-reviewed-syllabus]')).toBeVisible();
-      await expect(
-        page.locator('[data-programme-detail-region="syllabus"] li').first(),
-      ).toBeVisible();
+      if (slug !== 'self-hypnosis')
+        await expect(
+          page.locator('[data-programme-detail-region="syllabus"] li').first(),
+        ).toBeVisible();
+      else {
+        await expect(page.getByRole('main')).toContainText(
+          { en: 'Linda Guesmi', fr: 'Linda Guesmi', ar: 'ليندا قاسمي' }[locale],
+        );
+        await expect(
+          page.locator('[data-programme-detail-region="syllabus"] li'),
+        ).toHaveCount(0);
+        const action = page.locator('[data-programme-enquiry-action]').first();
+        await expect(action).toHaveAttribute(
+          'href',
+          `/${locale}/contact?programme=self-hypnosis&intake=programme&source=reviewed-outline#contact-form`,
+        );
+      }
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
         'href',
         new RegExp(`${path}$`),

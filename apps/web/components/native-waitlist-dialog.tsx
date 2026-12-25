@@ -2,11 +2,21 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import { type Locale } from '@luminol/localization';
+import Image from 'next/image';
 import { EnquiryForm } from './enquiry-form';
+import {
+  getProgrammeVisual,
+  programmeVisualCopy,
+} from '../lib/programme-visuals';
+import { AcademyLogo } from './academy-logo';
 import type { getPublicCopy } from '../lib/public-localization';
 import type { PublicEnquirySchool } from '../lib/programme-enquiry';
 import {
-  programmeInterestCopy,
+  getProgrammeCover,
+  programmeCoverCredit,
+} from '../lib/programme-covers';
+import { illustrativePhotoCredit } from '../lib/people-photos';
+import {
   type ProgrammeInterestSource,
   type ProgrammeInterestIntent,
 } from '../lib/native-waitlist';
@@ -40,6 +50,7 @@ export function NativeWaitlistDialog({
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLAnchorElement>(null);
   const heading = useId();
+  const description = useId();
   const closeButton = useRef<HTMLButtonElement>(null);
   const [opened, setOpened] = useState(false);
   const [mountedForm, setMountedForm] = useState(false);
@@ -73,28 +84,55 @@ export function NativeWaitlistDialog({
       delete modal.dataset.compactHeight;
     };
   }, [opened]);
+  const eventWaitlist = !programme;
+  const waitlist = eventWaitlist || intent === 'waitlist';
+  const courseCover = getProgrammeCover(
+    programme?.slug ?? 'short-term-therapies',
+  );
+  const visual = getProgrammeVisual(programme?.slug ?? 'short-term-therapies');
+  const coverCredit = visual
+    ? {
+        source: 'AI-generated conceptual still life',
+        license: 'Luminol Academy site illustration',
+      }
+    : (courseCover?.credit ?? programmeCoverCredit);
   const close = { en: 'Close', fr: 'Fermer', ar: 'إغلاق' }[locale];
   const presentation = {
     en: {
       section: 'Programme enquiries',
-      badge: 'Interest request',
-      contact: 'Direct contact with the academy team',
-      next: 'Contact details & participation',
+      interest: 'Request programme information',
+      waitlist: 'Join the waitlist',
+      course: 'Selected programme',
+      next: 'Contact details',
+      whatNext: 'What happens next?',
+      review: 'The academy team reviews your request.',
+      reply: 'You hear back through your preferred contact method.',
       note: 'No payment or booking at this stage',
+      privacy: 'Your contact details are used to reply to this enquiry.',
     },
     fr: {
       section: 'Demandes de formation',
-      badge: 'Demande d’intérêt',
-      contact: 'Contact direct avec l’équipe de l’académie',
-      next: 'Coordonnées et participation',
+      interest: 'Demander des informations',
+      waitlist: 'Rejoindre la liste d’attente',
+      course: 'Programme sélectionné',
+      next: 'Vos coordonnées',
+      whatNext: 'Et ensuite ?',
+      review: 'L’équipe de l’académie étudie votre demande.',
+      reply: 'Elle vous répond par le moyen de contact choisi.',
       note: 'Aucun paiement ni réservation à ce stade',
+      privacy: 'Vos coordonnées servent à répondre à cette demande.',
     },
     ar: {
       section: 'طلبات البرامج التدريبية',
-      badge: 'طلب اهتمام',
-      contact: 'تواصل مباشر مع فريق الأكاديمية',
-      next: 'بيانات التواصل والمشاركة',
+      interest: 'طلب معلومات عن البرنامج',
+      waitlist: 'الانضمام إلى قائمة الانتظار',
+      course: 'البرنامج المختار',
+      next: 'بيانات التواصل',
+      whatNext: 'ماذا يحدث بعد ذلك؟',
+      review: 'يراجع فريق الأكاديمية طلبك.',
+      reply: 'يتواصل معك الفريق عبر وسيلة التواصل التي تختارها.',
       note: 'لا دفع ولا حجز في هذه المرحلة',
+      privacy: 'تُستخدم بيانات التواصل للردّ على هذا الطلب.',
     },
   }[locale];
   return (
@@ -131,6 +169,7 @@ export function NativeWaitlistDialog({
         data-waitlist-scroll-lock
         dir={locale === 'ar' ? 'rtl' : 'ltr'}
         aria-labelledby={heading}
+        aria-describedby={description}
         data-programme-interest={programme?.slug}
         onClose={() => {
           setOpened(false);
@@ -140,16 +179,14 @@ export function NativeWaitlistDialog({
         <div className={styles.header}>
           <div className={styles.heading}>
             <p className={styles.eyebrow}>
-              <span aria-hidden="true">✦</span> Luminol Academy{' '}
-              <span className={styles.separator} aria-hidden="true" />{' '}
-              {presentation.section}
+              <AcademyLogo className={styles.dialogLogo ?? ''} />
+              <span className={styles.separator} aria-hidden="true" />
+              <span className={styles.section}>{presentation.section}</span>
+            </p>
+            <p className={styles.badge} data-enquiry-intent>
+              {waitlist ? presentation.waitlist : presentation.interest}
             </p>
             <h2 id={heading}>{title}</h2>
-            <p className={styles.badge}>
-              {programme && intent === 'interest'
-                ? programmeInterestCopy[locale].title
-                : presentation.badge}
-            </p>
           </div>
           <button
             type="button"
@@ -158,58 +195,143 @@ export function NativeWaitlistDialog({
             aria-label={close}
             onClick={() => dialog.current?.close()}
           >
-            ×
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="m6 6 12 12M18 6 6 18"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+              />
+            </svg>
           </button>
         </div>
         <div className={styles.body} data-waitlist-scroll data-lenis-prevent>
-          <div className={styles.sectionLabel}>
-            <span className={styles.marker} aria-hidden="true">
-              <svg
-                width="17"
-                height="17"
-                viewBox="0 0 24 24"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="M4 20v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2M12 9a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
+          <div className={styles.interior}>
+            <div className={styles.context} data-enquiry-context>
+              <p className={styles.contextLabel}>{presentation.course}</p>
+              {visual || courseCover ? (
+                <figure
+                  className={styles.cover}
+                  data-media-source={coverCredit.source}
+                  data-media-license={coverCredit.license}
+                  data-media-crop={
+                    visual
+                      ? 'center-center'
+                      : (courseCover?.credit?.crop ?? 'center-center')
+                  }
+                >
+                  {mountedForm && (
+                    <Image
+                      src={visual?.src ?? courseCover!.src}
+                      alt={
+                        visual
+                          ? programmeVisualCopy[locale].illustration
+                          : courseCover!.alt[locale]
+                      }
+                      width={visual ? 1200 : courseCover!.width}
+                      height={visual ? 800 : courseCover!.height}
+                      sizes="240px"
+                      className={styles.coverImage}
+                    />
+                  )}
+                  <figcaption>
+                    {visual
+                      ? programmeVisualCopy[locale].illustration
+                      : (courseCover?.credit?.label ??
+                          illustrativePhotoCredit.label)[locale]}
+                  </figcaption>
+                </figure>
+              ) : (
+                <div className={styles.contextEmblem} aria-hidden="true">
+                  <span>✦</span>
+                </div>
+              )}
+              <p className={styles.contextTitle}>{presentation.whatNext}</p>
+              <ol className={styles.nextSteps}>
+                <li>
+                  <span aria-hidden="true">01</span>
+                  {presentation.review}
+                </li>
+                <li>
+                  <span aria-hidden="true">02</span>
+                  {presentation.reply}
+                </li>
+              </ol>
+              <p className={styles.contextPrivacy}>
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M12 3 4 6v5c0 5 3.5 8 8 10 4.5-2 8-5 8-10V6l-8-3Z M9 12l2 2 4-4"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+                {presentation.privacy}
+              </p>
+            </div>
+            <div className={styles.formPanel}>
+              <div className={styles.sectionLabel}>
+                <span className={styles.marker} aria-hidden="true">
+                  <svg
+                    width="17"
+                    height="17"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M4 20v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2M12 9a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </span>
+                <span>{presentation.next}</span>
+                <span className={styles.rule} aria-hidden="true" />
+              </div>
+              {mountedForm && (
+                <EnquiryForm
+                  key={heading}
+                  locale={locale}
+                  copy={copy}
+                  initialSchool={programme?.school ?? 'TRAINING'}
+                  initialProgrammeSlug={programme?.slug}
+                  programmeInterest={
+                    programme
+                      ? (programme.source ?? 'published-programme')
+                      : undefined
+                  }
+                  programmeIntent={intent}
+                  nativeWaitlist={!programme}
+                  readOnlyPreview={preview}
+                  confirmInPlace
+                  headingId={heading + '-form'}
+                  embedded
                 />
-              </svg>
-            </span>
-            <span>{presentation.next}</span>
-            <span className={styles.rule} aria-hidden="true" />
+              )}
+            </div>
           </div>
-          {mountedForm && (
-            <EnquiryForm
-              key={heading}
-              locale={locale}
-              copy={copy}
-              initialSchool={programme?.school ?? 'TRAINING'}
-              initialProgrammeSlug={programme?.slug}
-              programmeInterest={
-                programme
-                  ? (programme.source ?? 'published-programme')
-                  : undefined
-              }
-              programmeIntent={intent}
-              nativeWaitlist={!programme}
-              readOnlyPreview={preview}
-              confirmInPlace
-              headingId={heading + '-form'}
-              embedded
-            />
-          )}
         </div>
-        <div className={styles.footer}>
-          <span>
-            <span aria-hidden="true">✧</span> {presentation.note}
+        <p id={description} className={styles.footer}>
+          <span className={styles.footerIcon} aria-hidden="true">
+            ✧
           </span>
-          <span className={styles.footerDivider} aria-hidden="true" />
-          <span className={styles.footerContact}>{presentation.contact}</span>
-        </div>
+          {presentation.note}
+        </p>
       </dialog>
     </>
   );

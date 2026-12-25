@@ -1,11 +1,13 @@
 import type { Locale } from '@luminol/localization';
 import { clinicalPathways, familyPathways } from './psychology-library';
+import { luminolEvents, psychologyTeam } from './events';
 
 type Translation = readonly [en: string, fr: string, ar: string];
 type Localized<T> = Readonly<Record<Locale, T>>;
 
 export type ReviewedProgrammeOutline = {
   slug: string;
+  sourceKind: 'published-outline' | 'academy-event';
   sourceSlug: string;
   sourceHref: string;
   title: Localized<string>;
@@ -14,6 +16,10 @@ export type ReviewedProgrammeOutline = {
   audience: Localized<readonly string[]>;
   benefits: Localized<readonly string[]>;
   instructor: Localized<string>;
+  instructorHref?: string;
+  learningFocus?: Localized<string>;
+  discussionPrompt?: Localized<string>;
+  paid?: boolean;
   relatedSlugs: readonly string[];
 };
 
@@ -69,6 +75,134 @@ export function reviewedProgrammePath(slug: string): string {
   return `/programmes/${canonicalReviewedProgrammeSlug(slug)}`;
 }
 
+// Editorial reading guides help a prospective learner understand the verified
+// topics. They are orientation questions, not additional advertised modules,
+// clinical instructions, guaranteed skills or promised outcomes.
+const readingGuides = {
+  'cbt-techniques-course': {
+    focus: [
+      'The outline moves from the CBT model and types of beliefs to gathering information, organising an assessment and planning the structure of sessions. Study these ideas as a connected sequence rather than isolated techniques.',
+      'Le plan relie le modèle TCC et les différents types de croyances au recueil d’informations, à l’évaluation et à la structuration des séances. Ces thèmes forment un parcours cohérent plutôt qu’un catalogue de techniques isolées.',
+      'تربط المحاور نموذج العلاج المعرفي السلوكي وأنواع المعتقدات بجمع المعلومات والتقييم وتنظيم الجلسات. يمكن قراءة هذه الموضوعات بوصفها مسارًا مترابطًا، لا مجرد فنيات منفصلة.',
+    ],
+    prompt: [
+      'Which of the topics in the outline are addressed through case discussions or supervised practice?',
+      'Quels thèmes du programme sont abordés à travers des études de cas ou des mises en pratique supervisées ?',
+      'ما الموضوعات التي تُدرَس في إطار مناقشة الحالات أو التطبيقات تحت الإشراف؟',
+    ],
+  },
+  'eft-training-course': {
+    focus: [
+      'The syllabus separates the introduction to EFT and its distinction from TFT from the review of protocol steps and practice exercises. These are educational topics; the outline does not establish a treatment outcome for an individual.',
+      'Le programme distingue l’introduction à l’EFT et sa différence avec la TFT de l’étude des étapes du protocole et des exercices. Ces thèmes sont pédagogiques et ne garantissent pas de résultat thérapeutique individuel.',
+      'يميّز البرنامج بين مدخل تقنية EFT والفرق بينها وبين TFT، وبين دراسة مراحل البروتوكول والتدريبات. وهي موضوعات تعليمية لا تثبت نتيجة علاجية فردية.',
+    ],
+    prompt: [
+      'How does the trainer distinguish the theoretical explanations from the supervised exercises, and how are the limits of the approach addressed?',
+      'Comment la formatrice distingue-t-elle les explications théoriques des exercices supervisés et aborde-t-elle les limites de l’approche ?',
+      'كيف تميّز المدرّبة بين الشرح النظري والتدريبات تحت الإشراف؟ وكيف تُناقَش حدود المقاربة؟',
+    ],
+  },
+  'marriage-counseling-course': {
+    focus: [
+      'The published topics progress from the characteristics of couple relationships and communication to assessment, interview boundaries and planning professional support. The distinction between counselling and therapy is an important part of the syllabus.',
+      'Les thèmes publiés vont des caractéristiques du couple et de la communication à l’évaluation, au cadre de l’entretien et à la planification de l’accompagnement. La distinction entre conseil et thérapie fait partie intégrante du programme.',
+      'تنتقل الموضوعات المنشورة من خصائص العلاقة الزوجية والتواصل إلى التقييم وضوابط المقابلة وتخطيط المرافقة المهنية. ويشكّل التمييز بين الإرشاد والعلاج محورًا مهمًا في التكوين.',
+    ],
+    prompt: [
+      'How are communication assessment, professional boundaries and the distinction between counselling and therapy addressed in the training?',
+      'Comment la formation aborde-t-elle l’évaluation de la communication, le cadre professionnel et la distinction entre conseil et thérapie ?',
+      'كيف يعالج التكوين تقييم التواصل والضوابط المهنية والتمييز بين الإرشاد والعلاج؟',
+    ],
+  },
+  'family-counselor-course': {
+    focus: [
+      'The original outline treats couple, parental and wider family relationships as distinct contexts. The emphasis is on understanding each context and studying assessment, interview and solution-oriented approaches.',
+      'Le plan d’origine distingue les relations conjugales, parentales et familiales au sens large. Il met l’accent sur la compréhension de chaque contexte et l’étude de l’évaluation, de l’entretien et des approches orientées vers les solutions.',
+      'يميز المنهج الأصلي بين العلاقات الزوجية والوالدية والأسرية الأوسع. ويركز على فهم كل سياق ودراسة التقييم والمقابلات والمقاربات الموجّهة نحو الحلول.',
+    ],
+    prompt: [
+      'How are the three relationship contexts distinguished in practical examples, and which audience prerequisites apply?',
+      'Comment les exemples pratiques distinguent-ils les trois contextes relationnels et quels prérequis s’appliquent aux participants ?',
+      'كيف تميّز الأمثلة التطبيقية بين السياقات العلائقية الثلاثة؟ وما شروط الالتحاق الخاصة بكل فئة؟',
+    ],
+  },
+  'schema-therapy-course': {
+    focus: [
+      'Understanding the theoretical framework and cognitive schemas provides context for the published topics on Young’s questionnaire, psychological case formulation and discussion of practice cases.',
+      'La compréhension du cadre théorique et des schémas cognitifs éclaire les thèmes annoncés sur le questionnaire de Young, la formulation de cas et la discussion de situations cliniques.',
+      'يساعد فهم الإطار النظري والمخططات المعرفية على وضع موضوعات استبيان يونغ وصياغة الحالة النفسية ومناقشة الحالات التطبيقية في سياقها.',
+    ],
+    prompt: [
+      'What prior learning is recommended before the questionnaire and case-formulation portions of the syllabus?',
+      'Quels acquis sont recommandés avant les parties consacrées au questionnaire et à la formulation de cas ?',
+      'ما المعارف السابقة الموصى بها قبل المحاور المتعلقة بالاستبيان وصياغة الحالة؟',
+    ],
+  },
+  'learning-difficulties-course': {
+    focus: [
+      'This outline for psychologists groups assessment batteries by writing, arithmetic and attention-related difficulties, links them with other named assessment instruments, and considers the relationship between findings and professional support.',
+      'Ce plan destiné aux psychologues regroupe les batteries d’évaluation par difficultés d’écriture, de calcul et d’attention, les relie à d’autres outils cités et aborde le rapport entre les résultats et l’accompagnement professionnel.',
+      'يجمع هذا المنهج الموجّه للأخصائيين النفسانيين بطاريات قياس صعوبات الكتابة والحساب والانتباه، ويربطها بأدوات تقييم أخرى مذكورة فيه، ويتناول العلاقة بين النتائج والتكفّل المهني.',
+    ],
+    prompt: [
+      'Which assessment instruments are covered theoretically, and which are discussed through supervised examples?',
+      'Quels instruments d’évaluation sont étudiés sur le plan théorique et lesquels font l’objet d’exemples supervisés ?',
+      'ما أدوات التقييم التي تُدرَس نظريًا، وما الأدوات التي تُناقَش عبر أمثلة تحت الإشراف؟',
+    ],
+  },
+  'child-psychology-diagnosis-intervention': {
+    focus: [
+      'The source links development and child psychopathology to psychological assessment and planning support, before presenting drawing, play, group role activities and relaxation as named study topics.',
+      'La source relie le développement et la psychopathologie de l’enfant à l’évaluation et à la préparation de l’accompagnement, puis présente le dessin, le jeu, les activités de rôle et la relaxation comme thèmes d’étude.',
+      'يربط المصدر النمو وعلم النفس المرضي للطفل بالفحص النفسي وإعداد برامج التكفّل، ثم يعرض الرسم واللعب والأنشطة التمثيلية والاسترخاء بوصفها موضوعات للدراسة.',
+    ],
+    prompt: [
+      'How are developmental context, age-appropriate assessment and professional responsibilities distinguished in the examples?',
+      'Comment les exemples distinguent-ils le contexte du développement, l’évaluation adaptée à l’âge et les responsabilités professionnelles ?',
+      'كيف تميّز الأمثلة بين سياق النمو والتقييم المناسب للعمر والمسؤوليات المهنية؟',
+    ],
+  },
+  'act-therapy-techniques-course': {
+    focus: [
+      'The original outline puts psychological flexibility, case formulation and the choice of approaches in a common learning framework. It includes illustrative case discussions; current cohort details still need confirmation.',
+      'Le plan d’origine réunit la flexibilité psychologique, la formulation de cas et le choix des approches dans un même cadre pédagogique. Il prévoit des discussions de cas illustratifs ; les modalités de la prochaine cohorte restent à confirmer.',
+      'يجمع المنهج الأصلي المرونة النفسية وصياغة الحالة واختيار المقاربات ضمن إطار تعليمي واحد. ويتضمن مناقشة حالات توضيحية، مع ضرورة تأكيد شروط الفوج القادم.',
+    ],
+    prompt: [
+      'How does the training connect the theoretical framework to its illustrative case discussions?',
+      'Comment la formation relie-t-elle son cadre théorique aux discussions de cas illustratifs ?',
+      'كيف يربط التكوين الإطار النظري بمناقشة الحالات التوضيحية؟',
+    ],
+  },
+  'effective-parenting-program': {
+    focus: [
+      'The programme is organised into developmental stages, from the prenatal period to adolescence, with cross-cutting communication and emotional-intelligence themes. The original catalogue and entry criteria are inconsistent about who can attend, so confirm eligibility before applying.',
+      'Le programme est organisé par étapes du développement, de la période prénatale à l’adolescence, avec des thèmes transversaux de communication et d’intelligence émotionnelle. Le catalogue initial et les critères d’admission étant contradictoires, vérifiez l’admissibilité avant toute demande.',
+      'ينظّم البرنامج مراحل النمو من الحمل إلى المراهقة، مع موضوعات مشتركة حول التواصل والذكاء العاطفي. ولوجود اختلاف بين وصف المنهج وشروط الالتحاق الأصلية، يُرجى التأكد من أهلية المشاركة قبل تقديم الطلب.',
+    ],
+    prompt: [
+      'Can a parent join a single developmental stage, or is attendance intended for the full educational programme?',
+      'Un parent peut-il suivre une seule étape du développement ou la participation concerne-t-elle l’ensemble du programme éducatif ?',
+      'هل يمكن للولي المشاركة في مرحلة واحدة من مراحل النمو، أم يلزم الالتحاق بالبرنامج التربوي كاملًا؟',
+    ],
+  },
+  'learning-difficulties-parents-teachers': {
+    focus: [
+      'This outline focuses on understanding learning difficulties and the roles of the family and classroom. It is separate from the clinical assessment course aimed at psychologists; learning support should not be confused with a clinical diagnosis.',
+      'Ce plan se concentre sur la compréhension des difficultés d’apprentissage et les rôles de la famille et de la classe. Il se distingue de la formation à l’évaluation clinique destinée aux psychologues ; l’accompagnement scolaire ne doit pas être confondu avec un diagnostic clinique.',
+      'يركّز هذا المنهج على فهم صعوبات التعلم ودور الأسرة والقسم. وهو منفصل عن التكوين المتعلق بالتقييم العيادي الموجّه للأخصائيين النفسانيين؛ فالمرافقة التربوية ليست تشخيصًا عياديًا.',
+    ],
+    prompt: [
+      'What distinction does the course make between classroom or family support and assessment by a qualified professional?',
+      'Comment le programme distingue-t-il le soutien familial ou scolaire de l’évaluation par un professionnel qualifié ?',
+      'كيف يميّز البرنامج بين المرافقة الأسرية أو المدرسية والتقييم الذي يجريه مختص مؤهل؟',
+    ],
+  },
+} as const satisfies Readonly<
+  Record<string, { focus: Translation; prompt: Translation }>
+>;
+
 function outline(
   sourceSlug: string,
   modules: readonly Translation[],
@@ -80,7 +214,10 @@ function outline(
     (item) => item.slug === sourceSlug,
   );
   if (!pathway) throw new Error(`Unknown reviewed outline: ${sourceSlug}`);
+  const guide = readingGuides[sourceSlug as keyof typeof readingGuides];
+  if (!guide) throw new Error(`Missing reviewed reading guide: ${sourceSlug}`);
   return {
+    sourceKind: 'published-outline',
     slug: canonicalReviewedProgrammeSlug(sourceSlug),
     sourceSlug,
     sourceHref: `https://luminolacademy.nl/${sourceSlug}`,
@@ -90,9 +227,85 @@ function outline(
     audience: lists(audience),
     benefits: lists(benefits),
     instructor,
+    instructorHref: '/about/founder',
+    learningFocus: localized(guide.focus),
+    discussionPrompt: localized(guide.prompt),
     relatedSlugs: relatedSlugs.map(canonicalReviewedProgrammeSlug),
   };
 }
+
+function academyEventProgramme(): ReviewedProgrammeOutline {
+  // The academy’s existing event schedule (CRM export, 15 November 2026) is the
+  // source for the named training and instructor. The older Arabic catalogue
+  // does not contain a detailed outline; do not make one up.
+  const event = luminolEvents.find((entry) => entry.id === 'self-hypnosis');
+  const presenter = psychologyTeam.find((member) => member.id === 'linda');
+  if (!event || !presenter)
+    throw new Error('Missing governed self-hypnosis programme');
+  return {
+    slug: event.id,
+    sourceKind: 'academy-event',
+    sourceSlug: event.id,
+    sourceHref: '/events#event-self-hypnosis',
+    title: event.title,
+    summary: localized([
+      'Discover the academy’s self-hypnosis training, presented by Linda Guesmi. Request the official syllabus and information about the next group directly from our team.',
+      'Découvrez la formation en auto-hypnose de l’académie, animée par Linda Guesmi. Demandez à notre équipe le programme officiel et les informations sur la prochaine cohorte.',
+      'اكتشف تكوين التنويم الإيحائي الذاتي في الأكاديمية، الذي تقدّمه ليندا قاسمي. اطلب من فريقنا المحاور الرسمية ومعلومات الفوج القادم.',
+    ]),
+    modules: lists([]),
+    audience: lists([]),
+    benefits: lists([]),
+    instructor: presenter.name,
+    paid: !event.free,
+    learningFocus: localized([
+      'The confirmed information describes the title and named trainer, not a curriculum. The team can explain the educational scope, prerequisites and intended audience once these details are confirmed.',
+      'Les informations confirmées portent sur le titre et la formatrice, pas sur un programme pédagogique détaillé. L’équipe pourra préciser le périmètre pédagogique, les prérequis et le public visé lorsque ces informations seront confirmées.',
+      'تقتصر المعلومات المؤكدة على عنوان التكوين واسم المدرّبة ولا تتضمن منهجًا تفصيليًا. ويمكن لفريق الأكاديمية توضيح نطاق التكوين وشروط الالتحاق والفئة المستهدفة بعد تأكيدها.',
+    ]),
+    discussionPrompt: localized([
+      'Ask the academy for the official syllabus, eligibility, training format, length and fee before applying.',
+      'Demandez à l’académie le programme officiel, les conditions d’admission, le format, la durée et les frais avant toute demande d’inscription.',
+      'اطلب من الأكاديمية المحاور الرسمية وشروط المشاركة وصيغة التكوين ومدته ورسومه قبل تقديم طلب التسجيل.',
+    ]),
+    relatedSlugs: [ACT_SLUG, 'cbt-techniques-course'],
+  };
+}
+
+const shortTermEvent = luminolEvents.find(
+  (entry) => entry.id === 'short-term-therapies',
+);
+if (!shortTermEvent)
+  throw new Error('Missing governed short-term therapies programme');
+export const shortTermProgramme: ReviewedProgrammeOutline = {
+  slug: shortTermEvent.id,
+  sourceKind: 'academy-event',
+  sourceSlug: shortTermEvent.id,
+  sourceHref: '/events#event-short-term-therapies',
+  title: shortTermEvent.title,
+  summary: localized([
+    'A listed professional training in short-term therapies. The next group is accepting expressions of interest; the academy will confirm the session date, delivery format and participation details.',
+    'Une formation professionnelle annoncée sur les thérapies brèves. Les manifestations d’intérêt sont ouvertes ; l’académie confirmera la date, la modalité et les conditions de participation.',
+    'تكوين مهني معلَن في العلاجات قصيرة المدى. يمكن تسجيل الاهتمام بالفوج القادم، وتؤكّد الأكاديمية موعد الدورة وصيغة التقديم وشروط المشاركة.',
+  ]),
+  modules: lists([]),
+  audience: lists([]),
+  benefits: lists([]),
+  instructor,
+  instructorHref: '/about/founder',
+  paid: true,
+  learningFocus: localized([
+    'The programme title identifies short-term therapies as its educational focus. Request the official training outline and admission requirements before registering.',
+    'Le titre identifie les thérapies brèves comme thème de formation. Demandez les axes officiels et les conditions d’admission avant de vous inscrire.',
+    'يشير عنوان التكوين إلى العلاجات قصيرة المدى. اطلب المحاور الرسمية وشروط الالتحاق قبل التسجيل.',
+  ]),
+  discussionPrompt: localized([
+    'Ask about the next cohort, teaching hours, format and fee.',
+    'Renseignez-vous sur la prochaine cohorte, les heures, la modalité et le tarif.',
+    'استفسر عن الفوج القادم وساعات التكوين وصيغته ورسومه.',
+  ]),
+  relatedSlugs: [ACT_SLUG, 'cbt-techniques-course'],
+};
 
 // Source: the academy's original public Arabic programme pages, reviewed
 // 2026-12-25. Each translation is a concise educational paraphrase. No current
@@ -488,6 +701,7 @@ export const reviewedProgrammeOutlines = [
     [],
     ['learning-difficulties-course', 'effective-parenting-program'],
   ),
+  academyEventProgramme(),
 ] as const satisfies readonly ReviewedProgrammeOutline[];
 
 export function getReviewedProgrammeOutline(

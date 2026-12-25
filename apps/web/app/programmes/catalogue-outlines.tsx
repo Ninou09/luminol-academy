@@ -182,6 +182,14 @@ function ReferenceCard({
               intent="interest"
             />
           )}
+          {!outline && id === 'short-term-therapies' ? (
+            <Link
+              href={localizeHref(locale, `/programmes/${id}`)}
+              className={styles.secondaryAction}
+            >
+              {localizeProgrammeViewAction(locale)}
+            </Link>
+          ) : null}
           <ShortlistButton slug={id} title={title} locale={locale} />
         </div>
       </div>
@@ -206,6 +214,7 @@ export function CatalogueOutline({
       status={text.status}
       factsLabel={catalogueFactsCopy[locale].outlineFormat}
       details={[
+        ...(entry.paid ? [eventsCopy[locale].paid] : []),
         ...getOutlineVariants(entry.slug, locale).map(({ label, duration }) =>
           [label, duration].filter(Boolean).join(' · '),
         ),

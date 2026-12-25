@@ -201,3 +201,39 @@ main[data-documentary-home] > [data-home-chapter] {
     --chapter-copy-shadow: none;
   }
 }
+
+/* Programme details own authored colour fields, avoiding the shared decorative
+   image and repeated tiles used by the rest of the catalogue. */
+main#main-content[data-edition='programmes-slug'][data-programme-theme] {
+  --academy-art: none;
+  background-color: var(--course-dark);
+  background-image:
+    radial-gradient(ellipse at 86% 9%, var(--course-mid), transparent 34%),
+    radial-gradient(ellipse at 8% 62%, var(--course-mid), transparent 41%),
+    linear-gradient(
+      165deg,
+      var(--course-dark),
+      var(--course-panel),
+      var(--course-dark)
+    );
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+html[dir='rtl']
+  main#main-content[data-edition='programmes-slug'][data-programme-theme] {
+  background-image:
+    radial-gradient(ellipse at 14% 9%, var(--course-mid), transparent 34%),
+    radial-gradient(ellipse at 92% 62%, var(--course-mid), transparent 41%),
+    linear-gradient(
+      195deg,
+      var(--course-dark),
+      var(--course-panel),
+      var(--course-dark)
+    );
+}
+@media print {
+  main#main-content[data-edition='programmes-slug'][data-programme-theme] {
+    background: none;
+  }
+}

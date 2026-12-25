@@ -20,6 +20,18 @@ const routePaths = [
   '/events',
   '/psy-library',
   '/psy-library/visual-resources',
+  '/programmes/cbt-techniques-course',
+  '/programmes/eft-training-course',
+  '/programmes/marriage-counseling-course',
+  '/programmes/family-counselor-course',
+  '/programmes/schema-therapy-course',
+  '/programmes/learning-difficulties-course',
+  '/programmes/child-psychology-diagnosis-intervention',
+  '/programmes/acceptance-commitment-therapy-act',
+  '/programmes/effective-parenting-program',
+  '/programmes/learning-difficulties-parents-teachers',
+  '/programmes/self-hypnosis',
+  '/programmes/short-term-therapies',
 ] as const;
 
 const locales = ['ar', 'fr', 'en'] as const;

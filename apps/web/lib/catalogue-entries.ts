@@ -1,10 +1,6 @@
 import { getOutlineVariants, trainingFormat } from './catalogue-facts';
 import { hasEventEnded } from './events';
-import {
-  editorialPhotos,
-  newEditorialPhotos,
-  type PeoplePhoto,
-} from './people-photos';
+import { editorialPhotos, type PeoplePhoto } from './people-photos';
 import {
   foldProgrammeSearch,
   type ProgrammeDiscoveryFilters,
@@ -64,10 +60,7 @@ function matchesCatalogueText(
 }
 
 const paidTrainingCovers = {
-  'self-hypnosis': {
-    school: 'psychology',
-    image: newEditorialPhotos.quietRoom,
-  },
+  // Self-hypnosis is now represented by its single reviewed programme page.
   'short-term-therapies': {
     school: 'training',
     image: editorialPhotos.teamWorkshop,

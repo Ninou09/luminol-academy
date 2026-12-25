@@ -48,7 +48,7 @@ describe('public sitemap localization', () => {
       (entry) => entry.url === 'https://academy.example.com/ar/consultations',
     );
 
-    expect(entries).toHaveLength(87);
+    expect(entries).toHaveLength(93);
     for (const locale of ['en', 'fr', 'ar']) {
       expect(entries).toContainEqual(
         expect.objectContaining({
@@ -108,6 +108,7 @@ describe('public sitemap localization', () => {
         'acceptance-commitment-therapy-act',
         'effective-parenting-program',
         'learning-difficulties-parents-teachers',
+        'self-hypnosis',
       ];
       for (const slug of expected)
         expect(
