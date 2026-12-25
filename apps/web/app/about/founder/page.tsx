@@ -1,6 +1,5 @@
 import { FounderAudio } from '../../../components/founder-audio';
 import { founderGreeting } from '../../../lib/founder-greeting';
-import { GoldWeave } from '../../../components/gold-weave';
 import type { Metadata } from 'next';
 
 import { buildPublicMetadata } from '../../../lib/public-metadata';
@@ -11,7 +10,6 @@ import Link from 'next/link';
 import { localizePathname } from '@luminol/localization';
 
 import { AcademyLogo } from '../../../components/academy-logo';
-import { FounderGold } from '../../../components/founder-gold';
 import { FounderTraining } from '../../../components/founder-training';
 import { SiteFooter, SiteHeader } from '../../../components/site-shell';
 import {
@@ -55,6 +53,50 @@ const editorialCopy = {
     action: 'استكشف المكتبة النفسية',
   },
 } as const;
+
+/** A lightweight illuminated-manuscript motif, independent of WebGL. */
+function GildedFlourish({ className }: { className: string | undefined }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 160 160"
+      fill="none"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <g
+        stroke="currentColor"
+        strokeWidth="0.85"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M5 151V23Q5 5 23 5h128M12 128V28Q12 12 28 12h100" />
+        <path d="M12 92C18 51 24 28 64 18C87 12 105 13 140 7M7 140C13 105 12 87 18 64C28 24 51 18 92 12" />
+        <path d="M15 72C18 39 48 27 68 23C47 43 45 63 22 70C17 58 28 42 46 36M72 15C39 18 27 48 23 68C43 47 63 45 70 22C58 17 42 28 36 46" />
+        <path d="M18 105C35 86 31 69 50 58C69 47 82 49 103 16M105 18C86 35 69 31 58 50C47 69 49 82 16 103" />
+        <path d="M44 44Q64 38 82 20Q75 53 53 75Q38 64 44 44Z" />
+        <path d="M44 44Q64 64 75 53M53 75Q62 47 82 20" />
+        <path d="M40 95Q44 77 57 77Q56 90 40 95ZM95 40Q77 44 77 57Q90 56 95 40Z" />
+      </g>
+      <g fill="currentColor">
+        <circle cx="12" cy="12" r="2.1" />
+        <circle cx="33" cy="33" r="1.7" />
+        <circle cx="56" cy="56" r="1.6" />
+        <path d="M19 119l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM119 19l5 2 2 5 2-5 5-2-5-2-2-5-2 5z" />
+      </g>
+    </svg>
+  );
+}
+
+function GoldDivider() {
+  return (
+    <span className={styles.goldDivider} aria-hidden="true">
+      <i />
+      <i />
+      <i />
+    </span>
+  );
+}
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getRequestLocale();
@@ -107,7 +149,13 @@ export default async function FounderPage() {
         className={styles.page}
         data-founder-theme
       >
-        <section className={styles.hero} aria-labelledby="founder-title">
+        <section
+          className={styles.hero}
+          aria-labelledby="founder-title"
+          data-founder-portrait-edition
+        >
+          <GildedFlourish className={styles.heroCornerStart} />
+          <GildedFlourish className={styles.heroCornerEnd} />
           <div className={styles.intro}>
             <p data-kicker className={styles.role}>
               {copy.role}
@@ -115,18 +163,18 @@ export default async function FounderPage() {
             <h1 id="founder-title" data-editorial-heading="hero">
               {copy.name}
             </h1>
-            <GoldWeave form="arc" />
+            <GoldDivider />
             <p>{copy.intro}</p>
             <div className={styles.introActions}>
               <a className={styles.cta} href={founderWebsite}>
                 {copy.website} <span aria-hidden="true">↗</span>
               </a>
-              <FounderGold className={styles.goldScene} ornate />
             </div>
           </div>
           <figure
             className={styles.portrait}
             data-editorial-frame
+            data-founder-portrait-frame
             data-media-source={founderEditorialPortrait.source}
             data-media-crop="desktop-full-mobile-right"
           >
@@ -171,6 +219,7 @@ export default async function FounderPage() {
               data-media-source={academyArchive.ceremony.credit?.source}
               data-media-license={academyArchive.ceremony.credit?.license}
               data-media-crop="full-frame"
+              data-founder-archive-photo
             >
               <Image
                 src={academyArchive.ceremony.src}
@@ -178,6 +227,9 @@ export default async function FounderPage() {
                 fill
                 sizes="(max-width: 760px) 90vw, (max-width: 1200px) 46vw, 560px"
               />
+              <figcaption className={styles.archiveCaption}>
+                {academyArchive.ceremony.alt[locale]}
+              </figcaption>
             </figure>
           </section>
           <section aria-labelledby="founder-education" data-reveal>
@@ -216,6 +268,7 @@ export default async function FounderPage() {
           aria-labelledby="founder-editorial-title"
         >
           <div className={styles.editorialCopy}>
+            <GildedFlourish className={styles.editorialCorner} />
             <AcademyLogo className={styles.signature ?? ''} />
             <h2 id="founder-editorial-title">{editorial.title}</h2>
             <p>{editorial.body}</p>
