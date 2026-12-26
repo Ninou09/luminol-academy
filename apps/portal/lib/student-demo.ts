@@ -26,6 +26,9 @@ export const studentDemoCopy = {
     session: 'Learning workshop',
     cohort: 'Sample cohort',
     profile: 'Example learner profile',
+    projects: 'Projects',
+    projectsText:
+      'Assignments and submitted work appear when the course provides them.',
     view: 'Preview student dashboard',
     points: 'Luminol Points',
     pointsText:
@@ -62,6 +65,8 @@ export const studentDemoCopy = {
     session: 'Atelier de formation',
     cohort: 'Groupe de démonstration',
     profile: 'Exemple de profil apprenant',
+    projects: 'Projets',
+    projectsText: 'Les travaux sont affichés lorsqu’une formation en propose.',
     view: 'Aperçu de l’espace étudiant',
     points: 'Points Luminol',
     pointsText:
@@ -98,6 +103,8 @@ export const studentDemoCopy = {
     session: 'ورشة تكوينية',
     cohort: 'مجموعة تجريبية',
     profile: 'مثال لملف الطالب',
+    projects: 'المشاريع',
+    projectsText: 'تظهر واجباتك عند توفرها في البرنامج.',
     view: 'معاينة لوحة الطالب',
     points: 'نقاط لومينول',
     pointsText:

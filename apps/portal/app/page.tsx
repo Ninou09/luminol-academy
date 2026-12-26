@@ -12,6 +12,7 @@ import {
 import Link from 'next/link';
 
 import { StudentOverview } from '../components/student-overview';
+import { StudentSidePanel } from '../components/student-side-panel';
 import {
   courseAccessOnDashboard,
   dashboardOverviewCopy,
@@ -187,231 +188,251 @@ export default async function Page() {
           </p>
         </section>
 
-        <StudentOverview
-          locale={locale}
-          dashboard={dashboard}
-          nextSession={schedule.upcoming[0] ?? null}
-          now={now}
-        />
-        <section className="summary-grid" aria-label={copy.eyebrow}>
-          <article>
-            <span>{copy.activeProgrammes}</span>
-            <strong>
-              {number(
-                dashboard.courses.filter(
-                  (course) =>
-                    course.status === 'ACTIVE' &&
-                    courseAccessOnDashboard(course, now),
-                ).length,
-              )}
-            </strong>
-          </article>
-          <article>
-            <span>{copy.averageProgress}</span>
-            <strong>{number(dashboard.summary.averageProgress)}%</strong>
-          </article>
-          <article>
-            <span>{copy.completed}</span>
-            <strong>{number(dashboard.summary.completedCourses)}</strong>
-          </article>
-          <article>
-            <span>{copy.certificates}</span>
-            <strong>{number(dashboard.summary.validCertificates)}</strong>
-          </article>
-        </section>
+        <div className="student-workspace-content">
+          <div className="student-main-column">
+            <StudentOverview
+              locale={locale}
+              dashboard={dashboard}
+              nextSession={schedule.upcoming[0] ?? null}
+              now={now}
+            />
+            <section className="summary-grid" aria-label={copy.eyebrow}>
+              <article>
+                <span>{copy.activeProgrammes}</span>
+                <strong>
+                  {number(
+                    dashboard.courses.filter(
+                      (course) =>
+                        course.status === 'ACTIVE' &&
+                        courseAccessOnDashboard(course, now),
+                    ).length,
+                  )}
+                </strong>
+              </article>
+              <article>
+                <span>{copy.averageProgress}</span>
+                <strong>{number(dashboard.summary.averageProgress)}%</strong>
+              </article>
+              <article>
+                <span>{copy.completed}</span>
+                <strong>{number(dashboard.summary.completedCourses)}</strong>
+              </article>
+              <article>
+                <span>{copy.certificates}</span>
+                <strong>{number(dashboard.summary.validCertificates)}</strong>
+              </article>
+            </section>
 
-        <section className="dashboard-section" aria-labelledby="courses-title">
-          <div className="section-heading">
-            <div>
-              <p className="eyebrow">{copy.learning}</p>
-              <h2 id="courses-title">{copy.myProgrammes}</h2>
-            </div>
-            {dashboard.courses.length > 0 ? (
-              <span>
-                {number(dashboard.courses.length)} {extras.enrolled}
-              </span>
-            ) : null}
-          </div>
-
-          {dashboard.courses.length > 0 ? (
-            <div className="course-grid">
-              {dashboard.courses.map((course, index) => (
-                <article className="course-card" key={course.enrollmentId}>
-                  <div className={`course-symbol course-symbol-${index % 3}`}>
-                    <span aria-hidden="true">{number(index + 1)}</span>
-                  </div>
-                  <div className="course-content">
-                    <div className="course-meta">
-                      <span
-                        className={`status status-${course.status.toLowerCase()}`}
-                      >
-                        {getPortalStatusLabel(locale, course.status)}
-                      </span>
-                      <span>
-                        {course.lastActivityAt
-                          ? `${extras.active} ${date(course.lastActivityAt)}`
-                          : `${extras.joined} ${date(course.enrolledAt)}`}
-                      </span>
-                    </div>
-                    <h3 dir="auto">{course.title}</h3>
-                    <div className="progress-copy">
-                      <span>
-                        {course.totalLessons > 0
-                          ? `${number(course.completedLessons)} / ${number(course.totalLessons)} ${copy.lessons}`
-                          : copy.readyToBegin}
-                      </span>
-                      <strong>{number(course.progress)}%</strong>
-                    </div>
-                    <div
-                      className="progress-track"
-                      role="progressbar"
-                      aria-label={`${course.title} ${extras.progress}`}
-                      aria-valuemin={0}
-                      aria-valuemax={100}
-                      aria-valuenow={course.progress}
-                    >
-                      <span style={{ width: `${course.progress}%` }} />
-                    </div>
-                    <p className="course-note">
-                      {course.expiresAt && course.expiresAt <= now
-                        ? overviewCopy.accessExpired
-                        : !course.coursePublished
-                          ? overviewCopy.accessUnavailable
-                          : course.status === 'PENDING'
-                            ? extras.pending
-                            : course.status === 'COMPLETED'
-                              ? extras.complete
-                              : extras.saved}
-                    </p>
-                    {courseAccessOnDashboard(course, now) ? (
-                      <Link
-                        className="course-link"
-                        href={localizeHref(locale, `/courses/${course.slug}`)}
-                      >
-                        {copy.openProgramme}{' '}
-                        <span aria-hidden="true">
-                          {getPortalArrow(locale, 'forward')}
-                        </span>
-                      </Link>
-                    ) : null}
-                  </div>
-                </article>
-              ))}
-            </div>
-          ) : (
-            <div className="empty-state">
-              <span className="empty-mark" aria-hidden="true">
-                ✦
-              </span>
-              <div>
-                <h3>{copy.emptyTitle}</h3>
-                <p>{copy.emptyBody}</p>
+            <section
+              className="dashboard-section"
+              aria-labelledby="courses-title"
+            >
+              <div className="section-heading">
+                <div>
+                  <p className="eyebrow">{copy.learning}</p>
+                  <h2 id="courses-title">{copy.myProgrammes}</h2>
+                </div>
+                {dashboard.courses.length > 0 ? (
+                  <span>
+                    {number(dashboard.courses.length)} {extras.enrolled}
+                  </span>
+                ) : null}
               </div>
-              <a
-                href={new URL(
-                  localizeHref(locale, '/programmes'),
-                  websiteUrl,
-                ).toString()}
-              >
-                {copy.discoverProgrammes}
-              </a>
-            </div>
-          )}
-        </section>
 
-        <section
-          className="dashboard-section certificates-section"
-          aria-labelledby="certificates-title"
-        >
-          <div className="section-heading">
-            <div>
-              <p className="eyebrow">{copy.achievements}</p>
-              <h2 id="certificates-title">{copy.certificates}</h2>
-            </div>
-          </div>
-
-          {dashboard.certificates.length > 0 ? (
-            <div className="certificate-list">
-              {dashboard.certificates.map((certificate) => (
-                <article key={certificate.id}>
-                  <span className="certificate-seal" aria-hidden="true">
-                    L
+              {dashboard.courses.length > 0 ? (
+                <div className="course-grid">
+                  {dashboard.courses.map((course, index) => (
+                    <article className="course-card" key={course.enrollmentId}>
+                      <div
+                        className={`course-symbol course-symbol-${index % 3}`}
+                      >
+                        <span aria-hidden="true">{number(index + 1)}</span>
+                      </div>
+                      <div className="course-content">
+                        <div className="course-meta">
+                          <span
+                            className={`status status-${course.status.toLowerCase()}`}
+                          >
+                            {getPortalStatusLabel(locale, course.status)}
+                          </span>
+                          <span>
+                            {course.lastActivityAt
+                              ? `${extras.active} ${date(course.lastActivityAt)}`
+                              : `${extras.joined} ${date(course.enrolledAt)}`}
+                          </span>
+                        </div>
+                        <h3 dir="auto">{course.title}</h3>
+                        <div className="progress-copy">
+                          <span>
+                            {course.totalLessons > 0
+                              ? `${number(course.completedLessons)} / ${number(course.totalLessons)} ${copy.lessons}`
+                              : copy.readyToBegin}
+                          </span>
+                          <strong>{number(course.progress)}%</strong>
+                        </div>
+                        <div
+                          className="progress-track"
+                          role="progressbar"
+                          aria-label={`${course.title} ${extras.progress}`}
+                          aria-valuemin={0}
+                          aria-valuemax={100}
+                          aria-valuenow={course.progress}
+                        >
+                          <span style={{ width: `${course.progress}%` }} />
+                        </div>
+                        <p className="course-note">
+                          {course.expiresAt && course.expiresAt <= now
+                            ? overviewCopy.accessExpired
+                            : !course.coursePublished
+                              ? overviewCopy.accessUnavailable
+                              : course.status === 'PENDING'
+                                ? extras.pending
+                                : course.status === 'COMPLETED'
+                                  ? extras.complete
+                                  : extras.saved}
+                        </p>
+                        {courseAccessOnDashboard(course, now) ? (
+                          <Link
+                            className="course-link"
+                            href={localizeHref(
+                              locale,
+                              `/courses/${course.slug}`,
+                            )}
+                          >
+                            {copy.openProgramme}{' '}
+                            <span aria-hidden="true">
+                              {getPortalArrow(locale, 'forward')}
+                            </span>
+                          </Link>
+                        ) : null}
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              ) : (
+                <div className="empty-state">
+                  <span className="empty-mark" aria-hidden="true">
+                    ✦
                   </span>
                   <div>
-                    <h3 dir="auto">
-                      <Link
-                        href={localizeHref(
-                          locale,
-                          `/certificates/${certificate.id}`,
-                        )}
-                      >
-                        {certificate.course.title}
-                      </Link>
-                    </h3>
-                    <p>
-                      {copy.issued} {date(certificate.issuedAt)}
-                    </p>
+                    <h3>{copy.emptyTitle}</h3>
+                    <p>{copy.emptyBody}</p>
                   </div>
-                  <div className="certificate-verification">
-                    <span>
-                      {certificate.revokedAt
-                        ? copy.revoked
-                        : certificate.publiclyVisible
-                          ? copy.publicVerification
-                          : copy.privateVerification}
-                    </span>
-                    <code dir="ltr">{certificate.verificationId}</code>
-                    <div className="certificate-actions">
-                      {certificate.publiclyVisible ? (
-                        <a
-                          href={new URL(
-                            localizeHref(
+                  <a
+                    href={new URL(
+                      localizeHref(locale, '/programmes'),
+                      websiteUrl,
+                    ).toString()}
+                  >
+                    {copy.discoverProgrammes}
+                  </a>
+                </div>
+              )}
+            </section>
+
+            <section
+              className="dashboard-section certificates-section"
+              aria-labelledby="certificates-title"
+            >
+              <div className="section-heading">
+                <div>
+                  <p className="eyebrow">{copy.achievements}</p>
+                  <h2 id="certificates-title">{copy.certificates}</h2>
+                </div>
+              </div>
+
+              {dashboard.certificates.length > 0 ? (
+                <div className="certificate-list">
+                  {dashboard.certificates.map((certificate) => (
+                    <article key={certificate.id}>
+                      <span className="certificate-seal" aria-hidden="true">
+                        L
+                      </span>
+                      <div>
+                        <h3 dir="auto">
+                          <Link
+                            href={localizeHref(
                               locale,
-                              `/certificates/${certificate.verificationId}`,
-                            ),
-                            websiteUrl,
-                          ).toString()}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          {copy.openVerification}
-                        </a>
-                      ) : null}
-                      {!certificate.revokedAt || certificate.publiclyVisible ? (
-                        <form action={setCertificateVisibility}>
-                          <input
-                            type="hidden"
-                            name="certificateId"
-                            value={certificate.id}
-                          />
-                          <input
-                            type="hidden"
-                            name="visibility"
-                            value={
-                              certificate.publiclyVisible ? 'private' : 'public'
-                            }
-                          />
-                          <button type="submit">
-                            {certificate.publiclyVisible
-                              ? copy.makePrivate
-                              : copy.publishVerification}
-                          </button>
-                        </form>
-                      ) : null}
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-          ) : (
-            <p className="certificate-empty">{extras.certificatesEmpty}</p>
-          )}
-          {dashboard.certificates.length > 0 ? (
-            <p className="certificate-privacy-note">
-              {extras.certificatePrivacy}
-            </p>
-          ) : null}
-        </section>
+                              `/certificates/${certificate.id}`,
+                            )}
+                          >
+                            {certificate.course.title}
+                          </Link>
+                        </h3>
+                        <p>
+                          {copy.issued} {date(certificate.issuedAt)}
+                        </p>
+                      </div>
+                      <div className="certificate-verification">
+                        <span>
+                          {certificate.revokedAt
+                            ? copy.revoked
+                            : certificate.publiclyVisible
+                              ? copy.publicVerification
+                              : copy.privateVerification}
+                        </span>
+                        <code dir="ltr">{certificate.verificationId}</code>
+                        <div className="certificate-actions">
+                          {certificate.publiclyVisible ? (
+                            <a
+                              href={new URL(
+                                localizeHref(
+                                  locale,
+                                  `/certificates/${certificate.verificationId}`,
+                                ),
+                                websiteUrl,
+                              ).toString()}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              {copy.openVerification}
+                            </a>
+                          ) : null}
+                          {!certificate.revokedAt ||
+                          certificate.publiclyVisible ? (
+                            <form action={setCertificateVisibility}>
+                              <input
+                                type="hidden"
+                                name="certificateId"
+                                value={certificate.id}
+                              />
+                              <input
+                                type="hidden"
+                                name="visibility"
+                                value={
+                                  certificate.publiclyVisible
+                                    ? 'private'
+                                    : 'public'
+                                }
+                              />
+                              <button type="submit">
+                                {certificate.publiclyVisible
+                                  ? copy.makePrivate
+                                  : copy.publishVerification}
+                              </button>
+                            </form>
+                          ) : null}
+                        </div>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              ) : (
+                <p className="certificate-empty">{extras.certificatesEmpty}</p>
+              )}
+              {dashboard.certificates.length > 0 ? (
+                <p className="certificate-privacy-note">
+                  {extras.certificatePrivacy}
+                </p>
+              ) : null}
+            </section>
+          </div>
+          <StudentSidePanel
+            locale={locale}
+            sessions={schedule.upcoming}
+            now={now}
+          />
+        </div>
       </div>
 
       <footer>

@@ -61,9 +61,9 @@ export function StudentOverview({
   const actions = [
     {
       label: copy.catalogue,
-      href: getWebsiteHref(locale, '/programmes'),
+      href: localizeHref(locale, '/catalogue'),
       icon: 'catalogue' as const,
-      external: true,
+      external: false,
     },
     {
       label: copy.learning,
@@ -139,9 +139,7 @@ export function StudentOverview({
               <a
                 className="student-gold-action"
                 href={
-                  demo
-                    ? '#demo-programmes'
-                    : getWebsiteHref(locale, '/programmes')
+                  demo ? '#demo-catalogue' : localizeHref(locale, '/catalogue')
                 }
               >
                 {copy.catalogue}
@@ -190,7 +188,7 @@ export function StudentOverview({
           demo ? (
             <a
               key={href}
-              href={`#demo-${icon === 'catalogue' ? 'programmes' : icon}`}
+              href={`#demo-${icon === 'catalogue' ? 'catalogue' : icon}`}
             >
               <span aria-hidden="true">
                 <StudentIcon name={icon} />

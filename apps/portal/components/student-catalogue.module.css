@@ -1,0 +1,117 @@
+.catalogue {
+  width: min(1180px, calc(100% - 2 * var(--luminol-page-gutter)));
+  margin-inline: auto;
+  padding-block: clamp(2rem, 5vw, 4rem);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.heading {
+  margin-block: 0 2rem;
+  padding-block-end: 1.5rem;
+  border-block-end: 1px solid var(--color-brand-gold-strong);
+}
+.heading :is(h1, h2) {
+  font: 500 clamp(2.2rem, 5vw, 4.5rem) / 1.1 var(--font-display);
+  margin-block: 0.7rem;
+}
+.heading > p:last-child {
+  max-width: 72ch;
+}
+.catalogue h2 {
+  font: 500 clamp(1.6rem, 3vw, 2.3rem) / 1.2 var(--font-display);
+  margin-block: 1rem;
+}
+.catalogue p {
+  color: var(--color-brand-ink-soft);
+  line-height: 1.65;
+}
+.group {
+  margin-block: 1.5rem 2.5rem;
+}
+.group > h3 {
+  font-weight: 650;
+  color: var(--color-brand-gold-strong);
+  margin-block: 0.7rem;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+.card {
+  min-width: 0;
+  background: var(--color-brand-surface);
+  border: 1px solid
+    color-mix(in srgb, var(--color-brand-gold-strong) 40%, transparent);
+  border-block-start: 2px solid var(--color-brand-gold-strong);
+  border-radius: 0.75rem;
+  padding: 1.25rem;
+  display: grid;
+  gap: 0.65rem;
+}
+.card h3,
+.card h4 {
+  font-size: 1.18rem;
+  font-weight: 650;
+  line-height: 1.35;
+  margin: 0;
+}
+.card p {
+  margin: 0;
+}
+.meta,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.75rem;
+  align-items: center;
+}
+.meta span,
+.demo {
+  font-size: 0.77rem;
+  border: 1px solid
+    color-mix(in srgb, var(--color-brand-gold-strong) 42%, transparent);
+  border-radius: 0.35rem;
+  padding: 0.3rem 0.6rem;
+  color: var(--color-brand-ink);
+}
+.card details {
+  border-block: 1px solid
+    color-mix(in srgb, var(--color-brand-gold-strong) 28%, transparent);
+  padding-block: 0.6rem;
+}
+.card summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.card details ul {
+  list-style: disc;
+  padding-inline-start: 1.25rem;
+  line-height: 1.55;
+}
+.card a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  text-underline-offset: 0.2em;
+  font-weight: 600;
+}
+.primary {
+  padding-inline: 0.8rem;
+  border-radius: 0.35rem;
+  border: 1px solid var(--color-brand-gold-strong);
+}
+.card a:focus-visible,
+.card summary:focus-visible {
+  outline: 2px solid var(--color-brand-gold-strong);
+  outline-offset: 3px;
+}
+@media (max-width: 390px) {
+  .catalogue {
+    width: calc(100% - 1.5rem);
+  }
+  .card {
+    padding: 0.75rem;
+  }
+}
