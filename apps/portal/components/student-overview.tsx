@@ -47,11 +47,13 @@ export function StudentOverview({
   dashboard,
   nextSession,
   now,
+  demo = false,
 }: {
   locale: Locale;
   dashboard: LearnerDashboard;
   nextSession: LearnerSessionScheduleItem | null;
   now: Date;
+  demo?: boolean;
 }) {
   const copy = dashboardOverviewCopy[locale];
   const next = selectNextCourse(dashboard.courses, now);
@@ -118,10 +120,14 @@ export function StudentOverview({
               />
               <Link
                 className="student-gold-action"
-                href={localizeHref(
-                  locale,
-                  `/courses/${encodeURIComponent(next.slug)}`,
-                )}
+                href={
+                  demo
+                    ? '#demo-programmes'
+                    : localizeHref(
+                        locale,
+                        `/courses/${encodeURIComponent(next.slug)}`,
+                      )
+                }
               >
                 {copy.resume}
                 <StudentIcon name="arrow" />
@@ -132,7 +138,11 @@ export function StudentOverview({
               <p>{copy.readyBody}</p>
               <a
                 className="student-gold-action"
-                href={getWebsiteHref(locale, '/programmes')}
+                href={
+                  demo
+                    ? '#demo-programmes'
+                    : getWebsiteHref(locale, '/programmes')
+                }
               >
                 {copy.catalogue}
                 <StudentIcon name="arrow" />
@@ -168,7 +178,7 @@ export function StudentOverview({
           )}
           <Link
             className="student-calendar-link"
-            href={localizeHref(locale, '/schedule')}
+            href={demo ? '#demo-calendar' : localizeHref(locale, '/schedule')}
           >
             {copy.schedule}
             <StudentIcon name="arrow" />
@@ -177,7 +187,17 @@ export function StudentOverview({
       </div>
       <nav className="student-shortcuts" aria-label={copy.support}>
         {actions.map(({ label, href, icon, external }) =>
-          external ? (
+          demo ? (
+            <a
+              key={href}
+              href={`#demo-${icon === 'catalogue' ? 'programmes' : icon}`}
+            >
+              <span aria-hidden="true">
+                <StudentIcon name={icon} />
+              </span>
+              {label}
+            </a>
+          ) : external ? (
             <a key={href} href={href}>
               <span aria-hidden="true">
                 <StudentIcon name={icon} />

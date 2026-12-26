@@ -9,6 +9,7 @@ import {
 } from '@luminol/localization';
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
+import { isStudentDemoEnabled, studentDemoPath } from './lib/student-demo';
 
 const localeRoutingOptions = {
   bypassPrefixes: ['/api', '/trpc', '/__clerk', '/.well-known'],
@@ -16,6 +17,7 @@ const localeRoutingOptions = {
 
 function isPublicPathname(pathname: string) {
   return (
+    (pathname === studentDemoPath && isStudentDemoEnabled()) ||
     pathname === '/sign-in' ||
     pathname.startsWith('/sign-in/') ||
     pathname === '/sign-up' ||
