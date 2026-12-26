@@ -21,6 +21,7 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const themes = new Set<string>();
     const backgrounds = new Set<string>();
+    const emblems = new Set<string>();
     for (const [index, slug] of courses.entries()) {
       await page.setViewportSize({
         width: [320, 768, 1920][index % 3]!,
@@ -73,6 +74,18 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
           .evaluate((el) => [el.scrollWidth, el.clientWidth]);
         expect(dimensions[0]).toBeLessThanOrEqual(dimensions[1]! + 1);
       }
+      const chapters = main.locator('[data-programme-chapters]');
+      await expect(chapters).toBeVisible();
+      const emblem = chapters.locator('[data-programme-emblem]');
+      await expect(emblem).toHaveAttribute('aria-hidden', 'true');
+      emblems.add((await emblem.getAttribute('data-programme-emblem'))!);
+      const links = chapters.getByRole('link');
+      await expect(links).toHaveCount(3);
+      for (const link of await links.all()) {
+        const target = await link.getAttribute('href');
+        expect(target).toMatch(/^#programme-/);
+        await expect(main.locator(target!)).toHaveCount(1);
+      }
       const gallery = main.locator('[data-programme-practice-gallery]');
       await expect(gallery).toBeVisible();
       const note = main.locator('[data-programme-media-note]');
@@ -116,6 +129,7 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
     }
     expect(themes.size).toBe(courses.length);
     expect(backgrounds.size).toBe(courses.length);
+    expect(emblems.size).toBe(courses.length);
   });
 }
 
@@ -188,4 +202,36 @@ test('programme photograph reveals once, respects reduced motion and Calm Mode',
   await expect(hero).toHaveCSS('animation-name', 'none');
   await expect(photo.locator('img')).toHaveCSS('animation-name', 'none');
   await expect(photo.locator('img')).toBeVisible();
+});
+
+test('chapter links stay usable by keyboard on the Arabic mobile course', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/ar/programmes/self-hypnosis');
+  await expect(page.locator('html')).toHaveAttribute(
+    'data-motion-ready',
+    'true',
+  );
+  const notice = page.locator('#luminol-cookie-preferences');
+  if (await notice.isVisible()) {
+    await notice.getByRole('button', { name: /حسنًا|الضروري فقط/ }).click();
+  }
+  const link = page
+    .locator('[data-programme-chapters]')
+    .getByRole('link')
+    .nth(1);
+  await link.focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#programme-context-title$/);
+  await expect(page.locator('#programme-context-title')).toBeInViewport();
+  expect(
+    await link.evaluate((el) => el.getBoundingClientRect().height),
+  ).toBeGreaterThanOrEqual(44);
+  await expect(
+    page
+      .locator('[data-programme-practice-gallery] [data-programme-emblem] path')
+      .last(),
+  ).toHaveCSS('animation-name', 'none');
 });

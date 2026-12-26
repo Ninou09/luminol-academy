@@ -1,5 +1,6 @@
 import { FounderPhotoReveal } from '../../../components/founder-photo-reveal';
 import { FounderAudio } from '../../../components/founder-audio';
+import { founderNarration } from '../../../lib/founder-narration';
 import { founderGreeting } from '../../../lib/founder-greeting';
 import type { Metadata } from 'next';
 
@@ -208,7 +209,7 @@ export default async function FounderPage() {
             <p>{copy.careerBody}</p>
             <FounderAudio
               locale={locale}
-              text={copy.intro + ' ' + copy.careerBody}
+              narration={founderNarration[locale]}
               recording={
                 founderGreeting
                   ? {

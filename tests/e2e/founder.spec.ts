@@ -132,3 +132,85 @@ test('founder photographs unfold on scroll and respect calm mode', async ({
     'none',
   );
 });
+
+for (const locale of ['en', 'fr', 'ar'] as const) {
+  test(`${locale} biography has a local, accessible audio recording and transcript`, async ({
+    page,
+    request,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`/${locale}/about/founder`);
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-motion-ready',
+      'true',
+    );
+    const cookieNotice = page.locator('#luminol-cookie-preferences');
+    if (await cookieNotice.isVisible()) {
+      await cookieNotice
+        .getByRole('button', {
+          name: /Got it|Essential only|Compris|Essentiels uniquement|حسنًا|الضروري فقط/,
+        })
+        .click();
+      await expect(cookieNotice).toHaveCount(0);
+    }
+    const player = page.locator('[data-founder-voice]');
+    const audio = player.locator('audio');
+    const path = `/media/founder/founder-biography-${locale}.mp3`;
+    const alternate = path.replace(/\.mp3$/, '.ogg');
+    await expect(audio.locator('source[type="audio/mpeg"]')).toHaveAttribute(
+      'src',
+      path,
+    );
+    await expect(audio.locator('source[type^="audio/ogg"]')).toHaveAttribute(
+      'src',
+      alternate,
+    );
+    await expect(audio).toHaveAttribute('preload', 'none');
+    await expect(audio).not.toHaveAttribute('autoplay', '');
+    const response = await request.get(path, { maxRedirects: 0 });
+    expect(response.ok()).toBe(true);
+    expect(response.headers()['content-type']).toContain('audio/mpeg');
+    expect((await response.body()).length).toBeGreaterThan(80_000);
+    const alternateResponse = await request.get(alternate, { maxRedirects: 0 });
+    expect(alternateResponse.ok()).toBe(true);
+    expect(alternateResponse.headers()['content-type']).toContain('audio/ogg');
+    expect((await alternateResponse.body()).length).toBeGreaterThan(80_000);
+    const range = await request.get(alternate, {
+      maxRedirects: 0,
+      headers: { Range: 'bytes=0-4095' },
+    });
+    expect(range.status()).toBe(206);
+    expect(range.headers()['content-range']).toMatch(/^bytes 0-4095\/\d+$/);
+    expect((await range.body()).length).toBe(4096);
+    await audio.evaluate((el: HTMLAudioElement) => {
+      el.load();
+    });
+    await expect
+      .poll(() => audio.evaluate((el: HTMLAudioElement) => el.duration))
+      .toBeGreaterThan(20);
+    expect(
+      await audio.evaluate((el: HTMLAudioElement) => el.currentSrc),
+    ).toMatch(/founder-biography-(en|fr|ar)\.(ogg|mp3)$/);
+    await expect
+      .poll(() => audio.evaluate((el: HTMLAudioElement) => el.duration))
+      .toBeLessThan(60);
+    await audio.evaluate(async (el: HTMLAudioElement) => {
+      await el.play();
+    });
+    await expect
+      .poll(() => audio.evaluate((el: HTMLAudioElement) => el.currentTime))
+      .toBeGreaterThan(0);
+    await audio.evaluate((el: HTMLAudioElement) => el.pause());
+    expect(await audio.evaluate((el: HTMLAudioElement) => el.paused)).toBe(
+      true,
+    );
+    const transcript = player.locator('details');
+    await transcript.locator('summary').click();
+    await expect(transcript.locator('p')).not.toBeEmpty();
+    await expect(transcript.locator('p')).toBeVisible();
+    expect(
+      await player.evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+    ).toBe(true);
+  });
+}

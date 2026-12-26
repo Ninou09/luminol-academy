@@ -583,6 +583,10 @@
 .editorialPhoto {
   min-height: clamp(18rem, 29vw, 25rem);
 }
+.editorialPhoto > picture {
+  position: absolute;
+  inset: 0;
+}
 .editorialPhoto img {
   object-position: 85% 34%;
 }
