@@ -21,18 +21,21 @@ test('public header uses the supplied blue artwork on a transparent mark', async
     await expect(logo).toContainText('Luminol');
     const mark = logo.locator('svg[data-media-crop]');
     await expect(mark).toBeVisible();
-    await expect(mark).toHaveAttribute('viewBox', '220 700 440 490');
+    await expect(mark).toHaveAttribute('viewBox', '0 0 440 490');
     await expect(mark).toHaveCSS('overflow', 'hidden');
     await expect(mark).toHaveAttribute(
       'data-media-source',
       'user-upload:1000077217.jpg',
     );
     await expect(mark).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-    await expect(mark.locator('image')).toHaveAttribute(
-      'href',
-      '/media/luminol-logo-original.jpg',
+    await expect(mark).toHaveAttribute(
+      'data-media-crop',
+      'vector-reconstruction',
     );
-    await expect(mark.locator('feComposite')).toHaveAttribute('operator', 'in');
+    await expect(mark.locator('image')).toHaveCount(0);
+    await expect(mark.locator('[fill="#0b435e"]')).toHaveCount(3);
+    await expect(mark.locator('[fill="#1b96cf"]')).toHaveCount(4);
+    await expect(mark).toHaveCSS('filter', 'none');
     await expect(logo).toHaveCSS('direction', 'ltr');
     await expect(page.locator('footer [data-academy-logo] img')).toHaveCount(1);
     expect(

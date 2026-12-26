@@ -16,7 +16,6 @@ const curated = {
   ],
   'programmes/family-counselor-course': ['therapy-family.webp'],
   about: ['about-window-preparation.webp'],
-  events: ['about-event-blida.webp', 'online-course-flatlay.webp'],
   'psy-library': ['about-library-shelving.webp'],
 };
 
