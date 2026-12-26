@@ -39,7 +39,7 @@ describe('learner session schedule projection', () => {
     expect(result.past).toEqual([]);
   });
 
-  it('treats started, completed and cancelled sessions as history', () => {
+  it('treats ended, completed and cancelled sessions as history', () => {
     const now = new Date('2026-09-02T10:00:00.000Z');
     const result = splitLearnerSessionSchedule(
       [
@@ -56,6 +56,17 @@ describe('learner session schedule projection', () => {
       'started',
       'completed',
     ]);
+  });
+
+  it('keeps a currently running scheduled session upcoming until it ends', () => {
+    const running = session('running', '2026-09-02T09:00:00.000Z');
+    expect(
+      splitLearnerSessionSchedule([running], new Date('2026-09-02T09:30:00Z'))
+        .upcoming,
+    ).toEqual([running]);
+    expect(splitLearnerSessionSchedule([running], running.endsAt).past).toEqual(
+      [running],
+    );
   });
 
   it('preserves only the projected learner attendance fields', () => {

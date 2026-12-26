@@ -157,26 +157,33 @@ describe('learner paid-content authorization queries', () => {
       upcoming: [],
       past: [],
     });
-    expect(mocks.sessionsFindMany).toHaveBeenCalledWith(
+    expect(mocks.sessionsFindMany).toHaveBeenCalledTimes(2);
+    expect(mocks.sessionsFindMany).toHaveBeenNthCalledWith(
+      1,
       expect.objectContaining({
         where: {
-          OR: [
-            {
-              status: 'SCHEDULED',
-              startsAt: { gte: now },
-              cohort: {
-                status: { in: ['PLANNED', 'ACTIVE'] },
-                enrollments: { some: { active: true, enrollment: active } },
-              },
-            },
-            {
-              OR: [{ status: { not: 'SCHEDULED' } }, { startsAt: { lt: now } }],
-              cohort: {
-                enrollments: { some: { enrollment: { userId: 'learner-1' } } },
-              },
-            },
-          ],
+          status: 'SCHEDULED',
+          endsAt: { gt: now },
+          cohort: {
+            status: { in: ['PLANNED', 'ACTIVE'] },
+            enrollments: { some: { active: true, enrollment: active } },
+          },
         },
+        take: 100,
+        orderBy: [{ startsAt: 'asc' }, { id: 'asc' }],
+      }),
+    );
+    expect(mocks.sessionsFindMany).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({
+        where: {
+          OR: [{ status: { not: 'SCHEDULED' } }, { endsAt: { lte: now } }],
+          cohort: {
+            enrollments: { some: { enrollment: { userId: 'learner-1' } } },
+          },
+        },
+        take: 100,
+        orderBy: [{ startsAt: 'desc' }, { id: 'desc' }],
       }),
     );
   });

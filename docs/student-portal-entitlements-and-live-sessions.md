@@ -139,9 +139,10 @@ policy (prefer per-participant authorization). The portal's access check does
 not enforce provider-side restrictions after a reusable link is disclosed.
 
 Do not reuse the existing historical schedule projection for authorization.
-Started sessions are currently historical, and history intentionally includes
-the learner's earlier membership, even when it is inactive. A live schedule
-surface must distinguish joinable live sessions from history. Completed
+The calendar now retains current scheduled sessions until their end time and
+queries the next 100 independently of the 100 latest historical sessions.
+History intentionally includes the learner's earlier membership, even when it is inactive.
+Schedule visibility alone still does not authorize participant access. Completed
 enrollment read access is separate from permission to attend a new live
 session; explicitly decide any business exception before implementation.
 
