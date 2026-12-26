@@ -66,6 +66,12 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
         expect(bounds).not.toBeNull();
         expect(bounds!.x).toBeGreaterThanOrEqual(-1);
         expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width + 1);
+        if ((await card.getAttribute('data-catalogue-feature')) === null) {
+          const image = await card.locator('img').first().boundingBox();
+          expect(image).not.toBeNull();
+          expect(image!.width / image!.height).toBeGreaterThan(1.7);
+          expect(image!.width / image!.height).toBeLessThan(1.86);
+        }
       }
     }
   });

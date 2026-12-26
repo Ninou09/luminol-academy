@@ -1247,7 +1247,7 @@
   .group
   .card[data-catalogue-theme]:not([data-catalogue-feature])
   > .image {
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 16 / 9;
   height: auto;
   max-height: none;
   object-fit: cover;
@@ -1260,8 +1260,8 @@
 }
 
 .catalogueResults .card[data-catalogue-theme][data-catalogue-feature] > .image {
-  aspect-ratio: 4 / 3;
-  object-fit: contain;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
   align-self: center;
   height: auto;
   max-height: none;
@@ -1270,7 +1270,8 @@
 .catalogueResults .card[data-catalogue-theme] .cardBody {
   position: relative;
   isolation: isolate;
-  padding: clamp(1rem, 1.8vw, 1.5rem);
+  padding: clamp(0.75rem, 1.4vw, 1.05rem);
+  gap: 0.5rem;
   background:
     radial-gradient(
       ellipse at top right,
@@ -1366,5 +1367,31 @@
     translate: none;
     scale: none;
     transition: none;
+  }
+}
+
+/* Keep the three-column catalogue easy to scan without lengthy scrolling. */
+.catalogueResults .card[data-catalogue-theme]:not([data-catalogue-feature]) h3 {
+  font-size: clamp(1.2rem, 1.6vw, 1.55rem);
+}
+.catalogueResults .card[data-catalogue-theme] p {
+  line-height: 1.4;
+}
+.catalogueResults .card[data-catalogue-theme] .cardActions {
+  padding-block-start: 0.55rem;
+  gap: 0.4rem;
+}
+.catalogueResults
+  .card[data-catalogue-theme]
+  .cardActions
+  :is(.primaryAction, .secondaryAction) {
+  min-block-size: 2.75rem;
+  padding: 0.5rem 0.55rem;
+}
+@media (min-width: 760px) {
+  .catalogueResults
+    .card[data-catalogue-theme][data-catalogue-feature]
+    > .image {
+    max-block-size: 16rem;
   }
 }
