@@ -1,4 +1,3 @@
-import { UserButton } from '@clerk/nextjs';
 import { requireUser } from '@luminol/auth';
 import { db, getLearnerPointsBalance } from '@luminol/database';
 import { StudentPointsBadge } from './student-points-badge';
@@ -18,6 +17,7 @@ import { getPortalRequestLocale } from '../lib/request-locale';
 import { PortalLanguageSwitcher } from './portal-language-switcher';
 import { StudentSidebar } from './student-sidebar';
 import { PortalThemeToggle } from './portal-theme';
+import { AccountMenu } from './account-profile';
 
 export async function PortalHeader() {
   const user = await requireUser();
@@ -72,10 +72,7 @@ export async function PortalHeader() {
           />
           <StudentPointsBadge locale={locale} points={points} />
           <PortalThemeToggle locale={locale} compact />
-          <UserButton
-            userProfileMode="navigation"
-            userProfileUrl={localizeHref(locale, '/account')}
-          />
+          <AccountMenu locale={locale} />
         </div>
       </header>
       <StudentSidebar locale={locale} extra={extra} />
