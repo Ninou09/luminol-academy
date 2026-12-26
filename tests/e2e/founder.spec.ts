@@ -195,15 +195,35 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
     await expect
       .poll(() => audio.evaluate((el: HTMLAudioElement) => el.duration))
       .toBeLessThan(60);
-    await audio.evaluate(async (el: HTMLAudioElement) => {
-      await el.play();
-    });
+    await expect(player).toHaveAttribute('data-enhanced', 'true');
+    const playToggle = player.getByRole('button');
+    await expect(playToggle).toBeVisible();
+    const seek = player.getByRole('slider');
+    await expect(seek).toBeEnabled();
+    await expect(audio).not.toBeVisible();
+    await expect(player).not.toHaveAttribute('data-playing', 'true');
+    await playToggle.focus();
+    await page.keyboard.press('Enter');
     await expect
       .poll(() => audio.evaluate((el: HTMLAudioElement) => el.currentTime))
       .toBeGreaterThan(0);
-    await audio.evaluate((el: HTMLAudioElement) => el.pause());
+    await expect(player).toHaveAttribute('data-playing', 'true');
+    await page.keyboard.press('Enter');
+    await expect(player).not.toHaveAttribute('data-playing', 'true');
     expect(await audio.evaluate((el: HTMLAudioElement) => el.paused)).toBe(
       true,
+    );
+    await seek.focus();
+    await seek.press('Home');
+    await seek.press('ArrowRight');
+    await expect
+      .poll(() => audio.evaluate((el: HTMLAudioElement) => el.currentTime))
+      .toBeGreaterThanOrEqual(1);
+    await expect(seek).toHaveAttribute('aria-valuetext', /0:01/);
+    await expect(player.locator('small')).toHaveText(
+      { en: 'Synthesized voice', fr: 'Voix de synthèse', ar: 'صوت اصطناعي' }[
+        locale
+      ],
     );
     const transcript = player.locator('details');
     await transcript.locator('summary').click();
@@ -214,3 +234,19 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
     ).toBe(true);
   });
 }
+
+test('biography exposes native audio controls without JavaScript', async ({
+  browser,
+}) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  try {
+    const page = await context.newPage();
+    await page.goto('/en/about/founder');
+    const player = page.locator('[data-founder-voice]');
+    await expect(player.locator('audio[controls]')).toBeVisible();
+    await expect(player).not.toHaveAttribute('data-enhanced', 'true');
+    await expect(player.locator('small')).toHaveText('Synthesized voice');
+  } finally {
+    await context.close();
+  }
+});
