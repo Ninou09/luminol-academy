@@ -22,6 +22,8 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
     const themes = new Set<string>();
     const backgrounds = new Set<string>();
     const emblems = new Set<string>();
+    const galleryImages = new Set<string>();
+    const galleryLayouts = new Set<string>();
     for (const [index, slug] of courses.entries()) {
       await page.setViewportSize({
         width: [320, 768, 1920][index % 3]!,
@@ -98,10 +100,36 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
           ar: 'تُقدّم الصور المنشأة بمساعدة الذكاء الاصطناعي موضوع التكوين، ولا توثّق حصصًا تدريبية حقيقية للأكاديمية.',
         }[locale],
       );
-      await expect(gallery.locator('figure, img')).toHaveCount(0);
-      const slots = gallery.locator('[data-programme-photo-slot]');
+      const photos = gallery.locator('figure[data-programme-photo-slot]');
+      await expect(photos).toHaveCount(3);
+      await expect(gallery).toHaveAttribute(
+        'data-programme-photo-layout',
+        /feature|triptych|spread/,
+      );
+      galleryLayouts.add(
+        (await gallery.getAttribute('data-programme-photo-layout'))!,
+      );
+      const photoSources = await photos.locator('> img').evaluateAll((images) =>
+        images.map((image) => {
+          const src = image.getAttribute('src') ?? '';
+          return decodeURIComponent(src);
+        }),
+      );
+      expect(new Set(photoSources).size).toBe(3);
+      photoSources.forEach((source) => galleryImages.add(source));
+      for (const [index, photo] of (await photos.all()).entries()) {
+        await expect(photo).toHaveAttribute('data-photo-origin', 'ai-assisted');
+        await expect(photo).toHaveAttribute(
+          'data-media-source',
+          /owner-approved/,
+        );
+        await expect(photo).toHaveAttribute('data-media-crop', /original-3:2/);
+        await expect(photo.locator('> img')).toHaveAttribute('alt', /.+/);
+        expect(photoSources[index]).toMatch(
+          /\/media\/programmes\/editorial\/[a-z-]+-0[1-3]\.webp/,
+        );
+      }
       if (slug === 'acceptance-commitment-therapy-act') {
-        await expect(slots).toHaveCount(0);
         const actHero = main.locator('[data-act-cover] figure > img');
         const actModel = main.locator('[data-act-model-photo] > img');
         await expect(actHero).toHaveCount(1);
@@ -116,18 +144,13 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
             '[data-curated-media] img[src*="act-course-books.webp"]',
           ),
         ).toHaveCount(1);
-      } else {
-        await expect(slots).toHaveCount(3);
-        await expect(slots.first().locator('..')).toHaveAttribute(
-          'aria-hidden',
-          'true',
-        );
-        await expect(slots.first()).toBeVisible();
       }
     }
     expect(themes.size).toBe(courses.length);
     expect(backgrounds.size).toBe(courses.length);
     expect(emblems.size).toBe(courses.length);
+    expect(galleryImages.size).toBe(36);
+    expect(galleryLayouts.size).toBe(3);
   });
 }
 
@@ -150,10 +173,9 @@ test('strong-colour programme keeps exposed text legible, artwork and extensible
         main.locator('[data-programme-practice-gallery]'),
       ).toBeVisible();
       const gallery = main.locator('[data-programme-practice-gallery]');
-      await expect(gallery.locator('figure, img')).toHaveCount(0);
-      await expect(gallery.locator('[data-programme-photo-slot]')).toHaveCount(
-        3,
-      );
+      await expect(
+        gallery.locator('figure[data-programme-photo-slot] > img'),
+      ).toHaveCount(3);
       await expect(main.locator('[data-programme-media-note]')).toBeVisible();
       for (const width of [320, 390, 1024, 1920]) {
         await page.setViewportSize({ width, height: 900 });
@@ -171,7 +193,7 @@ test('strong-colour programme keeps exposed text legible, artwork and extensible
   }
 });
 
-test('programme gallery reserve reveals once, respects reduced motion and Calm Mode', async ({
+test('programme editorial photographs reveal once, respect reduced motion and Calm Mode', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
@@ -184,12 +206,13 @@ test('programme gallery reserve reveals once, respects reduced motion and Calm M
   const photo = main.locator('[data-programme-photo-slot]').first();
   await photo.scrollIntoViewIfNeeded();
   await expect(photo).toHaveAttribute('data-photo-revealed', '');
-  await expect(photo).toHaveCSS('animation-duration', '0.8s');
-  await expect(photo).toHaveCSS('opacity', '1');
+  const visual = photo.locator('> img');
+  await expect(visual).toHaveCSS('animation-duration', '1.45s');
+  await expect(visual).toHaveCSS('opacity', '1');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(hero).toHaveCSS('animation-name', 'none');
-  await expect(photo).toHaveCSS('animation-name', 'none');
-  await expect(photo).toHaveCSS('opacity', '1');
+  await expect(visual).toHaveCSS('animation-name', 'none');
+  await expect(visual).toHaveCSS('opacity', '1');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.evaluate(() => {
     localStorage.setItem('luminol-calm-mode', '1');
@@ -197,7 +220,7 @@ test('programme gallery reserve reveals once, respects reduced motion and Calm M
   });
   await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced');
   await expect(hero).toHaveCSS('animation-name', 'none');
-  await expect(photo).toHaveCSS('animation-name', 'none');
+  await expect(visual).toHaveCSS('animation-name', 'none');
   await expect(photo).toBeVisible();
 });
 

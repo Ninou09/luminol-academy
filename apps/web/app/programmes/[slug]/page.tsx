@@ -3,6 +3,11 @@ import { getCuratedProgrammeMedia } from '../../../lib/curated-media';
 import { AcademyLogo } from '../../../components/academy-logo';
 import { ProgrammeEmblem } from '../../../components/programme-emblem';
 import {
+  getProgrammeEditorialPhotos,
+  programmeEditorialPhotoCredit,
+  type ProgrammePhotoLayout,
+} from '../../../lib/programme-editorial-photos';
+import {
   getProgrammeVisual,
   programmeVisualCopy,
 } from '../../../lib/programme-visuals';
@@ -572,8 +577,24 @@ const practiceGalleryCopy = {
   },
 } as const;
 
-// These three reserved surfaces are decorative, not photographs or evidence of
-// an Academy session. Populate individual slots only after editorial approval.
+function editorialPhotoSizes(
+  layout: ProgrammePhotoLayout,
+  isLead: boolean,
+): string {
+  if (!isLead) {
+    return '(max-width: 500px) 90vw, (max-width: 760px) 45vw, (max-width: 1350px) 45vw, 600px';
+  }
+  if (layout === 'feature') {
+    return '(max-width: 760px) 90vw, (max-width: 1350px) 63vw, 820px';
+  }
+  if (layout === 'spread') {
+    return '(max-width: 760px) 90vw, 750px';
+  }
+  return '(max-width: 760px) 90vw, (max-width: 1350px) 31vw, 425px';
+}
+
+// Approved synthetic editorial scenes support the context, without representing
+// actual Academy sessions, people or outcomes.
 function ProgrammePracticeGallery({
   locale,
   slug,
@@ -587,13 +608,13 @@ function ProgrammePracticeGallery({
 }) {
   if (!getProgrammeVisual(slug)) return null;
   const copy = practiceGalleryCopy[locale];
-  const reservePhotography = slug !== ACT_SLUG;
+  const gallery = getProgrammeEditorialPhotos(slug);
   return (
     <section
       className={styles.archiveVisual}
       aria-labelledby="programme-context-title"
       data-programme-practice-gallery
-      data-programme-photo-reserve={reservePhotography || undefined}
+      data-programme-photo-layout={gallery?.layout}
     >
       <div className={styles.galleryIntro}>
         <div className={styles.contextEmblem} data-programme-photo-reveal>
@@ -606,22 +627,47 @@ function ProgrammePracticeGallery({
         <h2 id="programme-context-title">{copy.title}</h2>
         <p>{focus ?? copy.intro}</p>
         {focus ? <p className={styles.galleryNote}>{copy.intro}</p> : null}
-        <p className={styles.mediaNote} data-programme-media-note>
+        <p
+          id="programme-editorial-photo-credit"
+          className={styles.mediaNote}
+          data-programme-media-note
+        >
           {programmeVisualCopy[locale].disclosure}
           {hasSeparateArchive
             ? ` ${programmeVisualCopy[locale].archiveNote}`
             : null}
         </p>
       </div>
-      {reservePhotography ? (
-        <div className={styles.photoReserve} aria-hidden="true">
-          {(['lead', 'detail', 'practice'] as const).map((slot) => (
-            <div
-              key={slot}
-              className={styles.photoSlot}
-              data-programme-photo-slot={slot}
+      {gallery ? (
+        <div
+          className={styles.editorialGallery}
+          data-photo-count={gallery.photos.length}
+        >
+          {gallery.photos.map((photo) => (
+            <figure
+              key={photo.src}
+              className={styles.editorialPhoto}
+              data-editorial-frame
+              data-programme-photo-slot={photo.slot}
               data-programme-photo-reveal
-            />
+              data-photo-origin="ai-assisted"
+              data-media-source={programmeEditorialPhotoCredit.source}
+              data-media-license={programmeEditorialPhotoCredit.license}
+              data-media-crop={programmeEditorialPhotoCredit.crop}
+              aria-describedby="programme-editorial-photo-credit"
+            >
+              <Image
+                src={photo.src}
+                width={photo.width}
+                height={photo.height}
+                alt={photo.alt[locale]}
+                quality={90}
+                sizes={editorialPhotoSizes(
+                  gallery.layout,
+                  photo.slot === 'lead',
+                )}
+              />
+            </figure>
           ))}
         </div>
       ) : null}
