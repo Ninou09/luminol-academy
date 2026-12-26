@@ -128,65 +128,6 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
           chapter.getByRole('heading', { level: 2 }).first(),
         ).toBeVisible();
       }
-      const study = syllabus.locator('[data-course-detail-layout]');
-      const studyPhoto = study.locator('[data-study-spread] > figure');
-      await expect(studyPhoto).toHaveCount(1);
-      for (const width of [390, 1250, 1920]) {
-        await page.setViewportSize({ width, height: 900 });
-        const layout = await study.evaluate((el) => {
-          const box = el.getBoundingClientRect();
-          const photo = el
-            .querySelector('[data-study-spread] > figure')!
-            .getBoundingClientRect();
-          const facts = el
-            .querySelector('[data-programme-detail-region="facts"]')
-            ?.getBoundingClientRect();
-          const modules = el
-            .querySelector('[data-programme-detail-region="syllabus"]')!
-            .getBoundingClientRect();
-          return {
-            width: box.width,
-            photo: photo.width,
-            module: modules.width,
-            facts: facts?.width,
-            photoTop: photo.top,
-            modulesBottom: modules.bottom,
-          };
-        });
-        expect(layout.photo).toBeGreaterThan(
-          layout.width * (width < 821 ? 0.9 : 0.39),
-        );
-        if (layout.facts) {
-          expect(layout.module).toBeGreaterThan(layout.width * 0.95);
-          expect(layout.photoTop).toBeGreaterThanOrEqual(
-            layout.modulesBottom - 1,
-          );
-          expect(layout.facts).toBeGreaterThan(
-            layout.width * (width < 821 ? 0.9 : 0.35),
-          );
-        }
-      }
-      if (
-        [
-          'child-psychology-diagnosis-intervention',
-          'effective-parenting-program',
-          'learning-difficulties-parents-teachers',
-        ].includes(slug)
-      ) {
-        await expect(
-          study.locator('[data-programme-photo-placement="inline"] img'),
-        ).toHaveCount(1);
-        await expect(
-          main.locator('[data-programme-photo-placement="wide"] img'),
-        ).toHaveCount(1);
-        const inlineSource = await study
-          .locator('[data-programme-photo-placement="inline"] img')
-          .getAttribute('src');
-        const wideSource = await main
-          .locator('[data-programme-photo-placement="wide"] img')
-          .getAttribute('src');
-        expect(inlineSource).not.toBe(wideSource);
-      }
       const photoSources = await photos.locator('> img').evaluateAll((images) =>
         images.map((image) => {
           const src = image.getAttribute('src') ?? '';

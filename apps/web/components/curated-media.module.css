@@ -68,26 +68,3 @@
     transform: none;
   }
 }
-
-/* Programme-only photo placements: reuse approved images without the
- * gallery's former 640px cap. Preserve natural aspect ratio and crop. */
-.media[data-programme-photo-placement] {
-  inline-size: 100%;
-  margin-block: clamp(0.75rem, 1.8vw, 1.5rem);
-}
-.media[data-programme-photo-placement='inline'] {
-  margin: 0;
-}
-.media[data-programme-photo-placement] .frame {
-  flex: 1 1 100%;
-  max-inline-size: none;
-  border-color: var(--color-editorial-brass-light);
-  padding: clamp(0.3rem, 0.85vw, 0.6rem);
-}
-.media[data-programme-photo-placement='wide'] .grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-}
-.media[data-programme-photo-placement='wide'] .frame img {
-  object-fit: contain;
-}
