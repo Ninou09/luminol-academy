@@ -57,12 +57,10 @@ export function StudentSidePanel({
   locale,
   sessions,
   now,
-  demo = false,
 }: {
   locale: Locale;
   sessions: readonly LearnerSessionScheduleItem[];
   now: Date;
-  demo?: boolean;
 }) {
   const t = copy[locale];
   return (
@@ -109,11 +107,7 @@ export function StudentSidePanel({
         </div>
         <a
           className="student-calendar-link"
-          href={
-            demo
-              ? localizeHref(locale, '/student-demo?view=schedule')
-              : localizeHref(locale, '/schedule')
-          }
+          href={localizeHref(locale, '/schedule')}
         >
           {t.calendar}
         </a>

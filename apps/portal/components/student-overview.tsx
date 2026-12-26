@@ -14,22 +14,16 @@ export function StudentOverview({
   locale,
   dashboard,
   now,
-  demo = false,
 }: {
   locale: Locale;
   dashboard: LearnerDashboard;
   now: Date;
-  demo?: boolean;
 }) {
   const copy = dashboardOverviewCopy[locale];
   const next = selectNextCourse(dashboard.courses, now);
-  const href = demo
-    ? next
-      ? '#demo-programmes'
-      : localizeHref(locale, '/student-demo?view=catalogue')
-    : next
-      ? localizeHref(locale, `/courses/${encodeURIComponent(next.slug)}`)
-      : localizeHref(locale, '/catalogue');
+  const href = next
+    ? localizeHref(locale, `/courses/${encodeURIComponent(next.slug)}`)
+    : localizeHref(locale, '/catalogue');
   return (
     <section className="student-overview" aria-label={copy.workspace}>
       <article className="student-next" aria-labelledby="student-next-heading">

@@ -12,31 +12,20 @@ const copy = {
 export function StudentPointsBadge({
   locale,
   points = null,
-  demo = false,
 }: {
   locale: Locale;
   points?: LuminolPointsBalance | null;
-  demo?: boolean;
 }) {
   const t = copy[locale];
-  const amount = demo
-    ? formatLocalizedNumber(120, locale)
-    : points
-      ? points.reviewRequired
-        ? t.review
-        : formatLocalizedNumber(points.availablePoints, locale)
-      : t.soon;
+  const amount = points
+    ? points.reviewRequired
+      ? t.review
+      : formatLocalizedNumber(points.availablePoints, locale)
+    : t.soon;
   return (
     <a
       className="student-points-badge"
-      href={localizeHref(
-        locale,
-        demo
-          ? '/student-demo?view=account'
-          : points
-            ? '/account#points-title'
-            : '/account',
-      )}
+      href={localizeHref(locale, points ? '/account#points-title' : '/account')}
       aria-label={`${t.label}: ${amount}`}
     >
       <svg

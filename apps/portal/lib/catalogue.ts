@@ -62,9 +62,8 @@ export type CataloguePricing = z.infer<typeof pricing>;
 export function hasCatalogueCourseAccess(
   slug: string,
   accessibleCourseSlugs: readonly string[],
-  demo = false,
 ) {
-  return !demo && accessibleCourseSlugs.includes(slug);
+  return accessibleCourseSlugs.includes(slug);
 }
 export function getStudentCatalogue(locale: Locale) {
   return {

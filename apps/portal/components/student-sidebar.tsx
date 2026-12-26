@@ -5,7 +5,7 @@ import {
   parseLocalizedPathname,
   type Locale,
 } from '@luminol/localization';
-import { usePathname, useSearchParams } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 
 const labels = {
   en: {
@@ -88,25 +88,22 @@ type EntryKey = keyof typeof paths;
 export type StudentSidebarExtra = { label: string; path: string };
 export function StudentSidebar({
   locale,
-  demo = false,
   extra = [],
 }: {
   locale: Locale;
-  demo?: boolean;
   extra?: readonly StudentSidebarExtra[];
 }) {
   const copy = labels[locale];
   const pathname = usePathname();
-  const view = useSearchParams().get('view') ?? 'home';
   const path = parseLocalizedPathname(pathname)?.pathname ?? pathname;
-  const items: readonly [EntryKey, string, string][] = [
-    ['home', '/', 'home'],
-    ['courses', '/#courses-title', 'courses'],
-    ['catalogue', '/catalogue', 'catalogue'],
-    ['schedule', '/schedule', 'schedule'],
-    ['finance', '/finance', 'finance'],
-    ['account', '/account', 'account'],
-    ['help', '/support', 'help'],
+  const items: readonly [EntryKey, string][] = [
+    ['home', '/'],
+    ['courses', '/#courses-title'],
+    ['catalogue', '/catalogue'],
+    ['schedule', '/schedule'],
+    ['finance', '/finance'],
+    ['account', '/account'],
+    ['help', '/support'],
   ];
   return (
     <aside className="student-sidebar" aria-label={copy.workspace}>
@@ -120,20 +117,14 @@ export function StudentSidebar({
         </div>
       </div>
       <nav aria-label={copy.menu} className="student-sidebar-links">
-        {items.map(([id, target, demoTarget]) => {
-          const href = demo
-            ? localizeHref(
-                locale,
-                `/student-demo${demoTarget === 'home' ? '' : `?view=${demoTarget}`}`,
-              )
-            : localizeHref(locale, target);
-          const current = demo
-            ? view === demoTarget
-            : (id === 'home' && path === '/') ||
-              (id === 'courses' && path.startsWith('/courses/')) ||
-              (target !== '/' &&
-                !target.includes('#') &&
-                (path === target || path.startsWith(target + '/')));
+        {items.map(([id, target]) => {
+          const href = localizeHref(locale, target);
+          const current =
+            (id === 'home' && path === '/') ||
+            (id === 'courses' && path.startsWith('/courses/')) ||
+            (target !== '/' &&
+              !target.includes('#') &&
+              (path === target || path.startsWith(target + '/')));
           return (
             <a
               key={id}
@@ -156,16 +147,15 @@ export function StudentSidebar({
             </a>
           );
         })}
-        {!demo &&
-          extra.map((item) => (
-            <a
-              key={item.path}
-              href={localizeHref(locale, item.path)}
-              aria-current={path === item.path ? 'page' : undefined}
-            >
-              <span>{item.label}</span>
-            </a>
-          ))}
+        {extra.map((item) => (
+          <a
+            key={item.path}
+            href={localizeHref(locale, item.path)}
+            aria-current={path === item.path ? 'page' : undefined}
+          >
+            <span>{item.label}</span>
+          </a>
+        ))}
       </nav>
     </aside>
   );

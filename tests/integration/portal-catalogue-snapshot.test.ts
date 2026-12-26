@@ -47,13 +47,12 @@ describe('public catalogue snapshot', () => {
       expect(Object.keys(catalogue.schools)).toHaveLength(3);
     }
   });
-  it('does not open a private course based on title, alias, or demo entitlement', () => {
+  it('does not open a private course based on title or alias', () => {
     const slug = 'acceptance-commitment-therapy-act';
     expect(hasCatalogueCourseAccess(slug, [])).toBe(false);
     expect(
       hasCatalogueCourseAccess(slug, ['act-therapy-techniques-course']),
     ).toBe(false);
-    expect(hasCatalogueCourseAccess(slug, [slug], true)).toBe(false);
     expect(hasCatalogueCourseAccess(slug, [slug])).toBe(true);
   });
 });

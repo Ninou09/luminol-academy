@@ -21,8 +21,6 @@ const copy = {
     enquire: 'Fees on enquiry',
     confirmed: 'Access confirmed',
     locked: 'Enrolment required',
-    demo: 'Demonstration only · no private course links',
-    demoConfirmed: 'Example confirmed enrolment',
     open: 'Open my course',
     view: 'Public details',
     modules: 'Published study topics',
@@ -51,8 +49,6 @@ const copy = {
     enquire: 'Tarifs sur demande',
     confirmed: 'Accès confirmé',
     locked: 'Inscription requise',
-    demo: 'Démonstration uniquement · aucun lien vers un cours privé',
-    demoConfirmed: 'Exemple d’inscription confirmée',
     open: 'Ouvrir mon cours',
     view: 'Détails publics',
     modules: 'Thèmes d’étude publiés',
@@ -81,8 +77,6 @@ const copy = {
     enquire: 'الرسوم عند الاستفسار',
     confirmed: 'وصول مؤكد',
     locked: 'يتطلب التسجيل',
-    demo: 'عرض تجريبي فقط · لا توجد روابط لدروس خاصة',
-    demoConfirmed: 'مثال على تسجيل مؤكد',
     open: 'فتح دورتي',
     view: 'التفاصيل العامة',
     modules: 'محاور الدراسة المنشورة',
@@ -103,11 +97,9 @@ const copy = {
 export function StudentCatalogue({
   locale,
   accessibleCourseSlugs = [],
-  demo = false,
 }: {
   locale: Locale;
   accessibleCourseSlugs?: readonly string[];
-  demo?: boolean;
 }) {
   const text = copy[locale];
   const data = getStudentCatalogue(locale);
@@ -117,20 +109,13 @@ export function StudentCatalogue({
       className={styles.catalogue}
       aria-labelledby="student-catalogue-title"
     >
-      {!demo && (
-        <Link className="back-link" href={localizeHref(locale, '/')}>
-          {text.back}
-        </Link>
-      )}
+      <Link className="back-link" href={localizeHref(locale, '/')}>
+        {text.back}
+      </Link>
       <header className={styles.heading}>
         <p className="eyebrow">Luminol Academy</p>
-        {demo ? (
-          <h2 id="student-catalogue-title">{text.title}</h2>
-        ) : (
-          <h1 id="student-catalogue-title">{text.title}</h1>
-        )}
+        <h1 id="student-catalogue-title">{text.title}</h1>
         <p>{text.intro}</p>
-        {demo && <p className={styles.demo}>{text.demo}</p>}
       </header>
       <nav className={styles.quickLinks} aria-label={text.title}>
         <a href="#catalogue-programmes">{text.programmes}</a>
@@ -157,10 +142,7 @@ export function StudentCatalogue({
                     const canOpen = hasCatalogueCourseAccess(
                       p.slug,
                       accessibleCourseSlugs,
-                      demo,
                     );
-                    const demoConfirmed =
-                      demo && accessibleCourseSlugs.includes(p.slug);
                     return (
                       <article
                         className={styles.card}
@@ -169,13 +151,7 @@ export function StudentCatalogue({
                       >
                         <div className={styles.meta}>
                           <span>{data.schools[p.school].name}</span>
-                          <span>
-                            {canOpen
-                              ? text.confirmed
-                              : demoConfirmed
-                                ? text.demoConfirmed
-                                : text.locked}
-                          </span>
+                          <span>{canOpen ? text.confirmed : text.locked}</span>
                         </div>
                         <h4>{p.title}</h4>
                         <p>{p.summary}</p>

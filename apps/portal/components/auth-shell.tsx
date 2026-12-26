@@ -1,13 +1,8 @@
-import { localizeHref, type Locale } from '@luminol/localization';
+import { type Locale } from '@luminol/localization';
 import { Wordmark } from '@luminol/ui';
 
 import { getPortalRequestLocale } from '../lib/request-locale';
 import { getWebsiteHref } from '../lib/website-url';
-import {
-  isStudentDemoEnabled,
-  studentDemoCopy,
-  studentDemoPath,
-} from '../lib/student-demo';
 
 const copy = {
   en: {
@@ -124,14 +119,6 @@ export async function AuthShell({
       </section>
       <section className="auth-form">
         {children}
-        {isStudentDemoEnabled() ? (
-          <a
-            className="auth-demo-link"
-            href={localizeHref(locale, studentDemoPath)}
-          >
-            {studentDemoCopy[locale].view}
-          </a>
-        ) : null}
         <a className="auth-help" href="https://wa.me/213553140293">
           {text.help}
         </a>
