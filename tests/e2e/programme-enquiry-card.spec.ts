@@ -228,9 +228,9 @@ for (const [locale, width, reducedMotion] of [
       'src',
       /act-flexibility\.webp/,
     );
-    await expect(main.locator('img[src*="act-course-books.webp"]')).toHaveCount(
-      0,
-    );
+    await expect(
+      main.locator('[data-curated-media] img[src*="act-course-books.webp"]'),
+    ).toHaveCount(1);
     const radios = model.getByRole('radio');
     await expect(radios).toHaveCount(6);
     await radios.first().focus();

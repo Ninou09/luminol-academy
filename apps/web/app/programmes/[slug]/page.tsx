@@ -1,3 +1,5 @@
+import { CuratedMedia } from '../../../components/curated-media';
+import { getCuratedProgrammeMedia } from '../../../lib/curated-media';
 import { AcademyLogo } from '../../../components/academy-logo';
 import { ProgrammeEmblem } from '../../../components/programme-emblem';
 import {
@@ -903,6 +905,10 @@ async function ReviewedProgrammePage({
               slug={reviewed.slug}
               focus={reviewed.discussionPrompt?.[locale]}
             />
+            <CuratedMedia
+              photos={getCuratedProgrammeMedia(reviewed.slug)}
+              locale={locale}
+            />
             <ProgrammeJourney locale={locale} />
             <ProgrammeFaq locale={locale} />
             <RelatedProgrammes locale={locale} reviewed={reviewed} />
@@ -1386,6 +1392,10 @@ export default async function ProgrammeDetailPage({
                     programme.slug.current ===
                     'child-psychology-diagnosis-intervention'
                   }
+                />
+                <CuratedMedia
+                  photos={getCuratedProgrammeMedia(reviewed.slug)}
+                  locale={locale}
                 />
                 <ProgrammeJourney locale={locale} />
                 <ProgrammeFaq locale={locale} />

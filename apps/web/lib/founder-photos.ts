@@ -16,16 +16,6 @@ export const founderPhotos = {
       ar: 'خداوي فطومة جالسة قرب النافذة وأمامها دفتر',
     },
   },
-  notes: {
-    src: '/media/people/founder-course-notes.webp',
-    width: 1774,
-    height: 887,
-    alt: {
-      en: 'Kheddaoui Fettouma marking a teaching diagram at her desk',
-      fr: 'Kheddaoui Fettouma annotant un schéma pédagogique à son bureau',
-      ar: 'خداوي فطومة تدوّن ملاحظات على مخطط تعليمي في مكتبها',
-    },
-  },
   milestones: {
     src: '/media/people/founder-milestone-materials.webp',
     width: 1536,

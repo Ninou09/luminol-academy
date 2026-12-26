@@ -1,3 +1,5 @@
+import { CuratedMedia } from '../../components/curated-media';
+import { curatedMedia } from '../../lib/curated-media';
 import { ReadingShelf } from '../../components/reading-shelf';
 import { HistoryPreference } from '../../components/reading-history';
 import { EditorialFilm } from '../../components/cinematic-backdrop';
@@ -292,6 +294,17 @@ export default async function PsychologyLibrary() {
             <span className="external-arrow" aria-hidden="true" />
           </a>
         </p>
+        <CuratedMedia
+          photos={curatedMedia.library}
+          locale={locale}
+          title={
+            {
+              en: 'A place for reading and reflection',
+              fr: 'Un espace de lecture et de réflexion',
+              ar: 'مساحة للقراءة والتأمّل',
+            }[locale]
+          }
+        />
       </main>
       <SiteFooter />
     </>

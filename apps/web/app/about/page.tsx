@@ -1,3 +1,5 @@
+import { CuratedMedia } from '../../components/curated-media';
+import { curatedMedia } from '../../lib/curated-media';
 import { AcademyStory } from '../../components/academy-story';
 import { academyArchive as archive } from '../../lib/academy-archive';
 import {
@@ -446,6 +448,17 @@ export default async function AboutPage() {
             />
           </figure>
         </section>
+        <CuratedMedia
+          photos={curatedMedia.about}
+          locale={locale}
+          title={
+            {
+              en: 'A moment before learning',
+              fr: 'Un instant avant d’apprendre',
+              ar: 'لحظة قبل التعلّم',
+            }[locale]
+          }
+        />
       </main>
       <SiteFooter />
     </>

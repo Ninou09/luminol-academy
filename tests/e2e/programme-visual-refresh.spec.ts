@@ -112,8 +112,10 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
         await expect(actModel).toHaveCount(1);
         await expect(actModel).toHaveAttribute('src', /act-flexibility\.webp/);
         await expect(
-          main.locator('img[src*="act-course-books.webp"]'),
-        ).toHaveCount(0);
+          main.locator(
+            '[data-curated-media] img[src*="act-course-books.webp"]',
+          ),
+        ).toHaveCount(1);
       } else {
         await expect(slots).toHaveCount(3);
         await expect(slots.first().locator('..')).toHaveAttribute(
