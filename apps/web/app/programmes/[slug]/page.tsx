@@ -2,6 +2,7 @@ import { CuratedMedia } from '../../../components/curated-media';
 import { getCuratedProgrammeMedia } from '../../../lib/curated-media';
 import {
   getProgrammeSupplementalPhoto,
+  getActAudiencePhoto,
   supplementalProgrammePhotoCredit,
 } from '../../../lib/programme-supplemental-photos';
 import { illustrativePhotoCredit } from '../../../lib/people-photos';
@@ -660,15 +661,18 @@ function SupplementalProgrammeFrame({
   photo,
   locale,
   reused = false,
+  placement,
 }: {
   photo: NonNullable<ReturnType<typeof getProgrammeSupplementalPhoto>>;
   locale: Locale;
   reused?: boolean;
+  placement?: 'act-audience';
 }) {
   return (
     <figure
       className={styles.supplementalPhoto}
       data-programme-supplemental-photo
+      data-supplemental-placement={placement}
       data-programme-photo-reveal
       data-photo-origin="ai-assisted"
       data-media-source={
@@ -1028,6 +1032,12 @@ async function ReviewedProgrammePage({
             <CuratedMedia
               photos={closingPhotos(reviewed.slug)}
               wideSingle={true}
+              programmeFinish={[
+                'family-counselor-course',
+                'child-psychology-diagnosis-intervention',
+                'effective-parenting-program',
+                'learning-difficulties-parents-teachers',
+              ].includes(reviewed.slug)}
               locale={locale}
               existingProvenanceId={
                 getProgrammeEditorialPhotos(reviewed.slug)
@@ -1444,6 +1454,13 @@ export default async function ProgrammeDetailPage({
                         </li>
                       ))}
                     </ul>
+                    {isAct ? (
+                      <SupplementalProgrammeFrame
+                        photo={getActAudiencePhoto()}
+                        locale={locale}
+                        placement="act-audience"
+                      />
+                    ) : null}
                   </section>
                 ) : null}
               </div>
@@ -1524,6 +1541,12 @@ export default async function ProgrammeDetailPage({
                 <CuratedMedia
                   photos={closingPhotos(reviewed.slug)}
                   wideSingle={true}
+                  programmeFinish={[
+                    'family-counselor-course',
+                    'child-psychology-diagnosis-intervention',
+                    'effective-parenting-program',
+                    'learning-difficulties-parents-teachers',
+                  ].includes(reviewed.slug)}
                   locale={locale}
                   existingProvenanceId={
                     getProgrammeEditorialPhotos(reviewed.slug)

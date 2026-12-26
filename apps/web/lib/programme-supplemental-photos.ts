@@ -103,3 +103,15 @@ export const supplementalProgrammePhotoCredit = {
   license: 'Luminol Academy commissioned editorial image',
   crop: 'responsive-panorama',
 } as const;
+
+// Additional ACT audience image for the published-detail view.
+export function getActAudiencePhoto(): SupplementalPhoto {
+  return photo(
+    'act-audience',
+    1942,
+    809,
+    'Three adults discuss values and action around a study table',
+    'Trois adultes discutent des valeurs et de l’action autour d’une table d’étude',
+    'ثلاثة بالغين يناقشون القيم والعمل حول طاولة دراسية',
+  );
+}

@@ -243,7 +243,7 @@ test('programme editorial photographs reveal once, respect reduced motion and Ca
   await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced');
   await expect(hero).toHaveCSS('animation-name', 'none');
   await expect(visual).toHaveCSS('animation-name', 'none');
-  await expect(photo).toBeVisible();
+  await expect(photo.first()).toBeVisible();
 });
 
 test('chapter links stay usable by keyboard on the Arabic mobile course', async ({
@@ -324,11 +324,19 @@ test('approved supplemental photos fill existing course gaps; brief layouts use 
       await page.goto(`/${locale}/programmes/${slug}`);
       const main = page.locator('main[data-programme-theme]');
       const photo = main.locator('[data-programme-supplemental-photo]');
-      await expect(photo).toHaveCount(withPhotos.has(slug) ? 1 : 0);
+      const audiencePhoto = main.locator(
+        '[data-supplemental-placement="act-audience"]',
+      );
+      const audienceCount = await audiencePhoto.count();
+      await expect(photo).toHaveCount(
+        withPhotos.has(slug) ? 1 + audienceCount : 0,
+      );
+      if (slug !== 'acceptance-commitment-therapy-act')
+        expect(audienceCount).toBe(0);
       if (withPhotos.has(slug)) {
-        await expect(photo.locator('img')).toHaveAttribute('alt', /.+/);
-        await expect(photo).toHaveAttribute('data-media-source', /.+/);
-        await expect(photo).toBeVisible();
+        await expect(photo.first().locator('img')).toHaveAttribute('alt', /.+/);
+        await expect(photo.first()).toHaveAttribute('data-media-source', /.+/);
+        await expect(photo.first()).toBeVisible();
       } else {
         const detail = main.locator(
           '[data-editorial-detail-visual] figure[data-programme-photo-slot="detail"]',
@@ -342,6 +350,59 @@ test('approved supplemental photos fill existing course gaps; brief layouts use 
             .locator('html')
             .evaluate((e) => e.scrollWidth - e.clientWidth),
         ).toBeLessThanOrEqual(1);
+      }
+    }
+  }
+});
+
+test('brief information panels and compact closing gallery are aligned on desktop', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const locale of ['en', 'fr', 'ar'] as const) {
+    await page.setViewportSize({ width: 1790, height: 900 });
+    for (const slug of ['self-hypnosis', 'short-term-therapies']) {
+      await page.goto(`/${locale}/programmes/${slug}`);
+      const row = page.locator('[data-editorial-chapter="syllabus"]');
+      const study = row.locator('[data-programme-detail-region="syllabus"]');
+      const image = row.locator('[data-programme-photo-slot="detail"]');
+      const data = await study.boundingBox();
+      const photo = await image.boundingBox();
+      expect(data!.width).toBeLessThan(1100);
+      expect(photo!.width).toBeGreaterThan(500);
+      expect(Math.abs(data!.y - photo!.y)).toBeLessThan(160);
+      const tiles = row.locator(
+        '[data-programme-detail-region="facts"] dl > div',
+      );
+      const first = await tiles.nth(0).boundingBox(),
+        second = await tiles.nth(1).boundingBox(),
+        third = await tiles.nth(2).boundingBox(),
+        fourth = await tiles.nth(3).boundingBox();
+      expect(Math.round(first!.y)).toBe(Math.round(second!.y));
+      expect(Math.round(third!.y)).toBe(Math.round(fourth!.y));
+    }
+    for (const slug of [
+      'family-counselor-course',
+      'child-psychology-diagnosis-intervention',
+      'effective-parenting-program',
+      'learning-difficulties-parents-teachers',
+    ]) {
+      await page.goto(`/${locale}/programmes/${slug}`);
+      const closing = page.locator('[data-programme-finish]');
+      await expect(closing).toHaveCount(1);
+      const dimensions = await closing
+        .locator('figure')
+        .evaluateAll((elements) =>
+          elements.map((e) => ({
+            h: e.getBoundingClientRect().height,
+            y: e.getBoundingClientRect().top,
+          })),
+        );
+      for (const size of dimensions) expect(size.h).toBeLessThan(390);
+      if (slug === 'effective-parenting-program') {
+        expect(dimensions).toHaveLength(2);
+        expect(Math.abs(dimensions[0]!.h - dimensions[1]!.h)).toBeLessThan(2);
+        expect(Math.abs(dimensions[0]!.y - dimensions[1]!.y)).toBeLessThan(2);
       }
     }
   }

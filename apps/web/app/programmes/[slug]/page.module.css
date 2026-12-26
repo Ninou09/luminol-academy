@@ -3201,3 +3201,134 @@
       both;
   }
 }
+
+/* The two incomplete outlines share a single compact editorial spread.
+   No fictitious curriculum: the pending notice stays alongside real facts. */
+.page[data-programme-theme]
+  .syllabus[data-course-content='brief']:is(
+    [data-course-specific='self-hypnosis'],
+    [data-course-specific='short-term-therapies']
+  )
+  .editorialRow[data-editorial-chapter='syllabus'] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'study' 'photo' 'facts' 'audience';
+  grid-auto-rows: auto;
+  align-items: start;
+  gap: clamp(0.65rem, 1.4vw, 1.15rem);
+}
+.page[data-programme-theme]
+  .syllabus[data-course-content='brief']:is(
+    [data-course-specific='self-hypnosis'],
+    [data-course-specific='short-term-therapies']
+  )
+  .editorialRow[data-editorial-chapter='syllabus']
+  > .editorialCompanion {
+  display: contents;
+}
+.page[data-programme-theme]
+  .syllabus[data-course-content='brief']:is(
+    [data-course-specific='self-hypnosis'],
+    [data-course-specific='short-term-therapies']
+  )
+  [data-programme-detail-region='syllabus'] {
+  grid-area: study;
+}
+.page[data-programme-theme]
+  .syllabus[data-course-content='brief']:is(
+    [data-course-specific='self-hypnosis'],
+    [data-course-specific='short-term-therapies']
+  )
+  [data-editorial-detail-visual]
+  > .editorialPhoto {
+  grid-area: photo;
+  align-self: stretch;
+  display: grid;
+  align-content: center;
+}
+.page[data-programme-theme]
+  .syllabus[data-course-content='brief']:is(
+    [data-course-specific='self-hypnosis'],
+    [data-course-specific='short-term-therapies']
+  )
+  [data-editorial-detail-visual]
+  .facts {
+  grid-area: facts;
+  padding: clamp(0.75rem, 1.4vw, 1.2rem);
+  border: 1px solid var(--course-gold-rule);
+  border-radius: 0.6rem 1.3rem;
+  background: var(--course-panel);
+}
+.page[data-programme-theme]
+  .syllabus[data-course-content='brief']:is(
+    [data-course-specific='self-hypnosis'],
+    [data-course-specific='short-term-therapies']
+  )
+  [data-editorial-detail-visual]
+  .facts
+  dl {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.page[data-programme-theme]
+  .syllabus[data-course-content='brief']:is(
+    [data-course-specific='self-hypnosis'],
+    [data-course-specific='short-term-therapies']
+  )
+  #syllabus-audience-title {
+  margin-block-end: 0.5rem;
+}
+.page[data-programme-theme]
+  .syllabus[data-course-content='brief']:is(
+    [data-course-specific='self-hypnosis'],
+    [data-course-specific='short-term-therapies']
+  )
+  [aria-labelledby='syllabus-audience-title'] {
+  grid-area: audience;
+}
+@media (min-width: 821px) {
+  .page[data-programme-theme]
+    .syllabus[data-course-content='brief']:is(
+      [data-course-specific='self-hypnosis'],
+      [data-course-specific='short-term-therapies']
+    )
+    .editorialRow[data-editorial-chapter='syllabus'] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: 'photo study' 'photo facts' 'photo audience';
+    align-content: start;
+  }
+  .page[data-programme-theme]
+    .syllabus[data-course-content='brief']:is(
+      [data-course-specific='self-hypnosis'],
+      [data-course-specific='short-term-therapies']
+    )
+    [data-editorial-detail-visual]
+    > .editorialPhoto {
+    align-self: center;
+  }
+  .page[data-act-programme]
+    .syllabus:not([data-course-facts='true'])
+    .editorialRow[data-editorial-chapter='syllabus'] {
+    align-items: center;
+  }
+}
+@media (max-width: 420px) {
+  .page[data-programme-theme]
+    .syllabus[data-course-content='brief']:is(
+      [data-course-specific='self-hypnosis'],
+      [data-course-specific='short-term-therapies']
+    )
+    [data-editorial-detail-visual]
+    .facts
+    dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.page[data-act-programme]
+  [data-programme-detail-region='audience']
+  [data-supplemental-placement='act-audience'] {
+  margin-block-start: 1rem;
+}
+.page[data-act-programme] [data-supplemental-placement='act-audience'] img {
+  aspect-ratio: 2.4 / 1;
+  object-fit: cover;
+}
