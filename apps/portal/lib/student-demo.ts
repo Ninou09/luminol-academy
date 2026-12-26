@@ -48,6 +48,9 @@ export const studentDemoCopy = {
     progress: 'Learning progress',
     calendar: 'Upcoming session',
     programmes: 'My programmes',
+    explore: 'Explore programmes',
+    noMeeting:
+      'The Zoom link appears here only when the academy has scheduled it and your access is confirmed.',
     example: 'Sample data',
     locked: 'Materials locked until enrolment is confirmed',
     signIn: 'Return to sign in',
@@ -86,6 +89,9 @@ export const studentDemoCopy = {
     progress: 'Progression',
     calendar: 'Prochaine séance',
     programmes: 'Mes formations',
+    explore: 'Explorer les programmes',
+    noMeeting:
+      'Le lien Zoom apparaît ici uniquement lorsque l’académie l’a programmé et que votre accès est confirmé.',
     example: 'Données fictives',
     locked: 'Ressources verrouillées jusqu’à confirmation de l’inscription',
     signIn: 'Retour à la connexion',
@@ -122,6 +128,9 @@ export const studentDemoCopy = {
     progress: 'التقدّم التعليمي',
     calendar: 'الحصة القادمة',
     programmes: 'برامجي',
+    explore: 'استكشاف البرامج',
+    noMeeting:
+      'يظهر رابط زوم هنا فقط عندما تحدد الأكاديمية موعد الحصة وتؤكد وصولك.',
     example: 'بيانات افتراضية',
     locked: 'المواد مغلقة حتى تأكيد التسجيل',
     signIn: 'العودة إلى تسجيل الدخول',

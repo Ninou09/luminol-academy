@@ -1544,3 +1544,18 @@ main:has(> .student-sidebar) > footer {
 .student-demo-catalogue :is(h1, h2, h3, h4) {
   overflow-wrap: anywhere;
 }
+.student-compact-summary {
+  border-radius: var(--radius-card);
+}
+.student-workspace-content .student-compact-summary article {
+  min-height: 84px;
+}
+.student-demo .demo-detail {
+  max-width: 760px;
+}
+.account-tools {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+}
+.student-demo-catalogue .heading {
+  margin-block-start: 0;
+}

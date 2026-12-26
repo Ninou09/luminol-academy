@@ -11,6 +11,8 @@ import styles from './student-catalogue.module.css';
 const copy = {
   en: {
     title: 'Programme catalogue',
+    all: 'All',
+    filter: 'Filter by type',
     request: 'Details & enrolment',
     intro:
       'Explore the academy’s published learning programmes, events and school pathways. Public outlines are informational; lessons and materials require confirmed course access.',
@@ -39,6 +41,8 @@ const copy = {
   },
   fr: {
     title: 'Catalogue des formations',
+    all: 'Toutes',
+    filter: 'Filtrer par type',
     request: 'Détails et inscription',
     intro:
       'Découvrez les formations, événements et parcours publiés par l’académie. Les programmes publics sont informatifs ; les cours et supports exigent un accès confirmé.',
@@ -67,6 +71,8 @@ const copy = {
   },
   ar: {
     title: 'دليل البرامج',
+    all: 'الكل',
+    filter: 'تصفية حسب النوع',
     request: 'التفاصيل والتسجيل',
     intro:
       'استكشف البرامج والفعاليات والمسارات الدراسية المنشورة. المحاور العامة للتعريف فقط، ويتطلب الوصول إلى الدروس والمواد تسجيلًا مؤكدًا.',
@@ -126,80 +132,92 @@ export function StudentCatalogue({
         <p>{text.intro}</p>
         {demo && <p className={styles.demo}>{text.demo}</p>}
       </header>
+      <nav className={styles.quickLinks} aria-label={text.title}>
+        <a href="#catalogue-programmes">{text.programmes}</a>
+        <a href="#catalogue-events">{text.events}</a>
+        <a href="#catalogue-schools">{text.schools}</a>
+      </nav>
       <section aria-labelledby="catalogue-programmes">
         <h2 id="catalogue-programmes">{text.programmes}</h2>
-        {categories.map((category) => (
-          <section
-            key={category}
-            className={styles.group}
-            aria-label={text[category]}
-          >
-            <h3>{text[category]}</h3>
-            <div className={styles.grid}>
-              {data.programmes
-                .filter((p) => p.pricing === category)
-                .map((p) => {
-                  const canOpen = hasCatalogueCourseAccess(
-                    p.slug,
-                    accessibleCourseSlugs,
-                    demo,
-                  );
-                  const demoConfirmed =
-                    demo && accessibleCourseSlugs.includes(p.slug);
-                  return (
-                    <article
-                      className={styles.card}
-                      key={p.slug}
-                      data-catalogue-programme={p.slug}
-                    >
-                      <div className={styles.meta}>
-                        <span>{data.schools[p.school].name}</span>
-                        <span>
-                          {canOpen
-                            ? text.confirmed
-                            : demoConfirmed
-                              ? text.demoConfirmed
-                              : text.locked}
-                        </span>
-                      </div>
-                      <h4>{p.title}</h4>
-                      <p>{p.summary}</p>
-                      <details>
-                        <summary>{text.modules}</summary>
-                        {p.modules.length ? (
-                          <ul>
-                            {p.modules.map((topic, index) => (
-                              <li key={index}>{topic}</li>
-                            ))}
-                          </ul>
-                        ) : (
-                          <p>{text.pending}</p>
-                        )}
-                      </details>
-                      <div className={styles.actions}>
-                        {canOpen ? (
-                          <Link
-                            className={styles.primary}
-                            href={localizeHref(locale, `/courses/${p.slug}`)}
+        {categories
+          .filter((category) =>
+            data.programmes.some((p) => p.pricing === category),
+          )
+          .map((category) => (
+            <section
+              key={category}
+              className={styles.group}
+              aria-label={text[category]}
+            >
+              <h3>{text[category]}</h3>
+              <div className={styles.grid}>
+                {data.programmes
+                  .filter((p) => p.pricing === category)
+                  .map((p) => {
+                    const canOpen = hasCatalogueCourseAccess(
+                      p.slug,
+                      accessibleCourseSlugs,
+                      demo,
+                    );
+                    const demoConfirmed =
+                      demo && accessibleCourseSlugs.includes(p.slug);
+                    return (
+                      <article
+                        className={styles.card}
+                        key={p.slug}
+                        data-catalogue-programme={p.slug}
+                      >
+                        <div className={styles.meta}>
+                          <span>{data.schools[p.school].name}</span>
+                          <span>
+                            {canOpen
+                              ? text.confirmed
+                              : demoConfirmed
+                                ? text.demoConfirmed
+                                : text.locked}
+                          </span>
+                        </div>
+                        <h4>{p.title}</h4>
+                        <p>{p.summary}</p>
+                        <details>
+                          <summary>{text.modules}</summary>
+                          {p.modules.length ? (
+                            <ul>
+                              {p.modules.map((topic, index) => (
+                                <li key={index}>{topic}</li>
+                              ))}
+                            </ul>
+                          ) : (
+                            <p>{text.pending}</p>
+                          )}
+                        </details>
+                        <div className={styles.actions}>
+                          {canOpen ? (
+                            <Link
+                              className={styles.primary}
+                              href={localizeHref(locale, `/courses/${p.slug}`)}
+                            >
+                              {text.open}
+                            </Link>
+                          ) : null}
+                          <a
+                            href={getWebsiteHref(
+                              locale,
+                              `/programmes/${p.slug}`,
+                            )}
                           >
-                            {text.open}
-                          </Link>
-                        ) : null}
-                        <a
-                          href={getWebsiteHref(locale, `/programmes/${p.slug}`)}
-                        >
-                          {canOpen ? text.view : text.request}
-                        </a>
-                      </div>
-                    </article>
-                  );
-                })}
-              {!data.programmes.some((p) => p.pricing === category) && (
-                <p>{text.noProgrammes}</p>
-              )}
-            </div>
-          </section>
-        ))}
+                            {canOpen ? text.view : text.request}
+                          </a>
+                        </div>
+                      </article>
+                    );
+                  })}
+                {!data.programmes.some((p) => p.pricing === category) && (
+                  <p>{text.noProgrammes}</p>
+                )}
+              </div>
+            </section>
+          ))}
       </section>
       <section className={styles.group} aria-labelledby="catalogue-events">
         <h2 id="catalogue-events">{text.events}</h2>

@@ -194,13 +194,11 @@ export default async function Page() {
 
         <div className="student-workspace-content">
           <div className="student-main-column">
-            <StudentOverview
-              locale={locale}
-              dashboard={dashboard}
-              nextSession={schedule.upcoming[0] ?? null}
-              now={now}
-            />
-            <section className="summary-grid" aria-label={copy.eyebrow}>
+            <StudentOverview locale={locale} dashboard={dashboard} now={now} />
+            <section
+              className="summary-grid student-compact-summary"
+              aria-label={copy.eyebrow}
+            >
               <article>
                 <span>{copy.activeProgrammes}</span>
                 <strong>

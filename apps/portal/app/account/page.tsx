@@ -196,6 +196,40 @@ export default async function AccountPage() {
             </article>
           </section>
         )}
+        <section className="dashboard-section">
+          <div className="section-heading">
+            <h2>{copy.title}</h2>
+          </div>
+          <div className="student-shortcuts account-tools">
+            <Link href={localizeHref(locale, '/notifications')}>
+              {getPortalCopy(locale).shell.notifications}
+            </Link>
+            <Link href={localizeHref(locale, '/progress')}>
+              {locale === 'ar'
+                ? 'التقدّم'
+                : locale === 'fr'
+                  ? 'Progression'
+                  : 'Progress'}
+            </Link>
+            <Link href={localizeHref(locale, '/languages')}>
+              {locale === 'ar'
+                ? 'اللغات'
+                : locale === 'fr'
+                  ? 'Langues'
+                  : 'Languages'}
+            </Link>
+            <Link href={localizeHref(locale, '/projects')}>
+              {locale === 'ar'
+                ? 'المشاريع'
+                : locale === 'fr'
+                  ? 'Projets'
+                  : 'Projects'}
+            </Link>
+            <Link href={localizeHref(locale, '/search')}>
+              {getPortalCopy(locale).shell.search}
+            </Link>
+          </div>
+        </section>
         <PortalPrivacyLinks locale={locale} />
       </div>
 

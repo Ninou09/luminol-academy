@@ -6,7 +6,6 @@ import {
 } from '@luminol/localization';
 import type { LearnerSessionScheduleItem } from '../lib/learner-session-schedule';
 import type { LuminolPointsBalance } from '@luminol/database';
-import { getWebsiteHref } from '../lib/website-url';
 
 const copy = {
   en: {
@@ -119,7 +118,11 @@ export function StudentSidePanel({
         </div>
         <a
           className="student-calendar-link"
-          href={demo ? '#demo-calendar' : localizeHref(locale, '/schedule')}
+          href={
+            demo
+              ? localizeHref(locale, '/student-demo?view=schedule')
+              : localizeHref(locale, '/schedule')
+          }
         >
           {t.calendar}
         </a>
@@ -149,7 +152,7 @@ export function StudentSidePanel({
           <a
             href={
               demo
-                ? '#demo-points'
+                ? localizeHref(locale, '/student-demo?view=account')
                 : localizeHref(locale, '/account#points-title')
             }
             className="student-calendar-link"
@@ -157,26 +160,6 @@ export function StudentSidePanel({
             {t.points}
           </a>
         )}
-      </section>
-      <section className="student-rail-card">
-        <h2>{t.support}</h2>
-        <p>{t.supportBody}</p>
-        <a
-          className="student-calendar-link"
-          href={demo ? '#demo-contact' : getWebsiteHref(locale, '/contact')}
-        >
-          {t.contact}
-        </a>
-        <a
-          className="student-calendar-link"
-          href={
-            demo
-              ? '#demo-consultation'
-              : getWebsiteHref(locale, '/consultations')
-          }
-        >
-          {t.consultation}
-        </a>
       </section>
     </aside>
   );

@@ -5,7 +5,7 @@ import {
   parseLocalizedPathname,
   type Locale,
 } from '@luminol/localization';
-import { usePathname } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 
 const labels = {
   en: {
@@ -99,23 +99,17 @@ export function StudentSidebar({
 }) {
   const copy = labels[locale];
   const pathname = usePathname();
+  const view = useSearchParams().get('view') ?? 'home';
   const path = parseLocalizedPathname(pathname)?.pathname ?? pathname;
   const items: readonly [EntryKey, string, string][] = [
-    ['home', '/', '#demo-title'],
-    ['courses', '/#courses-title', '#demo-programmes'],
-    ['catalogue', '/catalogue', '#demo-catalogue'],
-    ['schedule', '/schedule', '#demo-calendar'],
-    ['progress', '/progress', '#demo-progress'],
-    ['projects', '/projects', '#demo-projects'],
-    ['search', '/search', '#demo-catalogue'],
-    ['languages', '/languages', '#demo-catalogue'],
-    ['finance', '/finance', '#demo-finance'],
-    ['points', '/#points-title', '#demo-points'],
-    ['consultation', '/consultations', '#demo-consultation'],
-    ['notifications', '/notifications', '#demo-notifications'],
-    ['account', '/account', '#demo-account'],
-    ['help', '/contact', '#demo-contact'],
-    ['academy', '/programmes', '#demo-catalogue'],
+    ['home', '/', 'home'],
+    ['courses', '/#courses-title', 'courses'],
+    ['catalogue', '/catalogue', 'catalogue'],
+    ['schedule', '/schedule', 'schedule'],
+    ['finance', '/finance', 'finance'],
+    ['consultation', '/consultations', 'consultation'],
+    ['account', '/account', 'account'],
+    ['help', '/contact', 'help'],
   ];
   return (
     <aside className="student-sidebar" aria-label={copy.workspace}>
@@ -130,21 +124,23 @@ export function StudentSidebar({
       </div>
       <nav aria-label={copy.menu} className="student-sidebar-links">
         {items.map(([id, target, demoTarget]) => {
-          const external =
-            id === 'consultation' || id === 'help' || id === 'academy';
+          const external = id === 'consultation' || id === 'help';
           const href = demo
-            ? demoTarget
+            ? localizeHref(
+                locale,
+                `/student-demo${demoTarget === 'home' ? '' : `?view=${demoTarget}`}`,
+              )
             : external
               ? new URL(localizeHref(locale, target), websiteOrigin).href
               : localizeHref(locale, target);
-          const current =
-            !demo &&
-            !external &&
-            ((id === 'home' && path === '/') ||
-              (id === 'courses' && path.startsWith('/courses/')) ||
-              (target !== '/' &&
-                !target.includes('#') &&
-                (path === target || path.startsWith(target + '/'))));
+          const current = demo
+            ? view === demoTarget
+            : !external &&
+              ((id === 'home' && path === '/') ||
+                (id === 'courses' && path.startsWith('/courses/')) ||
+                (target !== '/' &&
+                  !target.includes('#') &&
+                  (path === target || path.startsWith(target + '/'))));
           return (
             <a
               key={id}

@@ -115,3 +115,24 @@
     padding: 0.75rem;
   }
 }
+
+.quickLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-block-end: 1.75rem;
+}
+.quickLinks a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  background: var(--color-brand-surface);
+  border: 1px solid var(--color-brand-line);
+  border-radius: var(--radius-control);
+  padding: 0.55rem 0.85rem;
+  text-decoration: none;
+  font-weight: 650;
+}
+.quickLinks a:is(:hover, :focus-visible) {
+  border-color: var(--color-brand-gold-strong);
+}
