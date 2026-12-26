@@ -98,7 +98,7 @@ export function StudentSidebar({
   const path = parseLocalizedPathname(pathname)?.pathname ?? pathname;
   const items: readonly [EntryKey, string][] = [
     ['home', '/'],
-    ['courses', '/#courses-title'],
+    ['courses', '/courses'],
     ['catalogue', '/catalogue'],
     ['schedule', '/schedule'],
     ['finance', '/finance'],
@@ -121,7 +121,6 @@ export function StudentSidebar({
           const href = localizeHref(locale, target);
           const current =
             (id === 'home' && path === '/') ||
-            (id === 'courses' && path.startsWith('/courses/')) ||
             (target !== '/' &&
               !target.includes('#') &&
               (path === target || path.startsWith(target + '/')));

@@ -472,3 +472,21 @@ html[data-portal-theme='dark']
     gap: 0.15rem;
   }
 }
+
+.student-dashboard-course-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  justify-content: space-between;
+  padding: 1rem;
+  border: 1px solid var(--color-brand-line);
+  border-radius: 0.65rem;
+  background: var(--color-brand-surface);
+}
+.student-dashboard-course-summary p {
+  color: var(--color-brand-ink-soft);
+}
+.student-dashboard-course-summary .course-link {
+  margin: 0;
+}

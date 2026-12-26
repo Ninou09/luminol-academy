@@ -9,6 +9,7 @@ import {
   selectNextCourse,
 } from '../lib/dashboard-overview';
 import type { LearnerDashboard } from '../lib/dashboard';
+import { getStudentEnrollmentView } from '../lib/student-enrollment-view';
 
 export function StudentOverview({
   locale,
@@ -21,15 +22,18 @@ export function StudentOverview({
 }) {
   const copy = dashboardOverviewCopy[locale];
   const next = selectNextCourse(dashboard.courses, now);
+  const pending = dashboard.courses.some(
+    (course) => getStudentEnrollmentView(course, now) === 'pending',
+  );
   const href = next
     ? localizeHref(locale, `/courses/${encodeURIComponent(next.slug)}`)
-    : localizeHref(locale, '/catalogue');
+    : localizeHref(locale, pending ? '/courses' : '/catalogue');
   return (
     <section className="student-overview" aria-label={copy.workspace}>
       <article className="student-next" aria-labelledby="student-next-heading">
         <p className="student-kicker">{copy.next}</p>
         <h2 id="student-next-heading" dir="auto">
-          {next?.title ?? copy.ready}
+          {next?.title ?? (pending ? copy.awaiting : copy.ready)}
         </h2>
         {next ? (
           <>
@@ -44,10 +48,10 @@ export function StudentOverview({
             />
           </>
         ) : (
-          <p>{copy.readyBody}</p>
+          <p>{pending ? copy.awaitingBody : copy.readyBody}</p>
         )}
         <Link href={href} className="student-gold-action">
-          {next ? copy.resume : copy.catalogue}
+          {next ? copy.resume : pending ? copy.myCourses : copy.catalogue}
           <span aria-hidden="true">{locale === 'ar' ? '←' : '→'}</span>
         </Link>
       </article>

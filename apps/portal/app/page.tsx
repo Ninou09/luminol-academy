@@ -20,10 +20,7 @@ import {
 import { getLearnerSessionSchedule } from '../lib/learner-session-schedule.server';
 import { PortalHeader } from '../components/portal-header';
 import { getLearnerDashboard } from '../lib/dashboard.server';
-import {
-  getPortalCopy,
-  getPortalStatusLabel,
-} from '../lib/portal-localization';
+import { getPortalCopy } from '../lib/portal-localization';
 import { getPortalArrow } from '../lib/portal-direction';
 import { getPortalRequestLocale } from '../lib/request-locale';
 import { setCertificateVisibility } from './certificates/actions';
@@ -33,12 +30,6 @@ import { getWebsiteHref, resolveWebsiteOrigin } from '../lib/website-url';
 const dashboardExtras = {
   en: {
     enrolled: 'enrolled',
-    active: 'Active',
-    joined: 'Joined',
-    progress: 'progress',
-    pending: 'Your programme is being prepared.',
-    complete: 'Programme completed—well done.',
-    saved: 'Your learning record is saved securely.',
     certificatesEmpty:
       'Completed programme certificates will appear here automatically.',
     certificatePrivacy:
@@ -47,12 +38,6 @@ const dashboardExtras = {
   },
   fr: {
     enrolled: 'inscrits',
-    active: 'Actif',
-    joined: 'Inscrit le',
-    progress: 'progression',
-    pending: 'Votre programme est en préparation.',
-    complete: 'Programme terminé—bravo.',
-    saved: 'Votre dossier d’apprentissage est enregistré en toute sécurité.',
     certificatesEmpty:
       'Les certificats des programmes terminés apparaîtront ici automatiquement.',
     certificatePrivacy:
@@ -61,12 +46,6 @@ const dashboardExtras = {
   },
   ar: {
     enrolled: 'مسجلون',
-    active: 'آخر نشاط',
-    joined: 'انضم في',
-    progress: 'التقدّم',
-    pending: 'يتم تحضير برنامجك.',
-    complete: 'أكملت البرنامج—أحسنت.',
-    saved: 'سجل تعلّمك محفوظ بأمان.',
     certificatesEmpty: 'ستظهر شهادات البرامج المكتملة هنا تلقائياً.',
     certificatePrivacy:
       'تبقى الشهادات خاصة ما لم تنشرها. عند النشر يظهر اسمك المتزامن والبرنامج وتاريخ الإصدار وحالة التحقق في صفحة عامة غير مفهرسة، ويمكنك إيقاف الوصول في أي وقت.',
@@ -76,12 +55,6 @@ const dashboardExtras = {
   Locale,
   {
     enrolled: string;
-    active: string;
-    joined: string;
-    progress: string;
-    pending: string;
-    complete: string;
-    saved: string;
     certificatesEmpty: string;
     certificatePrivacy: string;
     footer: string;
@@ -237,90 +210,27 @@ export default async function Page() {
                 ) : null}
               </div>
 
-              {dashboard.courses.length > 0 ? (
-                <div className="course-grid">
-                  {dashboard.courses.map((course, index) => (
-                    <article className="course-card" key={course.enrollmentId}>
-                      <div
-                        className={`course-symbol course-symbol-${index % 3}`}
-                      >
-                        <span aria-hidden="true">{number(index + 1)}</span>
-                      </div>
-                      <div className="course-content">
-                        <div className="course-meta">
-                          <span
-                            className={`status status-${course.status.toLowerCase()}`}
-                          >
-                            {getPortalStatusLabel(locale, course.status)}
-                          </span>
-                          <span>
-                            {course.lastActivityAt
-                              ? `${extras.active} ${date(course.lastActivityAt)}`
-                              : `${extras.joined} ${date(course.enrolledAt)}`}
-                          </span>
-                        </div>
-                        <h3 dir="auto">{course.title}</h3>
-                        <div className="progress-copy">
-                          <span>
-                            {course.totalLessons > 0
-                              ? `${number(course.completedLessons)} / ${number(course.totalLessons)} ${copy.lessons}`
-                              : copy.readyToBegin}
-                          </span>
-                          <strong>{number(course.progress)}%</strong>
-                        </div>
-                        <div
-                          className="progress-track"
-                          role="progressbar"
-                          aria-label={`${course.title} ${extras.progress}`}
-                          aria-valuemin={0}
-                          aria-valuemax={100}
-                          aria-valuenow={course.progress}
-                        >
-                          <span style={{ width: `${course.progress}%` }} />
-                        </div>
-                        <p className="course-note">
-                          {course.expiresAt && course.expiresAt <= now
-                            ? overviewCopy.accessExpired
-                            : !course.coursePublished
-                              ? overviewCopy.accessUnavailable
-                              : course.status === 'PENDING'
-                                ? extras.pending
-                                : course.status === 'COMPLETED'
-                                  ? extras.complete
-                                  : extras.saved}
-                        </p>
-                        {courseAccessOnDashboard(course, now) ? (
-                          <Link
-                            className="course-link"
-                            href={localizeHref(
-                              locale,
-                              `/courses/${course.slug}`,
-                            )}
-                          >
-                            {copy.openProgramme}{' '}
-                            <span aria-hidden="true">
-                              {getPortalArrow(locale, 'forward')}
-                            </span>
-                          </Link>
-                        ) : null}
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              ) : (
-                <div className="empty-state">
-                  <span className="empty-mark" aria-hidden="true">
-                    ✦
+              <div className="student-dashboard-course-summary">
+                <p>
+                  {dashboard.courses.length > 0
+                    ? overviewCopy.coursesSummary
+                    : copy.emptyBody}
+                </p>
+                <Link
+                  className="course-link"
+                  href={localizeHref(
+                    locale,
+                    dashboard.courses.length ? '/courses' : '/catalogue',
+                  )}
+                >
+                  {dashboard.courses.length
+                    ? copy.myProgrammes
+                    : copy.discoverProgrammes}
+                  <span aria-hidden="true">
+                    {getPortalArrow(locale, 'forward')}
                   </span>
-                  <div>
-                    <h3>{copy.emptyTitle}</h3>
-                    <p>{copy.emptyBody}</p>
-                  </div>
-                  <a href={localizeHref(locale, '/catalogue')}>
-                    {copy.discoverProgrammes}
-                  </a>
-                </div>
-              )}
+                </Link>
+              </div>
             </section>
 
             <section

@@ -24,6 +24,12 @@ export function selectNextCourse(courses: readonly LearnerCourse[], now: Date) {
 export const dashboardOverviewCopy = {
   en: {
     workspace: 'Your learning space',
+    coursesSummary:
+      'View your enrolments, lesson progress and completed courses.',
+    awaiting: 'Your enrolment is awaiting confirmation',
+    awaitingBody:
+      'The academy will confirm your place before lessons become available.',
+    myCourses: 'My courses',
     next: 'Next step',
     resume: 'Continue learning',
     ready: 'Find your next programme',
@@ -48,6 +54,11 @@ export const dashboardOverviewCopy = {
   },
   fr: {
     workspace: 'Votre espace de formation',
+    coursesSummary:
+      'Consultez vos inscriptions, votre progression et vos cours terminés.',
+    awaiting: 'Votre inscription est en attente de confirmation',
+    awaitingBody: 'L’académie confirmera votre place avant l’accès aux leçons.',
+    myCourses: 'Mes cours',
     next: 'Prochaine étape',
     resume: 'Continuer ma formation',
     ready: 'Trouvez votre prochaine formation',
@@ -72,6 +83,10 @@ export const dashboardOverviewCopy = {
   },
   ar: {
     workspace: 'مساحتك التعليمية',
+    coursesSummary: 'اطلع على تسجيلاتك وتقدّمك ودوراتك المكتملة.',
+    awaiting: 'تسجيلك بانتظار التأكيد',
+    awaitingBody: 'ستؤكد الأكاديمية تسجيلك قبل إتاحة الدروس.',
+    myCourses: 'دوراتي',
     next: 'خطوتك التالية',
     resume: 'تابع التعلّم',
     ready: 'اكتشف برنامجك القادم',
