@@ -10,8 +10,6 @@ export function AcademyLogo({
   className?: string;
   variant?: 'standard' | 'header';
 }) {
-  // This variant is only rendered in the single site-header wordmark.
-  const maskId = 'academy-header-original-blue-mask';
   if (variant === 'header') {
     return (
       <span
@@ -20,36 +18,36 @@ export function AcademyLogo({
       >
         <svg
           className={styles.headerMark}
-          viewBox="220 700 440 490"
+          viewBox="0 0 440 490"
           aria-hidden="true"
           focusable="false"
           data-media-source="user-upload:1000077217.jpg"
-          data-media-crop="x220-y700-width440-height490"
+          data-media-crop="vector-reconstruction"
         >
-          <defs>
-            {/* Keep the original blue pixels. Remove only the photograph's near-neutral white backing. */}
-            <filter
-              id={maskId}
-              x="0"
-              y="0"
-              width="100%"
-              height="100%"
-              colorInterpolationFilters="sRGB"
-            >
-              <feColorMatrix
-                in="SourceGraphic"
-                type="matrix"
-                values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -4 0 4 0 -0.07"
-                result="blueMask"
-              />
-              <feComposite in="SourceGraphic" in2="blueMask" operator="in" />
-            </filter>
-          </defs>
-          <image
-            href="/media/luminol-logo-original.jpg"
-            width="917"
-            height="2048"
-            filter={`url(#${maskId})`}
+          <path
+            fill="#0b435e"
+            d="M220 8 425 124 339 179V121C266 73 175 73 104 121L100 175 15 124Z"
+          />
+          <path
+            fill="#0b435e"
+            d="M113 124C176 83 263 83 328 124V222C253 194 185 194 113 223Z"
+          />
+          <circle fill="#0b435e" cx="221" cy="259.5" r="34.5" />
+          <path
+            fill="#1b96cf"
+            d="M14 145 35 159V349L184 439C201 416 198 391 183 371C215 394 224 439 210 478L14 365Z"
+          />
+          <path
+            fill="#1b96cf"
+            d="M425 145 405 159V349L268 427 257 461 425 365Z"
+          />
+          <path
+            fill="#1b96cf"
+            d="M119 247C146 280 176 305 219 339C259 370 272 402 257 438C252 450 246 461 234 475C249 420 221 389 193 365C146 330 111 307 119 247Z"
+          />
+          <path
+            fill="#1b96cf"
+            d="M321 248C311 303 288 330 250 351L234 335C273 310 304 280 321 248Z"
           />
         </svg>
         <span className={styles.name}>

@@ -60,7 +60,7 @@ describe('school question and answer content', () => {
     },
   );
 
-  it('renders the questions directly on the school page without a client interaction', async () => {
+  it('renders native server-side, keyboard-accessible questions and answers', async () => {
     const component = await readFile(
       new URL('./school-answer-section.tsx', import.meta.url),
       'utf8',
@@ -71,12 +71,15 @@ describe('school question and answer content', () => {
     expect(component).toContain('lang={locale}');
     expect(component).toContain('dir={getLocaleDirection(locale)}');
     expect(component).toContain('<h2 id="school-answers-title">');
-    expect(component).toContain('<h3>{item.question}</h3>');
+    expect(component).toContain('<h3>');
+    expect(component).toContain('<span>{item.question}</span>');
+    expect(component).toContain('<summary>');
     expect(component).toContain('<p>{item.answer}</p>');
     expect(component).toContain(
       'href={schoolAnswerHref(locale, school, item.destination)}',
     );
-    expect(component).not.toContain('<details');
+    expect(component).toContain('<details');
+    expect(component).toContain('open={index === 0}');
     expect(page).toContain(
       '<SchoolAnswerSection locale={locale} school={slug} />',
     );

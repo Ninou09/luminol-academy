@@ -57,9 +57,30 @@
   }
 }
 
-/* Header-only wordmark. The SVG is a crop of the supplied artwork, not a redraw. */
+/* Header-only wordmark. Clean vector reconstruction of the owner-approved original emblem. */
 .headerLogo {
-  gap: calc(0.65 * var(--academy-logo-unit, 1rem));
+  gap: calc(0.58 * var(--academy-logo-unit, 1rem));
+  position: relative;
+  isolation: isolate;
+}
+.headerLogo::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  left: calc(-1.95 * var(--academy-logo-unit, 1rem));
+  top: 50%;
+  width: calc(6.65 * var(--academy-logo-unit, 1rem));
+  height: calc(5.85 * var(--academy-logo-unit, 1rem));
+  transform: translateY(-50%);
+  background: radial-gradient(
+    ellipse 50% 50% at 50% 50%,
+    #cbb6af 0%,
+    #b09a8e 20%,
+    rgb(107 91 103 / 0.92) 43%,
+    rgb(40 53 71 / 0.52) 70%,
+    transparent 100%
+  );
 }
 .headerMark {
   flex: 0 0 calc(2.75 * var(--academy-logo-unit, 1rem));
@@ -67,14 +88,14 @@
   block-size: calc(3.0625 * var(--academy-logo-unit, 1rem));
   display: block;
   overflow: hidden;
-  filter: drop-shadow(0 0 0.045em rgb(225 242 252 / 0.85))
-    drop-shadow(0 0 0.12em rgb(181 230 251 / 0.37));
+  position: relative;
+  filter: none;
 }
 .headerLogo .name {
   gap: calc(0.12 * var(--academy-logo-unit, 1rem));
   font-family: var(--font-display);
-  font-size: calc(1.34 * var(--academy-logo-unit, 1rem));
-  font-weight: 500;
+  font-size: calc(1.48 * var(--academy-logo-unit, 1rem));
+  font-weight: 700;
   line-height: 1.06;
   letter-spacing: 0.012em;
   color: var(--color-editorial-brass-light);
@@ -82,20 +103,30 @@
 }
 .headerLogo .name > span {
   font-family: var(--font-sans);
-  font-weight: 500;
-  font-size: calc(0.53 * var(--academy-logo-unit, 1rem));
-  letter-spacing: 0.22em;
+  font-weight: 600;
+  font-size: calc(0.56 * var(--academy-logo-unit, 1rem));
+  letter-spacing: 0.19em;
   color: var(--color-editorial-brass-light);
+  display: flex;
+  align-items: center;
+  gap: 0.28em;
+}
+.headerLogo .name > span::after {
+  content: '';
+  flex: 1;
+  min-width: 0.55em;
+  height: 1px;
+  background: linear-gradient(90deg, currentColor, transparent);
 }
 @media (max-width: 380px) {
   .headerLogo {
     gap: 0.35rem;
   }
   .headerLogo .name {
-    font-size: 1.1rem;
+    font-size: 1.16rem;
   }
   .headerLogo .name > span {
-    font-size: 0.48rem;
+    font-size: 0.5rem;
     letter-spacing: 0.15em;
   }
 }

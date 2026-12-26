@@ -223,7 +223,9 @@ export function NativeWaitlistDialog({
                 <>
                   <figure
                     className={styles.cover}
-                    aria-describedby={mediaDescription}
+                    aria-describedby={
+                      archiveCredit ? mediaDescription : undefined
+                    }
                     data-media-source={coverCredit.source}
                     data-media-license={coverCredit.license}
                     data-media-crop={
@@ -247,13 +249,15 @@ export function NativeWaitlistDialog({
                       />
                     )}
                   </figure>
-                  <p
-                    id={mediaDescription}
-                    className={styles.contextCredit}
-                    data-programme-form-media-note
-                  >
-                    {archiveCredit ?? programmeVisualCopy[locale].formCredit}
-                  </p>
+                  {archiveCredit ? (
+                    <p
+                      id={mediaDescription}
+                      className={styles.contextCredit}
+                      data-programme-form-media-note
+                    >
+                      {archiveCredit}
+                    </p>
+                  ) : null}
                 </>
               ) : (
                 <div className={styles.contextEmblem} aria-hidden="true">

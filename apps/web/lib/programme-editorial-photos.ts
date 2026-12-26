@@ -1,11 +1,14 @@
 import type { Locale } from '@luminol/localization';
 
 export type ProgrammePhotoLayout = 'feature' | 'triptych' | 'spread';
+export type ProgrammePhotoSlot = 'lead' | 'detail' | 'practice';
+type PhotoPosition = 'start' | 'end';
 
 type LocalizedAlt = [en: string, fr: string, ar: string];
 type CoursePhotoSet = {
   key: string;
   layout: ProgrammePhotoLayout;
+  positions: Record<ProgrammePhotoSlot, PhotoPosition>;
   descriptions: [LocalizedAlt, LocalizedAlt, LocalizedAlt];
 };
 
@@ -13,6 +16,7 @@ const editorialSets = {
   'cbt-techniques-course': {
     key: 'cbt',
     layout: 'feature',
+    positions: { lead: 'end', detail: 'start', practice: 'end' },
     descriptions: [
       [
         'A facilitator sketches the connection between thoughts, feelings and behaviours on a whiteboard',
@@ -34,6 +38,7 @@ const editorialSets = {
   'eft-training-course': {
     key: 'eft',
     layout: 'spread',
+    positions: { lead: 'start', detail: 'end', practice: 'start' },
     descriptions: [
       [
         'Two women demonstrate a hand gesture beside an EFT training workbook',
@@ -55,6 +60,7 @@ const editorialSets = {
   'marriage-counseling-course': {
     key: 'marriage',
     layout: 'feature',
+    positions: { lead: 'start', detail: 'end', practice: 'end' },
     descriptions: [
       [
         'Three adults demonstrate a conversation in a counselling role-play setting',
@@ -76,6 +82,7 @@ const editorialSets = {
   'family-counselor-course': {
     key: 'family',
     layout: 'spread',
+    positions: { lead: 'end', detail: 'start', practice: 'start' },
     descriptions: [
       [
         'Four adults sit together in a simulated family counselling discussion',
@@ -97,6 +104,7 @@ const editorialSets = {
   'schema-therapy-course': {
     key: 'schema',
     layout: 'triptych',
+    positions: { lead: 'start', detail: 'end', practice: 'start' },
     descriptions: [
       [
         'Open schema therapy notebooks show study notes and a structured example',
@@ -118,6 +126,7 @@ const editorialSets = {
   'learning-difficulties-course': {
     key: 'learning',
     layout: 'feature',
+    positions: { lead: 'end', detail: 'end', practice: 'start' },
     descriptions: [
       [
         'A child and an adult arrange colourful shape cards at a learning table',
@@ -139,6 +148,7 @@ const editorialSets = {
   'child-psychology-diagnosis-intervention': {
     key: 'child',
     layout: 'triptych',
+    positions: { lead: 'end', detail: 'start', practice: 'end' },
     descriptions: [
       [
         'An adult watches a child draw with coloured pencils beside a child psychology notebook',
@@ -160,6 +170,7 @@ const editorialSets = {
   'acceptance-commitment-therapy-act': {
     key: 'act',
     layout: 'spread',
+    positions: { lead: 'start', detail: 'end', practice: 'end' },
     descriptions: [
       [
         'Adult learners gather around a values compass exercise with a facilitator',
@@ -181,6 +192,7 @@ const editorialSets = {
   'effective-parenting-program': {
     key: 'parenting',
     layout: 'feature',
+    positions: { lead: 'start', detail: 'start', practice: 'end' },
     descriptions: [
       [
         'An adult and a child work together on a jigsaw puzzle at home',
@@ -202,6 +214,7 @@ const editorialSets = {
   'learning-difficulties-parents-teachers': {
     key: 'parents-teachers',
     layout: 'triptych',
+    positions: { lead: 'end', detail: 'end', practice: 'start' },
     descriptions: [
       [
         'Two adults review a task and support planning worksheet in a classroom',
@@ -223,6 +236,7 @@ const editorialSets = {
   'self-hypnosis': {
     key: 'hypnosis',
     layout: 'feature',
+    positions: { lead: 'end', detail: 'start', practice: 'start' },
     descriptions: [
       [
         'A seated adult closes her eyes beside self-hypnosis study materials',
@@ -244,6 +258,7 @@ const editorialSets = {
   'short-term-therapies': {
     key: 'short',
     layout: 'spread',
+    positions: { lead: 'start', detail: 'start', practice: 'end' },
     descriptions: [
       [
         'Two adults discuss ideas and make notes beside a brief therapies workbook',
@@ -276,6 +291,7 @@ export function getProgrammeEditorialPhotos(slug: string) {
   const slots = ['lead', 'detail', 'practice'] as const;
   return {
     layout: set.layout,
+    positions: set.positions,
     photos: set.descriptions.map(([en, fr, ar], index) => ({
       slot: slots[index]!,
       src: `/media/programmes/editorial/${set.key}-0${index + 1}.webp`,
