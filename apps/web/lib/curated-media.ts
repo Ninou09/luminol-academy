@@ -39,17 +39,3 @@ export function getCuratedProgrammeMedia(slug: string): readonly PeoplePhoto[] {
       return [];
   }
 }
-
-/** Reuse one existing scene alongside the syllabus. The other scene remains a full-width closing photograph. */
-export function getProgrammeInlinePhoto(slug: string): PeoplePhoto | undefined {
-  switch (slug) {
-    case 'child-psychology-diagnosis-intervention':
-      return curatedMedia.child[0];
-    case 'effective-parenting-program':
-      return curatedMedia.parenting[0];
-    case 'learning-difficulties-parents-teachers':
-      return curatedMedia.learning[0];
-    default:
-      return undefined;
-  }
-}
