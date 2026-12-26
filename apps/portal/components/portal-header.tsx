@@ -17,6 +17,7 @@ import { hasProfessionalReviewerAccess } from '../lib/professional-reviewer.serv
 import { getPortalRequestLocale } from '../lib/request-locale';
 import { PortalLanguageSwitcher } from './portal-language-switcher';
 import { StudentSidebar } from './student-sidebar';
+import { PortalThemeToggle } from './portal-theme';
 
 export async function PortalHeader() {
   const user = await requireUser();
@@ -70,7 +71,11 @@ export async function PortalHeader() {
             label={common.languageSelectorLabel}
           />
           <StudentPointsBadge locale={locale} points={points} />
-          <UserButton />
+          <PortalThemeToggle locale={locale} compact />
+          <UserButton
+            userProfileMode="navigation"
+            userProfileUrl={localizeHref(locale, '/account')}
+          />
         </div>
       </header>
       <StudentSidebar locale={locale} extra={extra} />

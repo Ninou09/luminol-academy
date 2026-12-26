@@ -10,6 +10,8 @@ import Link from 'next/link';
 
 import { PortalPrivacyLinks } from '../../components/portal-privacy-links';
 import { PortalHeader } from '../../components/portal-header';
+import { PortalThemeToggle } from '../../components/portal-theme';
+import { AccountProfile } from '../../components/account-profile';
 import {
   getPortalCopy,
   getPortalStatusLabel,
@@ -27,7 +29,11 @@ const accountExtras = {
       'Your protected identity is synchronized with the Luminol database.',
     profile: 'Profile details',
     identityChanges:
-      'Identity changes are managed securely through your account menu.',
+      'Manage your name, profile photo, email and security through the protected account panel below.',
+    manage: 'Manage profile and security',
+    preference: 'Preferences',
+    notificationSettings: 'Notification and email preferences',
+    appearanceBody: 'Your appearance is saved in this browser.',
     primaryEmail: 'Primary synchronized email address.',
     points: 'Luminol Points',
     pointsAvailable: 'Available points',
@@ -51,7 +57,11 @@ const accountExtras = {
       'Votre identité protégée est synchronisée avec la base de données Luminol.',
     profile: 'Détails du profil',
     identityChanges:
-      'Les modifications d’identité sont gérées de manière sécurisée depuis le menu de votre compte.',
+      'Gérez votre nom, votre photo, votre e-mail et votre sécurité dans le panneau de compte protégé ci-dessous.',
+    manage: 'Gérer le profil et la sécurité',
+    preference: 'Préférences',
+    notificationSettings: 'Préférences de notifications et d’e-mail',
+    appearanceBody: 'Votre apparence est mémorisée dans ce navigateur.',
     primaryEmail: 'Adresse e-mail principale synchronisée.',
     points: 'Points Luminol',
     pointsAvailable: 'Points disponibles',
@@ -73,7 +83,12 @@ const accountExtras = {
     status: 'حالة الحساب',
     synchronized: 'هويتك المحمية متزامنة مع قاعدة بيانات لومينول.',
     profile: 'تفاصيل الملف',
-    identityChanges: 'تُدار تغييرات الهوية بأمان من خلال قائمة حسابك.',
+    identityChanges:
+      'أدر اسمك وصورة الملف وبريدك وأمان حسابك من خلال لوحة الحساب المحمية أدناه.',
+    manage: 'إدارة الملف والأمان',
+    preference: 'التفضيلات',
+    notificationSettings: 'تفضيلات الإشعارات والبريد الإلكتروني',
+    appearanceBody: 'يُحفظ المظهر في هذا المتصفح.',
     primaryEmail: 'البريد الإلكتروني الأساسي المتزامن.',
     points: 'نقاط لومينول',
     pointsAvailable: 'النقاط المتاحة',
@@ -174,6 +189,28 @@ export default async function AccountPage() {
                 </dd>
               </div>
             </dl>
+          </article>
+        </section>
+        <section
+          className="account-settings"
+          aria-labelledby="account-settings-title"
+        >
+          <article className="module account-preferences">
+            <h2 id="account-settings-title">{extras.preference}</h2>
+            <p>{extras.appearanceBody}</p>
+            <PortalThemeToggle locale={locale} />
+            <Link href={localizeHref(locale, '/notifications')}>
+              {extras.notificationSettings}
+            </Link>
+          </article>
+          <article
+            className="module account-profile-panel"
+            id="profile-settings"
+            aria-labelledby="profile-settings-title"
+          >
+            <h2 id="profile-settings-title">{extras.manage}</h2>
+            <p>{extras.identityChanges}</p>
+            <AccountProfile />
           </article>
         </section>
         {points !== null && (

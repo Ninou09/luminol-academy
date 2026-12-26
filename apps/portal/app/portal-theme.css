@@ -1,0 +1,224 @@
+/* Portal-only preferences. Sign-in/sign-up keep their public brand theme. */
+html[data-portal-theme='dark']:not(:has(.auth-page)) {
+  color-scheme: dark;
+  --color-brand-ink: #edf4ff;
+  --color-brand-ink-soft: #c0d0e0;
+  --color-brand-muted: #a4b8cb;
+  --color-brand-gold: #e4ba65;
+  --color-brand-gold-strong: #efd18b;
+  --color-brand-gold-dark: #f0d18a;
+  --color-brand-canvas: #101e2b;
+  --color-brand-surface: #182b3d;
+  --color-brand-line: #3a526a;
+  --color-brand-success: #93dfb8;
+  --color-brand-danger: #ffa6a1;
+  --color-school-psychology: #90d1c5;
+  --color-school-psychology-soft: #203d3d;
+  --color-school-languages: #a2c6ec;
+  --color-school-languages-soft: #253e57;
+  --color-school-training: #e3b895;
+  --color-school-training-soft: #422f2f;
+}
+html[data-portal-theme='dark']
+  :is(
+    .portal-header,
+    .student-sidebar,
+    .course-card,
+    .summary-grid,
+    .course-progress-card,
+    .empty-state,
+    .module,
+    .curriculum-empty
+  ) {
+  background: var(--color-brand-surface);
+  border-color: var(--color-brand-line);
+  box-shadow: none;
+}
+html[data-portal-theme='dark']
+  :is(
+    .summary-grid article,
+    .certificate-list,
+    .certificate-list article,
+    .certificate-empty,
+    .lesson,
+    .module-heading,
+    .today
+  ) {
+  border-color: var(--color-brand-line);
+}
+html[data-portal-theme='dark']
+  :is(
+    .student-points-badge,
+    .student-sidebar-links a:is(:hover, :focus-visible, [aria-current='page'])
+  ) {
+  background: color-mix(
+    in srgb,
+    var(--color-brand-gold) 12%,
+    var(--color-brand-surface)
+  );
+  border-color: var(--color-brand-gold-strong);
+  color: var(--color-brand-ink);
+}
+html[data-portal-theme='dark'] .course-symbol {
+  background: #203b52;
+}
+html[data-portal-theme='dark'] .course-symbol-1 {
+  background: #294a4e;
+}
+html[data-portal-theme='dark'] .course-symbol-2 {
+  background: #6e5a46;
+}
+html[data-portal-theme='dark'] :is(.student-points-card, .empty-mark) {
+  background: #24394b;
+  color: var(--color-brand-ink);
+}
+html[data-portal-theme='dark']
+  .student-points-card
+  :is(p, .student-calendar-link) {
+  color: var(--color-brand-ink);
+}
+html[data-portal-theme='dark'] .student-points-card .student-kicker {
+  color: var(--color-brand-gold);
+}
+html[data-portal-theme='dark']
+  :is(.certificate-verification span, .complete-state, .status-active) {
+  color: var(--color-brand-success);
+}
+html[data-portal-theme='dark'] :is(.certificate-seal, .student-gold-action) {
+  background: var(--color-brand-gold);
+  color: var(--color-brand-canvas);
+}
+html[data-portal-theme='dark']
+  .month-calendar-grid
+  button.month-other[aria-pressed='true'] {
+  color: var(--color-brand-canvas);
+}
+html[data-portal-theme='dark']
+  :is(input:not([type='checkbox'], [type='radio']), textarea, select) {
+  background: var(--color-brand-canvas);
+  color: var(--color-brand-ink);
+  border-color: var(--color-brand-line);
+}
+.portal-theme-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 40px;
+  block-size: 40px;
+  border: 1px solid var(--color-brand-line);
+  border-radius: 0.6rem;
+  color: var(--color-brand-ink);
+  background: var(--color-brand-surface);
+  cursor: pointer;
+}
+.portal-theme-icon svg {
+  width: 20px;
+  height: 20px;
+}
+.portal-theme-icon:is(:hover, :focus-visible),
+.portal-theme-icon[aria-pressed='true'] {
+  border-color: var(--color-brand-gold-strong);
+}
+.portal-theme-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  min-inline-size: 0;
+  border: 0;
+  padding: 0;
+}
+.portal-theme-options legend {
+  margin-block-end: 0.6rem;
+  font-weight: 650;
+}
+.portal-theme-options label {
+  display: inline-flex;
+  gap: 0.6rem;
+  align-items: center;
+  border: 1px solid var(--color-brand-line);
+  padding: 0.6rem 0.8rem;
+  min-height: 44px;
+  border-radius: 0.6rem;
+  cursor: pointer;
+}
+.portal-theme-options label[data-selected='true'] {
+  border-color: var(--color-brand-gold-strong);
+  background: color-mix(
+    in srgb,
+    var(--color-brand-gold) 12%,
+    var(--color-brand-surface)
+  );
+}
+.portal-theme-options input {
+  accent-color: var(--color-brand-gold-strong);
+}
+.account-settings {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin-block: 1.5rem;
+}
+.account-preferences,
+.account-profile-panel {
+  min-inline-size: 0;
+  padding: clamp(1rem, 3vw, 2rem);
+  display: grid;
+  gap: 0.9rem;
+  border: 1px solid var(--color-brand-line);
+  border-block-start: 2px solid var(--color-brand-gold-strong);
+  border-radius: 0.7rem;
+  background: var(--color-brand-surface);
+}
+.account-preferences h2,
+.account-profile-panel h2 {
+  font-size: clamp(1.05rem, 2vw, 1.35rem);
+  font-weight: 650;
+}
+.account-preferences > p,
+.account-profile-panel > p {
+  line-height: 1.6;
+  color: var(--color-brand-ink-soft);
+}
+.account-preferences > a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  width: fit-content;
+}
+.account-profile-panel {
+  scroll-margin-block-start: 1rem;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 620px) {
+  .portal-theme-icon {
+    inline-size: 36px;
+    block-size: 36px;
+  }
+  .portal-account {
+    gap: 0.35rem;
+  }
+  .account-profile-panel {
+    padding: 0.65rem;
+  }
+}
+@media (max-width: 620px) {
+  .portal-header {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  }
+  .portal-account {
+    min-inline-size: 0;
+    justify-content: flex-end;
+  }
+}
+
+html[data-portal-theme='dark'] .student-next .student-gold-action {
+  color: #102030;
+  background: var(--color-brand-gold);
+}
+html[data-portal-theme='dark']
+  .month-calendar-grid
+  button[aria-pressed='true'] {
+  color: var(--color-brand-canvas);
+}
