@@ -238,6 +238,8 @@ function academyEventProgramme(): ReviewedProgrammeOutline {
   // The academy’s existing event schedule (CRM export, 15 November 2026) is the
   // source for the named training and instructor. The older Arabic catalogue
   // does not contain a detailed outline; do not make one up.
+  // General academic context only: APA Dictionary of Psychology, hypnosis;
+  // https://dictionary.apa.org/hypnosis (reviewed 2026-12-26).
   const event = luminolEvents.find((entry) => entry.id === 'self-hypnosis');
   const presenter = psychologyTeam.find((member) => member.id === 'linda');
   if (!event || !presenter)
@@ -259,14 +261,14 @@ function academyEventProgramme(): ReviewedProgrammeOutline {
     instructor: presenter.name,
     paid: !event.free,
     learningFocus: localized([
-      'The confirmed information describes the title and named trainer, not a curriculum. The team can explain the educational scope, prerequisites and intended audience once these details are confirmed.',
-      'Les informations confirmées portent sur le titre et la formatrice, pas sur un programme pédagogique détaillé. L’équipe pourra préciser le périmètre pédagogique, les prérequis et le public visé lorsque ces informations seront confirmées.',
-      'تقتصر المعلومات المؤكدة على عنوان التكوين واسم المدرّبة ولا تتضمن منهجًا تفصيليًا. ويمكن لفريق الأكاديمية توضيح نطاق التكوين وشروط الالتحاق والفئة المستهدفة بعد تأكيدها.',
+      'For academic context, self-hypnosis refers to the self-directed use of hypnotic procedures, which involve focused attention and responsiveness to suggestion. It is important to distinguish general education from clinical hypnotherapy. The Academy has confirmed the title and trainer; the detailed syllabus and prerequisites still require confirmation.',
+      'À titre de contexte académique, l’auto-hypnose désigne l’utilisation autonome de procédés hypnotiques, qui mobilisent l’attention focalisée et la réponse à la suggestion. Il importe de distinguer l’information générale de l’hypnothérapie clinique. L’académie a confirmé le titre et la formatrice ; le programme détaillé et les prérequis restent à confirmer.',
+      'في السياق الأكاديمي، يشير التنويم الإيحائي الذاتي إلى استخدام الفرد لإجراءات التنويم الإيحائي بنفسه، والتي تتعلق بتركيز الانتباه والاستجابة للإيحاء. ومن المهم التمييز بين التثقيف العام والعلاج بالتنويم الإيحائي في السياق العيادي. أكدت الأكاديمية عنوان التكوين واسم المدرّبة؛ أما المحاور التفصيلية وشروط الالتحاق فتحتاج إلى تأكيد.',
     ]),
     discussionPrompt: localized([
-      'Ask the academy for the official syllabus, eligibility, training format, length and fee before applying.',
-      'Demandez à l’académie le programme officiel, les conditions d’admission, le format, la durée et les frais avant toute demande d’inscription.',
-      'اطلب من الأكاديمية المحاور الرسمية وشروط المشاركة وصيغة التكوين ومدته ورسومه قبل تقديم طلب التسجيل.',
+      'Ask how the educational scope, professional boundaries, safety considerations and supervision are explained. Request the official syllabus, eligibility, format, length and fee before applying.',
+      'Demandez comment sont abordés le périmètre pédagogique, le cadre professionnel, la sécurité et la supervision. Vérifiez le programme officiel, les conditions d’admission, le format, la durée et les frais avant toute inscription.',
+      'استفسر عن كيفية توضيح نطاق التكوين والحدود المهنية واعتبارات السلامة والإشراف. واطلب المحاور الرسمية وشروط المشاركة وصيغة التكوين ومدته ورسومه قبل التسجيل.',
     ]),
     relatedSlugs: [ACT_SLUG, 'cbt-techniques-course'],
   };
@@ -277,6 +279,9 @@ const shortTermEvent = luminolEvents.find(
 );
 if (!shortTermEvent)
   throw new Error('Missing governed short-term therapies programme');
+// Background reading: WHO mhGAP evidence centre, Brief structured psychological
+// interventions; https://www.who.int/teams/mental-health-and-substance-use/treatment-care/mental-health-gap-action-programme/evidence-centre/anxiety/brief-structured-psychological-interventions
+// Reviewed 2026-12-26. Educational context, not a claim about this syllabus.
 export const shortTermProgramme: ReviewedProgrammeOutline = {
   slug: shortTermEvent.id,
   sourceKind: 'academy-event',
@@ -295,14 +300,14 @@ export const shortTermProgramme: ReviewedProgrammeOutline = {
   instructorHref: '/about/founder',
   paid: true,
   learningFocus: localized([
-    'The programme title identifies short-term therapies as its educational focus. Request the official training outline and admission requirements before registering.',
-    'Le titre identifie les thérapies brèves comme thème de formation. Demandez les axes officiels et les conditions d’admission avant de vous inscrire.',
-    'يشير عنوان التكوين إلى العلاجات قصيرة المدى. اطلب المحاور الرسمية وشروط الالتحاق قبل التسجيل.',
+    'As academic context, brief psychological interventions can have a structured, focused format, with their suitability depending on the approach and the person’s needs. Brief does not mean a guaranteed result in a fixed number of sessions. The Academy’s official teaching outline and admission requirements remain to be confirmed.',
+    'À titre de contexte académique, les interventions psychologiques brèves peuvent suivre un format structuré et ciblé ; leur pertinence dépend de l’approche et des besoins de la personne. La brièveté ne garantit aucun résultat en un nombre donné de séances. Les axes officiels de la formation et les conditions d’admission restent à confirmer.',
+    'في السياق الأكاديمي، قد تُقدَّم التدخلات النفسية قصيرة المدى في إطار منظّم ومحدّد الأهداف، وتختلف ملاءمتها باختلاف المقاربة واحتياجات الفرد. ولا تعني قِصَر المدة ضمان نتيجة خلال عدد محدد من الجلسات. تبقى المحاور الرسمية للتكوين وشروط الالتحاق بحاجة إلى تأكيد.',
   ]),
   discussionPrompt: localized([
-    'Ask about the next cohort, teaching hours, format and fee.',
-    'Renseignez-vous sur la prochaine cohorte, les heures, la modalité et le tarif.',
-    'استفسر عن الفوج القادم وساعات التكوين وصيغته ورسومه.',
+    'Ask which approaches are covered, how their scope and limitations are discussed, and whether case discussion or supervised learning is included. Confirm the next cohort, hours, format and fee.',
+    'Demandez quelles approches sont étudiées, comment leur champ d’application et leurs limites sont présentés, et si des discussions de cas ou une supervision sont prévues. Confirmez la prochaine cohorte, les heures, la modalité et le tarif.',
+    'استفسر عن المقاربات التي يشملها التكوين وكيف تُعرض مجالات تطبيقها وحدودها، وما إذا كانت مناقشة الحالات أو التعلّم تحت الإشراف ضمنه. وأكّد موعد الفوج القادم والساعات والصيغة والرسوم.',
   ]),
   relatedSlugs: [ACT_SLUG, 'cbt-techniques-course'],
 };

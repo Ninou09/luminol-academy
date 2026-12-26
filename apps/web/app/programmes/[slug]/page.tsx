@@ -22,11 +22,6 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { ActHexaflex } from '../../../components/act-hexaflex';
 import { ArchiveGallery } from '../../../components/archive-gallery';
 import { academyArchive } from '../../../lib/academy-archive';
-import { actPagePhotos } from '../../../lib/act-page-photos';
-import {
-  newEditorialPhotos,
-  illustrativePhotoCredit,
-} from '../../../lib/people-photos';
 import { ProgrammeEnquiryCard } from '../../../components/programme-enquiry-card';
 import { ProgrammePhotoMotion } from '../../../components/programme-photo-motion';
 import { NativeWaitlistDialog } from '../../../components/native-waitlist-dialog';
@@ -41,10 +36,7 @@ import {
 import { getPublicEvents } from '../../../lib/public-events';
 import { nativeWaitlistSlug } from '../../../lib/native-waitlist';
 import { getPublicCopy } from '../../../lib/public-localization';
-import {
-  getProgrammeCover,
-  programmeCoverCredit,
-} from '../../../lib/programme-covers';
+import { getProgrammeCover } from '../../../lib/programme-covers';
 import {
   canonicalReviewedProgrammeSlug,
   getReviewedProgrammeOutline,
@@ -560,30 +552,6 @@ function ProgrammeFaq({ locale }: { locale: Locale }) {
   );
 }
 
-function ReviewedCover({ locale, slug }: { locale: Locale; slug: string }) {
-  const cover = getProgrammeCover(slug);
-  if (!cover) return null;
-  const credit = cover.credit ?? programmeCoverCredit;
-  return (
-    <figure
-      className={`${styles.mediaFrame} ${styles.coverPhoto}`}
-      data-editorial-frame
-      data-media-source={credit.source}
-      data-media-license={credit.license}
-      data-media-crop={cover.credit?.crop ?? 'center-center'}
-      data-programme-photo-reveal
-    >
-      <Image
-        src={cover.src}
-        alt={cover.alt[locale]}
-        width={cover.width}
-        height={cover.height}
-        sizes="(max-width: 900px) 100vw, 46vw"
-      />
-    </figure>
-  );
-}
-
 const practiceGalleryCopy = {
   en: {
     title: 'The subject in context',
@@ -602,8 +570,8 @@ const practiceGalleryCopy = {
   },
 } as const;
 
-// A future approved demonstration photo can be appended here without adding a
-// blank frame or implying an actual clinical session. Preserve media provenance.
+// These three reserved surfaces are decorative, not photographs or evidence of
+// an Academy session. Populate individual slots only after editorial approval.
 function ProgrammePracticeGallery({
   locale,
   slug,
@@ -615,15 +583,15 @@ function ProgrammePracticeGallery({
   focus?: string | undefined;
   hasSeparateArchive?: boolean;
 }) {
-  const cover = getProgrammeCover(slug);
-  if (!cover) return null;
+  if (!getProgrammeVisual(slug)) return null;
   const copy = practiceGalleryCopy[locale];
-  const photos = [cover];
+  const reservePhotography = slug !== ACT_SLUG;
   return (
     <section
       className={styles.archiveVisual}
       aria-labelledby="programme-context-title"
       data-programme-practice-gallery
+      data-programme-photo-reserve={reservePhotography || undefined}
     >
       <div className={styles.galleryIntro}>
         <div className={styles.contextEmblem} data-programme-photo-reveal>
@@ -643,38 +611,18 @@ function ProgrammePracticeGallery({
             : null}
         </p>
       </div>
-      <div className={styles.practiceGallery} data-photo-count={photos.length}>
-        {photos.map((photo) => {
-          const credit = photo.credit ?? programmeCoverCredit;
-          const archive =
-            photo.credit?.source.startsWith('Luminol Academy /') ?? false;
-          return (
-            <figure
-              key={photo.src}
-              className={styles.practicePhoto}
-              data-editorial-frame
-              data-media-source={credit.source}
-              data-media-license={credit.license}
-              data-media-crop={photo.credit?.crop ?? 'center-center'}
-              data-photo-origin={archive ? 'archive' : 'ai-assisted'}
+      {reservePhotography ? (
+        <div className={styles.photoReserve} aria-hidden="true">
+          {(['lead', 'detail', 'practice'] as const).map((slot) => (
+            <div
+              key={slot}
+              className={styles.photoSlot}
+              data-programme-photo-slot={slot}
               data-programme-photo-reveal
-            >
-              <Image
-                src={photo.src}
-                alt={photo.alt[locale]}
-                width={photo.width}
-                height={photo.height}
-                sizes="(max-width: 760px) 90vw, 48vw"
-              />
-              {archive && photo.credit ? (
-                <figcaption className={styles.photoCredit}>
-                  {photo.credit.label[locale]}
-                </figcaption>
-              ) : null}
-            </figure>
-          );
-        })}
-      </div>
+            />
+          ))}
+        </div>
+      ) : null}
     </section>
   );
 }
@@ -686,6 +634,7 @@ function ProgrammeThematicArt({ slug }: { slug: string }) {
     <figure
       className={styles.thematicArt}
       data-programme-thematic-art
+      data-programme-photo-reveal={slug === ACT_SLUG || undefined}
       data-media-source="AI-generated conceptual still life"
       data-media-license="Luminol Academy site illustration"
       data-media-crop="center-center"
@@ -870,6 +819,7 @@ async function ReviewedProgrammePage({
         className={styles.page}
         data-editorial-surface
         data-reviewed-programme
+        data-act-programme={reviewed.slug === ACT_SLUG || undefined}
         data-programme-theme={getProgrammeVisual(reviewed.slug)?.theme}
       >
         <ProgrammePhotoMotion slug={reviewed.slug} />
@@ -928,12 +878,16 @@ async function ReviewedProgrammePage({
                 </ButtonLink>
               </div>
             </div>
-            <div className={styles.heroAside}>
+            <div
+              className={styles.heroAside}
+              data-act-cover={reviewed.slug === ACT_SLUG || undefined}
+            >
               <ProgrammeThematicArt slug={reviewed.slug} />
             </div>
           </div>
         </section>
         <ProgrammeChapterNav locale={locale} slug={reviewed.slug} />
+        {reviewed.slug === ACT_SLUG ? <ActHexaflex locale={locale} /> : null}
         <div className={styles.historyRow}>
           <HistoryPreference locale={locale} current={'p:' + reviewed.slug} />
         </div>
@@ -1077,7 +1031,6 @@ export default async function ProgrammeDetailPage({
   const school = schools[programme.school];
   const isWaitlist = isProgrammeWaitlist(programme.slug.current);
   const isAct = programme.slug.current === ACT_SLUG;
-  const actCover = isAct ? actPagePhotos.hero : null;
   const summary = isAct ? ACT_INTRO[locale] : publicCopy.summary;
   const enquiryCard = (
     <ProgrammeEnquiryCard
@@ -1213,62 +1166,28 @@ export default async function ProgrammeDetailPage({
               </div>
             </div>
 
-            <div className={styles.heroAside}>
+            <div
+              className={styles.heroAside}
+              data-act-cover={isAct || undefined}
+            >
               <ProgrammeThematicArt slug={programme.slug.current} />
-              <div
-                data-act-cover={isAct || undefined}
-                className={
-                  getProgrammeVisual(programme.slug.current)
-                    ? styles.cmsArchive
-                    : undefined
-                }
-              >
-                {!isAct && !isWaitlist && programme.image ? (
-                  <figure
-                    className={styles.mediaFrame}
-                    data-programme-photo-reveal
-                  >
-                    <Image
-                      src={buildSanityProgrammeImageUrl(programme.image)}
-                      alt={programme.image.alt}
-                      width={1200}
-                      height={675}
-                      priority
-                      sizes="(max-width: 900px) 100vw, 46vw"
-                    />
-                  </figure>
-                ) : programme.slug.current.startsWith(
-                    'acceptance-commitment-therapy',
-                  ) ? (
-                  <figure
-                    className={`${styles.mediaFrame} ${styles.coverPhoto}`}
-                    data-editorial-frame
-                    data-media-source={illustrativePhotoCredit.source}
-                    data-media-license={illustrativePhotoCredit.license}
-                    data-media-crop="center-center"
-                    data-programme-photo-reveal
-                  >
-                    <Image
-                      src={(actCover ?? newEditorialPhotos.actExercise).src}
-                      alt={
-                        (actCover ?? newEditorialPhotos.actExercise).alt[locale]
-                      }
-                      width={(actCover ?? newEditorialPhotos.actExercise).width}
-                      height={
-                        (actCover ?? newEditorialPhotos.actExercise).height
-                      }
-                      priority
-                      sizes="(max-width: 900px) 100vw, 46vw"
-                      quality={90}
-                    />
-                  </figure>
-                ) : reviewed ? (
-                  <ReviewedCover
-                    locale={locale}
-                    slug={programme.slug.current}
+              {!getProgrammeVisual(programme.slug.current) &&
+              !isWaitlist &&
+              programme.image ? (
+                <figure
+                  className={styles.mediaFrame}
+                  data-programme-photo-reveal
+                >
+                  <Image
+                    src={buildSanityProgrammeImageUrl(programme.image)}
+                    alt={programme.image.alt}
+                    width={1200}
+                    height={675}
+                    priority
+                    sizes="(max-width: 900px) 100vw, 46vw"
                   />
-                ) : null}
-              </div>
+                </figure>
+              ) : null}
               {!isAct ? enquiryCard : null}
             </div>
           </div>
