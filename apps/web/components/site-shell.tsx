@@ -143,7 +143,7 @@ export async function SiteHeader({
             href={localizeHref(locale, '/')}
             activePathname="/"
           >
-            <Wordmark />
+            <Wordmark variant="header" />
           </CurrentPageLink>
           <nav className={styles.nav} aria-label={copy.site.nav.primaryAria}>
             <CurrentPageLink

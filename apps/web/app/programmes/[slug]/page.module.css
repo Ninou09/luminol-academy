@@ -2212,8 +2212,7 @@
   }
 }
 
-/* The gallery is a deliberately compact editorial mounting area until
- * individually approved photographs replace the three decorative slots. */
+/* Compact detail layout and consistent programme actions. */
 .page[data-programme-theme] .hero {
   padding-block: clamp(1.3rem, 2.4vw, 2.6rem);
 }
@@ -2240,53 +2239,8 @@
   box-shadow: inset 0 0 0 4px
     color-mix(in srgb, var(--course-mid) 53%, transparent);
 }
-.page[data-programme-theme] .archiveVisual:not([data-programme-photo-reserve]) {
-  grid-template-columns: minmax(0, 1fr);
-}
 .page[data-programme-theme] .archiveVisual .galleryIntro p {
   max-inline-size: 65ch;
-}
-.photoReserve {
-  display: grid;
-  min-inline-size: 0;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 0.53fr);
-  grid-template-rows: repeat(2, minmax(0, 1fr));
-  align-items: stretch;
-  gap: clamp(0.35rem, 1vw, 0.72rem);
-}
-.photoSlot {
-  position: relative;
-  min-inline-size: 0;
-  aspect-ratio: 3 / 2;
-  border: 1px solid var(--course-gold-rule);
-  border-radius: 0.35rem 1rem;
-  background:
-    radial-gradient(ellipse at 50% 25%, var(--course-mid), transparent 80%),
-    var(--course-dark);
-}
-.photoSlot:first-child {
-  grid-row: span 2;
-  aspect-ratio: auto;
-  border-color: var(--color-editorial-brass);
-}
-.photoSlot::before,
-.photoSlot::after {
-  content: '';
-  position: absolute;
-  pointer-events: none;
-  inset: clamp(0.22rem, 0.5vw, 0.42rem);
-  border: 1px solid var(--course-gold-rule);
-  border-radius: 0.2rem 0.75rem;
-}
-.photoSlot::after {
-  inset: auto;
-  inset-inline-end: 0.55rem;
-  inset-block-end: 0.55rem;
-  inline-size: 0.4rem;
-  block-size: 0.4rem;
-  transform: rotate(45deg);
-  border-radius: 0;
-  background: var(--color-editorial-brass);
 }
 .page[data-programme-theme] :is(.actions, .footerActions) > a {
   min-block-size: 3rem;
@@ -2312,46 +2266,10 @@
   .page[data-programme-theme] .archiveVisual {
     grid-template-columns: minmax(0, 1fr);
   }
-  .photoReserve {
-    max-inline-size: 30rem;
-    width: 100%;
-    margin-inline: auto;
-  }
 }
 @media (max-width: 540px) {
   .page[data-programme-theme] :is(.actions, .footerActions) > a {
     flex: 1 1 100%;
-  }
-  .photoReserve {
-    max-inline-size: 21rem;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  :global(html[data-motion='full']) .photoSlot[data-photo-revealed] {
-    animation: reserved-frame-arrival 0.8s ease-out both;
-  }
-  :global(html[data-motion='full'])
-    .photoSlot:nth-child(2)[data-photo-revealed] {
-    animation-delay: 80ms;
-  }
-  :global(html[data-motion='full'])
-    .photoSlot:nth-child(3)[data-photo-revealed] {
-    animation-delay: 160ms;
-  }
-}
-@keyframes reserved-frame-arrival {
-  from {
-    opacity: 0.72;
-    transform: translateY(0.45rem);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@media print {
-  .photoReserve {
-    display: none;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -2361,5 +2279,169 @@
     > img {
     animation: programme-photo-arrival 1.7s var(--luminol-ease-out, ease-out)
       both;
+  }
+}
+
+/* Each approved collection is a short editorial photo essay, with the
+ * learning context above the images and an original, uncropped 3:2 image in
+ * every frame. Changing the spread changes rhythm, never source or identity. */
+.page[data-programme-theme] .archiveVisual[data-programme-photo-layout] {
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(0.9rem, 2.4vw, 1.8rem);
+  padding: clamp(1.05rem, 2.9vw, 2.5rem);
+}
+.page[data-programme-theme]
+  .archiveVisual[data-programme-photo-layout]
+  .galleryIntro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+.page[data-programme-theme]
+  .archiveVisual[data-programme-photo-layout]
+  .galleryIntro
+  p {
+  max-inline-size: 80ch;
+}
+.editorialGallery {
+  display: grid;
+  min-inline-size: 0;
+  align-items: start;
+  gap: clamp(0.65rem, 1.4vw, 1.1rem);
+}
+.editorialPhoto {
+  position: relative;
+  min-inline-size: 0;
+  isolation: isolate;
+  overflow: hidden;
+  margin: 0;
+  padding: 0.22rem;
+  border: 1px solid var(--course-gold-rule);
+  border-radius: 0.75rem;
+  background: var(--course-dark);
+}
+.editorialPhoto::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+  inset: clamp(0.23rem, 0.6vw, 0.4rem);
+  border: 1px solid
+    color-mix(in srgb, var(--color-editorial-brass-light) 70%, transparent);
+  border-radius: inherit;
+}
+.editorialPhoto > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: contain;
+  border-radius: inherit;
+}
+[data-programme-photo-layout='feature'] .editorialGallery {
+  grid-template-columns: minmax(0, 1.34fr) minmax(0, 0.66fr);
+  align-items: stretch;
+}
+[data-programme-photo-layout='feature'] .editorialPhoto:first-child {
+  grid-row: span 2;
+  border-radius: 0.7rem 3rem 0.7rem 3rem;
+}
+[data-programme-photo-layout='feature'] .editorialPhoto:nth-child(2) {
+  border-radius: 0.65rem 1.8rem;
+}
+[data-programme-photo-layout='feature'] .editorialPhoto:nth-child(3) {
+  border-radius: 1.8rem 0.65rem;
+}
+[data-programme-photo-layout='triptych'] .editorialGallery {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+}
+[data-programme-photo-layout='triptych'] .editorialPhoto:first-child {
+  border-radius: 2rem 0.7rem 0.7rem;
+}
+[data-programme-photo-layout='triptych'] .editorialPhoto:nth-child(2) {
+  margin-block-start: clamp(0.6rem, 2vw, 1.65rem);
+  border-radius: 1.35rem;
+}
+[data-programme-photo-layout='triptych'] .editorialPhoto:nth-child(3) {
+  border-radius: 0.7rem 2rem 0.7rem 0.7rem;
+}
+[data-programme-photo-layout='spread'] .editorialGallery {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+[data-programme-photo-layout='spread'] .editorialPhoto:first-child {
+  grid-column: 1 / -1;
+  inline-size: min(100%, 47rem);
+  justify-self: center;
+  border-radius: 3.2rem 0.75rem 3.2rem 0.75rem;
+}
+[data-programme-photo-layout='spread'] .editorialPhoto:nth-child(2) {
+  border-radius: 0.7rem 2.5rem 0.7rem;
+}
+[data-programme-photo-layout='spread'] .editorialPhoto:nth-child(3) {
+  border-radius: 2.5rem 0.7rem 0.7rem;
+}
+@media (max-width: 760px) {
+  [data-programme-photo-layout='feature'] .editorialGallery,
+  [data-programme-photo-layout='triptych'] .editorialGallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  [data-programme-photo-layout] .editorialPhoto:first-child {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    max-inline-size: none;
+  }
+  [data-programme-photo-layout='triptych'] .editorialPhoto:nth-child(2) {
+    margin-block-start: 0;
+  }
+}
+@media (max-width: 500px) {
+  [data-programme-photo-layout] .editorialGallery {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  [data-programme-photo-layout='spread'] .editorialPhoto:first-child {
+    max-inline-size: 100%;
+  }
+  [data-programme-photo-layout]
+    .editorialPhoto:is(:first-child, :nth-child(2), :nth-child(3)) {
+    border-radius: 0.6rem 1.4rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global(html[data-motion='full'])
+    .page[data-programme-theme]
+    .editorialPhoto[data-photo-revealed]
+    > img {
+    animation: editorial-photo-opening 1.45s var(--luminol-ease-out, ease-out)
+      both;
+  }
+  :global(html[data-motion='full'])
+    .page[data-programme-theme]
+    .editorialPhoto:nth-child(2)[data-photo-revealed]
+    > img {
+    animation-delay: 80ms;
+  }
+  :global(html[data-motion='full'])
+    .page[data-programme-theme]
+    .editorialPhoto:nth-child(3)[data-photo-revealed]
+    > img {
+    animation-delay: 160ms;
+  }
+}
+@keyframes editorial-photo-opening {
+  from {
+    opacity: 0.82;
+    clip-path: inset(6% 9% 6% 9% round 1rem);
+    transform: translateY(0.4rem) scale(1.025);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 round 0);
+    transform: none;
+  }
+}
+@media print {
+  .editorialGallery {
+    break-inside: avoid;
   }
 }

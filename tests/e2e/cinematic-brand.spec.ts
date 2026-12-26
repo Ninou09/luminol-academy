@@ -1,26 +1,47 @@
 import { expect, test } from '@playwright/test';
 
-test('public header uses the supplied logo without phone chrome', async ({
+test('public header uses the supplied blue artwork on a transparent mark', async ({
   page,
+  request,
 }) => {
-  await page.goto('/en');
-  const logo = page.locator('header [data-academy-logo]');
-  await expect(logo).toContainText('Luminol');
-  const frame = logo.locator('[data-media-crop]');
-  await expect(frame).toHaveCSS('overflow', 'hidden');
-  await expect(frame).toHaveAttribute(
-    'data-media-source',
-    'user-upload:1000077217.jpg',
-  );
-  await expect
-    .poll(() =>
-      frame
-        .locator('img')
-        .evaluate(
-          (img: HTMLImageElement) => img.complete && img.naturalWidth > 0,
-        ),
-    )
-    .toBe(true);
+  const response = await request.get('/media/luminol-logo-original.jpg');
+  expect(response.ok()).toBe(true);
+  expect(response.headers()['content-type']).toContain('image/jpeg');
+  expect((await response.body()).length).toBeGreaterThan(60_000);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const [locale, width] of [
+    ['en', 320],
+    ['fr', 1440],
+    ['ar', 390],
+  ] as const) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(`/${locale}`);
+    const logo = page.locator('header [data-academy-logo]');
+    await expect(logo).toContainText('Luminol');
+    const mark = logo.locator('svg[data-media-crop]');
+    await expect(mark).toBeVisible();
+    await expect(mark).toHaveAttribute('viewBox', '220 700 440 490');
+    await expect(mark).toHaveCSS('overflow', 'hidden');
+    await expect(mark).toHaveAttribute(
+      'data-media-source',
+      'user-upload:1000077217.jpg',
+    );
+    await expect(mark).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(mark.locator('image')).toHaveAttribute(
+      'href',
+      '/media/luminol-logo-original.jpg',
+    );
+    await expect(mark.locator('feComposite')).toHaveAttribute('operator', 'in');
+    await expect(logo).toHaveCSS('direction', 'ltr');
+    await expect(page.locator('footer [data-academy-logo] img')).toHaveCount(1);
+    expect(
+      await logo.evaluate((el) => {
+        const a = el.getBoundingClientRect();
+        return a.left >= 0 && a.right <= window.innerWidth;
+      }),
+    ).toBe(true);
+  }
 });
 
 test('hero photograph zooms inside its frame and reverses with native scroll', async ({
