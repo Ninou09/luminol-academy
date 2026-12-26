@@ -204,7 +204,8 @@ for (const [locale, width, reducedMotion] of [
     // The frame stays still while the photo alone opens on entry. Scroll
     // it into view explicitly because its position varies by locale/viewport.
     await cover.scrollIntoViewIfNeeded();
-    const photo = cover.locator('img');
+    const photo = cover.locator('> img');
+    await expect(photo).toHaveAttribute('src', /thematic(?:%2F|\/)act\.webp/);
     await expect(cover).toHaveCSS('animation-name', 'none');
     await expect(cover).toHaveCSS('transform', 'none');
     await expect(cover).toHaveCSS('opacity', '1');
@@ -223,6 +224,13 @@ for (const [locale, width, reducedMotion] of [
       await expect(photo).toHaveCSS('opacity', '1');
     }
     const model = main.locator('section[aria-labelledby="act-hexaflex-title"]');
+    await expect(model.locator('[data-act-model-photo] > img')).toHaveAttribute(
+      'src',
+      /act-flexibility\.webp/,
+    );
+    await expect(main.locator('img[src*="act-course-books.webp"]')).toHaveCount(
+      0,
+    );
     const radios = model.getByRole('radio');
     await expect(radios).toHaveCount(6);
     await radios.first().focus();

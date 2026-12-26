@@ -86,6 +86,8 @@ export function ActHexaflex({ locale }: { locale: Locale }) {
           data-media-source={illustrativePhotoCredit.source}
           data-media-license={illustrativePhotoCredit.license}
           data-media-crop="center-center"
+          data-programme-photo-reveal
+          data-act-model-photo
         >
           <Image
             src={actPagePhotos.flexibility.src}

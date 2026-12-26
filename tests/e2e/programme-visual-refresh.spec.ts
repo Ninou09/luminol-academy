@@ -98,33 +98,29 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
           ar: 'تُقدّم الصور المنشأة بمساعدة الذكاء الاصطناعي موضوع التكوين، ولا توثّق حصصًا تدريبية حقيقية للأكاديمية.',
         }[locale],
       );
-      const photo = gallery.locator('figure').first();
-      await expect(photo.locator('img')).toHaveAttribute('alt', /.+/);
-      await expect(photo).toHaveAttribute('data-media-source', /.+/);
-      await expect(photo).toHaveAttribute('data-media-license', /.+/);
-      await expect(photo).toHaveAttribute('data-media-crop', /.+/);
-      await expect(photo).toHaveAttribute(
-        'data-photo-origin',
-        /archive|ai-assisted/,
-      );
-      if (
-        [
-          'learning-difficulties-course',
-          'learning-difficulties-parents-teachers',
-        ].includes(slug)
-      ) {
-        await expect(photo).toHaveAttribute('data-photo-origin', 'archive');
-        await expect(photo.locator('figcaption')).toBeVisible();
-        await expect(photo.locator('figcaption')).toHaveText(
-          {
-            en: 'Luminol Academy archive',
-            fr: 'Archives de Luminol Academy',
-            ar: 'أرشيف أكاديمية لومينول',
-          }[locale],
+      await expect(gallery.locator('figure, img')).toHaveCount(0);
+      const slots = gallery.locator('[data-programme-photo-slot]');
+      if (slug === 'acceptance-commitment-therapy-act') {
+        await expect(slots).toHaveCount(0);
+        const actHero = main.locator('[data-act-cover] figure > img');
+        const actModel = main.locator('[data-act-model-photo] > img');
+        await expect(actHero).toHaveCount(1);
+        await expect(actHero).toHaveAttribute(
+          'src',
+          /thematic(?:%2F|\/)act\.webp/,
         );
+        await expect(actModel).toHaveCount(1);
+        await expect(actModel).toHaveAttribute('src', /act-flexibility\.webp/);
+        await expect(
+          main.locator('img[src*="act-course-books.webp"]'),
+        ).toHaveCount(0);
       } else {
-        await expect(photo).toHaveAttribute('data-photo-origin', 'ai-assisted');
-        await expect(photo.locator('figcaption')).toHaveCount(0);
+        await expect(slots).toHaveCount(3);
+        await expect(slots.first().locator('..')).toHaveAttribute(
+          'aria-hidden',
+          'true',
+        );
+        await expect(slots.first()).toBeVisible();
       }
     }
     expect(themes.size).toBe(courses.length);
@@ -151,11 +147,12 @@ test('strong-colour programme keeps exposed text legible, artwork and extensible
       await expect(
         main.locator('[data-programme-practice-gallery]'),
       ).toBeVisible();
-      const gallery = main.locator('[data-programme-practice-gallery] figure');
-      await expect(gallery).toHaveCount(1);
-      await expect(gallery.locator('figcaption')).toHaveCount(0);
+      const gallery = main.locator('[data-programme-practice-gallery]');
+      await expect(gallery.locator('figure, img')).toHaveCount(0);
+      await expect(gallery.locator('[data-programme-photo-slot]')).toHaveCount(
+        3,
+      );
       await expect(main.locator('[data-programme-media-note]')).toBeVisible();
-      await expect(gallery.locator('img')).toHaveAttribute('alt', /.+/);
       for (const width of [320, 390, 1024, 1920]) {
         await page.setViewportSize({ width, height: 900 });
         const metrics = await page.locator('html').evaluate((el) => ({
@@ -172,7 +169,7 @@ test('strong-colour programme keeps exposed text legible, artwork and extensible
   }
 });
 
-test('programme photograph reveals once, respects reduced motion and Calm Mode', async ({
+test('programme gallery reserve reveals once, respects reduced motion and Calm Mode', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
@@ -182,17 +179,15 @@ test('programme photograph reveals once, respects reduced motion and Calm Mode',
   const main = page.locator('main[data-programme-theme]');
   const hero = main.locator('[data-programme-thematic-art] > img');
   await expect(hero).toHaveCSS('animation-duration', '1.85s');
-  const photo = main
-    .locator('[data-programme-practice-gallery] figure')
-    .first();
+  const photo = main.locator('[data-programme-photo-slot]').first();
   await photo.scrollIntoViewIfNeeded();
   await expect(photo).toHaveAttribute('data-photo-revealed', '');
-  await expect(photo.locator('img')).toHaveCSS('animation-duration', '1.7s');
-  await expect(photo.locator('img')).toHaveCSS('opacity', '1');
+  await expect(photo).toHaveCSS('animation-duration', '0.8s');
+  await expect(photo).toHaveCSS('opacity', '1');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(hero).toHaveCSS('animation-name', 'none');
-  await expect(photo.locator('img')).toHaveCSS('animation-name', 'none');
-  await expect(photo.locator('img')).toHaveCSS('opacity', '1');
+  await expect(photo).toHaveCSS('animation-name', 'none');
+  await expect(photo).toHaveCSS('opacity', '1');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.evaluate(() => {
     localStorage.setItem('luminol-calm-mode', '1');
@@ -200,8 +195,8 @@ test('programme photograph reveals once, respects reduced motion and Calm Mode',
   });
   await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced');
   await expect(hero).toHaveCSS('animation-name', 'none');
-  await expect(photo.locator('img')).toHaveCSS('animation-name', 'none');
-  await expect(photo.locator('img')).toBeVisible();
+  await expect(photo).toHaveCSS('animation-name', 'none');
+  await expect(photo).toBeVisible();
 });
 
 test('chapter links stay usable by keyboard on the Arabic mobile course', async ({
@@ -234,4 +229,35 @@ test('chapter links stay usable by keyboard on the Arabic mobile course', async 
       .locator('[data-programme-practice-gallery] [data-programme-emblem] path')
       .last(),
   ).toHaveCSS('animation-name', 'none');
+});
+
+test('catalogue request information and view programme share dimensions and fit on mobile', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const locale of ['en', 'fr', 'ar'] as const) {
+    await page.goto(`/${locale}/programmes`);
+    const card = page.locator('[data-programme-outline-card]').first();
+    const view = card.locator('a[data-editorial-primary]').first();
+    const request = card.locator('[data-programme-enquiry-action]');
+    await expect(view).toBeVisible();
+    await expect(request).toBeVisible();
+    for (const width of [320, 768, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      const first = await view.boundingBox();
+      const second = await request.boundingBox();
+      expect(first).not.toBeNull();
+      expect(second).not.toBeNull();
+      expect(first!.height).toBeGreaterThanOrEqual(44);
+      expect(second!.height).toBeGreaterThanOrEqual(44);
+      expect(Math.abs(first!.width - second!.width)).toBeLessThanOrEqual(1);
+      expect(Math.abs(first!.height - second!.height)).toBeLessThanOrEqual(1);
+      const rect = await card.boundingBox();
+      expect(first!.x).toBeGreaterThanOrEqual(rect!.x - 1);
+      expect(second!.x + second!.width).toBeLessThanOrEqual(
+        rect!.x + rect!.width + 1,
+      );
+    }
+    await expect(request).toHaveAttribute('aria-haspopup', 'dialog');
+  }
 });
