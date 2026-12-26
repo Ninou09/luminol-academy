@@ -40,6 +40,8 @@ const copy = {
     profileLink: 'My profile',
     privacy: 'Privacy policy',
     received: 'Request received',
+    queued: 'Saved — awaiting delivery to the academy',
+    delayed: 'Delivery delayed — please contact the academy if urgent',
     review: 'Under review',
     contacted: 'Contacted',
     closed: 'Closed',
@@ -69,6 +71,8 @@ const copy = {
     profileLink: 'Mon profil',
     privacy: 'Politique de confidentialité',
     received: 'Demande reçue',
+    queued: 'Enregistrée — en attente de transmission à l’académie',
+    delayed: 'Transmission retardée — contactez l’académie si nécessaire',
     review: 'En cours d’examen',
     contacted: 'Contact établi',
     closed: 'Clôturée',
@@ -95,6 +99,8 @@ const copy = {
     profileLink: 'ملفي الشخصي',
     privacy: 'سياسة الخصوصية',
     received: 'تم استلام الطلب',
+    queued: 'تم الحفظ — بانتظار الإرسال إلى الأكاديمية',
+    delayed: 'تأخر الإرسال — تواصل مع الأكاديمية إذا كان الأمر عاجلاً',
     review: 'قيد المراجعة',
     contacted: 'تم التواصل',
     closed: 'مغلق',
@@ -222,7 +228,13 @@ export default async function RequestsPage({
                   <article key={row.id} className={styles.card}>
                     <h3>{row.programmeTitleSnapshot ?? row.programmeSlug}</h3>
                     <p>
-                      {statuses[row.status]} ·{' '}
+                      {row.status === 'NEW' &&
+                      row.deliveryStatus !== 'DELIVERED'
+                        ? row.deliveryStatus === 'NEEDS_REVIEW'
+                          ? t.delayed
+                          : t.queued
+                        : statuses[row.status]}{' '}
+                      ·{' '}
                       <time dateTime={row.createdAt.toISOString()}>
                         {formatLocalizedDate(row.createdAt, locale)}
                       </time>

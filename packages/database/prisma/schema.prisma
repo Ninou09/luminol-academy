@@ -1525,13 +1525,16 @@ model Enquiry {
 }
 
 model StudentEnquiryRequest {
-  enquiryId String   @id
-  userId    String
-  createdAt DateTime @default(now())
-  enquiry   Enquiry  @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  enquiryId      String         @id
+  userId         String
+  createdAt      DateTime       @default(now())
+  crmStatus      EnquiryStatus?
+  lastCrmCheckAt DateTime?
+  enquiry        Enquiry        @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt])
+  @@index([lastCrmCheckAt, enquiryId])
 }
 
 // The site retains an intake receipt; the standalone CRM owns operational work.
@@ -2128,3 +2131,4 @@ model LuminolPointsEntry {
   @@index([userId, createdAt])
   @@index([actorUserId])
 }
+

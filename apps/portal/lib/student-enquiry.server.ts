@@ -109,7 +109,7 @@ export async function saveStudentEnquiry(
 }
 
 export async function getStudentEnquiries(userId: string) {
-  return db.enquiry.findMany({
+  const rows = await db.enquiry.findMany({
     where: studentEnquiriesWhere(userId),
     select: {
       id: true,
@@ -117,8 +117,18 @@ export async function getStudentEnquiries(userId: string) {
       programmeTitleSnapshot: true,
       status: true,
       createdAt: true,
+      studentRequest: { select: { crmStatus: true } },
+      crmIntake: { select: { status: true } },
     },
     orderBy: { createdAt: 'desc' },
     take: 50,
   });
+  return rows.map(({ studentRequest, crmIntake, ...row }) => ({
+    ...row,
+    status:
+      row.status === 'CLOSED'
+        ? row.status
+        : (studentRequest?.crmStatus ?? row.status),
+    deliveryStatus: crmIntake?.status ?? null,
+  }));
 }

@@ -189,3 +189,5 @@ export * from '../generated/prisma/client';
 export * from './crm-intake-outbox';
 
 export * from './luminol-points';
+
+export * from './student-enquiry-crm-status';
