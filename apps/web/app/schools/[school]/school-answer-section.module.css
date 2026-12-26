@@ -229,7 +229,8 @@
   content: '';
   position: absolute;
   z-index: -1;
-  inset: -10% -4%;
+  /* Keep the decorative glow within the FAQ section’s inline bounds. */
+  inset: -10% 0;
   background: radial-gradient(
     ellipse at center,
     var(--school-panel-deep) 10%,
