@@ -48,7 +48,8 @@ export default async function PrivacyPage() {
             alt=""
             fill
             priority
-            sizes="100vw"
+            sizes="(max-width: 640px) 170vw, 100vw"
+            quality={90}
             aria-hidden="true"
           />
           <p data-kicker className={styles.eyebrow}>

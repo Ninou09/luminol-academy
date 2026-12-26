@@ -144,7 +144,8 @@ export async function HomeEvents({ locale }: { locale: Locale }) {
                 src={nextPhoto.src}
                 alt=""
                 fill
-                sizes="(max-width: 560px) 90vw, 260px"
+                sizes="(max-width: 560px) 90vw, 520px"
+                quality={90}
               />
             </div>
           )}

@@ -55,6 +55,7 @@ export function PhotoBand({
           width={photo.width}
           height={photo.height}
           sizes={sizes}
+          quality={90}
           priority={priority}
         />
       </div>

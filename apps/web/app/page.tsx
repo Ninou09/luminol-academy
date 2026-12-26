@@ -695,7 +695,7 @@ export default async function Page() {
               photo={homePhotos.courtyard}
               locale={locale}
               className={finale.contactPhoto}
-              sizes="100vw"
+              sizes="(max-width: 640px) 170vw, 100vw"
             />
             <div className={finale.contactInner}>
               <div>

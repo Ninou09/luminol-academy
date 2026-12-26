@@ -158,7 +158,8 @@ export function BreathingSpace({ locale }: { locale: Locale }) {
         data-media-crop="center-center"
         alt=""
         fill
-        sizes="100vw"
+        sizes="(max-width: 800px) 1672px, 100vw"
+        quality={90}
         aria-hidden="true"
       />
       <span className={styles.photoVeil} aria-hidden="true" />

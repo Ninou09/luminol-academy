@@ -105,7 +105,7 @@ export function FirstConsultation({ locale }: { locale: Locale }) {
           src={refreshPhotos.consultWide.src}
           alt={refreshPhotos.consultWide.alt[locale]}
           fill
-          sizes="(max-width: 900px) 100vw, 82rem"
+          sizes="(max-width: 650px) 145vw, (max-width: 900px) 100vw, 82rem"
           quality={90}
         />
       </figure>

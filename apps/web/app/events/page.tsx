@@ -1,3 +1,5 @@
+import { CuratedMedia } from '../../components/curated-media';
+import { curatedMedia } from '../../lib/curated-media';
 import type { Metadata } from 'next';
 
 import { buildPublicMetadata } from '../../lib/public-metadata';
@@ -144,6 +146,17 @@ export default async function EventsArchive() {
             ))}
           </div>
         </section>
+        <CuratedMedia
+          photos={curatedMedia.events}
+          locale={locale}
+          title={
+            {
+              en: 'Learning in different settings',
+              fr: 'Apprendre dans différents contextes',
+              ar: 'التعلّم في سياقات مختلفة',
+            }[locale]
+          }
+        />
       </main>
       <SiteFooter />
     </>

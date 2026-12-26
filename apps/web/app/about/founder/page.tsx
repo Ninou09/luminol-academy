@@ -210,7 +210,7 @@ export default async function FounderPage() {
               fill
               priority
               quality={90}
-              sizes="(max-width: 760px) 92vw, (max-width: 1200px) 94vw, 1152px"
+              sizes="(max-width: 600px) 135vw, (max-width: 760px) 92vw, (max-width: 1200px) 94vw, 1152px"
             />
             <figcaption>
               <strong>
@@ -373,7 +373,7 @@ export default async function FounderPage() {
                 alt={founderPhotos.wide.alt[locale]}
                 fill
                 quality={90}
-                sizes="(max-width: 760px) 90vw, (max-width: 1200px) 45vw, 560px"
+                sizes="(max-width: 600px) 90vw, (max-width: 760px) 135vw, (max-width: 1200px) 90vw, 1100px"
               />
             </picture>
           </figure>

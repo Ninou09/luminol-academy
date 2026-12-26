@@ -286,7 +286,8 @@ export default async function ConsultationsPage() {
               src={refreshPhotos.consultHero.src}
               alt=""
               fill
-              sizes="(max-width: 720px) 100vw, 76rem"
+              sizes="(max-width: 720px) 1672px, 76rem"
+              quality={90}
             />
           </div>
           <div className={`${styles.formSurface} ${enquiryStyles.compact}`}>

@@ -141,7 +141,7 @@
 .review img {
   display: block;
   width: 100%;
-  max-width: 36rem;
+  max-width: 520px;
   height: auto;
   margin-inline: auto;
   object-fit: contain;

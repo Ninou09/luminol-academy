@@ -287,7 +287,7 @@ export default async function SchoolPage({ params }: SchoolPageProps) {
             school={school.slug}
             locale={locale}
             priority
-            sizes="(max-width: 1000px) 100vw, 48vw"
+            sizes="(max-width: 1000px) 115vw, (max-width: 1500px) 64vw, 1000px"
             scene={schoolScenes[slug].hero}
             sceneKind="photo"
           />
@@ -308,7 +308,8 @@ export default async function SchoolPage({ params }: SchoolPageProps) {
             alt=""
             width={schoolScenes[slug].promise.width}
             height={schoolScenes[slug].promise.height}
-            sizes="100vw"
+            sizes="(max-width: 600px) 145vw, 100vw"
+            quality={90}
             aria-hidden="true"
             data-zoom
           />

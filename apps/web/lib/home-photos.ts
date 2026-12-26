@@ -37,16 +37,6 @@ export const homePhotos = {
     fr: 'Une boussole des valeurs dessinée à la main et une carte vierge pour un exercice ACT',
     ar: 'بوصلة قيم مرسومة باليد وبطاقة فارغة لتمرين العلاج بالتقبّل والالتزام',
   }),
-  phoneBoundaries: homePhoto('events-sessions-phone-boundaries', 'wide', {
-    en: 'A phone set face down beside a backpack in a living room',
-    fr: 'Un téléphone posé face contre un meuble, près d’un sac à dos dans le salon',
-    ar: 'هاتف موضوع وشاشته إلى الأسفل بجوار حقيبة ظهر في غرفة الجلوس',
-  }),
-  breathing: homePhoto('breathe-with-the-light', 'wide', {
-    en: 'Soft sunlight passing through a linen curtain',
-    fr: 'Une lumière douce traverse un rideau en lin',
-    ar: 'ضوء ناعم يمرّ عبر ستارة كتّانية',
-  }),
   courtyard: homePhoto('ready-to-grow-with-purpose', 'wide', {
     en: 'Stone steps leading to a sunny courtyard with a potted olive tree',
     fr: 'Des marches en pierre mènent à une cour ensoleillée avec un olivier en pot',

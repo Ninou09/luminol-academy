@@ -121,26 +121,6 @@ export const reviewedPhotos = {
       ar: 'مجموعة تناقش دراسة حالة',
     },
   },
-  'consultation-room': {
-    src: '/media/reviewed/consultation-room.webp',
-    width: 1672,
-    height: 941,
-    alt: {
-      en: 'Two chairs in a consultation room',
-      fr: 'Deux fauteuils dans un cabinet de consultation',
-      ar: 'مقعدان في غرفة استشارة',
-    },
-  },
-  individual: {
-    src: '/media/reviewed/individual.webp',
-    width: 1672,
-    height: 941,
-    alt: {
-      en: 'Two women talk in a consultation room',
-      fr: 'Deux femmes échangent dans un cabinet',
-      ar: 'امرأتان تتحاوران في غرفة استشارة',
-    },
-  },
   couple: {
     src: '/media/reviewed/couple.webp',
     width: 1672,
@@ -161,16 +141,6 @@ export const reviewedPhotos = {
       ar: 'أسرة تتحاور مع أخصائية نفسية',
     },
   },
-  welcome: {
-    src: '/media/reviewed/welcome.webp',
-    width: 1536,
-    height: 1024,
-    alt: {
-      en: 'A visitor is welcomed at an academy doorway',
-      fr: 'Une visiteuse est accueillie à la porte de l’académie',
-      ar: 'استقبال زائرة عند باب الأكاديمية',
-    },
-  },
   mission: {
     src: '/media/reviewed/mission.webp',
     width: 1536,
@@ -189,16 +159,6 @@ export const reviewedPhotos = {
       en: 'Books and a laptop in a learning space',
       fr: 'Des livres et un ordinateur dans un espace d’apprentissage',
       ar: 'كتب وحاسوب في مساحة للتعلم',
-    },
-  },
-  goals: {
-    src: '/media/reviewed/goals.webp',
-    width: 1536,
-    height: 1024,
-    alt: {
-      en: 'A learner writes in a notebook',
-      fr: 'Une participante écrit dans un cahier',
-      ar: 'متعلّمة تكتب في دفتر',
     },
   },
   listen: {
@@ -271,16 +231,6 @@ export const reviewedPhotos = {
       ar: 'مدربة تحضّر لقاء عبر الإنترنت',
     },
   },
-  inperson: {
-    src: '/media/reviewed/inperson.webp',
-    width: 1672,
-    height: 941,
-    alt: {
-      en: 'A trainer helps adult learners during a workshop',
-      fr: 'Une formatrice aide des participants en atelier',
-      ar: 'مدربة تساعد مشاركين خلال ورشة',
-    },
-  },
   reading: {
     src: '/media/reviewed/reading.webp',
     width: 1672,
@@ -319,26 +269,6 @@ export const reviewedPhotos = {
       en: 'A visitor speaks with an academy receptionist',
       fr: 'Une visiteuse échange avec une réceptionniste',
       ar: 'زائرة تتحدث مع موظفة استقبال',
-    },
-  },
-  'path-psy': {
-    src: '/media/reviewed/path-psy.webp',
-    width: 1536,
-    height: 1024,
-    alt: {
-      en: 'A psychologist speaks with a visitor',
-      fr: 'Une psychologue échange avec un visiteur',
-      ar: 'أخصائية نفسية تتحدث مع زائر',
-    },
-  },
-  'path-language': {
-    src: '/media/reviewed/path-language.webp',
-    width: 1672,
-    height: 941,
-    alt: {
-      en: 'Adults practise a language listening exercise',
-      fr: 'Des adultes pratiquent un exercice d’écoute',
-      ar: 'بالغون يتدربون على الاستماع',
     },
   },
   'path-training': {
