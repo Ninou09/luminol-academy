@@ -98,20 +98,12 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
     await expect(context).not.toContainText(
       /AI-generated artwork|AI-assisted scene|Création visuelle par IA|عمل بصري مولّد بالذكاء الاصطناعي/i,
     );
-    const mediaNote = context.locator('[data-programme-form-media-note]');
-    await expect(mediaNote).toBeVisible();
-    await expect(mediaNote).toHaveText(
-      {
-        en: 'Programme cover',
-        fr: 'Couverture du programme',
-        ar: 'غلاف البرنامج',
-      }[locale],
-    );
-    const mediaNoteId = await mediaNote.getAttribute('id');
-    expect(mediaNoteId).toBeTruthy();
-    await expect(context.locator('figure')).toHaveAttribute(
+    await expect(
+      context.locator('[data-programme-form-media-note]'),
+    ).toHaveCount(0);
+    await expect(context.locator('figure')).not.toHaveAttribute(
       'aria-describedby',
-      mediaNoteId!,
+      /.+/,
     );
     const desktopColumns = await dialog.evaluate((el) => {
       const context = el.querySelector('[data-enquiry-context]')!;

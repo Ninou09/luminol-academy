@@ -415,6 +415,10 @@ function ReviewedSyllabus({
       className={styles.syllabus}
       data-reviewed-syllabus
       data-programme-photo-layout={gallery?.layout}
+      data-course-content={
+        reviewed.modules[locale].length === 0 ? 'brief' : 'outline'
+      }
+      data-course-facts={includeOriginalFacts || undefined}
     >
       {reviewed.learningFocus ? (
         <div
@@ -489,6 +493,77 @@ function ReviewedSyllabus({
               <p>{text.pendingSyllabus}</p>
             )}
           </section>
+          {includeOriginalFacts && reviewed.benefits[locale].length > 0 ? (
+            <div className={styles.learningResources}>
+              <h3>{text.benefits}</h3>
+              <p>{text.resources}</p>
+              <ul>
+                {reviewed.benefits[locale].map((benefit) => (
+                  <li key={benefit}>{benefit}</li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+        </div>
+        <div className={styles.editorialCompanion} data-editorial-detail-visual>
+          <ProgrammeEditorialFrame
+            slug={reviewed.slug}
+            locale={locale}
+            slot="detail"
+          />
+          {includeOriginalFacts ? (
+            <section
+              className={styles.facts}
+              aria-labelledby="reviewed-facts-title"
+              data-programme-detail-region="facts"
+            >
+              <h2 id="reviewed-facts-title" className={styles.sectionLabel}>
+                {text.programmeTitle}
+              </h2>
+              <dl>
+                <div>
+                  <dt>{text.instructor}</dt>
+                  <dd>
+                    {reviewed.instructorHref ? (
+                      <Link
+                        href={localizeHref(locale, reviewed.instructorHref)}
+                      >
+                        {reviewed.instructor[locale]}
+                      </Link>
+                    ) : (
+                      reviewed.instructor[locale]
+                    )}
+                  </dd>
+                </div>
+                <div>
+                  <dt>
+                    {reviewed.sourceKind === 'academy-event'
+                      ? copy.delivery
+                      : text.format}
+                  </dt>
+                  <dd>
+                    {variants.length
+                      ? variants
+                          .map(({ label, duration }) =>
+                            [label, duration].filter(Boolean).join(' · '),
+                          )
+                          .join(' / ')
+                      : copy.unspecified}
+                  </dd>
+                </div>
+                <div>
+                  <dt>{text.date}</dt>
+                  <dd>{text.dateValue}</dd>
+                </div>
+                {reviewed.paid ? (
+                  <div>
+                    <dt>{text.feeLabel}</dt>
+                    <dd>{text.paidTraining}</dd>
+                  </div>
+                ) : null}
+              </dl>
+            </section>
+          ) : null}
           {includeOriginalFacts ? (
             <section
               className={styles.detailCard}
@@ -507,77 +582,7 @@ function ReviewedSyllabus({
             </section>
           ) : null}
         </div>
-        <ProgrammeEditorialFrame
-          slug={reviewed.slug}
-          locale={locale}
-          slot="detail"
-        />
       </div>
-      {includeOriginalFacts ? (
-        <section
-          className={styles.facts}
-          aria-labelledby="reviewed-facts-title"
-          data-programme-detail-region="facts"
-          data-has-learning-resources={
-            reviewed.benefits[locale].length > 0 || undefined
-          }
-        >
-          <h2 id="reviewed-facts-title" className={styles.sectionLabel}>
-            {text.programmeTitle}
-          </h2>
-          <dl>
-            <div>
-              <dt>{text.instructor}</dt>
-              <dd>
-                {reviewed.instructorHref ? (
-                  <Link href={localizeHref(locale, reviewed.instructorHref)}>
-                    {reviewed.instructor[locale]}
-                  </Link>
-                ) : (
-                  reviewed.instructor[locale]
-                )}
-              </dd>
-            </div>
-            <div>
-              <dt>
-                {reviewed.sourceKind === 'academy-event'
-                  ? copy.delivery
-                  : text.format}
-              </dt>
-              <dd>
-                {variants.length
-                  ? variants
-                      .map(({ label, duration }) =>
-                        [label, duration].filter(Boolean).join(' · '),
-                      )
-                      .join(' / ')
-                  : copy.unspecified}
-              </dd>
-            </div>
-            <div>
-              <dt>{text.date}</dt>
-              <dd>{text.dateValue}</dd>
-            </div>
-            {reviewed.paid ? (
-              <div>
-                <dt>{text.feeLabel}</dt>
-                <dd>{text.paidTraining}</dd>
-              </div>
-            ) : null}
-          </dl>
-          {reviewed.benefits[locale].length > 0 ? (
-            <div className={styles.learningResources}>
-              <h3>{text.benefits}</h3>
-              <p>{text.resources}</p>
-              <ul>
-                {reviewed.benefits[locale].map((benefit) => (
-                  <li key={benefit}>{benefit}</li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-        </section>
-      ) : null}
       <ProgrammePracticeContext
         locale={locale}
         slug={reviewed.slug}
@@ -986,8 +991,10 @@ async function ReviewedProgrammePage({
                   : undefined
               }
             />
-            <ProgrammeFaq locale={locale} />
-            <RelatedProgrammes locale={locale} reviewed={reviewed} />
+            <div className={styles.courseClosing}>
+              <ProgrammeFaq locale={locale} />
+              <RelatedProgrammes locale={locale} reviewed={reviewed} />
+            </div>
           </div>
         </section>
         <section
@@ -1473,8 +1480,10 @@ export default async function ProgrammeDetailPage({
                       : undefined
                   }
                 />
-                <ProgrammeFaq locale={locale} />
-                <RelatedProgrammes locale={locale} reviewed={reviewed} />
+                <div className={styles.courseClosing}>
+                  <ProgrammeFaq locale={locale} />
+                  <RelatedProgrammes locale={locale} reviewed={reviewed} />
+                </div>
               </>
             )}
           </div>
