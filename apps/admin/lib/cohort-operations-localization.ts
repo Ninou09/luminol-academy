@@ -33,6 +33,12 @@ export type CohortOperationsCopy = {
   attendanceRecords: string;
   noSessions: string;
   sessionNotice: string;
+  zoomParticipantLink: string;
+  zoomLinkAssigned: string;
+  zoomLinkNotAssigned: string;
+  zoomLinkSave: string;
+  zoomLinkRemove: string;
+  zoomLinkUnavailable: string;
   assignInstructor: string;
   reassignInstructor: string;
   endAssignment: string;
@@ -82,6 +88,13 @@ const COPY: Record<Locale, CohortOperationsCopy> = {
     createSession: 'Create session',
     rescheduleSession: 'Reschedule session',
     cancelSession: 'Cancel session',
+    zoomParticipantLink: 'Zoom participant link (never host/start link)',
+    zoomLinkAssigned: 'Participant link assigned',
+    zoomLinkNotAssigned: 'Participant link not assigned',
+    zoomLinkSave: 'Save or replace link',
+    zoomLinkRemove: 'Remove participant link',
+    zoomLinkUnavailable:
+      'Zoom link storage is unavailable. Verify the migration before enabling it.',
     attendanceRecords: 'Attendance records',
     noSessions: 'No first-party sessions have been scheduled.',
     sessionNotice:
@@ -135,6 +148,13 @@ const COPY: Record<Locale, CohortOperationsCopy> = {
     createSession: 'Créer la séance',
     rescheduleSession: 'Replanifier la séance',
     cancelSession: 'Annuler la séance',
+    zoomParticipantLink: 'Lien participant Zoom (jamais le lien hôte)',
+    zoomLinkAssigned: 'Lien participant attribué',
+    zoomLinkNotAssigned: 'Aucun lien participant attribué',
+    zoomLinkSave: 'Enregistrer ou remplacer le lien',
+    zoomLinkRemove: 'Supprimer le lien participant',
+    zoomLinkUnavailable:
+      'Le stockage des liens Zoom est indisponible. Vérifiez la migration avant l’activation.',
     attendanceRecords: 'Présences enregistrées',
     noSessions: 'Aucune séance de première partie n’est planifiée.',
     sessionNotice:
@@ -188,6 +208,13 @@ const COPY: Record<Locale, CohortOperationsCopy> = {
     createSession: 'إنشاء جلسة',
     rescheduleSession: 'إعادة جدولة الجلسة',
     cancelSession: 'إلغاء الجلسة',
+    zoomParticipantLink: 'رابط مشاركة Zoom (ليس رابط المضيف أو البدء)',
+    zoomLinkAssigned: 'تم تعيين رابط المشاركة',
+    zoomLinkNotAssigned: 'لم يتم تعيين رابط مشاركة',
+    zoomLinkSave: 'حفظ الرابط أو استبداله',
+    zoomLinkRemove: 'إزالة رابط المشاركة',
+    zoomLinkUnavailable:
+      'تخزين روابط Zoom غير متاح. تحقق من ترحيل قاعدة البيانات قبل التفعيل.',
     attendanceRecords: 'سجلات الحضور',
     noSessions: 'لم تتم جدولة جلسات داخل المنصة بعد.',
     sessionNotice:

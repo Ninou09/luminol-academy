@@ -1,7 +1,8 @@
 # Student portal: payment confirmation and participant access contract
 
 Status: non-production incremental design, based on the verified phase-one
-portal. No payment collection, provider credentials, payment webhook, Zoom
+portal plus the disabled-by-default Zoom compatibility increment documented
+below. No payment collection, provider credentials, payment webhook, Zoom
 meeting creation, production migration or deployment is included.
 
 ## What exists today
@@ -20,8 +21,9 @@ meeting creation, production migration or deployment is included.
   configured provider or a verified payment webhook. The finance administration
   screen is a summary; no checkout flow is implied.
 - `CohortSession` stores schedule and status, not meeting identity or a
-  participant join URL. The portal schedule is informational, with no secret
-  join link.
+  participant join URL directly. The new separate, optional participant-link
+  table and protected join operation are described below; the flag defaults
+  off.
 
 ## Safe staff compatibility workflow
 
@@ -169,3 +171,52 @@ participant configuration must fail closed for newly proposed automated grants o
 joins. It must continue to show existing valid course access and historical
 records through their existing access policy. A preview is not evidence that
 payments or meetings work in production.
+
+## Preview implementation: manual Zoom participant links
+
+The compatibility cohort session screen now supports setting, replacing and
+removing a participant-only Zoom URI. The new `CohortSessionZoomLink` table is
+one-to-one with the exact session. It starts empty and has a foreign key,
+unique session ownership and a participant URL format constraint. The
+protected database stores the participant URI (potentially with a passcode);
+do not copy it into any logs, support tickets or public surfaces. This
+increment does not create Zoom meetings, use a Zoom API, handle staff
+credentials or confirm payments.
+
+The server flag `LUMINOL_ZOOM_PARTICIPANT_LINKS_ENABLED` is disabled unless
+exactly `1`. No new-table access or join/assignment action is attempted while
+disabled. Keep it off in both portal and admin until the additive migration
+`20261226210000_cohort_session_zoom_participant_link` is applied and verified
+in an isolated staging database, the academy has approved its participant
+access policy and the application security checks have passed. Only then
+enable both server-side flags in staging. Reverting the flags to `0`
+immediately disables access after the appropriate deployment; no destructive
+migration is required.
+
+For compatibility, the platform academy administrator can enter a direct
+HTTPS `zoom.us/j/{meeting-id}` or Zoom subdomain equivalent, with an optional
+`pwd` parameter only. The link field is blank on every render, including
+replacement; the page exposes assignment status only. Host/start links,
+additional tokens, non-Zoom destinations, non-HTTPS and unsupported URL paths
+are rejected rather than translated. Audit events record the actor, cohort and
+session identifiers, never the URL. The standalone CRM remains the intended
+staff interface; the future backend bridge must follow the same authority and
+participant-link rules.
+
+The portal returns only eligible session IDs to its schedule. A same-origin
+authenticated POST at the join button rechecks the exact session, ACTIVE and
+unexpired enrollment for its published course, active current membership,
+active cohort and scheduled status, and a window from 15 minutes before
+starting until the session ends. It revalidates the stored participant URI and
+redirects using a private, no-store, no-referrer 303 response without a URL in
+the page HTML, list, public calendar, audit history or response body. The
+learner must be signed in, and this policy remains independent of any later
+payment-evidence integration.
+
+A shared Zoom participant URI can be copied by a recipient after the
+authorized redirect; the portal cannot enforce subsequent provider-side
+attendance. Use Zoom-side attendance controls appropriate to the academy
+before going live, and rotate or remove the link if necessary. Actual Zoom
+meeting links and provider-authenticated browser journeys require separate
+staging verification by the academy; they have not been fabricated or
+exercised in this increment.

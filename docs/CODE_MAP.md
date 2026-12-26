@@ -101,19 +101,20 @@ This index follows tracked App Router entry points at 40f0779. Brackets indicate
 
 ## Request handlers
 
-| App   | Path                                                                                                             | Methods |
-| ----- | ---------------------------------------------------------------------------------------------------------------- | ------- |
-| admin | [`/api/internal/social-publishing/dispatch`](../apps/admin/app/api/internal/social-publishing/dispatch/route.ts) | GET     |
-| admin | [`/api/webhooks/clerk`](../apps/admin/app/api/webhooks/clerk/route.ts)                                           | POST    |
-| web   | [`/api/assistant`](../apps/web/app/api/assistant/route.ts)                                                       | POST    |
-| web   | [`/api/enquiries`](../apps/web/app/api/enquiries/route.ts)                                                       | POST    |
-| web   | [`/api/events/[id]/calendar`](../apps/web/app/api/events/%5Bid%5D/calendar/route.ts)                             | GET     |
-| web   | [`/api/health`](../apps/web/app/api/health/route.ts)                                                             | GET     |
-| web   | [`/api/newsletter`](../apps/web/app/api/newsletter/route.ts)                                                     | POST    |
-| web   | [`/api/social-preview`](../apps/web/app/api/social-preview/route.tsx)                                            | GET     |
-| web   | [`/api/webhooks/clerk`](../apps/web/app/api/webhooks/clerk/route.ts)                                             | POST    |
-| web   | [`/api/webhooks/sanity`](../apps/web/app/api/webhooks/sanity/route.ts)                                           | POST    |
-| web   | [`/workshops/family-after-trauma/calendar`](../apps/web/app/workshops/family-after-trauma/calendar/route.ts)     | GET     |
+| App    | Path                                                                                                             | Methods |
+| ------ | ---------------------------------------------------------------------------------------------------------------- | ------- |
+| admin  | [`/api/internal/social-publishing/dispatch`](../apps/admin/app/api/internal/social-publishing/dispatch/route.ts) | GET     |
+| admin  | [`/api/webhooks/clerk`](../apps/admin/app/api/webhooks/clerk/route.ts)                                           | POST    |
+| portal | [`/schedule/[sessionId]/join`](../apps/portal/app/schedule/%5BsessionId%5D/join/route.ts)                        | POST    |
+| web    | [`/api/assistant`](../apps/web/app/api/assistant/route.ts)                                                       | POST    |
+| web    | [`/api/enquiries`](../apps/web/app/api/enquiries/route.ts)                                                       | POST    |
+| web    | [`/api/events/[id]/calendar`](../apps/web/app/api/events/%5Bid%5D/calendar/route.ts)                             | GET     |
+| web    | [`/api/health`](../apps/web/app/api/health/route.ts)                                                             | GET     |
+| web    | [`/api/newsletter`](../apps/web/app/api/newsletter/route.ts)                                                     | POST    |
+| web    | [`/api/social-preview`](../apps/web/app/api/social-preview/route.tsx)                                            | GET     |
+| web    | [`/api/webhooks/clerk`](../apps/web/app/api/webhooks/clerk/route.ts)                                             | POST    |
+| web    | [`/api/webhooks/sanity`](../apps/web/app/api/webhooks/sanity/route.ts)                                           | POST    |
+| web    | [`/workshops/family-after-trauma/calendar`](../apps/web/app/workshops/family-after-trauma/calendar/route.ts)     | GET     |
 
 ## Studio and shared packages
 

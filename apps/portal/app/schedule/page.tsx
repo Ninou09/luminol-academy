@@ -1,4 +1,5 @@
 import { formatLocalizedDate, localizeHref } from '@luminol/localization';
+import { isZoomParticipantLinksEnabled } from '@luminol/professional';
 import Link from 'next/link';
 
 import { PortalHeader } from '../../components/portal-header';
@@ -11,6 +12,7 @@ export default async function LearnerSessionSchedulePage() {
   const locale = await getPortalRequestLocale();
   const copy = getLearnerSessionScheduleCopy(locale);
   const schedule = await getLearnerSessionSchedule();
+  const joinableSessionIds = new Set(schedule.joinableSessionIds);
 
   const dateTime = (value: Date, timeZone: string) =>
     formatLocalizedDate(value, locale, {
@@ -65,6 +67,19 @@ export default async function LearnerSessionSchedulePage() {
                   </div>
                 ) : null}
               </dl>
+              {joinableSessionIds.has(session.id) ? (
+                <form
+                  method="post"
+                  action={localizeHref(
+                    locale,
+                    `/schedule/${encodeURIComponent(session.id)}/join`,
+                  )}
+                >
+                  <button type="submit" className="course-link">
+                    {copy.joinZoom}
+                  </button>
+                </form>
+              ) : null}
             </div>
           </article>
         ))}
@@ -128,6 +143,9 @@ export default async function LearnerSessionSchedulePage() {
           </div>
           <p>{copy.privacyBody}</p>
           <p>{copy.boundedNotice}</p>
+          {isZoomParticipantLinksEnabled(process.env) ? (
+            <p>{copy.zoomJoinNotice}</p>
+          ) : null}
         </section>
       </div>
     </main>

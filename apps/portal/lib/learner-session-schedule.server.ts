@@ -4,6 +4,7 @@ import { requireUser } from '@luminol/auth';
 import { db, type Prisma } from '@luminol/database';
 
 import { getLearnerEnrollmentAccessWhere } from './learner-enrollment-access';
+import { getLearnerJoinableZoomSessionIds } from './learner-zoom.server';
 import {
   splitLearnerSessionSchedule,
   type LearnerSessionScheduleItem,
@@ -102,8 +103,14 @@ export async function getLearnerSessionSchedule(now = new Date()) {
     };
   });
 
+  const joinableSessionIds = await getLearnerJoinableZoomSessionIds(
+    user.id,
+    upcoming.map(({ id }) => id),
+    now,
+  );
   return {
     ...splitLearnerSessionSchedule(projected, now),
+    joinableSessionIds,
     limit: SESSION_LIMIT,
   };
 }

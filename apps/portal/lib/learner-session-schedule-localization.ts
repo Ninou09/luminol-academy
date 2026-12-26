@@ -23,6 +23,8 @@ export type LearnerSessionScheduleCopy = {
   privacyTitle: string;
   privacyBody: string;
   boundedNotice: string;
+  joinZoom: string;
+  zoomJoinNotice: string;
   back: string;
   attendanceLabels: Record<AttendanceStatus, string>;
   sessionStatuses: Record<'SCHEDULED' | 'COMPLETED' | 'CANCELLED', string>;
@@ -55,6 +57,9 @@ const COPY: Record<Locale, LearnerSessionScheduleCopy> = {
       'This page is scoped to your synchronized user account. It does not expose other learners, instructor notes, psychology content, organization data, payment data or attendance recorder identities.',
     boundedNotice:
       'The schedule shows up to 100 nearest upcoming or live sessions and 100 recent past sessions.',
+    joinZoom: 'Join Zoom session',
+    zoomJoinNotice:
+      'The join button opens 15 minutes before an eligible scheduled session and closes when it ends.',
     back: 'Back to dashboard',
     attendanceLabels: {
       PRESENT: 'Present',
@@ -94,6 +99,9 @@ const COPY: Record<Locale, LearnerSessionScheduleCopy> = {
       'Cette page est limitée à votre compte utilisateur synchronisé. Elle n’expose pas les autres apprenants, les notes des formateurs, le contenu psychologique, les données d’organisation, les données de paiement ni l’identité de la personne ayant enregistré la présence.',
     boundedNotice:
       'Le calendrier affiche jusqu’à 100 séances à venir ou en cours et 100 séances passées récentes.',
+    joinZoom: 'Rejoindre la séance Zoom',
+    zoomJoinNotice:
+      'Le bouton devient disponible 15 minutes avant une séance autorisée et se ferme à sa fin.',
     back: 'Retour au tableau de bord',
     attendanceLabels: {
       PRESENT: 'Présent',
@@ -133,6 +141,9 @@ const COPY: Record<Locale, LearnerSessionScheduleCopy> = {
       'هذه الصفحة محصورة في حسابك المتزامن. ولا تعرض متعلمين آخرين أو ملاحظات المدرّسين أو المحتوى النفسي أو بيانات المؤسسات أو الدفع أو هوية من سجّل الحضور.',
     boundedNotice:
       'يعرض الجدول حتى 100 جلسة قادمة أو جارية و100 جلسة سابقة حديثة.',
+    joinZoom: 'الانضمام إلى جلسة Zoom',
+    zoomJoinNotice:
+      'يتاح زر الانضمام قبل 15 دقيقة من بدء الجلسة المؤهلة ويغلق عند انتهائها.',
     back: 'العودة إلى لوحة التحكم',
     attendanceLabels: {
       PRESENT: 'حاضر',

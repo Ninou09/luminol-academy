@@ -1111,9 +1111,18 @@ model CohortSession {
   updatedAt  DateTime                  @updatedAt
   cohort     Cohort                    @relation(fields: [cohortId], references: [id], onDelete: Restrict)
   attendance CohortSessionAttendance[]
+  zoomLink   CohortSessionZoomLink?
 
   @@index([cohortId, status, startsAt])
   @@index([startsAt, status])
+}
+
+model CohortSessionZoomLink {
+  sessionId      String        @id
+  participantUrl String        @db.VarChar(2048)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  session        CohortSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
 }
 
 model CohortSessionAttendance {
