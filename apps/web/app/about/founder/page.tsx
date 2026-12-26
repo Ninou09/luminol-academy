@@ -43,16 +43,34 @@ const editorialCopy = {
     title: 'Explore the subjects she teaches',
     body: 'Find her published course outlines on clinical approaches, child development and family support in the Psychology Library.',
     action: 'Explore the Psychology Library',
+    explore: 'Continue exploring',
+    psychology: 'Psychology programmes',
+    approach: 'Our approach',
+    consultations: 'Consultations',
+    foundation: 'Academy founded',
+    academic: 'Academic background',
   },
   fr: {
     title: 'Découvrir les sujets qu’elle enseigne',
     body: 'La Bibliothèque de psychologie rassemble ses plans de cours publiés sur les approches cliniques, le développement de l’enfant et l’accompagnement des familles.',
     action: 'Explorer la Bibliothèque de psychologie',
+    explore: 'Poursuivre la découverte',
+    psychology: 'Programmes de psychologie',
+    approach: 'Notre approche',
+    consultations: 'Consultations',
+    foundation: 'Fondation de l’académie',
+    academic: 'Parcours universitaire',
   },
   ar: {
     title: 'تعرّف على الموضوعات التي تدرّسها',
     body: 'تجد في المكتبة النفسية محاور دوراتها المنشورة حول المقاربات العيادية ونمو الطفل ودعم الأسرة.',
     action: 'استكشف المكتبة النفسية',
+    explore: 'واصل الاستكشاف',
+    psychology: 'برامج علم النفس',
+    approach: 'مقاربتنا',
+    consultations: 'الاستشارات',
+    foundation: 'تأسيس الأكاديمية',
+    academic: 'المسار الجامعي',
   },
 } as const;
 
@@ -173,6 +191,10 @@ export default async function FounderPage() {
               <a className={styles.cta} href={founderWebsite}>
                 {copy.website} <span aria-hidden="true">↗</span>
               </a>
+              <div className={styles.foundingMark}>
+                <bdi>2019</bdi>
+                <span>{editorial.foundation}</span>
+              </div>
             </div>
           </div>
           <figure
@@ -199,26 +221,44 @@ export default async function FounderPage() {
           </figure>
         </section>
         <nav className={styles.chapters} aria-label={journey.navigation}>
-          <a href="#founder-career">{journey.career}</a>
-          <a href="#founder-training-title">{journey.training}</a>
-          <a href="#founder-contact">{journey.contact}</a>
+          {(
+            [
+              ['founder-career', journey.career],
+              ['founder-education', editorial.academic],
+              ['founder-training-title', journey.training],
+              ['founder-contact', journey.contact],
+            ] as const
+          ).map(([id, label], index) => (
+            <a key={id} href={`#${id}`}>
+              <span className={styles.chapterNumber} aria-hidden="true">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <span>{label}</span>
+            </a>
+          ))}
         </nav>
         <div className={styles.details}>
-          <section aria-labelledby="founder-career" data-reveal>
-            <h2 id="founder-career">{copy.career}</h2>
-            <p>{copy.careerBody}</p>
-            <FounderAudio
-              locale={locale}
-              narration={founderNarration[locale]}
-              recording={
-                founderGreeting
-                  ? {
-                      file: founderGreeting.file,
-                      transcript: founderGreeting.transcripts[locale],
-                    }
-                  : null
-              }
-            />
+          <section
+            className={styles.careerChapter}
+            aria-labelledby="founder-career"
+            data-reveal
+          >
+            <div className={styles.chapterText}>
+              <h2 id="founder-career">{copy.career}</h2>
+              <p>{copy.careerBody}</p>
+              <FounderAudio
+                locale={locale}
+                narration={founderNarration[locale]}
+                recording={
+                  founderGreeting
+                    ? {
+                        file: founderGreeting.file,
+                        transcript: founderGreeting.transcripts[locale],
+                      }
+                    : null
+                }
+              />
+            </div>
             <figure
               className={styles.studyPhoto}
               data-media-source={academyArchive.ceremony.credit?.source}
@@ -237,21 +277,27 @@ export default async function FounderPage() {
               <GildedFlourish className={styles.photoOrnament} />
             </figure>
           </section>
-          <section aria-labelledby="founder-education" data-reveal>
-            <h2 id="founder-education">{journey.title}</h2>
-            <ol className={styles.timeline}>
-              {journey.entries.map(({ year, title, detail }, index) => (
-                <li key={year}>
-                  <details name="founder-milestones" open={index === 0}>
-                    <summary>
-                      <span className={styles.year}>{year}</span>
-                      <span>{title}</span>
-                    </summary>
-                    <p>{detail}</p>
-                  </details>
-                </li>
-              ))}
-            </ol>
+          <section
+            className={styles.educationChapter}
+            aria-labelledby="founder-education"
+            data-reveal
+          >
+            <div className={styles.chapterText}>
+              <h2 id="founder-education">{journey.title}</h2>
+              <ol className={styles.timeline}>
+                {journey.entries.map(({ year, title, detail }, index) => (
+                  <li key={year}>
+                    <details name="founder-milestones" open={index === 0}>
+                      <summary>
+                        <span className={styles.year}>{year}</span>
+                        <span>{title}</span>
+                      </summary>
+                      <p>{detail}</p>
+                    </details>
+                  </li>
+                ))}
+              </ol>
+            </div>
             <figure
               className={styles.milestonePhoto}
               data-media-source={founderPhotoCredit.source}
@@ -286,6 +332,27 @@ export default async function FounderPage() {
               {editorial.action}{' '}
               <span aria-hidden="true">{locale === 'ar' ? '←' : '→'}</span>
             </Link>
+            <div className={styles.exploreLinks} aria-label={editorial.explore}>
+              <p>{editorial.explore}</p>
+              <ul>
+                {(
+                  [
+                    ['/schools/psychology', editorial.psychology],
+                    ['/approach', editorial.approach],
+                    ['/consultations', editorial.consultations],
+                  ] as const
+                ).map(([path, label]) => (
+                  <li key={path}>
+                    <Link href={localizePathname(locale, path)}>
+                      {label}
+                      <span aria-hidden="true">
+                        {locale === 'ar' ? '←' : '→'}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
           <figure
             className={styles.editorialPhoto}

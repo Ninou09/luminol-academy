@@ -96,6 +96,39 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
       expect(bounds!.x).toBeGreaterThanOrEqual(0);
       expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width + 1);
     }
+    const chapters = main.locator('nav').first();
+    const chapterLinks = chapters.getByRole('link');
+    await expect(chapterLinks).toHaveCount(4);
+    for (const link of await chapterLinks.all()) {
+      const target = await link.getAttribute('href');
+      await expect(main.locator(target!)).toHaveCount(1);
+    }
+    const career = main.locator('section[aria-labelledby="founder-career"]');
+    const education = main.locator(
+      'section[aria-labelledby="founder-education"]',
+    );
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const [careerBox, educationBox] = await Promise.all([
+      career.boundingBox(),
+      education.boundingBox(),
+    ]);
+    expect(Math.abs(careerBox!.width - educationBox!.width)).toBeLessThan(2);
+    expect(educationBox!.y - careerBox!.y - careerBox!.height).toBeLessThan(45);
+    await page.setViewportSize({ width: 320, height: 900 });
+    const [careerTitle, careerPhoto] = await Promise.all([
+      career.getByRole('heading').boundingBox(),
+      career.locator('figure').boundingBox(),
+    ]);
+    expect(careerPhoto!.y).toBeGreaterThan(
+      careerTitle!.y + careerTitle!.height,
+    );
+    for (const path of ['/schools/psychology', '/approach', '/consultations']) {
+      await expect(
+        main.locator(
+          `section[aria-labelledby="founder-editorial-title"] a[href="/${locale}${path}"]`,
+        ),
+      ).toHaveCount(1);
+    }
     await expect(
       main.locator('section[aria-labelledby="founder-training-title"]'),
     ).toBeVisible();
