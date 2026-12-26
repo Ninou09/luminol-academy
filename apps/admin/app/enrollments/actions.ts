@@ -11,21 +11,66 @@ import {
   isEnrollmentTransitionAllowed,
 } from '../../lib/operations';
 
+const confirmationSchema = z.literal('confirmed').optional();
+
 const createSchema = z.object({
   userId: z.string().min(1).max(128),
   courseId: z.string().min(1).max(128),
+  accessConfirmation: confirmationSchema,
 });
 
 const transitionSchema = z.object({
   enrollmentId: z.string().min(1).max(128),
   toStatus: z.enum(enrollmentStatuses),
+  accessConfirmation: confirmationSchema,
 });
+
+/**
+ * Owner-side compatibility workflow, not an automated payment integration.
+ * The status history records the staff actor and transition; no invoice or
+ * receipt is inferred from this attestation.
+ */
+async function confirmPendingEnrollment(
+  transaction: Prisma.TransactionClient,
+  enrollment: { id: string; startedAt: Date | null },
+  administratorId: string,
+  now: Date,
+) {
+  const updated = await transaction.enrollment.updateMany({
+    where: {
+      id: enrollment.id,
+      status: 'PENDING',
+      user: {
+        deletedAt: null,
+      },
+      course: { published: true },
+      OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
+    },
+    data: {
+      status: 'ACTIVE',
+      startedAt: enrollment.startedAt ?? now,
+      completedAt: null,
+    },
+  });
+  if (updated.count !== 1) {
+    throw new Error('Pending enrollment is no longer eligible for activation');
+  }
+  await transaction.enrollmentStatusEvent.create({
+    data: {
+      enrollmentId: enrollment.id,
+      actorUserId: administratorId,
+      fromStatus: 'PENDING',
+      toStatus: 'ACTIVE',
+    },
+  });
+}
 
 export async function createEnrollment(formData: FormData) {
   const administrator = await requirePermission('academy:manage');
   const input = createSchema.parse({
     userId: formData.get('userId'),
     courseId: formData.get('courseId'),
+    accessConfirmation: formData.get('accessConfirmation') ?? undefined,
   });
   const now = new Date();
 
@@ -52,21 +97,34 @@ export async function createEnrollment(formData: FormData) {
             courseId: input.courseId,
           },
         },
-        select: { id: true },
+        select: { id: true, status: true, startedAt: true },
       }),
     ]);
 
     if (!learner || !course) {
       throw new Error('Learner or published course not found');
     }
-    if (existing) throw new Error('Learner is already enrolled in this course');
+    if (existing) {
+      if (
+        existing.status !== 'PENDING' ||
+        input.accessConfirmation !== 'confirmed'
+      ) {
+        throw new Error('Learner is already enrolled in this course');
+      }
+      await confirmPendingEnrollment(
+        transaction,
+        existing,
+        administrator.id,
+        now,
+      );
+      return;
+    }
 
     const enrollment = await transaction.enrollment.create({
       data: {
         userId: learner.id,
         courseId: course.id,
-        status: 'ACTIVE',
-        startedAt: now,
+        status: 'PENDING',
       },
       select: { id: true },
     });
@@ -76,9 +134,18 @@ export async function createEnrollment(formData: FormData) {
         enrollmentId: enrollment.id,
         actorUserId: administrator.id,
         fromStatus: null,
-        toStatus: 'ACTIVE',
+        toStatus: 'PENDING',
       },
     });
+
+    if (input.accessConfirmation === 'confirmed') {
+      await confirmPendingEnrollment(
+        transaction,
+        { id: enrollment.id, startedAt: null },
+        administrator.id,
+        now,
+      );
+    }
   });
 
   revalidatePath('/');
@@ -89,6 +156,7 @@ export async function transitionEnrollmentStatus(formData: FormData) {
   const input = transitionSchema.parse({
     enrollmentId: formData.get('enrollmentId'),
     toStatus: formData.get('toStatus'),
+    accessConfirmation: formData.get('accessConfirmation') ?? undefined,
   });
   const now = new Date();
 
@@ -105,6 +173,19 @@ export async function transitionEnrollmentStatus(formData: FormData) {
     if (!enrollment) throw new Error('Enrollment not found');
     if (!isEnrollmentTransitionAllowed(enrollment.status, input.toStatus)) {
       throw new Error('Invalid enrollment status transition');
+    }
+
+    if (enrollment.status === 'PENDING' && input.toStatus === 'ACTIVE') {
+      if (input.accessConfirmation !== 'confirmed') {
+        throw new Error('Confirm payment or approved access before activation');
+      }
+      await confirmPendingEnrollment(
+        transaction,
+        enrollment,
+        administrator.id,
+        now,
+      );
+      return;
     }
 
     const lifecycleDates =

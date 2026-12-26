@@ -92,6 +92,8 @@ export type AdminCopy = {
     selectLearner: string;
     selectCourse: string;
     createEnrollment: string;
+    enrollmentAccessConfirmation: string;
+    enrollmentPendingNotice: string;
     enrollmentReadiness: string;
     updateEnrollmentStatus: string;
     noEnrollments: string;
@@ -238,7 +240,11 @@ const ADMIN_COPY: Record<Locale, AdminCopy> = {
       publishedCourse: 'Published course',
       selectLearner: 'Select learner',
       selectCourse: 'Select course',
-      createEnrollment: 'Create enrolment',
+      createEnrollment: 'Create or confirm enrolment',
+      enrollmentAccessConfirmation:
+        'I verified payment or documented an approved free or sponsored place.',
+      enrollmentPendingNotice:
+        'Without confirmation, a new enrolment stays pending and course access remains locked.',
       enrollmentReadiness: 'A synchronized learner and published course are required before an enrolment can be created.',
       updateEnrollmentStatus: 'Update enrolment status',
       noEnrollments: 'No learner enrolments yet.',
@@ -409,7 +415,11 @@ const ADMIN_COPY: Record<Locale, AdminCopy> = {
       publishedCourse: 'Cours publié',
       selectLearner: 'Sélectionner un apprenant',
       selectCourse: 'Sélectionner un cours',
-      createEnrollment: 'Créer l’inscription',
+      createEnrollment: 'Créer ou confirmer l’inscription',
+      enrollmentAccessConfirmation:
+        'Je confirme avoir vérifié le paiement ou documenté l’approbation d’une place gratuite ou financée.',
+      enrollmentPendingNotice:
+        'Sans confirmation, la nouvelle inscription reste en attente et l’accès au cours reste bloqué.',
       enrollmentReadiness: 'Un apprenant synchronisé et un cours publié sont requis avant de pouvoir créer une inscription.',
       updateEnrollmentStatus: 'Modifier le statut de l’inscription',
       noEnrollments: 'Aucune inscription d’apprenant pour le moment.',
@@ -580,7 +590,11 @@ const ADMIN_COPY: Record<Locale, AdminCopy> = {
       publishedCourse: 'الدورة المنشورة',
       selectLearner: 'اختر متعلماً',
       selectCourse: 'اختر دورة',
-      createEnrollment: 'إنشاء تسجيل',
+      createEnrollment: 'إنشاء التسجيل أو تأكيده',
+      enrollmentAccessConfirmation:
+        'أؤكد التحقق من الدفع أو توثيق اعتماد مقعد مجاني أو ممول.',
+      enrollmentPendingNotice:
+        'دون التأكيد، يبقى التسجيل الجديد قيد الانتظار ولا يُتاح الوصول إلى الدورة.',
       enrollmentReadiness: 'يلزم وجود متعلم متزامن ودورة منشورة قبل إنشاء تسجيل جديد.',
       updateEnrollmentStatus: 'تحديث حالة التسجيل',
       noEnrollments: 'لا توجد تسجيلات للمتعلمين بعد.',
