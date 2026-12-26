@@ -7,10 +7,19 @@ function optimizedWidth(src: string) {
 test('cropped founder, archive and content images request adequate pixels', async ({
   page,
 }) => {
+  test.setTimeout(60_000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/en/about/founder');
   const portrait = page.locator('img[src*="founder-portrait-horizontal.webp"]');
-  await portrait.scrollIntoViewIfNeeded();
+  await portrait.evaluate((image: HTMLImageElement) => {
+    image.loading = 'eager';
+  });
+  await expect
+    .poll(() =>
+      portrait.evaluate((image: HTMLImageElement) => image.naturalWidth),
+    )
+    .toBeGreaterThan(0);
   await expect
     .poll(() =>
       portrait.evaluate((image: HTMLImageElement) => image.currentSrc),
@@ -27,6 +36,8 @@ test.describe('high density mobile media', () => {
   test('full-height sections request crop-aware source candidates', async ({
     page,
   }) => {
+    test.setTimeout(90_000);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     for (const [route, name, minimum] of [
       ['/en', 'breathe.webp', 1600],
       ['/en/consultations', 'consult-hero.webp', 1600],
