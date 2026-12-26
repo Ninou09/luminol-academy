@@ -128,6 +128,7 @@ export function PhotoMosaic({
                   alt={photo.alt[locale]}
                   fill
                   sizes="(max-width: 760px) 94vw, 75vw"
+                  quality={90}
                 />
               </div>
               <figcaption>

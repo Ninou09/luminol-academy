@@ -60,6 +60,7 @@ export function EditorialMedia({
           width={1200}
           height={675}
           sizes={sizes}
+          quality={90}
           priority={priority}
         />
       ) : null}
@@ -72,6 +73,7 @@ export function EditorialMedia({
             width={1600}
             height={900}
             sizes={sizes}
+            quality={90}
             priority={priority}
           />
           <span className={styles.tint} />

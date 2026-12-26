@@ -61,7 +61,7 @@ export function ArchiveGallery({
             caption={captions?.[index] ?? false}
             sizes={
               staggered
-                ? '(max-width: 900px) 46vw, (max-width: 1450px) 22vw, 320px'
+                ? '(max-width: 625px) 60vw, (max-width: 900px) 48vw, 560px'
                 : isFourPhotoSpread
                   ? index === 0
                     ? '(max-width: 900px) 46vw, (max-width: 1450px) 44vw, 660px'
