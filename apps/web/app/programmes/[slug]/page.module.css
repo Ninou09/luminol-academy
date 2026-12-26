@@ -3045,3 +3045,274 @@
 .page[data-programme-theme] .syllabus .editorialCompanion .facts > h2 {
   text-shadow: var(--course-type-shadow);
 }
+
+/* The study chapter uses independent, content-sized rows. There is no
+ * nested grid in which a short syllabus is stranded beside tall facts. */
+.page[data-programme-theme] .studyChapter {
+  display: grid;
+  gap: var(--spread-gap, 1rem);
+  min-inline-size: 0;
+  padding-block: clamp(0.8rem, 1.8vw, 1.4rem);
+  border-block-start: 1px solid var(--course-gold-rule);
+  position: relative;
+}
+.studyChapter::before {
+  content: '';
+  position: absolute;
+  inset-block-start: -0.22rem;
+  inset-inline-start: 0;
+  inline-size: 0.4rem;
+  block-size: 0.4rem;
+  transform: rotate(45deg);
+  background: var(--color-editorial-brass-light);
+  box-shadow: 0 0 0.7rem var(--color-editorial-brass);
+}
+.page[data-programme-theme] .studyChapter .detailCard {
+  min-inline-size: 0;
+  margin: 0;
+  padding: clamp(0.85rem, 2vw, 1.5rem);
+  border: 1px solid var(--course-gold-rule) !important;
+  border-block-start: 2px solid var(--color-editorial-brass) !important;
+  border-radius: 0.6rem 1.4rem !important;
+  background: linear-gradient(
+    145deg,
+    var(--course-mid),
+    var(--course-panel) 65%
+  ) !important;
+}
+.page[data-programme-theme] .studyChapter .detailCard h2 {
+  margin-block-end: 0.55rem;
+  line-height: 1.35;
+  font-size: clamp(1.4rem, 2.45vw, 2.15rem);
+}
+.page[data-programme-theme] .studyChapter .detailCard p {
+  margin: 0;
+  line-height: 1.65;
+}
+.page[data-programme-theme] .studyChapter .detailCard ul {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.35rem 1.15rem;
+}
+.page[data-programme-theme] .studyChapter .detailCard li {
+  min-block-size: 0;
+  padding: 0.55rem 0.45rem 0.55rem 2.1rem !important;
+  padding-inline: 2.1rem 0.45rem !important;
+  border: 0;
+  border-block-end: 1px solid var(--course-gold-rule);
+  border-radius: 0;
+  background: transparent;
+}
+.page[data-programme-theme] .studyChapter .detailCard li::before {
+  inset-block-start: 0.65rem;
+  inset-inline-start: 0.4rem;
+}
+.studySpread,
+.resourceSpread {
+  display: grid;
+  align-items: start;
+  gap: var(--spread-gap, 1rem);
+  grid-template-columns: minmax(0, 1fr);
+  min-inline-size: 0;
+}
+.studySpread > *,
+.resourceSpread > *,
+.studyFacts > * {
+  min-inline-size: 0;
+}
+.studyFacts {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+}
+.page[data-programme-theme] .studyFacts .facts {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.page[data-programme-theme] .studyFacts .facts h2 {
+  margin: 0 0 0.55rem;
+}
+.page[data-programme-theme] .studyFacts .facts dl {
+  margin: 0;
+  gap: 0.55rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.page[data-programme-theme] .studyFacts .facts dl > div {
+  min-block-size: 0;
+  padding: 0.8rem;
+  overflow-wrap: anywhere;
+}
+.page[data-programme-theme] .studyFacts .facts dd {
+  font-size: clamp(1rem, 1.3vw, 1.22rem);
+  line-height: 1.45;
+}
+.page[data-programme-theme] .studySpread > .editorialPhoto:only-child {
+  inline-size: 100%;
+  max-inline-size: 62rem;
+  margin-inline: auto;
+}
+.page[data-programme-theme] .resourceSpread .learningResources {
+  margin: 0;
+  padding: clamp(0.9rem, 1.8vw, 1.4rem);
+  border: 1px solid var(--course-gold-rule);
+  border-radius: 0.6rem 1.4rem;
+  background: linear-gradient(
+    145deg,
+    var(--course-mid),
+    var(--course-panel) 70%
+  );
+}
+.resourceTitle {
+  margin: 0 0 0.55rem;
+  color: var(--color-editorial-brass-light);
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.1vw, 1.95rem);
+  font-weight: 500;
+}
+.resourceTitle:dir(rtl) {
+  font-family: var(--font-arabic);
+}
+.page[data-programme-theme] .resourceSpread .learningResources p {
+  margin: 0 0 0.6rem;
+}
+.page[data-programme-theme] .resourceSpread .learningResources ul {
+  margin: 0;
+}
+.page[data-programme-theme]
+  .resourceSpread
+  :global([data-programme-photo-placement='inline']) {
+  margin: 0;
+  inline-size: 100%;
+}
+.page[data-programme-theme]
+  .resourceSpread
+  :global([data-programme-photo-placement='inline'])
+  :global(figure) {
+  margin: 0;
+}
+
+/* ACT's existing information and waitlist retain their content, but each
+ * gets a compact row, in the same green/navy palette as its artwork. */
+.page[data-act-programme][data-programme-theme] .actNext {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  margin-block: 0.75rem;
+  align-items: start;
+}
+.page[data-act-programme][data-programme-theme] .actNext .facts {
+  margin: 0;
+  padding: clamp(0.85rem, 1.8vw, 1.4rem);
+  background: linear-gradient(145deg, var(--course-mid), var(--course-panel));
+  border-color: var(--course-gold-rule);
+}
+.page[data-act-programme][data-programme-theme] .actNext .facts dl {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+.page[data-act-programme][data-programme-theme]
+  .actNext
+  :global([data-programme-enquiry-card]) {
+  background: linear-gradient(
+    145deg,
+    var(--course-mid),
+    var(--course-panel) 70%
+  );
+  color: var(--color-editorial-cream);
+  border-color: var(--course-gold-rule);
+}
+.page[data-act-programme][data-programme-theme]
+  .actNext
+  :global([data-programme-enquiry-card])
+  :is(p, h2, h3) {
+  color: var(--color-editorial-cream);
+}
+.page[data-act-programme][data-programme-theme]
+  .actNext
+  :global([data-programme-certificate]) {
+  background: var(--course-dark);
+  border-color: var(--course-gold-rule);
+}
+.page[data-act-programme][data-programme-theme]
+  :global([data-programme-overview-details]) {
+  grid-template-columns: minmax(0, 1fr);
+  margin-block-start: 0.8rem;
+  gap: 0.75rem;
+}
+.page[data-act-programme][data-programme-theme]
+  :global([data-programme-overview-details])
+  .detailCard {
+  background: linear-gradient(
+    145deg,
+    var(--course-mid),
+    var(--course-panel)
+  ) !important;
+  border-color: var(--course-gold-rule) !important;
+}
+@media (min-width: 821px) {
+  .page[data-programme-theme]
+    .studyChapter[data-module-density='dense']
+    > .detailCard
+    ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .studySpread:has(> .studyFacts) {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    align-items: center;
+  }
+  .resourceSpread:has(> :nth-child(2)) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+  }
+  .page[data-programme-theme] .resourceSpread .learningResources:only-child ul {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+}
+@media (max-width: 420px) {
+  .page[data-programme-theme] .studyFacts .facts dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.resourceText {
+  display: grid;
+  gap: 0.75rem;
+  min-inline-size: 0;
+}
+@media (min-width: 821px) {
+  .resourceSpread:not(:has(> :nth-child(2)))
+    .resourceText:has(> :nth-child(2)) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  .page[data-programme-theme]
+    .studyChapter:has(.studySpread > .editorialPhoto:only-child) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+  }
+  .page[data-programme-theme]
+    .studyChapter:has(.studySpread > .editorialPhoto:only-child)
+    > .detailCard
+    ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .page[data-programme-theme]
+    .studyChapter:has(.studySpread > .editorialPhoto:only-child)
+    > .resourceSpread {
+    grid-column: 1 / -1;
+  }
+}
+
+/* A third information tile spans the vacant cell; the resource/audience
+ * row is deliberately bounded to its short content instead of tall cards. */
+.page[data-programme-theme]
+  .studyFacts
+  .facts
+  dl
+  > div:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+@media (min-width: 821px) {
+  .resourceSpread:not(:has(> :nth-child(2)))
+    .resourceText:has(> :nth-child(2)) {
+    grid-template-columns: minmax(0, 1.22fr) minmax(0, 0.78fr);
+  }
+}

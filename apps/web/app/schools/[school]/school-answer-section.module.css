@@ -205,3 +205,171 @@
     padding-block: 0.75rem;
   }
 }
+
+/* A centred editorial heading leaves the themed background visible. The
+   answer collection becomes a single coherent panel rather than stacked
+   disconnected cards, with a matching school surface inherited from main. */
+.section {
+  grid-template-columns: minmax(0, 1fr);
+  width: min(calc(100% - 2 * var(--luminol-page-gutter)), 68rem);
+  gap: clamp(1rem, 2.8vw, 1.9rem);
+  padding-block: clamp(1.75rem, 5vw, 3.2rem);
+}
+.section .heading {
+  position: relative;
+  text-align: center;
+  justify-items: center;
+  border: 0;
+  background: none;
+  isolation: isolate;
+  padding: clamp(0.7rem, 1.9vw, 1.4rem) 0.2rem;
+  gap: 0.45rem;
+}
+.section .heading::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -10% -4%;
+  background: radial-gradient(
+    ellipse at center,
+    var(--school-panel-deep) 10%,
+    transparent 72%
+  );
+  pointer-events: none;
+}
+.section h2 {
+  font-size: clamp(1.9rem, 3.6vw, 3.35rem);
+  max-width: 27ch;
+  line-height: 1.2;
+}
+.section .ornament {
+  margin-block-start: 0.6rem;
+  inline-size: min(60%, 14rem);
+}
+.answers {
+  position: relative;
+  gap: 0;
+  padding: 0 clamp(0.65rem, 2.8vw, 2rem);
+  border: 1px solid var(--school-rule);
+  border-radius: clamp(0.8rem, 2vw, 1.5rem);
+  background: var(--school-panel-fill);
+}
+.answers::before,
+.answers::after {
+  content: '';
+  position: absolute;
+  inline-size: 3rem;
+  block-size: 0.65rem;
+  border-block-start: 2px solid var(--color-editorial-brass-light);
+  pointer-events: none;
+}
+.answers::before {
+  inset-block-start: -1px;
+  inset-inline-start: 1.5rem;
+}
+.answers::after {
+  inset-block-start: -1px;
+  inset-inline-end: 1.5rem;
+}
+.answer,
+.answer[open] {
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.answer + .answer {
+  border-block-start: 1px solid var(--school-rule);
+}
+.answer summary {
+  padding: clamp(0.85rem, 1.8vw, 1.3rem) 0.25rem;
+  border-radius: 0.45rem;
+}
+.answer h3 {
+  font-size: clamp(1.1rem, 2vw, 1.5rem);
+  gap: clamp(0.5rem, 1.5vw, 0.9rem);
+}
+.number {
+  display: grid;
+  place-items: center;
+  inline-size: 2.1rem;
+  aspect-ratio: 1;
+  border: 1px solid var(--school-rule);
+  border-radius: 0.45rem;
+  font-family: var(--font-body);
+}
+.toggle {
+  border-radius: 0.45rem;
+  border-color: var(--school-rule);
+  background: var(--school-panel-deep);
+}
+.answer[open] .toggle {
+  color: var(--school-panel-deep);
+  background: var(--color-editorial-brass-light);
+}
+.answer summary:hover h3 {
+  color: var(--color-editorial-brass-light);
+}
+.body {
+  padding: 0.15rem 0.25rem 1.15rem;
+  padding-inline-start: clamp(2.85rem, 4vw, 3.1rem);
+}
+.body p {
+  border: 0;
+  padding-block: 0;
+  color: var(--color-brand-ink-soft);
+}
+.body a {
+  width: fit-content;
+  max-width: 100%;
+  margin-block-start: 0.65rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--school-rule);
+  color: var(--color-editorial-brass-light);
+  background: var(--school-panel-deep);
+  border-radius: 0.45rem;
+  line-height: 1.35;
+  text-decoration: none;
+}
+.body a:hover {
+  background: var(--color-editorial-brass-light);
+  color: var(--school-panel-deep);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global(html[data-motion='full']) .toggle,
+  :global(html[data-motion='full']) .body a {
+    transition:
+      color 250ms ease,
+      background-color 250ms ease;
+  }
+  @supports not (
+    (interpolate-size: allow-keywords) and selector(details::details-content)
+  ) {
+    :global(html[data-motion='full']) .answer[open] .body {
+      animation: answer-arrival 280ms var(--luminol-ease-out) both;
+    }
+  }
+}
+@keyframes answer-arrival {
+  from {
+    opacity: 0.3;
+    transform: translateY(-0.2rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (max-width: 420px) {
+  .body {
+    padding-inline-start: 0.25rem;
+  }
+  .number {
+    inline-size: 1.65rem;
+  }
+  .toggle {
+    inline-size: 1.8rem;
+  }
+  .answers {
+    padding-inline: 0.65rem;
+  }
+}
