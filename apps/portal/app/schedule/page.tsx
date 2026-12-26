@@ -2,6 +2,7 @@ import { formatLocalizedDate, localizeHref } from '@luminol/localization';
 import { isZoomParticipantLinksEnabled } from '@luminol/professional';
 import Link from 'next/link';
 
+import { StudentCalendarMonth } from '../../components/student-calendar-month';
 import { PortalHeader } from '../../components/portal-header';
 import { getLearnerSessionScheduleCopy } from '../../lib/learner-session-schedule-localization';
 import { getLearnerSessionSchedule } from '../../lib/learner-session-schedule.server';
@@ -99,6 +100,18 @@ export default async function LearnerSessionSchedulePage() {
           </div>
         </section>
 
+        <StudentCalendarMonth
+          locale={locale}
+          now={new Date().toISOString()}
+          events={[...schedule.upcoming, ...schedule.past]
+            .filter((s) => s.status !== 'CANCELLED')
+            .map((s) => ({
+              id: s.id,
+              title: s.title ?? s.course.title,
+              startsAt: s.startsAt.toISOString(),
+              timeZone: s.timeZone,
+            }))}
+        />
         <section className="dashboard-section" aria-labelledby="upcoming-title">
           <div className="section-heading">
             <div>

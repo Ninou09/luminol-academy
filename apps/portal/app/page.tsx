@@ -10,7 +10,6 @@ import {
   type Locale,
 } from '@luminol/localization';
 import Link from 'next/link';
-import { db, getLearnerPointsBalance } from '@luminol/database';
 
 import { StudentOverview } from '../components/student-overview';
 import { StudentSidePanel } from '../components/student-side-panel';
@@ -149,12 +148,9 @@ export default async function Page() {
   const copy = getPortalCopy(locale).dashboard;
   const extras = dashboardExtras[locale];
   const now = new Date();
-  const [dashboard, schedule, points] = await Promise.all([
+  const [dashboard, schedule] = await Promise.all([
     getLearnerDashboard(user.id),
     getLearnerSessionSchedule(now),
-    user.roles.some(({ role }) => role.key === 'student')
-      ? getLearnerPointsBalance(db, user.id)
-      : Promise.resolve(null),
   ]);
   const overviewCopy = dashboardOverviewCopy[locale];
   const firstName = user.firstName?.trim();
@@ -433,7 +429,6 @@ export default async function Page() {
             locale={locale}
             sessions={schedule.upcoming}
             now={now}
-            points={points}
           />
         </div>
       </div>

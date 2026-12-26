@@ -11,7 +11,8 @@ import { StudentCatalogue } from '../../components/student-catalogue';
 import { StudentOverview } from '../../components/student-overview';
 import { StudentSidebar } from '../../components/student-sidebar';
 import { StudentSidePanel } from '../../components/student-side-panel';
-import { resolveWebsiteOrigin } from '../../lib/website-url';
+import { StudentPointsBadge } from '../../components/student-points-badge';
+import { StudentCalendarMonth } from '../../components/student-calendar-month';
 import { getPortalRequestLocale } from '../../lib/request-locale';
 import {
   getStudentDemoData,
@@ -44,7 +45,9 @@ export default async function StudentDemoPage({
       'account',
       'help',
     ].includes(raw)
-      ? raw
+      ? raw === 'consultation'
+        ? 'help'
+        : raw
       : 'home';
   const href = (target: string) =>
     localizeHref(
@@ -122,6 +125,7 @@ export default async function StudentDemoPage({
             locale={locale}
             label={common.languageSelectorLabel}
           />
+          <StudentPointsBadge locale={locale} demo />
           <a
             className="student-calendar-link"
             href={localizeHref(locale, '/sign-in')}
@@ -130,11 +134,7 @@ export default async function StudentDemoPage({
           </a>
         </div>
       </header>
-      <StudentSidebar
-        locale={locale}
-        demo
-        websiteOrigin={resolveWebsiteOrigin()}
-      />
+      <StudentSidebar locale={locale} demo />
       <div className="dashboard-shell student-dashboard">
         <section className="dashboard-intro" aria-labelledby="demo-title">
           <div>
@@ -174,6 +174,18 @@ export default async function StudentDemoPage({
           </div>
         ) : view === 'schedule' ? (
           <section className="demo-detail" id="demo-calendar">
+            <StudentCalendarMonth
+              locale={locale}
+              now={now.toISOString()}
+              events={[
+                {
+                  id: nextSession.id,
+                  title: nextSession.title ?? nextSession.course.title,
+                  startsAt: nextSession.startsAt.toISOString(),
+                  timeZone: nextSession.timeZone,
+                },
+              ]}
+            />
             <p className="student-kicker">{copy.example}</p>
             <h2>{nextSession.title}</h2>
             <strong>{nextSession.course.title}</strong>
@@ -221,6 +233,8 @@ export default async function StudentDemoPage({
           <section className="demo-detail">
             <h2>{copy.contact}</h2>
             <p>{copy.contactText}</p>
+            <h2>{copy.consultations}</h2>
+            <p>{copy.consultationText}</p>
           </section>
         )}
       </div>

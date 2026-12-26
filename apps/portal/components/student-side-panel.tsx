@@ -1,11 +1,10 @@
 import {
   formatLocalizedDate,
-  formatLocalizedNumber,
   localizeHref,
   type Locale,
 } from '@luminol/localization';
 import type { LearnerSessionScheduleItem } from '../lib/learner-session-schedule';
-import type { LuminolPointsBalance } from '@luminol/database';
+import { StudentCalendarMonth } from './student-calendar-month';
 
 const copy = {
   en: {
@@ -59,35 +58,27 @@ export function StudentSidePanel({
   sessions,
   now,
   demo = false,
-  points = null,
 }: {
   locale: Locale;
   sessions: readonly LearnerSessionScheduleItem[];
   now: Date;
   demo?: boolean;
-  points?: LuminolPointsBalance | null;
 }) {
   const t = copy[locale];
   return (
     <aside className="student-side-panel" aria-label={t.today}>
       <section className="student-rail-card">
-        <p className="student-kicker">{t.today}</p>
-        <div className="student-rail-date">
-          <strong>
-            {formatLocalizedDate(now, locale, {
-              day: 'numeric',
-              timeZone: 'Africa/Algiers',
-            })}
-          </strong>
-          <span>
-            {formatLocalizedDate(now, locale, {
-              month: 'long',
-              year: 'numeric',
-              weekday: 'long',
-              timeZone: 'Africa/Algiers',
-            })}
-          </span>
-        </div>
+        <StudentCalendarMonth
+          locale={locale}
+          now={now.toISOString()}
+          compact
+          events={sessions.map((s) => ({
+            id: s.id,
+            title: s.title ?? s.course.title,
+            startsAt: s.startsAt.toISOString(),
+            timeZone: s.timeZone,
+          }))}
+        />
         <h2>{t.next}</h2>
         <div className="student-rail-sessions">
           {sessions.length ? (
@@ -126,40 +117,6 @@ export function StudentSidePanel({
         >
           {t.calendar}
         </a>
-      </section>
-      <section
-        className="student-rail-card student-points-card"
-        id={demo ? 'demo-points-rail' : 'points-title'}
-      >
-        <p className="student-kicker">Luminol Academy</p>
-        <h2>{t.points}</h2>
-        {demo ? (
-          <strong className="rail-points-number">
-            {formatLocalizedNumber(120, locale)}
-          </strong>
-        ) : points ? (
-          points.reviewRequired ? (
-            <p>{t.pointsReview}</p>
-          ) : (
-            <strong className="rail-points-number">
-              {formatLocalizedNumber(points.availablePoints, locale)}
-            </strong>
-          )
-        ) : (
-          <p>{t.pointsBody}</p>
-        )}
-        {(demo || points) && (
-          <a
-            href={
-              demo
-                ? localizeHref(locale, '/student-demo?view=account')
-                : localizeHref(locale, '/account#points-title')
-            }
-            className="student-calendar-link"
-          >
-            {t.points}
-          </a>
-        )}
       </section>
     </aside>
   );

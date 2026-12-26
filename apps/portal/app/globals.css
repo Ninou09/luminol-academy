@@ -1559,3 +1559,290 @@ main:has(> .student-sidebar) > footer {
 .student-demo-catalogue .heading {
   margin-block-start: 0;
 }
+/* Compact workspace inspired by the academy's own CRM: calm light navigation, clear hierarchy. */
+main:has(> .student-sidebar) {
+  grid-template-columns: minmax(10.5rem, 12rem) minmax(0, 1fr);
+  background: color-mix(
+    in srgb,
+    var(--color-brand-canvas) 92%,
+    var(--color-brand-line)
+  );
+}
+main:has(> .student-sidebar) > .portal-header {
+  min-height: 60px;
+  padding-block: 0.55rem;
+  padding-inline: 1.15rem;
+}
+.student-sidebar {
+  background: var(--color-brand-surface);
+  color: var(--color-brand-ink);
+  padding: 0.85rem 0.65rem;
+  border-inline-end: 1px solid var(--color-brand-line);
+}
+.student-sidebar-title {
+  gap: 0.45rem;
+  padding: 0.45rem 0.25rem 0.75rem;
+  border-color: var(--color-brand-line);
+}
+.student-sidebar-title strong {
+  font-family: var(--font-sans);
+  font-size: 0.86rem;
+  color: var(--color-brand-ink);
+}
+.student-sidebar-title small {
+  font-size: 0.7rem;
+  color: var(--color-brand-muted);
+}
+.student-sidebar-emblem {
+  flex-basis: 1.8rem;
+  border-color: var(--color-brand-gold-strong);
+  color: var(--color-brand-gold-strong);
+}
+.student-sidebar-links a {
+  color: var(--color-brand-ink-soft);
+  font-size: 0.83rem;
+  gap: 0.55rem;
+  min-height: 42px;
+  padding: 0.5rem 0.55rem;
+}
+.student-sidebar-links svg {
+  color: var(--color-brand-muted);
+}
+.student-sidebar-links a:is(:hover, :focus-visible, [aria-current='page']) {
+  background: color-mix(in srgb, var(--color-brand-gold) 12%, white);
+  color: var(--color-brand-ink);
+  border-inline-start-color: var(--color-brand-gold-strong);
+}
+.student-sidebar-links a[aria-current='page'] svg {
+  color: var(--color-brand-gold-strong);
+}
+main:has(> .student-sidebar) > :not(.portal-header, .student-sidebar, footer) {
+  padding-block-start: 1.3rem;
+  width: min(calc(100% - 2rem), 1440px);
+}
+.student-dashboard .dashboard-intro {
+  margin-block-end: 1.2rem;
+}
+.student-dashboard .dashboard-intro h1,
+.student-demo .dashboard-intro h1 {
+  font: 700 clamp(1.75rem, 3vw, 2.4rem)/1.16 var(--font-sans);
+  letter-spacing: -0.025em;
+}
+.student-dashboard .dashboard-intro > div > p:last-child {
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+.student-dashboard .section-heading h2,
+.student-rail-card h2,
+.student-overview h2,
+.student-demo .demo-detail h2 {
+  font: 650 clamp(1.05rem, 2vw, 1.35rem)/1.3 var(--font-sans);
+}
+.student-next {
+  background: var(--color-brand-surface);
+  color: var(--color-brand-ink);
+  border: 1px solid var(--color-brand-line);
+  border-inline-start: 3px solid var(--color-brand-gold);
+  box-shadow: none;
+  padding: 1.1rem;
+}
+.student-next::after {
+  display: none;
+}
+.student-next .student-kicker,
+.student-next p:not(.student-kicker) {
+  color: var(--color-brand-ink-soft);
+}
+.student-next .student-gold-action {
+  background: var(--color-brand-ink);
+  color: var(--color-brand-surface);
+  margin-block-start: 0.7rem;
+}
+.student-dashboard .course-card {
+  box-shadow: none;
+  border: 1px solid var(--color-brand-line);
+}
+.student-dashboard .course-symbol {
+  min-height: 60px;
+}
+.student-rail-card {
+  border-top: 1px solid var(--color-brand-line);
+  padding: 0.9rem;
+}
+.student-points-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid color-mix(in srgb, var(--color-brand-gold) 50%, white);
+  border-radius: 0.7rem;
+  background: color-mix(in srgb, var(--color-brand-gold) 9%, white);
+  text-decoration: none;
+  color: var(--color-brand-ink);
+  min-height: 40px;
+  line-height: 1.15;
+}
+.student-points-badge .student-coin {
+  width: 27px;
+  height: 27px;
+  flex: none;
+}
+.student-points-badge small {
+  display: block;
+  font-size: 0.62rem;
+  color: var(--color-brand-gold-strong);
+}
+.student-points-badge strong {
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}
+.month-calendar {
+  width: 100%;
+  max-width: 680px;
+  background: var(--color-brand-surface);
+  border: 1px solid var(--color-brand-line);
+  padding: 1rem;
+  border-radius: var(--radius-card);
+  margin-block: 0 1.3rem;
+}
+.month-calendar-compact {
+  padding: 0;
+  border: none;
+  margin: 0;
+}
+.month-calendar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  margin-block-end: 0.5rem;
+}
+.month-calendar-head button,
+.month-calendar-footer button {
+  background: var(--color-brand-surface);
+  border: 1px solid var(--color-brand-line);
+  border-radius: 6px;
+  min-height: 34px;
+  min-width: 34px;
+  cursor: pointer;
+  font-size: 1.15rem;
+}
+.month-calendar-head strong {
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+.month-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+}
+.month-calendar-grid button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  aspect-ratio: 1;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  font-size: 0.85rem;
+  background: transparent;
+  cursor: pointer;
+  color: var(--color-brand-ink);
+}
+.month-calendar-grid button[aria-current='date'] {
+  border-color: var(--color-brand-gold);
+  font-weight: 750;
+}
+.month-calendar-grid button[aria-pressed='true'] {
+  background: var(--color-brand-ink);
+  color: var(--color-brand-surface);
+}
+.month-calendar-grid button.month-other {
+  color: var(--color-brand-muted);
+  opacity: 0.65;
+}
+.month-calendar-grid button.month-other[aria-pressed='true'] {
+  opacity: 1;
+  color: white;
+}
+.month-calendar-grid button.month-has-event i {
+  position: absolute;
+  inset-block-end: 4px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--color-brand-gold);
+}
+.month-weekday {
+  text-align: center;
+  font-size: 0.63rem;
+  color: var(--color-brand-muted);
+  padding: 0.25rem 0;
+  overflow: hidden;
+}
+.month-calendar-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-block-start: 0.55rem;
+}
+.month-calendar-footer button {
+  font-size: 0.74rem;
+  min-height: 28px;
+  padding-inline: 0.55rem;
+}
+.month-calendar-footer small {
+  font-size: 0.66rem;
+  color: var(--color-brand-muted);
+}
+.month-selected {
+  border-block-start: 1px solid var(--color-brand-line);
+  margin-block-start: 0.8rem;
+  padding-block-start: 0.75rem;
+}
+.month-selected article {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-block: 0.3rem;
+  font-size: 0.85rem;
+}
+.month-selected p {
+  font-size: 0.85rem;
+  color: var(--color-brand-muted);
+  margin: 0;
+}
+.month-calendar-compact .month-calendar-grid button {
+  font-size: 0.74rem;
+}
+@media (max-width: 760px) {
+  main:has(> .student-sidebar) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .student-sidebar {
+    padding: 0.35rem 0.5rem;
+  }
+  .student-sidebar-links a {
+    min-height: 44px;
+  }
+  main:has(> .student-sidebar) > .portal-header {
+    padding-inline: 0.6rem;
+  }
+  .student-points-badge {
+    padding: 0.25rem 0.4rem;
+  }
+  .student-points-badge small {
+    display: none;
+  }
+  .student-points-badge .student-coin {
+    width: 23px;
+    height: 23px;
+  }
+  .portal-header .brand-link {
+    min-width: 0;
+  }
+  .portal-header .brand-link span {
+    font-size: clamp(0.9rem, 4vw, 1.2rem);
+  }
+}

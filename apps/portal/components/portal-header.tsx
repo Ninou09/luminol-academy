@@ -1,5 +1,7 @@
 import { UserButton } from '@clerk/nextjs';
 import { requireUser } from '@luminol/auth';
+import { db, getLearnerPointsBalance } from '@luminol/database';
+import { StudentPointsBadge } from './student-points-badge';
 import { getCommonDictionary, localizeHref } from '@luminol/localization';
 import { Wordmark } from '@luminol/ui';
 import Link from 'next/link';
@@ -15,7 +17,6 @@ import { hasProfessionalReviewerAccess } from '../lib/professional-reviewer.serv
 import { getPortalRequestLocale } from '../lib/request-locale';
 import { PortalLanguageSwitcher } from './portal-language-switcher';
 import { StudentSidebar } from './student-sidebar';
-import { resolveWebsiteOrigin } from '../lib/website-url';
 
 export async function PortalHeader() {
   const user = await requireUser();
@@ -26,11 +27,14 @@ export async function PortalHeader() {
   const managerCopy = getOrganizationManagerCopy(locale);
   const organizationAnalyticsCopy = getOrganizationAnalyticsCopy(locale);
   const common = getCommonDictionary(locale);
-  const [canTeachCohorts, canReviewProjects, canManageOrganization] =
+  const [canTeachCohorts, canReviewProjects, canManageOrganization, points] =
     await Promise.all([
       hasInstructorWorkspaceAccess(user.id),
       hasProfessionalReviewerAccess(user.id),
       hasOrganizationManagerAccess(user.id),
+      user.roles.some(({ role }) => role.key === 'student')
+        ? getLearnerPointsBalance(db, user.id)
+        : Promise.resolve(null),
     ]);
 
   const extra = [
@@ -65,15 +69,11 @@ export async function PortalHeader() {
             locale={locale}
             label={common.languageSelectorLabel}
           />
-          <span>{copy.shell.portal}</span>
+          <StudentPointsBadge locale={locale} points={points} />
           <UserButton />
         </div>
       </header>
-      <StudentSidebar
-        locale={locale}
-        websiteOrigin={resolveWebsiteOrigin()}
-        extra={extra}
-      />
+      <StudentSidebar locale={locale} extra={extra} />
     </>
   );
 }

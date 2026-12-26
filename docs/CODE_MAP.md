@@ -68,7 +68,7 @@ This index follows tracked App Router entry points at 40f0779. Brackets indicate
 | `/team`                   | [page.tsx](../apps/admin/app/team/page.tsx)                           |
 | `/today`                  | [page.tsx](../apps/admin/app/today/page.tsx)                          |
 
-## Portal · 26 page templates
+## Portal · 27 page templates
 
 | Path                                              | Entry point                                                                                    |
 | ------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
@@ -98,6 +98,7 @@ This index follows tracked App Router entry points at 40f0779. Brackets indicate
 | `/sign-in/[[...sign-in]]`                         | [page.tsx](../apps/portal/app/sign-in/%5B%5B...sign-in%5D%5D/page.tsx)                         |
 | `/sign-up/[[...sign-up]]`                         | [page.tsx](../apps/portal/app/sign-up/%5B%5B...sign-up%5D%5D/page.tsx)                         |
 | `/student-demo` (preview only)                    | [page.tsx](../apps/portal/app/student-demo/page.tsx)                                           |
+| `/support`                                        | [page.tsx](../apps/portal/app/support/page.tsx)                                                |
 
 ## Request handlers
 
