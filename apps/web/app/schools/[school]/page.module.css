@@ -1504,3 +1504,146 @@
 :global(html[data-motion='reduced']) .page .programCard:hover {
   transform: none;
 }
+
+/* These scoped palette tokens are sampled from the approved background
+   artwork: lavender slate, deep blue-teal, and midnight navy/bronze. */
+.page.psychology {
+  --school-panel: #202338;
+  --school-panel-deep: #141d31;
+  --school-detail: #c4b4d7;
+}
+.page.languages {
+  --school-panel: #12363e;
+  --school-panel-deep: #0a2432;
+  --school-detail: #9dcbd0;
+}
+.page.training {
+  --school-panel: #292b38;
+  --school-panel-deep: #142033;
+  --school-detail: #e0b789;
+}
+.page {
+  --school-panel-fill: linear-gradient(
+    145deg,
+    var(--school-panel),
+    var(--school-panel-deep)
+  );
+  --school-rule: color-mix(
+    in srgb,
+    var(--color-editorial-brass-light) 68%,
+    transparent
+  );
+}
+.page .heroCopy > .eyebrow,
+.page .sectionHeading .eyebrow,
+.page .audienceText .eyebrow,
+.page .related > .eyebrow {
+  color: var(--color-editorial-brass-light);
+}
+.page .pathways a::before,
+.schoolPillars li::before {
+  background: var(--color-editorial-brass-light);
+}
+.page .heroActions > a,
+.page .finalCta > a {
+  min-height: 48px;
+  max-width: 100%;
+  justify-content: center;
+  text-align: center;
+}
+.page .heroActions > a:nth-child(2) {
+  background: var(--school-panel-fill);
+  border: 1px solid var(--school-rule);
+  color: var(--color-brand-ink);
+}
+.page .heroActions > a:nth-child(2):hover {
+  border-color: var(--color-editorial-brass-light);
+  color: var(--color-editorial-brass-light);
+}
+.page .schoolNavigation,
+.page .programGrid .programCard,
+.page .method,
+.page .audience li,
+.page .note,
+.page .relatedGrid a,
+.page .finalCta {
+  background: var(--school-panel-fill);
+}
+.page .schoolNavigation {
+  border-radius: 0.7rem;
+  border: 1px solid var(--school-rule);
+}
+.page .schoolNavigation a {
+  text-decoration: none;
+  border-block-end: 1px solid transparent;
+}
+.page .schoolNavigation a:hover,
+.page .schoolNavigation a:focus-visible {
+  border-block-end-color: var(--color-editorial-brass-light);
+}
+.page .programGrid .programCard {
+  border-block-start: 1px solid var(--school-rule);
+  border-start-end-radius: 1.65rem;
+}
+.page .programCard .index {
+  background: var(--school-panel-deep);
+}
+.page .programGrid .programCard > a,
+.page .catalogueLink {
+  min-height: 44px;
+  padding-inline: 1rem;
+  border: 1px solid var(--school-rule);
+  background: var(--school-panel-deep);
+  color: var(--color-editorial-brass-light);
+  border-radius: 0.45rem;
+  text-decoration: none;
+  line-height: 1.35;
+}
+.page .programGrid .programCard > a b {
+  color: var(--color-editorial-brass-light);
+}
+.page .programGrid .programCard > a:hover,
+.page .catalogueLink:hover {
+  background: var(--color-editorial-brass-light);
+  color: var(--color-brand-night);
+}
+.page .programGrid .programCard > a:hover b {
+  color: inherit;
+}
+.page .method {
+  border: 1px solid var(--school-rule);
+  padding-block: clamp(1.15rem, 3vw, 2rem);
+}
+.page .methodHeading {
+  padding-block-end: 0.25rem;
+}
+.page .method .journeyPhoto {
+  border-color: var(--school-rule);
+}
+.page .audience li::before {
+  background: var(--color-editorial-brass-light);
+  box-shadow: none;
+}
+.page .note span {
+  color: var(--school-detail);
+}
+.page .relatedGrid b {
+  color: var(--color-editorial-brass-light);
+}
+.page .relatedGrid a:hover {
+  border-color: var(--color-editorial-brass-light);
+  background: var(--school-panel);
+}
+@media (max-width: 560px) {
+  .page .heroActions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .page .heroActions > a {
+    flex: none;
+    width: 100%;
+  }
+  .page .finalCta > a {
+    width: 100%;
+  }
+}

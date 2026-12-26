@@ -1,5 +1,8 @@
 import { CuratedMedia } from '../../../components/curated-media';
-import { getCuratedProgrammeMedia } from '../../../lib/curated-media';
+import {
+  getCuratedProgrammeMedia,
+  getProgrammeInlinePhoto,
+} from '../../../lib/curated-media';
 import { AcademyLogo } from '../../../components/academy-logo';
 import { ProgrammeEmblem } from '../../../components/programme-emblem';
 import {
@@ -410,6 +413,8 @@ function ReviewedSyllabus({
   const copy = DETAIL_COPY[locale];
   const variants = getOutlineVariants(reviewed.slug, locale);
   const gallery = getProgrammeEditorialPhotos(reviewed.slug);
+  const inlinePhoto = getProgrammeInlinePhoto(reviewed.slug);
+  const hasResources = reviewed.benefits[locale].length > 0;
   return (
     <div
       className={styles.syllabus}
@@ -467,121 +472,164 @@ function ReviewedSyllabus({
         </div>
       ) : null}
       <div
-        className={styles.editorialRow}
+        className={styles.studyChapter}
         data-editorial-chapter="syllabus"
-        data-photo-position={gallery?.positions.detail}
+        data-course-detail-layout
         data-module-density={
-          reviewed.modules[locale].length >= 7 ? 'dense' : 'regular'
+          reviewed.modules[locale].length >= 4 ? 'dense' : 'regular'
         }
       >
-        <div className={styles.editorialCompanion}>
-          <section
-            className={styles.detailCard}
-            aria-labelledby="syllabus-modules-title"
-            data-programme-detail-region="syllabus"
-          >
-            <h2 id="syllabus-modules-title">{text.modules}</h2>
-            {reviewed.modules[locale].length > 0 ? (
-              <ul>
-                {reviewed.modules[locale].map((module) => (
-                  <li key={module} dir="auto">
-                    {module}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p>{text.pendingSyllabus}</p>
-            )}
-          </section>
-          {includeOriginalFacts && reviewed.benefits[locale].length > 0 ? (
-            <div className={styles.learningResources}>
-              <h3>{text.benefits}</h3>
-              <p>{text.resources}</p>
-              <ul>
-                {reviewed.benefits[locale].map((benefit) => (
-                  <li key={benefit}>{benefit}</li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-        </div>
-        <div className={styles.editorialCompanion} data-editorial-detail-visual>
+        <section
+          className={styles.detailCard}
+          aria-labelledby="syllabus-modules-title"
+          data-programme-detail-region="syllabus"
+        >
+          <h2 id="syllabus-modules-title">{text.modules}</h2>
+          {reviewed.modules[locale].length > 0 ? (
+            <ul>
+              {reviewed.modules[locale].map((module) => (
+                <li key={module} dir="auto">
+                  {module}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>{text.pendingSyllabus}</p>
+          )}
+        </section>
+        <div className={styles.studySpread} data-study-spread>
           <ProgrammeEditorialFrame
             slug={reviewed.slug}
             locale={locale}
             slot="detail"
           />
           {includeOriginalFacts ? (
-            <section
-              className={styles.facts}
-              aria-labelledby="reviewed-facts-title"
-              data-programme-detail-region="facts"
-            >
-              <h2 id="reviewed-facts-title" className={styles.sectionLabel}>
-                {text.programmeTitle}
-              </h2>
-              <dl>
-                <div>
-                  <dt>{text.instructor}</dt>
-                  <dd>
-                    {reviewed.instructorHref ? (
-                      <Link
-                        href={localizeHref(locale, reviewed.instructorHref)}
-                      >
-                        {reviewed.instructor[locale]}
-                      </Link>
-                    ) : (
-                      reviewed.instructor[locale]
-                    )}
-                  </dd>
-                </div>
-                <div>
-                  <dt>
-                    {reviewed.sourceKind === 'academy-event'
-                      ? copy.delivery
-                      : text.format}
-                  </dt>
-                  <dd>
-                    {variants.length
-                      ? variants
-                          .map(({ label, duration }) =>
-                            [label, duration].filter(Boolean).join(' · '),
-                          )
-                          .join(' / ')
-                      : copy.unspecified}
-                  </dd>
-                </div>
-                <div>
-                  <dt>{text.date}</dt>
-                  <dd>{text.dateValue}</dd>
-                </div>
-                {reviewed.paid ? (
+            <div className={styles.studyFacts}>
+              <section
+                className={styles.facts}
+                aria-labelledby="reviewed-facts-title"
+                data-programme-detail-region="facts"
+              >
+                <h2 id="reviewed-facts-title" className={styles.sectionLabel}>
+                  {text.programmeTitle}
+                </h2>
+                <dl>
                   <div>
-                    <dt>{text.feeLabel}</dt>
-                    <dd>{text.paidTraining}</dd>
+                    <dt>{text.instructor}</dt>
+                    <dd>
+                      {reviewed.instructorHref ? (
+                        <Link
+                          href={localizeHref(locale, reviewed.instructorHref)}
+                        >
+                          {reviewed.instructor[locale]}
+                        </Link>
+                      ) : (
+                        reviewed.instructor[locale]
+                      )}
+                    </dd>
                   </div>
-                ) : null}
-              </dl>
-            </section>
-          ) : null}
-          {includeOriginalFacts ? (
-            <section
-              className={styles.detailCard}
-              aria-labelledby="syllabus-audience-title"
-            >
-              <h2 id="syllabus-audience-title">{copy.audience}</h2>
-              {reviewed.audience[locale].length > 0 ? (
-                <ul>
-                  {reviewed.audience[locale].map((audience) => (
-                    <li key={audience}>{audience}</li>
-                  ))}
-                </ul>
-              ) : (
-                <p>{text.audienceUnknown}</p>
-              )}
-            </section>
+                  <div>
+                    <dt>
+                      {reviewed.sourceKind === 'academy-event'
+                        ? copy.delivery
+                        : text.format}
+                    </dt>
+                    <dd>
+                      {variants.length
+                        ? variants
+                            .map(({ label, duration }) =>
+                              [label, duration].filter(Boolean).join(' · '),
+                            )
+                            .join(' / ')
+                        : copy.unspecified}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{text.date}</dt>
+                    <dd>{text.dateValue}</dd>
+                  </div>
+                  {reviewed.paid ? (
+                    <div>
+                      <dt>{text.feeLabel}</dt>
+                      <dd>{text.paidTraining}</dd>
+                    </div>
+                  ) : null}
+                </dl>
+              </section>
+              {!hasResources && !inlinePhoto ? (
+                <section
+                  className={styles.detailCard}
+                  aria-labelledby="syllabus-audience-title"
+                  data-programme-detail-region="audience"
+                >
+                  <h2 id="syllabus-audience-title">{copy.audience}</h2>
+                  {reviewed.audience[locale].length > 0 ? (
+                    <ul>
+                      {reviewed.audience[locale].map((audience) => (
+                        <li key={audience}>{audience}</li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p>{text.audienceUnknown}</p>
+                  )}
+                </section>
+              ) : null}
+            </div>
           ) : null}
         </div>
+        {hasResources || inlinePhoto ? (
+          <div className={styles.resourceSpread} data-resource-spread>
+            {hasResources || includeOriginalFacts ? (
+              <div className={styles.resourceText}>
+                {hasResources ? (
+                  <section
+                    className={styles.learningResources}
+                    aria-labelledby="syllabus-resources-title"
+                  >
+                    <h2
+                      id="syllabus-resources-title"
+                      className={styles.resourceTitle}
+                    >
+                      {text.benefits}
+                    </h2>
+                    <p>{text.resources}</p>
+                    <ul>
+                      {reviewed.benefits[locale].map((benefit) => (
+                        <li key={benefit}>{benefit}</li>
+                      ))}
+                    </ul>
+                  </section>
+                ) : null}
+                {includeOriginalFacts ? (
+                  <section
+                    className={styles.detailCard}
+                    aria-labelledby="syllabus-audience-title"
+                    data-programme-detail-region="audience"
+                  >
+                    <h2 id="syllabus-audience-title">{copy.audience}</h2>
+                    {reviewed.audience[locale].length > 0 ? (
+                      <ul>
+                        {reviewed.audience[locale].map((audience) => (
+                          <li key={audience}>{audience}</li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p>{text.audienceUnknown}</p>
+                    )}
+                  </section>
+                ) : null}
+              </div>
+            ) : null}
+            {inlinePhoto ? (
+              <CuratedMedia
+                photos={[inlinePhoto]}
+                locale={locale}
+                programmePlacement="inline"
+                existingProvenanceId="programme-editorial-photo-credit"
+              />
+            ) : null}
+          </div>
+        ) : null}
       </div>
       <ProgrammePracticeContext
         locale={locale}
@@ -667,7 +715,7 @@ function ProgrammeEditorialFrame({
         height={photo.height}
         alt={photo.alt[locale]}
         quality={90}
-        sizes="(max-width: 760px) 90vw, (max-width: 1400px) 47vw, 680px"
+        sizes="(max-width: 820px) 95vw, (max-width: 1440px) 55vw, 900px"
       />
     </figure>
   );
@@ -983,7 +1031,11 @@ async function ReviewedProgrammePage({
               includeOriginalFacts
             />
             <CuratedMedia
-              photos={getCuratedProgrammeMedia(reviewed.slug)}
+              photos={getCuratedProgrammeMedia(reviewed.slug).filter(
+                (photo) =>
+                  photo.src !== getProgrammeInlinePhoto(reviewed.slug)?.src,
+              )}
+              programmePlacement="wide"
               locale={locale}
               existingProvenanceId={
                 getProgrammeEditorialPhotos(reviewed.slug)
@@ -1368,7 +1420,10 @@ export default async function ProgrammeDetailPage({
 
             {localizedDetail.outcomes.length > 0 ||
             localizedDetail.audience.length > 0 ? (
-              <div className={styles.detailGrid}>
+              <div
+                className={styles.detailGrid}
+                data-programme-overview-details
+              >
                 {localizedDetail.outcomes.length > 0 ? (
                   <section
                     className={styles.detailCard}
@@ -1472,7 +1527,11 @@ export default async function ProgrammeDetailPage({
                   }
                 />
                 <CuratedMedia
-                  photos={getCuratedProgrammeMedia(reviewed.slug)}
+                  photos={getCuratedProgrammeMedia(reviewed.slug).filter(
+                    (photo) =>
+                      photo.src !== getProgrammeInlinePhoto(reviewed.slug)?.src,
+                  )}
+                  programmePlacement="wide"
                   locale={locale}
                   existingProvenanceId={
                     getProgrammeEditorialPhotos(reviewed.slug)

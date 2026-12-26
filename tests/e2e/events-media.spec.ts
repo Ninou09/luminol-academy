@@ -15,7 +15,17 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
     );
     await expect(section).toHaveCount(1);
     await section.scrollIntoViewIfNeeded();
-    await expect(section.locator('[data-media-note]')).toHaveCount(1);
+    await expect(section.locator('[data-media-note]')).toHaveCount(0);
+    await expect(
+      section.getByText(
+        {
+          en: 'Example learning scenes',
+          fr: 'Exemples de situations d’apprentissage',
+          ar: 'أمثلة على مواقف التعلّم',
+        }[locale],
+        { exact: true },
+      ),
+    ).toHaveCount(0);
     await expect(page.locator('main [data-curated-media]')).toHaveCount(0);
     const albums = section.locator('[data-workshop-setting]');
     await expect(albums).toHaveCount(2);
@@ -35,6 +45,20 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
       await toggle.focus();
       await page.keyboard.press('Enter');
       await expect(image).toHaveAttribute('src', new RegExp(files[i]![1]!));
+      await expect(album.locator('figure')).toHaveAttribute(
+        'data-media-source',
+        'luminol-illustrative-photo',
+      );
+      if (i === 1) {
+        await expect(image).toHaveAttribute(
+          'alt',
+          {
+            en: /Illustrative scene/,
+            fr: /Scène illustrative/,
+            ar: /مشهد توضيحي/,
+          }[locale],
+        );
+      }
       await expect
         .poll(() =>
           image.evaluate(

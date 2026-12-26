@@ -1,5 +1,4 @@
 import { WorkshopSettingPhoto } from './workshop-setting-photo';
-import { CuratedMediaNote } from '../../components/curated-media';
 import { aboutPhotos, momentPhotos } from '../../lib/people-photos';
 import type { Metadata } from 'next';
 
@@ -149,10 +148,19 @@ export default async function EventsArchive() {
                   ar: 'ورش حضورية',
                 }[locale]
               }
-              photos={[brandSeries.inperson, aboutPhotos.event]}
+              photos={[
+                brandSeries.inperson,
+                {
+                  ...aboutPhotos.event,
+                  alt: {
+                    en: 'Illustrative scene of a participant asking a question in a workshop',
+                    fr: 'Scène illustrative d’une participante qui pose une question pendant un atelier',
+                    ar: 'مشهد توضيحي لمشاركة تطرح سؤالًا أثناء ورشة',
+                  },
+                },
+              ]}
             />
           </div>
-          <CuratedMediaNote locale={locale} />
         </section>
       </main>
       <SiteFooter />
