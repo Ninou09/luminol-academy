@@ -7,9 +7,9 @@ import {
 import styles from './curated-media.module.css';
 
 const label = {
-  en: 'AI-assisted learning illustration',
-  fr: 'Illustration pédagogique créée avec l’IA',
-  ar: 'صورة تعليمية توضيحية بمساعدة الذكاء الاصطناعي',
+  en: 'Created with AI · not a session photo',
+  fr: 'Créé avec l’IA · pas une photo de séance',
+  ar: 'أُنشئت بالذكاء الاصطناعي · ليست صورة لجلسة فعلية',
 } as const;
 
 export function CuratedMedia({
