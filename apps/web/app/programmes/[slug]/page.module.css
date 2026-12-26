@@ -3025,3 +3025,23 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Reveal each programme's own artwork through the central reading spread;
+ * individual text panels retain their accessible, opaque surfaces. */
+.page[data-programme-theme]
+  .syllabus
+  .editorialRow[data-editorial-chapter='syllabus'] {
+  background: transparent;
+  border: 0;
+  border-block-start: 1px solid var(--course-gold-rule);
+  border-radius: 0;
+  padding-inline: 0;
+}
+.page[data-programme-theme]
+  .syllabus
+  .editorialRow[data-editorial-chapter='syllabus']::before {
+  inset-inline-start: 0;
+}
+.page[data-programme-theme] .syllabus .editorialCompanion .facts > h2 {
+  text-shadow: var(--course-type-shadow);
+}
