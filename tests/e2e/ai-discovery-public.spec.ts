@@ -71,12 +71,32 @@ for (const [locale, school, width] of [
     expect(await response!.text()).toContain('school-answers-title');
     const answers = page.locator('#school-answers');
     await expect(answers.locator('h3')).toHaveCount(3);
-    await expect(answers.locator('p')).toHaveCount(3);
-    for (const link of await answers.locator('a').all()) {
+    await expect(answers.locator('details p')).toHaveCount(3);
+    const items = answers.locator('details');
+    await expect(items).toHaveCount(3);
+    await expect(items.first()).toHaveAttribute('open', '');
+    await expect(items.nth(1)).not.toHaveAttribute('open', '');
+    for (const item of await items.all()) {
+      const summary = item.locator('summary');
+      if (
+        !(await item.evaluate(
+          (element) => (element as HTMLDetailsElement).open,
+        ))
+      ) {
+        await summary.focus();
+        await summary.press('Enter');
+      }
+      await expect(item).toHaveAttribute('open', '');
+      const link = item.getByRole('link');
       await expect(link).toBeVisible();
       expect(await link.getAttribute('href')).toMatch(
         new RegExp(`^/${locale}/`),
       );
+      await summary.focus();
+      await summary.press('Space');
+      await expect(item).not.toHaveAttribute('open', '');
+      await expect(link).not.toBeVisible();
+      await expect(summary).toBeFocused();
     }
     expect(
       await answers.evaluate(

@@ -1194,3 +1194,313 @@
 .hero:dir(rtl)::before {
   transform: scaleX(-1);
 }
+
+/* School editorial refinement: retain approved photographs and theme-specific
+   backgrounds, focus each section around actual Academy content. */
+.page {
+  --school-rule: color-mix(
+    in srgb,
+    var(--color-editorial-brass-light) 65%,
+    transparent
+  );
+}
+.page .hero {
+  width: min(calc(100% - 2 * var(--luminol-page-gutter)), 88rem);
+  max-width: none;
+  gap: clamp(1.4rem, 3.8vw, 3.8rem);
+  padding-block: clamp(1.5rem, 3.5vw, 3.2rem);
+}
+.heroCopy > .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: clamp(0.7rem, 1vw, 0.85rem);
+  line-height: 1.5;
+}
+.schoolNumber {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: 2rem;
+  aspect-ratio: 1;
+  border: 1px solid var(--school-rule);
+  border-radius: 50%;
+  color: var(--color-editorial-brass-light);
+  font-variant-numeric: tabular-nums;
+}
+.schoolPillars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  list-style: none;
+  padding: 0;
+  margin-block: 0.9rem 0;
+}
+.schoolPillars li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.36rem 0.75rem;
+  border-block-end: 1px solid var(--school-rule);
+  color: var(--color-brand-ink);
+  font-size: 0.82rem;
+}
+.schoolPillars li::before {
+  content: '';
+  inline-size: 0.35rem;
+  aspect-ratio: 1;
+  transform: rotate(45deg);
+  background: var(--color-editorial-brass-light);
+}
+.page .heroVisual {
+  outline: 1px solid var(--school-rule);
+  outline-offset: 0.3rem;
+}
+.schoolNavigation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.2rem 1rem;
+  width: min(calc(100% - 2 * var(--luminol-page-gutter)), 82rem);
+  margin: 0 auto clamp(1.05rem, 2.5vw, 2rem);
+  padding: 0.35rem clamp(0.75rem, 1.8vw, 1.4rem);
+  border-block: 1px solid var(--school-rule);
+  background: color-mix(in srgb, var(--color-brand-night) 88%, transparent);
+}
+.schoolNavigation > span {
+  color: var(--color-editorial-brass-light);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.schoolNavigation ul {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.9rem;
+  margin: 0;
+  padding: 0;
+}
+.schoolNavigation a {
+  display: inline-flex;
+  min-block-size: 44px;
+  align-items: center;
+  padding-inline: 0.35rem;
+  color: var(--color-brand-ink);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration-color: var(--school-rule);
+  text-underline-offset: 0.3em;
+}
+.schoolNavigation a:focus-visible,
+.schoolNavigation a:hover {
+  color: var(--color-editorial-brass-light);
+  outline-offset: 3px;
+}
+.schoolNavigation a:focus-visible {
+  outline: 2px solid var(--color-editorial-brass-light);
+}
+.page .promiseBand {
+  min-height: clamp(13rem, 22vw, 20rem);
+  grid-template-columns: minmax(0, 0.33fr) minmax(0, 1fr);
+  gap: 1.2rem clamp(1.5rem, 4vw, 4rem);
+  align-items: end;
+  border-block-color: var(--school-rule);
+}
+.page .promiseBand > p {
+  color: var(--color-editorial-brass-light);
+  font-size: 0.82rem;
+}
+.page .promiseBand blockquote {
+  font-size: clamp(1.85rem, 3.3vw, 3.65rem);
+  line-height: 1.15;
+  max-width: 33ch;
+  text-wrap: balance;
+}
+.page .promiseBand::after {
+  background: linear-gradient(
+    0deg,
+    color-mix(in srgb, var(--color-brand-night) 97%, transparent),
+    color-mix(in srgb, var(--color-brand-night) 64%, transparent) 58%,
+    transparent
+  );
+}
+.page .section {
+  padding-block: clamp(1.65rem, 4.2vw, 3.4rem);
+}
+.page .sectionHeading {
+  padding-block-end: 1rem;
+  border-block-end: 1px solid var(--school-rule);
+}
+.programGrid .programCard {
+  border: 1px solid var(--gilt-rule);
+  border-block-start: 2px solid var(--color-editorial-brass-light);
+  border-radius: 1rem;
+  gap: 0;
+}
+.programGrid .programCard > a {
+  border-color: var(--school-rule);
+  font-size: 0.76rem;
+  line-height: 1.35;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.programGrid .programCard > a:hover,
+.programGrid .programCard > a:focus-visible {
+  color: var(--color-editorial-brass-light);
+}
+.programGrid .programCard h3 {
+  font-size: clamp(1.4rem, 2.4vw, 2.05rem);
+}
+.page .method {
+  position: relative;
+  grid-template-columns: minmax(0, 1fr);
+  width: min(calc(100% - 2 * var(--luminol-page-gutter)), 82rem);
+  margin-inline: auto;
+  padding: clamp(1.2rem, 3.2vw, 2.2rem);
+  gap: clamp(1rem, 2.2vw, 1.6rem);
+  border: 1px solid var(--school-rule);
+  background:
+    linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--school-soft) 60%, transparent),
+      transparent 55%
+    ),
+    var(--color-brand-night);
+  border-radius: var(--luminol-media-radius);
+}
+.page .methodHeading {
+  position: static;
+  display: grid;
+  gap: 0.35rem;
+}
+.methodHeading > p {
+  margin-block: 0;
+}
+.page .methodHeading h2,
+.page .audience h2,
+.page .relatedHeading h2 {
+  font-size: clamp(2rem, 3.7vw, 3.65rem);
+  scroll-margin-block-start: 6rem;
+}
+.method ol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.8rem, 2vw, 1.3rem);
+}
+.page .method li {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  align-items: start;
+  gap: 0.6rem;
+  padding-block: 0.65rem 0;
+  border-block-start: 1px solid var(--school-rule);
+}
+.method li .journeyPhoto {
+  border: 1px solid var(--school-rule);
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 0.8rem;
+}
+.method li > span {
+  position: absolute;
+  inset-block-start: 1.15rem;
+  inset-inline-start: 0.55rem;
+  display: grid;
+  place-items: center;
+  inline-size: 2rem;
+  aspect-ratio: 1;
+  border: 1px solid var(--school-rule);
+  border-radius: 50%;
+  background: var(--color-brand-night);
+  font-size: 0.78rem;
+  color: var(--color-editorial-brass-light);
+}
+.page .method h3 {
+  color: var(--color-brand-ink);
+  font-size: clamp(1.45rem, 2.5vw, 2.1rem);
+}
+.page .method li p {
+  margin-block-start: 0.35rem;
+  color: var(--color-brand-ink-soft);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+.page .audience {
+  gap: clamp(1.25rem, 3vw, 3rem);
+}
+.page .audience .audiencePhoto {
+  outline: 1px solid var(--school-rule);
+  outline-offset: 0.3rem;
+}
+.page .audience li {
+  border-color: var(--school-rule);
+  background: color-mix(in srgb, var(--color-brand-night) 90%, transparent);
+}
+.page .note {
+  padding: clamp(0.85rem, 2vw, 1.35rem);
+  border-inline-start: 2px solid var(--color-editorial-brass-light);
+}
+.page .relatedGrid a {
+  border-color: var(--school-rule);
+}
+.page .finalCta {
+  border: 1px solid var(--school-rule);
+  background:
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--school-soft) 65%, transparent),
+      transparent 65%
+    ),
+    var(--color-brand-night);
+  box-shadow: var(--gilt-shadow);
+}
+@media (max-width: 900px) {
+  .page .hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .page .heroVisual {
+    max-width: 44rem;
+  }
+  .method ol {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .page .method li {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 0.8rem;
+    align-items: center;
+  }
+}
+@media (max-width: 650px) {
+  .page .promiseBand {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.45rem;
+  }
+  .page .method li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .page .method li .journeyPhoto {
+    aspect-ratio: 16 / 9;
+  }
+  .schoolNavigation ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 0 0.3rem;
+  }
+  .schoolNavigation a {
+    padding-inline: 0;
+    font-size: 0.82rem;
+    line-height: 1.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page .programCard:hover {
+    transform: none;
+  }
+}
+:global(html[data-motion='reduced']) .page .programCard:hover {
+  transform: none;
+}

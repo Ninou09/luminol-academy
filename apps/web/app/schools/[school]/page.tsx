@@ -197,6 +197,29 @@ export default async function SchoolPage({ params }: SchoolPageProps) {
         title: programme.title,
         description: programme.description,
       }));
+  const schoolNavigation = {
+    en: {
+      label: 'On this page',
+      programmes: 'Programmes',
+      journey: 'Learning approach',
+      audience: 'Who it is for',
+      questions: 'Questions & answers',
+    },
+    fr: {
+      label: 'Sur cette page',
+      programmes: 'Programmes',
+      journey: 'Notre approche',
+      audience: 'À qui s’adresse cette école ?',
+      questions: 'Questions et réponses',
+    },
+    ar: {
+      label: 'في هذه الصفحة',
+      programmes: 'البرامج',
+      journey: 'منهج التعلّم',
+      audience: 'الفئات المستهدفة',
+      questions: 'الأسئلة والأجوبة',
+    },
+  }[locale];
   const relatedSchools = Object.values(localizedSchools).filter(
     (item) => item.slug !== school.slug,
   );
@@ -228,6 +251,9 @@ export default async function SchoolPage({ params }: SchoolPageProps) {
         >
           <div className={styles.heroCopy} data-reveal>
             <p data-kicker className={styles.eyebrow}>
+              <span className={styles.schoolNumber} aria-hidden="true">
+                {school.number}
+              </span>
               {school.eyebrow}
             </p>
             <h1 id="school-hero-title" data-editorial-heading="hero">
@@ -235,6 +261,11 @@ export default async function SchoolPage({ params }: SchoolPageProps) {
             </h1>
 
             <p className={styles.heroLede}>{school.introduction}</p>
+            <ul className={styles.schoolPillars}>
+              {school.visualWords.map((word) => (
+                <li key={word}>{word}</li>
+              ))}
+            </ul>
             <div className={styles.heroActions}>
               <ButtonLink href="#programs" size="lg">
                 {copy.explorePrograms} <span aria-hidden="true">↓</span>
@@ -292,6 +323,28 @@ export default async function SchoolPage({ params }: SchoolPageProps) {
             sceneKind="photo"
           />
         </section>
+
+        <nav
+          className={styles.schoolNavigation}
+          aria-label={schoolNavigation.label}
+          data-school-navigation
+        >
+          <span>{schoolNavigation.label}</span>
+          <ul>
+            <li>
+              <a href="#programs">{schoolNavigation.programmes}</a>
+            </li>
+            <li>
+              <a href="#school-journey-title">{schoolNavigation.journey}</a>
+            </li>
+            <li>
+              <a href="#school-audience-title">{schoolNavigation.audience}</a>
+            </li>
+            <li>
+              <a href="#school-answers">{schoolNavigation.questions}</a>
+            </li>
+          </ul>
+        </nav>
 
         <section
           className={styles.promiseBand}
@@ -457,7 +510,7 @@ export default async function SchoolPage({ params }: SchoolPageProps) {
                   photo={schoolScenes[slug].journey[index]!}
                   locale={locale}
                   className={styles.journeyPhoto}
-                  sizes="(max-width: 560px) 40vw, 240px"
+                  sizes="(max-width: 650px) 100vw, (max-width: 900px) 40vw, 30vw"
                 />
                 <span>{String(index + 1).padStart(2, '0')}</span>
                 <div>
