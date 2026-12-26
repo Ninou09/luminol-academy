@@ -70,6 +70,7 @@ export function getStudentCatalogue(locale: Locale) {
     programmes: catalogueSnapshot.programmes.map((p) => ({
       slug: p.slug,
       school: p.school,
+      sourceKind: p.sourceKind,
       title: p.title[locale],
       summary: p.summary[locale],
       modules: p.modules[locale],

@@ -331,6 +331,7 @@ model User {
   records                     LearningRecord[]
   certificates                Certificate[]
   assignedEnquiries           Enquiry[]                    @relation("EnquiryOwner")
+  submittedEnquiries          StudentEnquiryRequest[]
   enquiryStatusEvents         EnquiryStatusEvent[]
   enquiryOwnershipEvents      EnquiryOwnershipEvent[]      @relation("EnquiryOwnershipActor")
   enquiryFollowUpEvents       EnquiryFollowUpEvent[]       @relation("EnquiryFollowUpActor")
@@ -393,8 +394,8 @@ model User {
   crmDealEvents    CrmDealEvent[] @relation("CrmDealEventActor")
 
   luminolPointsAccount         LuminolPointsAccount?
-  luminolPointsEntries         LuminolPointsEntry[] @relation("PointsLearner")
-  luminolPointsEntriesActed    LuminolPointsEntry[] @relation("PointsActor")
+  luminolPointsEntries         LuminolPointsEntry[]  @relation("PointsLearner")
+  luminolPointsEntriesActed    LuminolPointsEntry[]  @relation("PointsActor")
   luminolPointsPoliciesCreated LuminolPointsPolicy[] @relation("PointsPolicyCreator")
   luminolPointsRewardsCreated  LuminolPointsReward[] @relation("PointsRewardCreator")
 
@@ -643,22 +644,22 @@ model InvoiceLineItem {
 }
 
 model PaymentIntent {
-  id                String                 @id @default(cuid())
-  invoiceId         String
-  customerId        String
-  amountMinor       Int
-  currency          String                 @db.Char(3)
-  status            PaymentIntentStatus    @default(REQUIRES_PAYMENT_METHOD)
-  provider          String
-  providerReference String?
-  idempotencyKey    String                 @unique
-  createdAt         DateTime               @default(now())
-  updatedAt         DateTime               @updatedAt
-  invoice           Invoice                @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
-  transactions      PaymentTransaction[]
-  refunds           Refund[]
-  receipts          Receipt[]
-  reconciliations   ReconciliationRecord[]
+  id                   String                 @id @default(cuid())
+  invoiceId            String
+  customerId           String
+  amountMinor          Int
+  currency             String                 @db.Char(3)
+  status               PaymentIntentStatus    @default(REQUIRES_PAYMENT_METHOD)
+  provider             String
+  providerReference    String?
+  idempotencyKey       String                 @unique
+  createdAt            DateTime               @default(now())
+  updatedAt            DateTime               @updatedAt
+  invoice              Invoice                @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  transactions         PaymentTransaction[]
+  refunds              Refund[]
+  receipts             Receipt[]
+  reconciliations      ReconciliationRecord[]
   luminolPointsEntries LuminolPointsEntry[]
 
   @@unique([provider, providerReference])
@@ -1505,10 +1506,11 @@ model Enquiry {
   followUpEvents         EnquiryFollowUpEvent[]
   outcomeEvents          EnquiryOutcomeEvent[]
 
-  client      Client?
-  crmIntake   CrmIntakeOutbox?
-  activities  CrmActivity[]
-  deals      CrmDeal[]
+  client         Client?
+  crmIntake      CrmIntakeOutbox?
+  studentRequest StudentEnquiryRequest?
+  activities     CrmActivity[]
+  deals          CrmDeal[]
 
   @@index([createdAt])
   @@index([school, createdAt])
@@ -1520,6 +1522,16 @@ model Enquiry {
   @@index([email])
   @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "Enquiry_name_trgm_idx")
   @@index([email(ops: raw("gin_trgm_ops"))], type: Gin, map: "Enquiry_email_trgm_idx")
+}
+
+model StudentEnquiryRequest {
+  enquiryId String   @id
+  userId    String
+  createdAt DateTime @default(now())
+  enquiry   Enquiry  @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
 }
 
 // The site retains an intake receipt; the standalone CRM owns operational work.
@@ -2074,14 +2086,14 @@ model LuminolPointsPolicy {
 }
 
 model LuminolPointsReward {
-  id              String                   @id
+  id              String                  @id
   kind            LuminolPointsRewardKind
   title           String
   pointsCost      Int
-  enabled         Boolean                  @default(false)
+  enabled         Boolean                 @default(false)
   createdByUserId String
-  createdAt       DateTime                 @default(now())
-  createdBy       User                     @relation("PointsRewardCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  createdAt       DateTime                @default(now())
+  createdBy       User                    @relation("PointsRewardCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
   entries         LuminolPointsEntry[]
 }
 
@@ -2093,7 +2105,7 @@ model LuminolPointsAccount {
 }
 
 model LuminolPointsEntry {
-  operationKey    String                @id
+  operationKey    String                 @id
   userId          String
   actorUserId     String
   kind            LuminolPointsEntryKind
@@ -2102,16 +2114,16 @@ model LuminolPointsEntry {
   paymentIntentId String?
   enrollmentId    String?
   rewardId        String?
-  reversesKey     String?               @unique
-  createdAt       DateTime              @default(now())
-  user            User                  @relation("PointsLearner", fields: [userId], references: [id], onDelete: Restrict)
-  actor           User                  @relation("PointsActor", fields: [actorUserId], references: [id], onDelete: Restrict)
-  policy          LuminolPointsPolicy?  @relation(fields: [policyId], references: [id], onDelete: Restrict)
-  paymentIntent   PaymentIntent?        @relation(fields: [paymentIntentId], references: [id], onDelete: Restrict)
-  enrollment      Enrollment?           @relation(fields: [enrollmentId], references: [id], onDelete: Restrict)
-  reward          LuminolPointsReward?  @relation(fields: [rewardId], references: [id], onDelete: Restrict)
-  reverses        LuminolPointsEntry?   @relation("PointsCompensation", fields: [reversesKey], references: [operationKey], onDelete: Restrict)
-  reversedBy      LuminolPointsEntry?   @relation("PointsCompensation")
+  reversesKey     String?                @unique
+  createdAt       DateTime               @default(now())
+  user            User                   @relation("PointsLearner", fields: [userId], references: [id], onDelete: Restrict)
+  actor           User                   @relation("PointsActor", fields: [actorUserId], references: [id], onDelete: Restrict)
+  policy          LuminolPointsPolicy?   @relation(fields: [policyId], references: [id], onDelete: Restrict)
+  paymentIntent   PaymentIntent?         @relation(fields: [paymentIntentId], references: [id], onDelete: Restrict)
+  enrollment      Enrollment?            @relation(fields: [enrollmentId], references: [id], onDelete: Restrict)
+  reward          LuminolPointsReward?   @relation(fields: [rewardId], references: [id], onDelete: Restrict)
+  reverses        LuminolPointsEntry?    @relation("PointsCompensation", fields: [reversesKey], references: [operationKey], onDelete: Restrict)
+  reversedBy      LuminolPointsEntry?    @relation("PointsCompensation")
 
   @@index([userId, createdAt])
   @@index([actorUserId])

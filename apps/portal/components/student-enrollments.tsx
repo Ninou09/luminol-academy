@@ -34,6 +34,7 @@ const copy = {
     preparing: 'Lessons not published yet',
     account: 'Dashboard',
     certificates: 'My certificates',
+    requests: 'My requests',
   },
   fr: {
     title: 'Mes cours',
@@ -60,6 +61,7 @@ const copy = {
     preparing: 'Leçons pas encore publiées',
     account: 'Tableau de bord',
     certificates: 'Mes certificats',
+    requests: 'Mes demandes',
   },
   ar: {
     title: 'دوراتي',
@@ -83,6 +85,7 @@ const copy = {
     preparing: 'لم تُنشر الدروس بعد',
     account: 'لوحة الطالب',
     certificates: 'شهاداتي',
+    requests: 'طلباتي',
   },
 } as const satisfies Record<Locale, Record<string, string>>;
 
@@ -90,10 +93,12 @@ export function StudentEnrollments({
   locale,
   courses,
   now,
+  requestsEnabled = false,
 }: {
   locale: Locale;
   courses: readonly LearnerCourse[];
   now: Date;
+  requestsEnabled?: boolean;
 }) {
   const t = copy[locale];
   const groups = groupStudentEnrollments(courses, now);
@@ -198,6 +203,14 @@ export function StudentEnrollments({
           </section>
         ))
       )}
+      {requestsEnabled ? (
+        <Link
+          className={styles.secondary}
+          href={localizeHref(locale, '/requests')}
+        >
+          {t.requests}
+        </Link>
+      ) : null}
       <Link
         className={styles.secondary}
         href={localizeHref(locale, '/#certificates-title')}

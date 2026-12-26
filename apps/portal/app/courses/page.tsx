@@ -2,6 +2,7 @@ import { requireUser } from '@luminol/auth';
 import { PortalHeader } from '../../components/portal-header';
 import { StudentEnrollments } from '../../components/student-enrollments';
 import { getLearnerDashboard } from '../../lib/dashboard.server';
+import { studentEnquiryHistoryEnabled } from '../../lib/student-enquiry.server';
 import { getPortalRequestLocale } from '../../lib/request-locale';
 
 export default async function MyCoursesPage() {
@@ -14,6 +15,10 @@ export default async function MyCoursesPage() {
       <StudentEnrollments
         locale={locale}
         courses={dashboard.courses}
+        requestsEnabled={
+          studentEnquiryHistoryEnabled() &&
+          user.roles.some(({ role }) => role.key === 'student')
+        }
         now={new Date()}
       />
     </main>

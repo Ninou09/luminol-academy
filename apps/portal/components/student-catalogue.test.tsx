@@ -43,6 +43,20 @@ describe('catalogue sections', () => {
     }
     expect(render('events')).not.toContain('data-catalogue-programme');
   });
+  it('only enables ordinary programme enquiries when the feature is configured', () => {
+    const html = renderToStaticMarkup(
+      <StudentCatalogue locale="en" section="psychology" requestEnabled />,
+    );
+    expect(html).toContain('/en/requests?programme=cbt-techniques-course');
+    expect(html).not.toContain('/en/requests?programme=self-hypnosis');
+    expect(render('psychology')).not.toContain('/en/requests?programme=');
+    const training = renderToStaticMarkup(
+      <StudentCatalogue locale="en" section="training" requestEnabled />,
+    );
+    expect(training).not.toContain(
+      '/en/requests?programme=short-term-therapies',
+    );
+  });
   it('only links confirmed exact courses and keeps public details', () => {
     const slug = 'acceptance-commitment-therapy-act';
     expect(render('psychology')).not.toContain('/en/courses/' + slug);

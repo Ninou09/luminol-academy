@@ -31,6 +31,7 @@ const copy = {
     confirmed: 'Access confirmed',
     locked: 'Enrolment required',
     request: 'View programme',
+    enquiry: 'Request information',
     open: 'Open my course',
     view: 'Learn more',
     modules: 'What you will study',
@@ -66,6 +67,7 @@ const copy = {
     confirmed: 'Accès confirmé',
     locked: 'Inscription requise',
     request: 'Voir le programme',
+    enquiry: 'Demander des informations',
     open: 'Ouvrir mon cours',
     view: 'En savoir plus',
     modules: 'Ce que vous étudierez',
@@ -101,6 +103,7 @@ const copy = {
     confirmed: 'وصول مؤكد',
     locked: 'يتطلب التسجيل',
     request: 'عرض البرنامج',
+    enquiry: 'طلب معلومات',
     open: 'فتح دورتي',
     view: 'المزيد من المعلومات',
     modules: 'ما ستدرسه',
@@ -166,11 +169,13 @@ function ProgrammeCard({
   locale,
   text,
   accessibleCourseSlugs,
+  requestEnabled,
 }: {
   programme: Data['programmes'][number];
   locale: Locale;
   text: Text;
   accessibleCourseSlugs: readonly string[];
+  requestEnabled: boolean;
 }) {
   const canOpen = hasCatalogueCourseAccess(p.slug, accessibleCourseSlugs);
   return (
@@ -198,6 +203,14 @@ function ProgrammeCard({
         )}
       </details>
       <div className={styles.actions}>
+        {!canOpen && requestEnabled && p.sourceKind === 'published-outline' ? (
+          <Link
+            className={styles.primary}
+            href={localizeHref(locale, '/requests?programme=' + p.slug)}
+          >
+            {text.enquiry}
+          </Link>
+        ) : null}
         {canOpen ? (
           <Link
             className={styles.primary}
@@ -207,7 +220,11 @@ function ProgrammeCard({
           </Link>
         ) : null}
         <a
-          className={canOpen ? undefined : styles.primary}
+          className={
+            canOpen || (requestEnabled && p.sourceKind === 'published-outline')
+              ? undefined
+              : styles.primary
+          }
           href={getWebsiteHref(locale, '/programmes/' + p.slug)}
         >
           {canOpen ? text.view : text.request}
@@ -277,10 +294,12 @@ export function StudentCatalogue({
   locale,
   section = 'overview',
   accessibleCourseSlugs = [],
+  requestEnabled = false,
 }: {
   locale: Locale;
   section?: CatalogueSection;
   accessibleCourseSlugs?: readonly string[];
+  requestEnabled?: boolean;
 }) {
   const text = copy[locale];
   const data = getStudentCatalogue(locale);
@@ -395,6 +414,7 @@ export function StudentCatalogue({
                       locale={locale}
                       text={text}
                       accessibleCourseSlugs={accessibleCourseSlugs}
+                      requestEnabled={requestEnabled}
                     />
                   ))}
                 </div>
@@ -411,6 +431,7 @@ export function StudentCatalogue({
                     locale={locale}
                     text={text}
                     accessibleCourseSlugs={accessibleCourseSlugs}
+                    requestEnabled={requestEnabled}
                   />
                 ))}
             </div>
