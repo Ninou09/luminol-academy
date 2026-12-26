@@ -316,12 +316,7 @@ export default async function Page() {
                     <h3>{copy.emptyTitle}</h3>
                     <p>{copy.emptyBody}</p>
                   </div>
-                  <a
-                    href={new URL(
-                      localizeHref(locale, '/programmes'),
-                      websiteUrl,
-                    ).toString()}
-                  >
+                  <a href={localizeHref(locale, '/catalogue')}>
                     {copy.discoverProgrammes}
                   </a>
                 </div>

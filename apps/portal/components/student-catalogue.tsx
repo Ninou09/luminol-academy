@@ -1,109 +1,298 @@
-import { localizeHref, type Locale } from '@luminol/localization';
+import {
+  formatLocalizedNumber,
+  localizeHref,
+  type Locale,
+} from '@luminol/localization';
 import Link from 'next/link';
 import {
   getStudentCatalogue,
   hasCatalogueCourseAccess,
-  type CataloguePricing,
 } from '../lib/catalogue';
+import {
+  catalogueSections,
+  groupPsychologyProgrammes,
+  type CatalogueSection,
+  type CatalogueSchool,
+} from '../lib/catalogue-navigation';
 import { getWebsiteHref } from '../lib/website-url';
 import styles from './student-catalogue.module.css';
 
 const copy = {
   en: {
-    title: 'Programme catalogue',
-    all: 'All',
-    filter: 'Filter by type',
-    request: 'Details & enrolment',
-    intro:
-      'Explore the academy’s published learning programmes, events and school pathways. Public outlines are informational; lessons and materials require confirmed course access.',
+    title: 'Explore programmes',
+    overview: 'Explore',
+    events: 'Events & workshops',
+    intro: 'Choose a school to find the right programme for you.',
+    openSchool: 'Explore this school',
+    openEvents: 'Explore events',
     free: 'Free event',
     paid: 'Paid programme',
     enquire: 'Fees on enquiry',
     confirmed: 'Access confirmed',
     locked: 'Enrolment required',
+    request: 'View programme',
     open: 'Open my course',
-    view: 'Public details',
-    modules: 'Published study topics',
-    pending: 'Detailed syllabus to be confirmed by the academy.',
-    programmes: 'Programmes',
-    events: 'Recorded public event listings',
-    eventsHelp:
-      'Includes past event listings. A free event does not grant recording or lesson access; contact the academy for availability.',
-    schools: 'School pathways',
-    schoolHelp:
-      'These are public areas of study, not individual confirmed courses.',
-    back: 'Back to dashboard',
+    view: 'Learn more',
+    modules: 'What you will study',
+    pending: 'Ask the academy for the detailed syllabus.',
+    pathways: 'Learning pathways',
+    pathwaysHelp:
+      'Explore these areas and contact the academy for available courses.',
+    programmeCount: 'Published programmes',
+    eventCount: 'Event listings',
+    pathCount: 'Learning pathways',
+    eventHelp:
+      'Past and published event listings. Ask the academy about future dates and availability.',
     datePending: 'Date to be confirmed',
-    noEvents: 'No published event listings in this category.',
-    noProgrammes: 'No published programmes in this category.',
+    noEvents: 'No events in this category.',
+    therapies: 'Therapy methods',
+    family: 'Couples & family',
+    children: 'Children, learning & parenting',
+    'self-regulation': 'Self-regulation',
+    other: 'Other programmes',
+    back: 'Dashboard',
+    school: 'School overview',
   },
   fr: {
-    title: 'Catalogue des formations',
-    all: 'Toutes',
-    filter: 'Filtrer par type',
-    request: 'Détails et inscription',
-    intro:
-      'Découvrez les formations, événements et parcours publiés par l’académie. Les programmes publics sont informatifs ; les cours et supports exigent un accès confirmé.',
+    title: 'Explorer les programmes',
+    overview: 'Explorer',
+    events: 'Événements et ateliers',
+    intro: 'Choisissez une école pour trouver votre prochaine formation.',
+    openSchool: 'Explorer cette école',
+    openEvents: 'Explorer les événements',
     free: 'Événement gratuit',
     paid: 'Formation payante',
     enquire: 'Tarifs sur demande',
     confirmed: 'Accès confirmé',
     locked: 'Inscription requise',
+    request: 'Voir le programme',
     open: 'Ouvrir mon cours',
-    view: 'Détails publics',
-    modules: 'Thèmes d’étude publiés',
-    pending: 'Programme détaillé à confirmer par l’académie.',
-    programmes: 'Formations',
-    events: 'Événements publics répertoriés',
-    eventsHelp:
-      'Comprend des événements passés. La gratuité d’un événement ne donne pas accès aux enregistrements ni aux cours ; demandez à l’académie.',
-    schools: 'Parcours des écoles',
-    schoolHelp:
-      'Il s’agit de domaines d’étude publics, pas de cours individuels confirmés.',
-    back: 'Retour au tableau de bord',
+    view: 'En savoir plus',
+    modules: 'Ce que vous étudierez',
+    pending: 'Demandez le programme détaillé à l’académie.',
+    pathways: 'Parcours de formation',
+    pathwaysHelp:
+      'Découvrez ces domaines et contactez l’académie pour les cours disponibles.',
+    programmeCount: 'Formations publiées',
+    eventCount: 'Événements répertoriés',
+    pathCount: 'Parcours de formation',
+    eventHelp:
+      'Événements passés et publiés. Contactez l’académie pour connaître les prochaines dates et disponibilités.',
     datePending: 'Date à confirmer',
-    noEvents: 'Aucun événement publié dans cette catégorie.',
-    noProgrammes: 'Aucune formation publiée dans cette catégorie.',
+    noEvents: 'Aucun événement dans cette catégorie.',
+    therapies: 'Méthodes thérapeutiques',
+    family: 'Couple et famille',
+    children: 'Enfants, apprentissage et parentalité',
+    'self-regulation': 'Autorégulation',
+    other: 'Autres formations',
+    back: 'Tableau de bord',
+    school: 'Présentation de l’école',
   },
   ar: {
-    title: 'دليل البرامج',
-    all: 'الكل',
-    filter: 'تصفية حسب النوع',
-    request: 'التفاصيل والتسجيل',
-    intro:
-      'استكشف البرامج والفعاليات والمسارات الدراسية المنشورة. المحاور العامة للتعريف فقط، ويتطلب الوصول إلى الدروس والمواد تسجيلًا مؤكدًا.',
+    title: 'استكشف البرامج',
+    overview: 'استكشف',
+    events: 'الفعاليات والورشات',
+    intro: 'اختر المدرسة للعثور على البرنامج المناسب لك.',
+    openSchool: 'استكشف هذه المدرسة',
+    openEvents: 'استكشف الفعاليات',
     free: 'فعالية مجانية',
     paid: 'برنامج مدفوع',
     enquire: 'الرسوم عند الاستفسار',
     confirmed: 'وصول مؤكد',
     locked: 'يتطلب التسجيل',
+    request: 'عرض البرنامج',
     open: 'فتح دورتي',
-    view: 'التفاصيل العامة',
-    modules: 'محاور الدراسة المنشورة',
-    pending: 'المحاور التفصيلية قيد التأكيد من الأكاديمية.',
-    programmes: 'البرامج',
-    events: 'الفعاليات العامة المدرجة',
-    eventsHelp:
-      'تتضمن الفعاليات السابقة. مجانية الفعالية لا تمنح الوصول إلى التسجيلات أو الدروس؛ اسأل الأكاديمية عن التوفر.',
-    schools: 'المسارات الدراسية',
-    schoolHelp: 'هذه مجالات دراسية عامة وليست دورات فردية مؤكدة.',
-    back: 'العودة إلى لوحة الطالب',
+    view: 'المزيد من المعلومات',
+    modules: 'ما ستدرسه',
+    pending: 'اطلب البرنامج التفصيلي من الأكاديمية.',
+    pathways: 'مسارات التكوين',
+    pathwaysHelp:
+      'استكشف هذه المجالات وتواصل مع الأكاديمية لمعرفة الدورات المتاحة.',
+    programmeCount: 'البرامج المنشورة',
+    eventCount: 'الفعاليات المدرجة',
+    pathCount: 'مسارات التكوين',
+    eventHelp:
+      'الفعاليات السابقة والمنشورة. اسأل الأكاديمية عن المواعيد القادمة والتوفر.',
     datePending: 'الموعد قيد التأكيد',
-    noEvents: 'لا توجد فعاليات منشورة في هذه الفئة.',
-    noProgrammes: 'لا توجد برامج منشورة في هذه الفئة.',
+    noEvents: 'لا توجد فعاليات في هذه الفئة.',
+    therapies: 'الأساليب العلاجية',
+    family: 'الأزواج والأسرة',
+    children: 'الأطفال والتعلّم والوالدية',
+    'self-regulation': 'التنظيم الذاتي',
+    other: 'برامج أخرى',
+    back: 'لوحة الطالب',
+    school: 'نبذة عن المدرسة',
   },
 } as const satisfies Record<Locale, Record<string, string>>;
 
+const marks = {
+  psychology:
+    'M12 5a4 4 0 0 0-7 3 4 4 0 0 0-1 7 4 4 0 0 0 8 3m0-13a4 4 0 0 1 7 3 4 4 0 0 1 1 7 4 4 0 0 1-8 3V5m-5 5 5 2m5-2-5 2',
+  languages: 'M3 4h13v10H8l-5 4zm9 13h4l5 4V8h-3M6 8h7M6 11h4',
+  training: 'M12 3 2 8l10 5 10-5-10-5zm-6 7v7l6 4 6-4v-7m4-2v8',
+  events: 'M4 5h16v16H4zm4-3v6m8-6v6M4 10h16m-11 5h6',
+} as const;
+type Data = ReturnType<typeof getStudentCatalogue>;
+type Text = (typeof copy)[Locale];
+const schoolIds: readonly CatalogueSchool[] = [
+  'psychology',
+  'languages',
+  'training',
+];
+const sectionHref = (locale: Locale, section: CatalogueSection) =>
+  localizeHref(
+    locale,
+    section === 'overview' ? '/catalogue' : '/catalogue?section=' + section,
+  );
+
+function SectionMark({ section }: { section: keyof typeof marks }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d={marks[section]} />
+    </svg>
+  );
+}
+
+function ProgrammeCard({
+  programme: p,
+  locale,
+  text,
+  accessibleCourseSlugs,
+}: {
+  programme: Data['programmes'][number];
+  locale: Locale;
+  text: Text;
+  accessibleCourseSlugs: readonly string[];
+}) {
+  const canOpen = hasCatalogueCourseAccess(p.slug, accessibleCourseSlugs);
+  return (
+    <article
+      className={styles.card}
+      data-catalogue-programme={p.slug}
+      data-school={p.school}
+    >
+      <div className={styles.meta}>
+        <span>{text[p.pricing]}</span>
+        <span>{canOpen ? text.confirmed : text.locked}</span>
+      </div>
+      <h3>{p.title}</h3>
+      <p>{p.summary}</p>
+      <details>
+        <summary>{text.modules}</summary>
+        {p.modules.length ? (
+          <ul>
+            {p.modules.map((topic, index) => (
+              <li key={index}>{topic}</li>
+            ))}
+          </ul>
+        ) : (
+          <p>{text.pending}</p>
+        )}
+      </details>
+      <div className={styles.actions}>
+        {canOpen ? (
+          <Link
+            className={styles.primary}
+            href={localizeHref(locale, '/courses/' + p.slug)}
+          >
+            {text.open}
+          </Link>
+        ) : null}
+        <a
+          className={canOpen ? undefined : styles.primary}
+          href={getWebsiteHref(locale, '/programmes/' + p.slug)}
+        >
+          {canOpen ? text.view : text.request}
+        </a>
+      </div>
+    </article>
+  );
+}
+
+function Events({
+  data,
+  locale,
+  text,
+}: {
+  data: Data;
+  locale: Locale;
+  text: Text;
+}) {
+  return (
+    <section aria-labelledby="event-heading">
+      <h2 id="event-heading">{text.events}</h2>
+      <p>{text.eventHelp}</p>
+      {(['free', 'paid'] as const).map((pricing) => (
+        <section
+          className={styles.group}
+          key={pricing}
+          aria-label={text[pricing]}
+        >
+          <h3>{text[pricing]}</h3>
+          <div className={styles.grid}>
+            {data.events
+              .filter((e) => e.pricing === pricing)
+              .map((e) => (
+                <article
+                  key={e.id}
+                  className={styles.card}
+                  data-school="events"
+                >
+                  <p className="eyebrow">
+                    {e.date ? (
+                      <time dateTime={e.date}>{e.date}</time>
+                    ) : (
+                      text.datePending
+                    )}
+                  </p>
+                  <h4>{e.title}</h4>
+                  <p>{e.audience}</p>
+                  <a
+                    className={styles.primary}
+                    href={getWebsiteHref(locale, e.href)}
+                  >
+                    {text.view}
+                  </a>
+                </article>
+              ))}
+            {!data.events.some((e) => e.pricing === pricing) && (
+              <p>{text.noEvents}</p>
+            )}
+          </div>
+        </section>
+      ))}
+    </section>
+  );
+}
+
 export function StudentCatalogue({
   locale,
+  section = 'overview',
   accessibleCourseSlugs = [],
 }: {
   locale: Locale;
+  section?: CatalogueSection;
   accessibleCourseSlugs?: readonly string[];
 }) {
   const text = copy[locale];
   const data = getStudentCatalogue(locale);
-  const categories: readonly CataloguePricing[] = ['free', 'paid', 'enquire'];
+  const number = (value: number) => formatLocalizedNumber(value, locale);
+  const label = (id: CatalogueSection) =>
+    id === 'overview' || id === 'events' ? text[id] : data.schools[id].name;
+  const school =
+    section !== 'overview' && section !== 'events'
+      ? data.schools[section]
+      : null;
+  const groups =
+    section === 'psychology' ? groupPsychologyProgrammes(data.programmes) : [];
   return (
     <section
       className={styles.catalogue}
@@ -118,134 +307,138 @@ export function StudentCatalogue({
         <p>{text.intro}</p>
       </header>
       <nav className={styles.quickLinks} aria-label={text.title}>
-        <a href="#catalogue-programmes">{text.programmes}</a>
-        <a href="#catalogue-events">{text.events}</a>
-        <a href="#catalogue-schools">{text.schools}</a>
-      </nav>
-      <section aria-labelledby="catalogue-programmes">
-        <h2 id="catalogue-programmes">{text.programmes}</h2>
-        {categories
-          .filter((category) =>
-            data.programmes.some((p) => p.pricing === category),
-          )
-          .map((category) => (
-            <section
-              key={category}
-              className={styles.group}
-              aria-label={text[category]}
-            >
-              <h3>{text[category]}</h3>
-              <div className={styles.grid}>
-                {data.programmes
-                  .filter((p) => p.pricing === category)
-                  .map((p) => {
-                    const canOpen = hasCatalogueCourseAccess(
-                      p.slug,
-                      accessibleCourseSlugs,
-                    );
-                    return (
-                      <article
-                        className={styles.card}
-                        key={p.slug}
-                        data-catalogue-programme={p.slug}
-                      >
-                        <div className={styles.meta}>
-                          <span>{data.schools[p.school].name}</span>
-                          <span>{canOpen ? text.confirmed : text.locked}</span>
-                        </div>
-                        <h4>{p.title}</h4>
-                        <p>{p.summary}</p>
-                        <details>
-                          <summary>{text.modules}</summary>
-                          {p.modules.length ? (
-                            <ul>
-                              {p.modules.map((topic, index) => (
-                                <li key={index}>{topic}</li>
-                              ))}
-                            </ul>
-                          ) : (
-                            <p>{text.pending}</p>
-                          )}
-                        </details>
-                        <div className={styles.actions}>
-                          {canOpen ? (
-                            <Link
-                              className={styles.primary}
-                              href={localizeHref(locale, `/courses/${p.slug}`)}
-                            >
-                              {text.open}
-                            </Link>
-                          ) : null}
-                          <a
-                            href={getWebsiteHref(
-                              locale,
-                              `/programmes/${p.slug}`,
-                            )}
-                          >
-                            {canOpen ? text.view : text.request}
-                          </a>
-                        </div>
-                      </article>
-                    );
-                  })}
-                {!data.programmes.some((p) => p.pricing === category) && (
-                  <p>{text.noProgrammes}</p>
-                )}
-              </div>
-            </section>
-          ))}
-      </section>
-      <section className={styles.group} aria-labelledby="catalogue-events">
-        <h2 id="catalogue-events">{text.events}</h2>
-        <p>{text.eventsHelp}</p>
-        {categories.slice(0, 2).map((category) => (
-          <section className={styles.group} key={category}>
-            <h3>{text[category]}</h3>
-            <div className={styles.grid}>
-              {data.events
-                .filter((e) => e.pricing === category)
-                .map((e) => (
-                  <article key={e.id} className={styles.card}>
-                    <p className="eyebrow">
-                      {e.date ? (
-                        <time dateTime={e.date}>{e.date}</time>
-                      ) : (
-                        text.datePending
-                      )}
-                    </p>
-                    <h4>{e.title}</h4>
-                    <p>{e.audience}</p>
-                    <a href={getWebsiteHref(locale, e.href)}>{text.view}</a>
-                  </article>
-                ))}
-              {!data.events.some((e) => e.pricing === category) && (
-                <p>{text.noEvents}</p>
-              )}
-            </div>
-          </section>
+        {catalogueSections.map((id) => (
+          <Link
+            key={id}
+            href={sectionHref(locale, id)}
+            aria-current={section === id ? 'page' : undefined}
+          >
+            {label(id)}
+          </Link>
         ))}
-      </section>
-      <section className={styles.group} aria-labelledby="catalogue-schools">
-        <h2 id="catalogue-schools">{text.schools}</h2>
-        <p>{text.schoolHelp}</p>
-        <div className={styles.grid}>
-          {Object.entries(data.schools).map(([school, info]) => (
-            <article key={school} className={styles.card}>
-              <h3>{info.name}</h3>
-              <p>{info.introduction}</p>
-              {info.programs.map((p) => (
-                <details key={p.title}>
-                  <summary>{p.title}</summary>
-                  <p>{p.description}</p>
-                </details>
-              ))}
-              <a href={getWebsiteHref(locale, `/schools/${school}`)}>
-                {text.view}
-              </a>
-            </article>
-          ))}
+      </nav>
+      {section === 'overview' ? (
+        <div className={styles.schoolGrid}>
+          {schoolIds.map((id) => {
+            const info = data.schools[id];
+            const count = data.programmes.filter((p) => p.school === id).length;
+            return (
+              <Link
+                key={id}
+                className={styles.schoolTile}
+                data-school={id}
+                href={sectionHref(locale, id)}
+              >
+                <span className={styles.schoolMark}>
+                  <SectionMark section={id} />
+                </span>
+                <h2>{info.name}</h2>
+                <p>{info.introduction}</p>
+                <div className={styles.tileFoot}>
+                  <span>
+                    {number(count || info.programs.length)}{' '}
+                    {count ? text.programmeCount : text.pathCount}
+                  </span>
+                  <strong>
+                    {text.openSchool} <span aria-hidden="true">↗</span>
+                  </strong>
+                </div>
+              </Link>
+            );
+          })}
+          <Link
+            className={styles.schoolTile}
+            data-school="events"
+            href={sectionHref(locale, 'events')}
+          >
+            <span className={styles.schoolMark}>
+              <SectionMark section="events" />
+            </span>
+            <h2>{text.events}</h2>
+            <p>{text.eventHelp}</p>
+            <div className={styles.tileFoot}>
+              <span>
+                {number(data.events.length)} {text.eventCount}
+              </span>
+              <strong>
+                {text.openEvents} <span aria-hidden="true">↗</span>
+              </strong>
+            </div>
+          </Link>
         </div>
-      </section>
+      ) : section === 'events' ? (
+        <Events data={data} locale={locale} text={text} />
+      ) : school ? (
+        <section>
+          <div className={styles.schoolHeading} data-school={section}>
+            <span className={styles.schoolMark}>
+              <SectionMark section={section} />
+            </span>
+            <div>
+              <h2>{school.name}</h2>
+              <p>{school.introduction}</p>
+            </div>
+          </div>
+          {section === 'psychology' ? (
+            groups.map((group) => (
+              <section
+                key={group.id}
+                className={styles.group}
+                aria-label={text[group.id]}
+              >
+                <h2 className={styles.topicHeading}>{text[group.id]}</h2>
+                <div className={styles.grid}>
+                  {group.programmes.map((p) => (
+                    <ProgrammeCard
+                      key={p.slug}
+                      programme={p}
+                      locale={locale}
+                      text={text}
+                      accessibleCourseSlugs={accessibleCourseSlugs}
+                    />
+                  ))}
+                </div>
+              </section>
+            ))
+          ) : data.programmes.some((p) => p.school === section) ? (
+            <div className={styles.grid}>
+              {data.programmes
+                .filter((p) => p.school === section)
+                .map((p) => (
+                  <ProgrammeCard
+                    key={p.slug}
+                    programme={p}
+                    locale={locale}
+                    text={text}
+                    accessibleCourseSlugs={accessibleCourseSlugs}
+                  />
+                ))}
+            </div>
+          ) : null}
+          <section className={styles.pathways}>
+            <h2>{text.pathways}</h2>
+            <p>{text.pathwaysHelp}</p>
+            <div className={styles.grid}>
+              {school.programs.map((p) => (
+                <article
+                  key={p.title}
+                  className={styles.card}
+                  data-school={section}
+                >
+                  <h3>{p.title}</h3>
+                  <p>{p.description}</p>
+                </article>
+              ))}
+            </div>
+            <a
+              className={styles.primary}
+              href={getWebsiteHref(locale, '/schools/' + section)}
+            >
+              {text.school}
+            </a>
+          </section>
+        </section>
+      ) : null}
     </section>
   );
 }
