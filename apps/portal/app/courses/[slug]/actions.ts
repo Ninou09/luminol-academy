@@ -7,6 +7,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 
+import { getLearnerEnrollmentAccessWhere } from '../../../lib/learner-enrollment-access';
 import { getPortalRequestLocale } from '../../../lib/request-locale';
 
 const completionSchema = z.object({
@@ -25,6 +26,8 @@ export async function completeLesson(formData: FormData) {
     redirectTo: formData.get('redirectTo') || undefined,
   });
 
+  const now = new Date();
+  const activeAccess = getLearnerEnrollmentAccessWhere(user.id, now, 'active');
   const lesson = await db.lesson.findFirst({
     where: {
       id: lessonId,
@@ -33,7 +36,7 @@ export async function completeLesson(formData: FormData) {
         published: true,
         course: {
           enrollments: {
-            some: { userId: user.id, status: 'ACTIVE' },
+            some: activeAccess,
           },
         },
       },
@@ -51,7 +54,6 @@ export async function completeLesson(formData: FormData) {
   if (!lesson) throw new AuthorizationError();
 
   const course = lesson.module.course;
-  const now = new Date();
 
   await db.learningRecord.upsert({
     where: {
@@ -100,9 +102,8 @@ export async function completeLesson(formData: FormData) {
     await db.$transaction(async (transaction) => {
       const updated = await transaction.enrollment.updateMany({
         where: {
-          userId: user.id,
+          ...activeAccess,
           courseId: course.id,
-          status: 'ACTIVE',
         },
         data: { status: 'COMPLETED', completedAt: now },
       });

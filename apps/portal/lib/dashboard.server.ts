@@ -20,7 +20,20 @@ export async function getLearnerDashboard(userId: string) {
         startedAt: true,
         completedAt: true,
         expiresAt: true,
-        course: { select: { id: true, slug: true, title: true } },
+        course: {
+          select: {
+            id: true,
+            slug: true,
+            title: true,
+            published: true,
+            modules: {
+              where: { published: true },
+              select: {
+                lessons: { where: { published: true }, select: { id: true } },
+              },
+            },
+          },
+        },
       },
       orderBy: { enrolledAt: 'desc' },
     }),
@@ -28,6 +41,7 @@ export async function getLearnerDashboard(userId: string) {
       where: { userId },
       select: {
         courseId: true,
+        lessonId: true,
         progress: true,
         status: true,
         lastActivityAt: true,
@@ -49,7 +63,18 @@ export async function getLearnerDashboard(userId: string) {
   ]);
 
   return buildLearnerDashboard(
-    enrollments as DashboardEnrollmentRow[],
+    enrollments.map(({ course, ...enrollment }) => ({
+      ...enrollment,
+      course: {
+        id: course.id,
+        slug: course.slug,
+        title: course.title,
+        published: course.published,
+        lessonIds: course.modules.flatMap(({ lessons }) =>
+          lessons.map(({ id }) => id),
+        ),
+      },
+    })) satisfies DashboardEnrollmentRow[],
     records as DashboardRecordRow[],
     certificates as DashboardCertificateRow[],
   );

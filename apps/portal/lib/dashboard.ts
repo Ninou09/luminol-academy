@@ -7,11 +7,18 @@ export interface DashboardEnrollmentRow {
   startedAt: Date | null;
   completedAt: Date | null;
   expiresAt: Date | null;
-  course: { id: string; slug: string; title: string };
+  course: {
+    id: string;
+    slug: string;
+    title: string;
+    published: boolean;
+    lessonIds: string[];
+  };
 }
 
 export interface DashboardRecordRow {
   courseId: string;
+  lessonId: string;
   progress: number;
   status: 'NOT_STARTED' | 'IN_PROGRESS' | 'COMPLETED';
   lastActivityAt: Date;
@@ -39,6 +46,7 @@ export interface LearnerCourse {
   enrolledAt: Date;
   lastActivityAt: Date | null;
   expiresAt: Date | null;
+  coursePublished: boolean;
 }
 
 export interface LearnerDashboard {
@@ -72,14 +80,17 @@ export function buildLearnerDashboard(
   const courses = enrollments
     .filter(({ status }) => status !== 'CANCELLED')
     .map((enrollment) => {
-      const courseRecords = recordsByCourse.get(enrollment.course.id) ?? [];
+      const lessonIds = new Set(enrollment.course.lessonIds);
+      const courseRecords = (
+        recordsByCourse.get(enrollment.course.id) ?? []
+      ).filter(({ lessonId }) => lessonIds.has(lessonId));
       const progress =
-        courseRecords.length > 0
+        lessonIds.size > 0
           ? clampProgress(
               courseRecords.reduce(
                 (total, record) => total + clampProgress(record.progress),
                 0,
-              ) / courseRecords.length,
+              ) / lessonIds.size,
             )
           : enrollment.status === 'COMPLETED'
             ? 100
@@ -99,7 +110,8 @@ export function buildLearnerDashboard(
         completedLessons: courseRecords.filter(
           ({ status }) => status === 'COMPLETED',
         ).length,
-        totalLessons: courseRecords.length,
+        totalLessons: lessonIds.size,
+        coursePublished: enrollment.course.published,
         enrolledAt: enrollment.enrolledAt,
         lastActivityAt,
         expiresAt: enrollment.expiresAt,

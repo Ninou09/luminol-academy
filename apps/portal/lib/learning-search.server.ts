@@ -2,6 +2,7 @@ import 'server-only';
 
 import { db } from '@luminol/database';
 
+import { getLearnerEnrollmentAccessWhere } from './learner-enrollment-access';
 import {
   normalizeLearningSearchQuery,
   rankLearningSearchResultsWithCount,
@@ -16,11 +17,7 @@ export async function searchLearnerContent(
   if (query.length < 2) return { query, results: [], totalMatches: 0 };
 
   const enrollments = await db.enrollment.findMany({
-    where: {
-      userId,
-      status: { in: ['ACTIVE', 'COMPLETED'] },
-      course: { published: true },
-    },
+    where: getLearnerEnrollmentAccessWhere(userId, new Date()),
     select: {
       course: {
         select: {

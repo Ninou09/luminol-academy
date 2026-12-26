@@ -19,7 +19,13 @@ function enrollment(
     startedAt: now,
     completedAt: null,
     expiresAt: null,
-    course: { id: 'course-1', slug: 'leadership', title: 'Leadership' },
+    course: {
+      id: 'course-1',
+      slug: 'leadership',
+      title: 'Leadership',
+      published: true,
+      lessonIds: ['one', 'two'],
+    },
     ...overrides,
   };
 }
@@ -29,12 +35,14 @@ describe('buildLearnerDashboard', () => {
     const records: DashboardRecordRow[] = [
       {
         courseId: 'course-1',
+        lessonId: 'one',
         progress: 100,
         status: 'COMPLETED',
         lastActivityAt: now,
       },
       {
         courseId: 'course-1',
+        lessonId: 'two',
         progress: 50,
         status: 'IN_PROGRESS',
         lastActivityAt: new Date('2026-07-24T12:00:00.000Z'),
@@ -75,11 +83,26 @@ describe('buildLearnerDashboard', () => {
   it('omits cancelled enrolments and treats completed courses as complete', () => {
     const dashboard = buildLearnerDashboard(
       [
-        enrollment({ status: 'COMPLETED' }),
+        enrollment({
+          status: 'COMPLETED',
+          course: {
+            id: 'course-1',
+            slug: 'leadership',
+            title: 'Leadership',
+            published: true,
+            lessonIds: [],
+          },
+        }),
         enrollment({
           id: 'enrollment-2',
           status: 'CANCELLED',
-          course: { id: 'course-2', slug: 'english', title: 'English' },
+          course: {
+            id: 'course-2',
+            slug: 'english',
+            title: 'English',
+            published: true,
+            lessonIds: [],
+          },
         }),
       ],
       [],
@@ -92,6 +115,33 @@ describe('buildLearnerDashboard', () => {
     expect(dashboard.summary.averageProgress).toBe(100);
   });
 
+  it('counts unstarted published lessons and excludes records for hidden lessons', () => {
+    const dashboard = buildLearnerDashboard(
+      [enrollment()],
+      [
+        {
+          courseId: 'course-1',
+          lessonId: 'one',
+          progress: 100,
+          status: 'COMPLETED',
+          lastActivityAt: now,
+        },
+        {
+          courseId: 'course-1',
+          lessonId: 'unpublished',
+          progress: 100,
+          status: 'COMPLETED',
+          lastActivityAt: now,
+        },
+      ],
+      [],
+    );
+    expect(dashboard.courses[0]).toMatchObject({
+      progress: 50,
+      completedLessons: 1,
+      totalLessons: 2,
+    });
+  });
   it('returns safe zero-value empty states', () => {
     expect(buildLearnerDashboard([], [], []).summary).toEqual({
       activeCourses: 0,

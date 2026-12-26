@@ -7,14 +7,11 @@ import {
   getLessonNavigation,
   getNextLearningLesson,
 } from './course';
+import { getLearnerEnrollmentAccessWhere } from './learner-enrollment-access';
 
 export async function getLearnerCourse(userId: string, slug: string) {
   const enrollment = await db.enrollment.findFirst({
-    where: {
-      userId,
-      status: { in: ['ACTIVE', 'COMPLETED'] },
-      course: { slug },
-    },
+    where: getLearnerEnrollmentAccessWhere(userId, new Date(), 'read', slug),
     select: {
       status: true,
       course: {

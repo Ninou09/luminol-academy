@@ -3,6 +3,7 @@ import 'server-only';
 import { requireUser } from '@luminol/auth';
 import { db } from '@luminol/database';
 
+import { getLearnerEnrollmentAccessWhere } from './learner-enrollment-access';
 import {
   splitLearnerSessionSchedule,
   type LearnerSessionScheduleItem,
@@ -20,13 +21,15 @@ export async function getLearnerSessionSchedule(now = new Date()) {
           status: 'SCHEDULED',
           startsAt: { gte: now },
           cohort: {
+            status: { in: ['PLANNED', 'ACTIVE'] },
             enrollments: {
               some: {
                 active: true,
-                enrollment: {
-                  userId: user.id,
-                  status: 'ACTIVE',
-                },
+                enrollment: getLearnerEnrollmentAccessWhere(
+                  user.id,
+                  now,
+                  'active',
+                ),
               },
             },
           },

@@ -11,6 +11,12 @@ import {
 } from '@luminol/localization';
 import Link from 'next/link';
 
+import { StudentOverview } from '../components/student-overview';
+import {
+  courseAccessOnDashboard,
+  dashboardOverviewCopy,
+} from '../lib/dashboard-overview';
+import { getLearnerSessionSchedule } from '../lib/learner-session-schedule.server';
 import { PortalHeader } from '../components/portal-header';
 import { getLearnerDashboard } from '../lib/dashboard.server';
 import {
@@ -140,7 +146,12 @@ export default async function Page() {
   }
   const copy = getPortalCopy(locale).dashboard;
   const extras = dashboardExtras[locale];
-  const dashboard = await getLearnerDashboard(user.id);
+  const now = new Date();
+  const [dashboard, schedule] = await Promise.all([
+    getLearnerDashboard(user.id),
+    getLearnerSessionSchedule(now),
+  ]);
+  const overviewCopy = dashboardOverviewCopy[locale];
   const firstName = user.firstName?.trim();
   const websiteUrl = resolveWebsiteOrigin();
   const number = (value: number) => formatLocalizedNumber(value, locale);
@@ -150,7 +161,7 @@ export default async function Page() {
     <main>
       <PortalHeader />
 
-      <div className="dashboard-shell">
+      <div className="dashboard-shell student-dashboard">
         <section className="dashboard-intro" aria-labelledby="dashboard-title">
           <div>
             <p className="eyebrow">{copy.eyebrow}</p>
@@ -176,10 +187,24 @@ export default async function Page() {
           </p>
         </section>
 
+        <StudentOverview
+          locale={locale}
+          dashboard={dashboard}
+          nextSession={schedule.upcoming[0] ?? null}
+          now={now}
+        />
         <section className="summary-grid" aria-label={copy.eyebrow}>
           <article>
             <span>{copy.activeProgrammes}</span>
-            <strong>{number(dashboard.summary.activeCourses)}</strong>
+            <strong>
+              {number(
+                dashboard.courses.filter(
+                  (course) =>
+                    course.status === 'ACTIVE' &&
+                    courseAccessOnDashboard(course, now),
+                ).length,
+              )}
+            </strong>
           </article>
           <article>
             <span>{copy.averageProgress}</span>
@@ -248,13 +273,17 @@ export default async function Page() {
                       <span style={{ width: `${course.progress}%` }} />
                     </div>
                     <p className="course-note">
-                      {course.status === 'PENDING'
-                        ? extras.pending
-                        : course.status === 'COMPLETED'
-                          ? extras.complete
-                          : extras.saved}
+                      {course.expiresAt && course.expiresAt <= now
+                        ? overviewCopy.accessExpired
+                        : !course.coursePublished
+                          ? overviewCopy.accessUnavailable
+                          : course.status === 'PENDING'
+                            ? extras.pending
+                            : course.status === 'COMPLETED'
+                              ? extras.complete
+                              : extras.saved}
                     </p>
-                    {course.status !== 'PENDING' ? (
+                    {courseAccessOnDashboard(course, now) ? (
                       <Link
                         className="course-link"
                         href={localizeHref(locale, `/courses/${course.slug}`)}
@@ -280,7 +309,7 @@ export default async function Page() {
               </div>
               <a
                 href={new URL(
-                  localizeHref(locale, '/#schools'),
+                  localizeHref(locale, '/programmes'),
                   websiteUrl,
                 ).toString()}
               >
