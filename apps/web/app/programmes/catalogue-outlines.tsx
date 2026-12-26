@@ -29,6 +29,7 @@ import {
   peoplePhotos,
   type PeoplePhoto,
 } from '../../lib/people-photos';
+import { getProgrammeCatalogueCover } from '../../lib/programme-catalogue-covers';
 import {
   getProgrammeCover,
   programmeCoverCredit,
@@ -41,7 +42,7 @@ import {
 import { getSchools, type SchoolSlug } from '../../lib/schools';
 import styles from './page.module.css';
 
-const copy = {
+const enquiryCopy = {
   en: {
     status: 'Enquire about availability',
     action: 'Request information',
@@ -83,18 +84,24 @@ function ReferenceCard({
   action?: { href: string; label: string } | undefined;
   outline?: boolean;
   waitlistDialog?: { preview: boolean; href: string } | undefined;
-  enquiry?: {
-    label: string;
-    href: string;
-    preview: boolean;
-    source: 'reviewed-outline' | 'published-programme';
-  };
+  enquiry?:
+    | {
+        school?: 'TRAINING';
+        label: string;
+        href: string;
+        preview: boolean;
+        source: 'reviewed-outline' | 'published-programme';
+      }
+    | undefined;
 }) {
-  const cover = getProgrammeCover(
-    id === 'act-therapy-techniques-course'
-      ? 'acceptance-commitment-therapy-act'
-      : id,
-  );
+  const catalogueCover = getProgrammeCatalogueCover(id);
+  const cover =
+    catalogueCover ??
+    getProgrammeCover(
+      id === 'act-therapy-techniques-course'
+        ? 'acceptance-commitment-therapy-act'
+        : id,
+    );
   const image = cover ?? fallbackImage;
   const credit =
     image.credit ?? (cover ? programmeCoverCredit : illustrativePhotoCredit);
@@ -104,6 +111,7 @@ function ReferenceCard({
       data-reveal
       className={styles.card}
       aria-labelledby={titleId}
+      data-catalogue-theme={catalogueCover?.theme}
       data-programme-outline-card={outline || undefined}
       data-paid-training-card={!outline || undefined}
     >
@@ -111,6 +119,7 @@ function ReferenceCard({
         className={styles.image}
         src={image.src}
         alt={image.alt[locale]}
+        quality={catalogueCover ? 90 : 75}
         width={image.width}
         height={image.height}
         sizes="(max-width: 580px) 92vw, (max-width: 920px) 45vw, 370px"
@@ -160,7 +169,7 @@ function ReferenceCard({
                 data-editorial-primary
               >
                 {action.label}{' '}
-                {!outline && (
+                {!outline && id !== 'short-term-therapies' && (
                   <span className="external-arrow" aria-hidden="true" />
                 )}
               </a>
@@ -176,13 +185,13 @@ function ReferenceCard({
               preview={enquiry.preview}
               programme={{
                 slug: id,
-                school: 'PSYCHOLOGY',
+                school: enquiry.school ?? 'PSYCHOLOGY',
                 source: enquiry.source,
               }}
               intent="interest"
             />
           )}
-          {!outline && id === 'short-term-therapies' ? (
+          {!outline && id === 'short-term-therapies' && !enquiry ? (
             <Link
               href={localizeHref(locale, `/programmes/${id}`)}
               className={styles.secondaryAction}
@@ -203,7 +212,7 @@ export function CatalogueOutline({
   entry: ReturnType<typeof getCatalogueOutlines>[number];
   locale: Locale;
 }) {
-  const text = copy[locale];
+  const text = enquiryCopy[locale];
   return (
     <ReferenceCard
       id={entry.slug}
@@ -251,6 +260,7 @@ export function CataloguePaidTraining({
   locale: Locale;
 }) {
   const { event, image, school } = row;
+  const shortTerm = event.id === 'short-term-therapies';
   const copy = eventsCopy[locale];
   const date = event.date ? catalogueDate(locale, event.date) : copy.dateTbc;
   const format = localizeProgrammeDelivery(locale, trainingFormat(event));
@@ -273,16 +283,39 @@ export function CataloguePaidTraining({
       ]}
       fallbackImage={image}
       waitlistDialog={
-        dialog ? { preview, href: nativeWaitlistHref(locale) } : undefined
+        !shortTerm && dialog
+          ? { preview, href: nativeWaitlistHref(locale) }
+          : undefined
       }
-      action={
-        registrationHref
+      enquiry={
+        shortTerm
           ? {
-              href: registrationHref,
-              label:
-                event.status === 'waitlist' ? copy.joinWaitlist : copy.details,
+              label: enquiryCopy[locale].action,
+              href: localizeHref(
+                locale,
+                `/contact?programme=${event.id}&intake=programme&source=reviewed-outline#contact-form`,
+              ),
+              preview: !nativeProgrammeInterestEnabled(),
+              source: 'reviewed-outline',
+              school: 'TRAINING',
             }
           : undefined
+      }
+      action={
+        shortTerm
+          ? {
+              href: localizeHref(locale, `/programmes/${event.id}`),
+              label: localizeProgrammeViewAction(locale),
+            }
+          : registrationHref
+            ? {
+                href: registrationHref,
+                label:
+                  event.status === 'waitlist'
+                    ? copy.joinWaitlist
+                    : copy.details,
+              }
+            : undefined
       }
     />
   );

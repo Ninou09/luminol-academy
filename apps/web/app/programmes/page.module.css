@@ -1174,3 +1174,224 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* An editorial collection: the same hue as each reviewed programme page,
+   balanced against the academy's deep navy, cream and muted brass. */
+.card[data-catalogue-theme='petrol'] {
+  --catalogue-hue: 200;
+  --catalogue-sat: 62%;
+}
+.card[data-catalogue-theme='sapphire'] {
+  --catalogue-hue: 221;
+  --catalogue-sat: 65%;
+}
+.card[data-catalogue-theme='wine'] {
+  --catalogue-hue: 340;
+  --catalogue-sat: 37%;
+}
+.card[data-catalogue-theme='jade'] {
+  --catalogue-hue: 157;
+  --catalogue-sat: 48%;
+}
+.card[data-catalogue-theme='garnet'] {
+  --catalogue-hue: 354;
+  --catalogue-sat: 58%;
+}
+.card[data-catalogue-theme='teal'] {
+  --catalogue-hue: 184;
+  --catalogue-sat: 53%;
+}
+.card[data-catalogue-theme='aubergine'] {
+  --catalogue-hue: 286;
+  --catalogue-sat: 37%;
+}
+.card[data-catalogue-theme='evergreen'] {
+  --catalogue-hue: 145;
+  --catalogue-sat: 41%;
+}
+.card[data-catalogue-theme='chestnut'] {
+  --catalogue-hue: 27;
+  --catalogue-sat: 47%;
+}
+.card[data-catalogue-theme='ocean'] {
+  --catalogue-hue: 207;
+  --catalogue-sat: 45%;
+}
+.card[data-catalogue-theme='indigo'] {
+  --catalogue-hue: 252;
+  --catalogue-sat: 49%;
+}
+.card[data-catalogue-theme='graphite'] {
+  --catalogue-hue: 215;
+  --catalogue-sat: 22%;
+}
+
+.catalogueResults .grid .card[data-catalogue-theme] {
+  --catalogue-accent: hsl(var(--catalogue-hue) var(--catalogue-sat) 71%);
+  --catalogue-ink: hsl(var(--catalogue-hue) var(--catalogue-sat) 15%);
+  border: 1px solid
+    color-mix(in srgb, var(--catalogue-accent) 30%, var(--gilt-rule));
+  border-radius: 1.15rem 1.15rem 1.05rem 1.05rem;
+  background: color-mix(
+    in srgb,
+    var(--catalogue-ink) 70%,
+    var(--color-brand-night)
+  );
+  box-shadow:
+    0 0.9rem 2rem -1.35rem var(--catalogue-accent),
+    var(--gilt-shadow);
+  isolation: isolate;
+}
+
+.catalogueResults
+  .group
+  .card[data-catalogue-theme]:not([data-catalogue-feature])
+  > .image {
+  aspect-ratio: 16 / 9;
+  height: auto;
+  max-height: none;
+  object-fit: cover;
+  border-block-end: 2px solid
+    color-mix(
+      in srgb,
+      var(--catalogue-accent) 40%,
+      var(--color-editorial-brass)
+    );
+}
+
+.catalogueResults .card[data-catalogue-theme][data-catalogue-feature] > .image {
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  align-self: center;
+  height: auto;
+  max-height: none;
+}
+
+.catalogueResults .card[data-catalogue-theme] .cardBody {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(0.75rem, 1.4vw, 1.05rem);
+  gap: 0.5rem;
+  background:
+    radial-gradient(
+      ellipse at top right,
+      color-mix(in srgb, var(--catalogue-accent) 12%, transparent),
+      transparent 58%
+    ),
+    linear-gradient(155deg, var(--gilt-wash), transparent 50%);
+}
+
+/* Fine gilded corners are decorative only, and stay outside text and buttons. */
+.catalogueResults .card[data-catalogue-theme] .cardBody::before,
+.catalogueResults .card[data-catalogue-theme] .cardBody::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border: 1px solid
+    color-mix(in srgb, var(--color-editorial-brass) 44%, transparent);
+}
+.catalogueResults .card[data-catalogue-theme] .cardBody::before {
+  inset-block-start: 0.32rem;
+  inset-inline-start: 0.32rem;
+  border-inline-end: 0;
+  border-block-end: 0;
+  border-start-start-radius: 0.85rem;
+}
+.catalogueResults .card[data-catalogue-theme] .cardBody::after {
+  inset-block-end: 0.32rem;
+  inset-inline-end: 0.32rem;
+  border-inline-start: 0;
+  border-block-start: 0;
+  border-end-end-radius: 0.85rem;
+}
+.catalogueResults .card[data-catalogue-theme] .meta > span:first-child {
+  color: var(--catalogue-accent);
+}
+.catalogueResults .card[data-catalogue-theme] .cardActions {
+  border-block-start-color: color-mix(
+    in srgb,
+    var(--catalogue-accent) 28%,
+    var(--gilt-rule)
+  );
+}
+
+:global(html[data-motion='full'])
+  .catalogueResults
+  .grid
+  .card[data-catalogue-theme] {
+  transition:
+    box-shadow 550ms ease,
+    border-color 450ms ease,
+    translate 450ms var(--luminol-ease-out);
+}
+:global(html[data-motion='full'])
+  .catalogueResults
+  .card[data-catalogue-theme]
+  > .image {
+  transition: filter 650ms ease;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :global(html[data-motion='full'])
+    .catalogueResults
+    .grid
+    .card[data-catalogue-theme]:hover {
+    translate: 0 -0.3rem;
+    box-shadow:
+      0 1.2rem 3rem -1.25rem var(--catalogue-accent),
+      var(--gilt-shadow);
+  }
+  :global(html[data-motion='full'])
+    .catalogueResults
+    .card[data-catalogue-theme]:hover
+    > .image {
+    filter: brightness(1.05) saturate(1.07);
+  }
+}
+:global(html[data-motion='reduced'])
+  .catalogueResults
+  .card[data-catalogue-theme],
+:global(html[data-motion='reduced'])
+  .catalogueResults
+  .card[data-catalogue-theme]
+  > .image {
+  translate: none;
+  scale: none;
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .catalogueResults .card[data-catalogue-theme],
+  .catalogueResults .card[data-catalogue-theme] > .image {
+    translate: none;
+    scale: none;
+    transition: none;
+  }
+}
+
+/* Keep the three-column catalogue easy to scan without lengthy scrolling. */
+.catalogueResults .card[data-catalogue-theme]:not([data-catalogue-feature]) h3 {
+  font-size: clamp(1.2rem, 1.6vw, 1.55rem);
+}
+.catalogueResults .card[data-catalogue-theme] p {
+  line-height: 1.4;
+}
+.catalogueResults .card[data-catalogue-theme] .cardActions {
+  padding-block-start: 0.55rem;
+  gap: 0.4rem;
+}
+.catalogueResults
+  .card[data-catalogue-theme]
+  .cardActions
+  :is(.primaryAction, .secondaryAction) {
+  min-block-size: 2.75rem;
+  padding: 0.5rem 0.55rem;
+}
+@media (min-width: 760px) {
+  .catalogueResults
+    .card[data-catalogue-theme][data-catalogue-feature]
+    > .image {
+    max-block-size: 16rem;
+  }
+}

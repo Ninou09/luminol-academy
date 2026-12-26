@@ -1,5 +1,11 @@
 import { CuratedMedia } from '../../../components/curated-media';
 import { getCuratedProgrammeMedia } from '../../../lib/curated-media';
+import {
+  getProgrammeSupplementalPhoto,
+  getActAudiencePhoto,
+  supplementalProgrammePhotoCredit,
+} from '../../../lib/programme-supplemental-photos';
+import { illustrativePhotoCredit } from '../../../lib/people-photos';
 import { AcademyLogo } from '../../../components/academy-logo';
 import { ProgrammeEmblem } from '../../../components/programme-emblem';
 import {
@@ -34,11 +40,7 @@ import { ProgrammePhotoMotion } from '../../../components/programme-photo-motion
 import { NativeWaitlistDialog } from '../../../components/native-waitlist-dialog';
 import {
   nativeProgrammeInterestEnabled,
-  nativeWaitlistEnabled,
-  nativeWaitlistHref,
-  nativeWaitlistPreview,
   isNativeWaitlistOpen,
-  eventRegistrationHref,
 } from '../../../lib/native-waitlist.server';
 import { getPublicEvents } from '../../../lib/public-events';
 import { nativeWaitlistSlug } from '../../../lib/native-waitlist';
@@ -410,6 +412,17 @@ function ReviewedSyllabus({
   const copy = DETAIL_COPY[locale];
   const variants = getOutlineVariants(reviewed.slug, locale);
   const gallery = getProgrammeEditorialPhotos(reviewed.slug);
+  const extraPhoto = getProgrammeSupplementalPhoto(reviewed.slug);
+  const reusedPhoto = [
+    'child-psychology-diagnosis-intervention',
+    'learning-difficulties-parents-teachers',
+  ].includes(reviewed.slug)
+    ? getCuratedProgrammeMedia(reviewed.slug)[0]
+    : undefined;
+  const gapPhoto =
+    reviewed.slug === ACT_SLUG && !includeOriginalFacts
+      ? undefined
+      : (extraPhoto ?? reusedPhoto);
   return (
     <div
       className={styles.syllabus}
@@ -419,6 +432,7 @@ function ReviewedSyllabus({
         reviewed.modules[locale].length === 0 ? 'brief' : 'outline'
       }
       data-course-facts={includeOriginalFacts || undefined}
+      data-course-specific={reviewed.slug}
     >
       {reviewed.learningFocus ? (
         <div
@@ -449,7 +463,7 @@ function ReviewedSyllabus({
             {gallery ? (
               <p
                 id="programme-editorial-photo-credit"
-                className={styles.mediaNote}
+                className={styles.accessibleMediaNote}
                 data-programme-media-note
               >
                 {programmeVisualCopy[locale].disclosure}
@@ -503,6 +517,13 @@ function ReviewedSyllabus({
                 ))}
               </ul>
             </div>
+          ) : null}
+          {gapPhoto ? (
+            <SupplementalProgrammeFrame
+              photo={gapPhoto}
+              locale={locale}
+              reused={Boolean(reusedPhoto)}
+            />
           ) : null}
         </div>
         <div className={styles.editorialCompanion} data-editorial-detail-visual>
@@ -636,6 +657,60 @@ const practiceGalleryCopy = {
 
 // Each of the approved images lives beside the relevant course content.
 // These are editorial examples; their source and unchanged crop remain recorded.
+function SupplementalProgrammeFrame({
+  photo,
+  locale,
+  reused = false,
+  placement,
+}: {
+  photo: NonNullable<ReturnType<typeof getProgrammeSupplementalPhoto>>;
+  locale: Locale;
+  reused?: boolean;
+  placement?: 'act-audience';
+}) {
+  return (
+    <figure
+      className={styles.supplementalPhoto}
+      data-programme-supplemental-photo
+      data-supplemental-placement={placement}
+      data-programme-photo-reveal
+      data-photo-origin="ai-assisted"
+      data-media-source={
+        reused
+          ? illustrativePhotoCredit.source
+          : supplementalProgrammePhotoCredit.source
+      }
+      data-media-license={
+        reused
+          ? illustrativePhotoCredit.license
+          : supplementalProgrammePhotoCredit.license
+      }
+      data-media-crop={
+        reused ? 'full-frame' : supplementalProgrammePhotoCredit.crop
+      }
+    >
+      <Image
+        src={photo.src}
+        width={photo.width}
+        height={photo.height}
+        alt={photo.alt[locale]}
+        quality={90}
+        sizes="(max-width: 820px) 90vw, (max-width: 1400px) 47vw, 680px"
+      />
+    </figure>
+  );
+}
+
+function closingPhotos(slug: string) {
+  const photos = getCuratedProgrammeMedia(slug);
+  return [
+    'child-psychology-diagnosis-intervention',
+    'learning-difficulties-parents-teachers',
+  ].includes(slug)
+    ? photos.slice(1)
+    : photos;
+}
+
 function ProgrammeEditorialFrame({
   slug,
   locale,
@@ -835,35 +910,7 @@ async function ReviewedProgrammePage({
   const currentEvent = isShortTerm
     ? (await getPublicEvents()).find(isNativeWaitlistOpen)
     : undefined;
-  const nextAction = isShortTerm ? (
-    currentEvent ? (
-      nativeWaitlistEnabled() || nativeWaitlistPreview() ? (
-        <NativeWaitlistDialog
-          locale={locale}
-          copy={getPublicCopy(locale).form}
-          className={styles.enquiryAction}
-          label={text.waitlistLabel}
-          title={reviewed.title[locale]}
-          href={nativeWaitlistHref(locale)}
-          preview={!nativeWaitlistEnabled()}
-        />
-      ) : (
-        <ButtonLink
-          href={
-            eventRegistrationHref(locale, currentEvent) ??
-            localizeHref(locale, '/contact')
-          }
-          variant="primary"
-        >
-          {text.waitlistLabel}
-        </ButtonLink>
-      )
-    ) : (
-      <ButtonLink href={localizeHref(locale, '/contact')} variant="primary">
-        {text.interestLabel}
-      </ButtonLink>
-    )
-  ) : (
+  const nextAction = (
     <DialogueAction
       locale={locale}
       title={reviewed.title[locale]}
@@ -983,7 +1030,14 @@ async function ReviewedProgrammePage({
               includeOriginalFacts
             />
             <CuratedMedia
-              photos={getCuratedProgrammeMedia(reviewed.slug)}
+              photos={closingPhotos(reviewed.slug)}
+              wideSingle={true}
+              programmeFinish={[
+                'family-counselor-course',
+                'child-psychology-diagnosis-intervention',
+                'effective-parenting-program',
+                'learning-difficulties-parents-teachers',
+              ].includes(reviewed.slug)}
               locale={locale}
               existingProvenanceId={
                 getProgrammeEditorialPhotos(reviewed.slug)
@@ -1400,6 +1454,13 @@ export default async function ProgrammeDetailPage({
                         </li>
                       ))}
                     </ul>
+                    {isAct ? (
+                      <SupplementalProgrammeFrame
+                        photo={getActAudiencePhoto()}
+                        locale={locale}
+                        placement="act-audience"
+                      />
+                    ) : null}
                   </section>
                 ) : null}
               </div>
@@ -1457,6 +1518,12 @@ export default async function ProgrammeDetailPage({
                     </>
                   )}
                 </dl>
+                {isAct && getProgrammeSupplementalPhoto(ACT_SLUG) ? (
+                  <SupplementalProgrammeFrame
+                    photo={getProgrammeSupplementalPhoto(ACT_SLUG)!}
+                    locale={locale}
+                  />
+                ) : null}
               </section>
               {isAct ? enquiryCard : null}
             </div>
@@ -1472,7 +1539,14 @@ export default async function ProgrammeDetailPage({
                   }
                 />
                 <CuratedMedia
-                  photos={getCuratedProgrammeMedia(reviewed.slug)}
+                  photos={closingPhotos(reviewed.slug)}
+                  wideSingle={true}
+                  programmeFinish={[
+                    'family-counselor-course',
+                    'child-psychology-diagnosis-intervention',
+                    'effective-parenting-program',
+                    'learning-difficulties-parents-teachers',
+                  ].includes(reviewed.slug)}
                   locale={locale}
                   existingProvenanceId={
                     getProgrammeEditorialPhotos(reviewed.slug)

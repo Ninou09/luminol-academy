@@ -252,9 +252,30 @@ describe('POST /api/enquiries', () => {
     expect(createEnquiry).not.toHaveBeenCalled();
   });
 
+  it('accepts short-term training as an information request and routes it to TRAINING', async () => {
+    programmeModeFlags.forEach((flag) => vi.stubEnv(flag, '1'));
+    const response = await POST(
+      createRequest({
+        ...outlineInterest,
+        programmeSlug: 'short-term-therapies',
+        school: 'PSYCHOLOGY',
+      }),
+    );
+    expect(response.status).toBe(201);
+    expect(storeCrmQueuedEnquiry).toHaveBeenCalledWith(
+      expect.anything(),
+      undefined,
+      expect.objectContaining({
+        programmeSlug: 'short-term-therapies',
+        school: 'TRAINING',
+      }),
+      {},
+    );
+    expect(getPublicProgrammeBySlug).not.toHaveBeenCalled();
+  });
+
   it.each([
     'unknown-programme',
-    'short-term-therapies',
     'acceptance-commitment-therapy-act',
     'act-therapy-techniques-course',
   ])(

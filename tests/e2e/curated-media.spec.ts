@@ -27,11 +27,27 @@ for (const locale of ['en', 'fr', 'ar']) {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     for (const [route, assets] of Object.entries(curated)) {
       await page.goto(`/${locale}/${route}`);
+      const relocated =
+        route === 'programmes/child-psychology-diagnosis-intervention' ||
+        route === 'programmes/learning-difficulties-parents-teachers';
       const section = page.locator('[data-curated-media]');
-      await expect(section.locator('img')).toHaveCount(assets.length);
+      await expect(section.locator('img')).toHaveCount(
+        assets.length - (relocated ? 1 : 0),
+      );
+      if (relocated)
+        await expect(
+          page.locator(
+            `[data-programme-supplemental-photo] img[src*="${assets[0]}"]`,
+          ),
+        ).toHaveCount(1);
       await page.setViewportSize({ width: 390, height: 900 });
       for (const asset of assets) {
-        const photo = section.locator(`img[src*="${asset}"]`);
+        const photo =
+          relocated && asset === assets[0]
+            ? page.locator(
+                `[data-programme-supplemental-photo] img[src*="${asset}"]`,
+              )
+            : section.locator(`img[src*="${asset}"]`);
         await photo.scrollIntoViewIfNeeded();
         await expect
           .poll(() =>

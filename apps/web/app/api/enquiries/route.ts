@@ -22,7 +22,10 @@ import { after } from 'next/server';
 
 import { dispatchEnquiryCommunications } from '../../../lib/enquiry-communications.server';
 import { getPublicProgrammeBySlug } from '../../../lib/programme-detail';
-import { getReviewedProgrammeOutline } from '../../../lib/reviewed-programme-outlines';
+import {
+  getReviewedProgrammeOutline,
+  shortTermProgramme,
+} from '../../../lib/reviewed-programme-outlines';
 import {
   isProgrammeWaitlist,
   localizeProgrammePublicCopy,
@@ -119,7 +122,9 @@ export async function POST(request: Request): Promise<Response> {
     result.data.programmeSlug
       ? isProgrammeWaitlist(result.data.programmeSlug)
         ? undefined
-        : getReviewedProgrammeOutline(result.data.programmeSlug)
+        : result.data.programmeSlug === shortTermProgramme.slug
+          ? shortTermProgramme
+          : getReviewedProgrammeOutline(result.data.programmeSlug)
       : null;
   if (result.data.programmeInterest === 'reviewed-outline' && !outline)
     return jsonResponse({ code: 'programme_retired' }, 410);
@@ -136,7 +141,11 @@ export async function POST(request: Request): Promise<Response> {
   }
   const school =
     waitlist?.school ??
-    (outline ? 'PSYCHOLOGY' : undefined) ??
+    (outline
+      ? outline.slug === shortTermProgramme.slug
+        ? 'TRAINING'
+        : 'PSYCHOLOGY'
+      : undefined) ??
     (programme
       ? getProgrammeEnquiryDefaults(result.data.locale, programme).school
       : result.data.school);
