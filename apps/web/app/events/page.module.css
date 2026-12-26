@@ -703,3 +703,115 @@
 .hero .heroPhoto img {
   object-position: center;
 }
+
+/* The original workshop section now contains the complementary photos.
+   No secondary gallery and no autoplay; the button remains outside the keyed image. */
+.settings .settingsPhotos {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.9rem, 2vw, 1.6rem);
+  margin-block-end: 0.9rem;
+}
+.settingAlbum {
+  display: grid;
+  gap: 0.55rem;
+  min-width: 0;
+  padding: clamp(0.65rem, 1.4vw, 1rem);
+  border: 1px solid var(--gilt-rule);
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--color-brand-night) 88%, transparent);
+}
+.settingAlbum h3 {
+  margin: 0;
+  color: var(--color-editorial-cream);
+  font: 500 clamp(1.35rem, 2.4vw, 2rem)/1.35 var(--font-display);
+}
+.settingAlbum h3:dir(rtl) {
+  font-family: var(--font-arabic);
+}
+.settingVisual {
+  position: relative;
+  min-width: 0;
+  inline-size: 100%;
+}
+.settingsPhotos .settingAlbum .settingPhoto {
+  aspect-ratio: 3 / 2;
+  inline-size: 100%;
+  min-height: 0;
+  max-height: 24rem;
+  border-radius: 0.55rem;
+  overflow: hidden;
+  border: 1px solid var(--gilt-rule);
+  background: var(--color-brand-night);
+  box-shadow: none;
+}
+.settingPhoto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.settingSwitch {
+  position: absolute;
+  z-index: 4;
+  inset-inline-end: 0.75rem;
+  inset-block-end: 0.75rem;
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border: 1px solid var(--color-editorial-brass-light);
+  border-radius: 50%;
+  background: var(--color-brand-night);
+  color: var(--color-editorial-cream);
+  font-size: 1.35rem;
+  cursor: pointer;
+  box-shadow: 0 0.4rem 1rem rgb(0 0 0 / 0.38);
+}
+.settingSwitch:is(:hover, :focus-visible) {
+  background: var(--color-editorial-brass-light);
+  color: var(--color-brand-night);
+}
+.settingSwitch:focus-visible {
+  outline: 2px solid var(--color-editorial-cream);
+  outline-offset: 3px;
+}
+.settingPosition {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0;
+  min-height: 1rem;
+}
+.settingPosition > span:not(.positionLabel) {
+  display: block;
+  inline-size: 0.4rem;
+  block-size: 0.4rem;
+  border: 1px solid var(--color-editorial-brass-light);
+  border-radius: 50%;
+}
+.settingPosition .currentDot {
+  background: var(--color-editorial-brass-light);
+}
+.positionLabel {
+  color: var(--color-editorial-cream);
+  font-size: 0.75rem;
+  margin-inline-start: 0.3rem;
+}
+@media (max-width: 760px) {
+  .settings .settingsPhotos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global(html[data-motion='full']) .settingAlbum .settingPhoto {
+    animation: setting-photo-arrive 350ms ease-out both;
+  }
+  @keyframes setting-photo-arrive {
+    from {
+      opacity: 0.72;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}

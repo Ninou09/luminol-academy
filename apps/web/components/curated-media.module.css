@@ -40,10 +40,12 @@
   block-size: auto;
   border-radius: 0.3rem 1rem;
 }
-.frame figcaption {
-  margin-block-start: 0.45rem;
+.provenance {
+  margin: 0 auto;
+  max-inline-size: 55ch;
+  line-height: 1.65;
   color: var(--color-editorial-cream);
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   text-align: center;
 }
 @media (max-width: 700px) {

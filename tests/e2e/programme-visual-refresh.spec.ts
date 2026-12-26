@@ -95,9 +95,9 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
       await expect(note).toBeVisible();
       await expect(note).toContainText(
         {
-          en: 'Visuals created with AI present the subject; they are not photographs of actual Academy sessions.',
-          fr: 'Les visuels créés à l’aide de l’IA présentent le sujet ; ils ne sont pas des photographies de séances réelles de l’académie.',
-          ar: 'تُقدّم الصور المنشأة بمساعدة الذكاء الاصطناعي موضوع التكوين، ولا توثّق حصصًا تدريبية حقيقية للأكاديمية.',
+          en: 'Example learning scenes',
+          fr: 'Exemples de situations d’apprentissage',
+          ar: 'أمثلة على مواقف التعلّم',
         }[locale],
       );
       const photos = gallery.locator('figure[data-programme-photo-slot]');

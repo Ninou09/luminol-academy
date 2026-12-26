@@ -102,9 +102,9 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
     await expect(mediaNote).toBeVisible();
     await expect(mediaNote).toHaveText(
       {
-        en: 'Course artwork, not a session photograph.',
-        fr: 'Visuel du programme, pas une photo de séance.',
-        ar: 'عمل بصري عن البرنامج، وليس صورة لجلسة فعلية.',
+        en: 'Programme cover',
+        fr: 'Couverture du programme',
+        ar: 'غلاف البرنامج',
       }[locale],
     );
     const mediaNoteId = await mediaNote.getAttribute('id');

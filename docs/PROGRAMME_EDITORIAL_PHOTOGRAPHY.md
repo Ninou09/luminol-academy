@@ -3,8 +3,9 @@
 The second programme editorial collection has been reviewed and approved for
 the twelve detail pages. These are AI-generated educational context scenes, not
 documentary images of Luminol Academy, its personnel, patients, students, or
-actual classes. The site gives this context in English, French and Arabic
-alongside the images. Existing archive photography remains separate.
+actual classes. The site labels the gallery as example learning scenes in English, French and Arabic.
+The media source and license remain recorded in metadata, and existing archive
+photography remains separate.
 
 The files are stored under
 `apps/web/public/media/programmes/editorial/`. Each original image is

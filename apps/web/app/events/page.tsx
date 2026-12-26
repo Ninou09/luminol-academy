@@ -1,5 +1,6 @@
-import { CuratedMedia } from '../../components/curated-media';
-import { curatedMedia } from '../../lib/curated-media';
+import { WorkshopSettingPhoto } from './workshop-setting-photo';
+import { CuratedMediaNote } from '../../components/curated-media';
+import { aboutPhotos, momentPhotos } from '../../lib/people-photos';
 import type { Metadata } from 'next';
 
 import { buildPublicMetadata } from '../../lib/public-metadata';
@@ -128,35 +129,31 @@ export default async function EventsArchive() {
             {text.settings}
           </h2>
           <div className={styles.settingsPhotos}>
-            {[brandSeries.online, brandSeries.inperson].map((photo, index) => (
-              <PhotoCard
-                key={photo.src}
-                photo={photo}
-                locale={locale}
-                sizes="(max-width: 640px) 92vw, 46vw"
-                className={styles.settingPhoto}
-                caption={
-                  {
-                    en: ['Online workshops', 'In-person workshops'],
-                    fr: ['Ateliers en ligne', 'Ateliers en présentiel'],
-                    ar: ['ورش عن بُعد', 'ورش حضورية'],
-                  }[locale][index]!
-                }
-              />
-            ))}
+            <WorkshopSettingPhoto
+              locale={locale}
+              label={
+                {
+                  en: 'Online workshops',
+                  fr: 'Ateliers en ligne',
+                  ar: 'ورش عن بُعد',
+                }[locale]
+              }
+              photos={[brandSeries.online, momentPhotos.onlineCourseFlatlay]}
+            />
+            <WorkshopSettingPhoto
+              locale={locale}
+              label={
+                {
+                  en: 'In-person workshops',
+                  fr: 'Ateliers en présentiel',
+                  ar: 'ورش حضورية',
+                }[locale]
+              }
+              photos={[brandSeries.inperson, aboutPhotos.event]}
+            />
           </div>
+          <CuratedMediaNote locale={locale} />
         </section>
-        <CuratedMedia
-          photos={curatedMedia.events}
-          locale={locale}
-          title={
-            {
-              en: 'Learning in different settings',
-              fr: 'Apprendre dans différents contextes',
-              ar: 'التعلّم في سياقات مختلفة',
-            }[locale]
-          }
-        />
       </main>
       <SiteFooter />
     </>

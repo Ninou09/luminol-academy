@@ -954,6 +954,11 @@ async function ReviewedProgrammePage({
             <CuratedMedia
               photos={getCuratedProgrammeMedia(reviewed.slug)}
               locale={locale}
+              existingProvenanceId={
+                getProgrammeEditorialPhotos(reviewed.slug)
+                  ? 'programme-editorial-photo-credit'
+                  : undefined
+              }
             />
             <ProgrammeJourney locale={locale} />
             <ProgrammeFaq locale={locale} />
@@ -1442,6 +1447,11 @@ export default async function ProgrammeDetailPage({
                 <CuratedMedia
                   photos={getCuratedProgrammeMedia(reviewed.slug)}
                   locale={locale}
+                  existingProvenanceId={
+                    getProgrammeEditorialPhotos(reviewed.slug)
+                      ? 'programme-editorial-photo-credit'
+                      : undefined
+                  }
                 />
                 <ProgrammeJourney locale={locale} />
                 <ProgrammeFaq locale={locale} />

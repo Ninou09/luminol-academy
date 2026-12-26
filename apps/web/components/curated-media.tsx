@@ -7,19 +7,37 @@ import {
 import styles from './curated-media.module.css';
 
 const label = {
-  en: 'Created with AI · not a session photo',
-  fr: 'Créé avec l’IA · pas une photo de séance',
-  ar: 'أُنشئت بالذكاء الاصطناعي · ليست صورة لجلسة فعلية',
+  en: 'Example learning scenes',
+  fr: 'Exemples de situations d’apprentissage',
+  ar: 'أمثلة على مواقف التعلّم',
 } as const;
+
+// One visible media note per collection, rather than a caption on every image.
+const provenance = {
+  en: 'Example learning scenes',
+  fr: 'Exemples de situations d’apprentissage',
+  ar: 'أمثلة على مواقف التعلّم',
+} as const;
+
+export function CuratedMediaNote({ locale }: { locale: Locale }) {
+  return (
+    <p className={styles.provenance} data-media-note>
+      {provenance[locale]}
+    </p>
+  );
+}
 
 export function CuratedMedia({
   photos,
   locale,
   title,
+  existingProvenanceId,
 }: {
   photos: readonly PeoplePhoto[];
   locale: Locale;
   title?: string;
+  /** Reference an existing, visible note only when it covers these same photos. */
+  existingProvenanceId?: string | undefined;
 }) {
   if (!photos.length) return null;
   return (
@@ -27,6 +45,7 @@ export function CuratedMedia({
       className={styles.media}
       data-curated-media
       aria-label={title ?? label[locale]}
+      aria-describedby={existingProvenanceId}
     >
       {title ? <h2>{title}</h2> : null}
       <div className={styles.grid}>
@@ -50,10 +69,10 @@ export function CuratedMedia({
               quality={90}
               sizes={`(max-width: 700px) 90vw, ${Math.min(640, Math.floor(photo.width / 2))}px`}
             />
-            <figcaption>{label[locale]}</figcaption>
           </figure>
         ))}
       </div>
+      {existingProvenanceId ? null : <CuratedMediaNote locale={locale} />}
     </section>
   );
 }

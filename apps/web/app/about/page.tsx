@@ -448,17 +448,7 @@ export default async function AboutPage() {
             />
           </figure>
         </section>
-        <CuratedMedia
-          photos={curatedMedia.about}
-          locale={locale}
-          title={
-            {
-              en: 'A moment before learning',
-              fr: 'Un instant avant d’apprendre',
-              ar: 'لحظة قبل التعلّم',
-            }[locale]
-          }
-        />
+        <CuratedMedia photos={curatedMedia.about} locale={locale} />
       </main>
       <SiteFooter />
     </>
