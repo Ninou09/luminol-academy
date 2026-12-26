@@ -100,15 +100,34 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
           ar: 'أمثلة على مواقف التعلّم',
         }[locale],
       );
-      const photos = gallery.locator('figure[data-programme-photo-slot]');
+      const photos = main.locator('figure[data-programme-photo-slot]');
       await expect(photos).toHaveCount(3);
-      await expect(gallery).toHaveAttribute(
+      const syllabus = main.locator('[data-reviewed-syllabus]');
+      await expect(syllabus).toHaveAttribute(
         'data-programme-photo-layout',
         /feature|triptych|spread/,
       );
       galleryLayouts.add(
-        (await gallery.getAttribute('data-programme-photo-layout'))!,
+        (await syllabus.getAttribute('data-programme-photo-layout'))!,
       );
+      const chaptersWithPhotos = syllabus.locator('[data-editorial-chapter]');
+      await expect(chaptersWithPhotos).toHaveCount(3);
+      for (const [index, chapter] of (
+        await chaptersWithPhotos.all()
+      ).entries()) {
+        await expect(
+          chapter.locator('figure[data-programme-photo-slot]'),
+        ).toHaveCount(1);
+        await expect(
+          chapter.locator('figure[data-programme-photo-slot]'),
+        ).toHaveAttribute(
+          'data-programme-photo-slot',
+          ['lead', 'detail', 'practice'][index]!,
+        );
+        await expect(
+          chapter.getByRole('heading', { level: 2 }).first(),
+        ).toBeVisible();
+      }
       const photoSources = await photos.locator('> img').evaluateAll((images) =>
         images.map((image) => {
           const src = image.getAttribute('src') ?? '';
@@ -172,9 +191,8 @@ test('strong-colour programme keeps exposed text legible, artwork and extensible
       await expect(
         main.locator('[data-programme-practice-gallery]'),
       ).toBeVisible();
-      const gallery = main.locator('[data-programme-practice-gallery]');
       await expect(
-        gallery.locator('figure[data-programme-photo-slot] > img'),
+        main.locator('figure[data-programme-photo-slot] > img'),
       ).toHaveCount(3);
       await expect(main.locator('[data-programme-media-note]')).toBeVisible();
       for (const width of [320, 390, 1024, 1920]) {
