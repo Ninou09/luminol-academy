@@ -168,14 +168,21 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
     );
     await expect(audio).toHaveAttribute('preload', 'none');
     await expect(audio).not.toHaveAttribute('autoplay', '');
-    const response = await request.get(path);
+    const response = await request.get(path, { maxRedirects: 0 });
     expect(response.ok()).toBe(true);
     expect(response.headers()['content-type']).toContain('audio/mpeg');
     expect((await response.body()).length).toBeGreaterThan(80_000);
-    const alternateResponse = await request.get(alternate);
+    const alternateResponse = await request.get(alternate, { maxRedirects: 0 });
     expect(alternateResponse.ok()).toBe(true);
     expect(alternateResponse.headers()['content-type']).toContain('audio/ogg');
     expect((await alternateResponse.body()).length).toBeGreaterThan(80_000);
+    const range = await request.get(alternate, {
+      maxRedirects: 0,
+      headers: { Range: 'bytes=0-4095' },
+    });
+    expect(range.status()).toBe(206);
+    expect(range.headers()['content-range']).toMatch(/^bytes 0-4095\/\d+$/);
+    expect((await range.body()).length).toBe(4096);
     await audio.evaluate((el: HTMLAudioElement) => {
       el.load();
     });
