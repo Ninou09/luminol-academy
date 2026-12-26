@@ -5,6 +5,7 @@ import {
   type Locale,
 } from '@luminol/localization';
 import type { LearnerSessionScheduleItem } from '../lib/learner-session-schedule';
+import type { LuminolPointsBalance } from '@luminol/database';
 import { getWebsiteHref } from '../lib/website-url';
 
 const copy = {
@@ -14,6 +15,7 @@ const copy = {
     noSessions: 'No sessions scheduled yet.',
     calendar: 'Open calendar',
     points: 'Luminol Points',
+    pointsReview: 'Balance under review',
     pointsBody:
       'Rewards are not active yet. The academy will announce the conditions before launch.',
     support: 'Need a hand?',
@@ -28,6 +30,7 @@ const copy = {
     noSessions: 'Aucune séance planifiée.',
     calendar: 'Ouvrir le calendrier',
     points: 'Points Luminol',
+    pointsReview: 'Solde en cours de vérification',
     pointsBody:
       'Les récompenses ne sont pas encore actives. L’académie annoncera les conditions avant le lancement.',
     support: 'Besoin d’aide ?',
@@ -42,6 +45,7 @@ const copy = {
     noSessions: 'لا توجد حصص مجدولة حالياً.',
     calendar: 'فتح التقويم',
     points: 'نقاط لومينول',
+    pointsReview: 'الرصيد قيد المراجعة',
     pointsBody:
       'المكافآت غير مفعّلة بعد. ستعلن الأكاديمية عن الشروط قبل الإطلاق.',
     support: 'تحتاج إلى مساعدة؟',
@@ -56,11 +60,13 @@ export function StudentSidePanel({
   sessions,
   now,
   demo = false,
+  points = null,
 }: {
   locale: Locale;
   sessions: readonly LearnerSessionScheduleItem[];
   now: Date;
   demo?: boolean;
+  points?: LuminolPointsBalance | null;
 }) {
   const t = copy[locale];
   return (
@@ -128,11 +134,26 @@ export function StudentSidePanel({
           <strong className="rail-points-number">
             {formatLocalizedNumber(120, locale)}
           </strong>
+        ) : points ? (
+          points.reviewRequired ? (
+            <p>{t.pointsReview}</p>
+          ) : (
+            <strong className="rail-points-number">
+              {formatLocalizedNumber(points.availablePoints, locale)}
+            </strong>
+          )
         ) : (
           <p>{t.pointsBody}</p>
         )}
-        {demo && (
-          <a href="#demo-points" className="student-calendar-link">
+        {(demo || points) && (
+          <a
+            href={
+              demo
+                ? '#demo-points'
+                : localizeHref(locale, '/account#points-title')
+            }
+            className="student-calendar-link"
+          >
             {t.points}
           </a>
         )}

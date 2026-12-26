@@ -1,6 +1,8 @@
 import { requireUser } from '@luminol/auth';
+import { db, getLearnerPointsBalance } from '@luminol/database';
 import {
   formatLocalizedDate,
+  formatLocalizedNumber,
   localizeHref,
   type Locale,
 } from '@luminol/localization';
@@ -27,6 +29,11 @@ const accountExtras = {
     identityChanges:
       'Identity changes are managed securely through your account menu.',
     primaryEmail: 'Primary synchronized email address.',
+    points: 'Luminol Points',
+    pointsAvailable: 'Available points',
+    pointsExplanation:
+      'Internal learning rewards. Points are not money or a cash balance.',
+    pointsReview: 'Your points balance is being reviewed.',
     access: 'Access',
     rolesBody: 'Roles currently assigned to this account.',
     lastSignIn: 'Last sign-in',
@@ -46,6 +53,11 @@ const accountExtras = {
     identityChanges:
       'Les modifications d’identité sont gérées de manière sécurisée depuis le menu de votre compte.',
     primaryEmail: 'Adresse e-mail principale synchronisée.',
+    points: 'Points Luminol',
+    pointsAvailable: 'Points disponibles',
+    pointsExplanation:
+      'Récompenses internes de formation. Ces points ne sont pas de l’argent.',
+    pointsReview: 'Votre solde de points est en cours de vérification.',
     access: 'Accès',
     rolesBody: 'Rôles actuellement attribués à ce compte.',
     lastSignIn: 'Dernière connexion',
@@ -63,6 +75,11 @@ const accountExtras = {
     profile: 'تفاصيل الملف',
     identityChanges: 'تُدار تغييرات الهوية بأمان من خلال قائمة حسابك.',
     primaryEmail: 'البريد الإلكتروني الأساسي المتزامن.',
+    points: 'نقاط لومينول',
+    pointsAvailable: 'النقاط المتاحة',
+    pointsExplanation:
+      'مكافآت تعليمية داخلية. النقاط ليست أموالاً أو رصيداً نقدياً.',
+    pointsReview: 'رصيد نقاطك قيد المراجعة.',
     access: 'الوصول',
     rolesBody: 'الأدوار المعيّنة حالياً لهذا الحساب.',
     lastSignIn: 'آخر تسجيل دخول',
@@ -80,6 +97,9 @@ export default async function AccountPage() {
   const name =
     [user.firstName, user.lastName].filter(Boolean).join(' ') || extras.learner;
   const roles = user.roles.map(({ role }) => role.name);
+  const points = user.roles.some(({ role }) => role.key === 'student')
+    ? await getLearnerPointsBalance(db, user.id)
+    : null;
 
   return (
     <main>
@@ -156,6 +176,26 @@ export default async function AccountPage() {
             </dl>
           </article>
         </section>
+        {points !== null && (
+          <section className="curriculum" aria-labelledby="points-title">
+            <article className="module">
+              <div className="module-heading">
+                <h2 id="points-title">{extras.points}</h2>
+                {points.reviewRequired ? (
+                  <p>{extras.pointsReview}</p>
+                ) : (
+                  <p>
+                    {extras.pointsAvailable}:{' '}
+                    <strong>
+                      {formatLocalizedNumber(points.availablePoints, locale)}
+                    </strong>
+                  </p>
+                )}
+                <p>{extras.pointsExplanation}</p>
+              </div>
+            </article>
+          </section>
+        )}
         <PortalPrivacyLinks locale={locale} />
       </div>
 

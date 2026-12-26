@@ -187,3 +187,5 @@ export * from './staff-roles';
 export * from '../generated/prisma/client';
 
 export * from './crm-intake-outbox';
+
+export * from './luminol-points';

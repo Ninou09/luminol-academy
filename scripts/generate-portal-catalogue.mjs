@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import process from 'node:process';
 
 // Translate the repository's reviewed, public, static TypeScript editorial data
 // using the already locked TypeScript compiler. No CMS, database, network or
@@ -9,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(resolve(root, 'package.json'));
 const ts = require('typescript');
+const prettier = require('prettier');
 const source = resolve(root, 'apps/web/lib');
 const loaded = new Map();
 const allowed = new Set([
@@ -87,7 +89,10 @@ const schools = Object.fromEntries(
 );
 const data = { programmes, events, schools };
 const target = resolve(root, 'apps/portal/lib/catalogue-data.json');
-const output = JSON.stringify(data, null, 2) + '\n';
+const output = await prettier.format(JSON.stringify(data), {
+  parser: 'json',
+  ...(await prettier.resolveConfig(target)),
+});
 if (process.argv.includes('--check')) {
   if (readFileSync(target, 'utf8') !== output)
     throw new Error(

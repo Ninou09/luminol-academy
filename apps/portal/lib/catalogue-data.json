@@ -41,15 +41,9 @@
         ]
       },
       "audience": {
-        "en": [
-          "Psychologists"
-        ],
-        "fr": [
-          "Psychologues"
-        ],
-        "ar": [
-          "الأخصائيون النفسانيون"
-        ]
+        "en": ["Psychologists"],
+        "fr": ["Psychologues"],
+        "ar": ["الأخصائيون النفسانيون"]
       },
       "pricing": "enquire"
     },
@@ -91,18 +85,9 @@
         ]
       },
       "audience": {
-        "en": [
-          "Psychologists",
-          "Physicians"
-        ],
-        "fr": [
-          "Psychologues",
-          "Médecins"
-        ],
-        "ar": [
-          "الأخصائيون النفسانيون",
-          "الأطباء"
-        ]
+        "en": ["Psychologists", "Physicians"],
+        "fr": ["Psychologues", "Médecins"],
+        "ar": ["الأخصائيون النفسانيون", "الأطباء"]
       },
       "pricing": "enquire"
     },
@@ -144,15 +129,9 @@
         ]
       },
       "audience": {
-        "en": [
-          "Psychologists"
-        ],
-        "fr": [
-          "Psychologues"
-        ],
-        "ar": [
-          "الأخصائيون النفسانيون"
-        ]
+        "en": ["Psychologists"],
+        "fr": ["Psychologues"],
+        "ar": ["الأخصائيون النفسانيون"]
       },
       "pricing": "enquire"
     },
@@ -246,11 +225,7 @@
           "دراسة ومناقشة حالات تطبيقية"
         ]
       },
-      "audience": {
-        "en": [],
-        "fr": [],
-        "ar": []
-      },
+      "audience": { "en": [], "fr": [], "ar": [] },
       "pricing": "enquire"
     },
     {
@@ -291,9 +266,7 @@
         ]
       },
       "audience": {
-        "en": [
-          "Clinical, school and educational psychologists"
-        ],
+        "en": ["Clinical, school and educational psychologists"],
         "fr": [
           "Psychologues cliniciens, scolaires et spécialistes de l’éducation"
         ],
@@ -341,15 +314,9 @@
         ]
       },
       "audience": {
-        "en": [
-          "Psychologists"
-        ],
-        "fr": [
-          "Psychologues"
-        ],
-        "ar": [
-          "الأخصائيون النفسانيون"
-        ]
+        "en": ["Psychologists"],
+        "fr": ["Psychologues"],
+        "ar": ["الأخصائيون النفسانيون"]
       },
       "pricing": "enquire"
     },
@@ -391,15 +358,9 @@
         ]
       },
       "audience": {
-        "en": [
-          "Psychologists"
-        ],
-        "fr": [
-          "Psychologues"
-        ],
-        "ar": [
-          "الأخصائيون النفسانيون"
-        ]
+        "en": ["Psychologists"],
+        "fr": ["Psychologues"],
+        "ar": ["الأخصائيون النفسانيون"]
       },
       "pricing": "enquire"
     },
@@ -443,11 +404,7 @@
           "موضوعات مشتركة: الذكاء العاطفي ومشكلات المراحل العمرية والتواصل"
         ]
       },
-      "audience": {
-        "en": [],
-        "fr": [],
-        "ar": []
-      },
+      "audience": { "en": [], "fr": [], "ar": [] },
       "pricing": "enquire"
     },
     {
@@ -485,15 +442,11 @@
         ]
       },
       "audience": {
-        "en": [
-          "Parents, teachers and educational support professionals"
-        ],
+        "en": ["Parents, teachers and educational support professionals"],
         "fr": [
           "Parents, enseignants et professionnels de l’accompagnement éducatif"
         ],
-        "ar": [
-          "الأولياء والمعلمون والمتخصصون في المرافقة التربوية"
-        ]
+        "ar": ["الأولياء والمعلمون والمتخصصون في المرافقة التربوية"]
       },
       "pricing": "enquire"
     },
@@ -511,16 +464,8 @@
         "fr": "Découvrez la formation en auto-hypnose de l’académie, animée par Linda Guesmi. Demandez à notre équipe le programme officiel et les informations sur la prochaine cohorte.",
         "ar": "اكتشف تكوين التنويم الإيحائي الذاتي في الأكاديمية، الذي تقدّمه ليندا قاسمي. اطلب من فريقنا المحاور الرسمية ومعلومات الفوج القادم."
       },
-      "modules": {
-        "en": [],
-        "fr": [],
-        "ar": []
-      },
-      "audience": {
-        "en": [],
-        "fr": [],
-        "ar": []
-      },
+      "modules": { "en": [], "fr": [], "ar": [] },
+      "audience": { "en": [], "fr": [], "ar": [] },
       "pricing": "paid"
     },
     {
@@ -537,16 +482,8 @@
         "fr": "Une formation professionnelle annoncée sur les thérapies brèves. Les manifestations d’intérêt sont ouvertes ; l’académie confirmera la date, la modalité et les conditions de participation.",
         "ar": "تكوين مهني معلَن في العلاجات قصيرة المدى. يمكن تسجيل الاهتمام بالفوج القادم، وتؤكّد الأكاديمية موعد الدورة وصيغة التقديم وشروط المشاركة."
       },
-      "modules": {
-        "en": [],
-        "fr": [],
-        "ar": []
-      },
-      "audience": {
-        "en": [],
-        "fr": [],
-        "ar": []
-      },
+      "modules": { "en": [], "fr": [], "ar": [] },
+      "audience": { "en": [], "fr": [], "ar": [] },
       "pricing": "paid"
     }
   ],
@@ -628,11 +565,7 @@
         "en": "Supporting the family of a child on the autism spectrum",
         "fr": "Soutenir la famille d’un enfant autiste"
       },
-      "audience": {
-        "ar": "الأسر",
-        "en": "Families",
-        "fr": "Familles"
-      },
+      "audience": { "ar": "الأسر", "en": "Families", "fr": "Familles" },
       "pricing": "free",
       "href": "/events"
     },
@@ -645,11 +578,7 @@
         "en": "Addiction in the family: how do we understand and support?",
         "fr": "L’addiction dans la famille : comprendre et soutenir"
       },
-      "audience": {
-        "ar": "الأسر",
-        "en": "Families",
-        "fr": "Familles"
-      },
+      "audience": { "ar": "الأسر", "en": "Families", "fr": "Familles" },
       "pricing": "free",
       "href": "/events"
     },
@@ -662,11 +591,7 @@
         "en": "The family after psychological trauma",
         "fr": "La famille après un traumatisme psychologique"
       },
-      "audience": {
-        "ar": "الأسر",
-        "en": "Families",
-        "fr": "Familles"
-      },
+      "audience": { "ar": "الأسر", "en": "Families", "fr": "Familles" },
       "pricing": "free",
       "href": "/workshops/family-after-trauma"
     }

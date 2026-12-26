@@ -392,6 +392,12 @@ model User {
   crmDealsCreated  CrmDeal[]      @relation("CrmDealCreator")
   crmDealEvents    CrmDealEvent[] @relation("CrmDealEventActor")
 
+  luminolPointsAccount         LuminolPointsAccount?
+  luminolPointsEntries         LuminolPointsEntry[] @relation("PointsLearner")
+  luminolPointsEntriesActed    LuminolPointsEntry[] @relation("PointsActor")
+  luminolPointsPoliciesCreated LuminolPointsPolicy[] @relation("PointsPolicyCreator")
+  luminolPointsRewardsCreated  LuminolPointsReward[] @relation("PointsRewardCreator")
+
   @@index([email])
   @@index([deletedAt])
 }
@@ -653,6 +659,7 @@ model PaymentIntent {
   refunds           Refund[]
   receipts          Receipt[]
   reconciliations   ReconciliationRecord[]
+  luminolPointsEntries LuminolPointsEntry[]
 
   @@unique([provider, providerReference])
   @@index([invoiceId, status])
@@ -1249,6 +1256,7 @@ model Enrollment {
   statusEvents             EnrollmentStatusEvent[]
   organizationSponsorships OrganizationEnrollmentSponsorship[]
   cohortEnrollments        CohortEnrollment[]
+  luminolPointsEntries     LuminolPointsEntry[]
 
   @@unique([userId, courseId])
   @@index([courseId, status])
@@ -2027,4 +2035,75 @@ model CrmDealEvent {
 
   @@index([dealId, occurredAt])
   @@index([actorUserId, occurredAt])
+}
+
+enum LuminolPointsEntryKind {
+  EARN
+  REDEMPTION_RESERVED
+  REFUND_REVERSAL
+  REDEMPTION_RELEASED
+}
+
+enum LuminolPointsRewardKind {
+  DISCOUNT
+  FREE_MATERIAL
+}
+
+model LuminolPointsPolicy {
+  id                  String               @id
+  enabled             Boolean              @default(false)
+  currency            String               @db.Char(3)
+  earningBlockMinor   Int
+  pointsPerBlock      Int
+  maxPointsPerPayment Int
+  eligibleFrom        DateTime
+  refundMode          String
+  createdByUserId     String
+  createdAt           DateTime             @default(now())
+  createdBy           User                 @relation("PointsPolicyCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  entries             LuminolPointsEntry[]
+}
+
+model LuminolPointsReward {
+  id              String                   @id
+  kind            LuminolPointsRewardKind
+  title           String
+  pointsCost      Int
+  enabled         Boolean                  @default(false)
+  createdByUserId String
+  createdAt       DateTime                 @default(now())
+  createdBy       User                     @relation("PointsRewardCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  entries         LuminolPointsEntry[]
+}
+
+model LuminolPointsAccount {
+  userId    String   @id
+  balance   Int      @default(0)
+  updatedAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+}
+
+model LuminolPointsEntry {
+  operationKey    String                @id
+  userId          String
+  actorUserId     String
+  kind            LuminolPointsEntryKind
+  delta           Int
+  policyId        String?
+  paymentIntentId String?
+  enrollmentId    String?
+  rewardId        String?
+  reversesKey     String?               @unique
+  createdAt       DateTime              @default(now())
+  user            User                  @relation("PointsLearner", fields: [userId], references: [id], onDelete: Restrict)
+  actor           User                  @relation("PointsActor", fields: [actorUserId], references: [id], onDelete: Restrict)
+  policy          LuminolPointsPolicy?  @relation(fields: [policyId], references: [id], onDelete: Restrict)
+  paymentIntent   PaymentIntent?        @relation(fields: [paymentIntentId], references: [id], onDelete: Restrict)
+  enrollment      Enrollment?           @relation(fields: [enrollmentId], references: [id], onDelete: Restrict)
+  reward          LuminolPointsReward?  @relation(fields: [rewardId], references: [id], onDelete: Restrict)
+  reverses        LuminolPointsEntry?   @relation("PointsCompensation", fields: [reversesKey], references: [operationKey], onDelete: Restrict)
+  reversedBy      LuminolPointsEntry?   @relation("PointsCompensation")
+
+  @@index([userId, createdAt])
+  @@index([actorUserId])
 }
