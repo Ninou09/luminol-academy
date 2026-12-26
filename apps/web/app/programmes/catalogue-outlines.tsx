@@ -29,6 +29,7 @@ import {
   peoplePhotos,
   type PeoplePhoto,
 } from '../../lib/people-photos';
+import { getProgrammeCatalogueCover } from '../../lib/programme-catalogue-covers';
 import {
   getProgrammeCover,
   programmeCoverCredit,
@@ -93,11 +94,14 @@ function ReferenceCard({
       }
     | undefined;
 }) {
-  const cover = getProgrammeCover(
-    id === 'act-therapy-techniques-course'
-      ? 'acceptance-commitment-therapy-act'
-      : id,
-  );
+  const catalogueCover = getProgrammeCatalogueCover(id);
+  const cover =
+    catalogueCover ??
+    getProgrammeCover(
+      id === 'act-therapy-techniques-course'
+        ? 'acceptance-commitment-therapy-act'
+        : id,
+    );
   const image = cover ?? fallbackImage;
   const credit =
     image.credit ?? (cover ? programmeCoverCredit : illustrativePhotoCredit);
@@ -107,6 +111,7 @@ function ReferenceCard({
       data-reveal
       className={styles.card}
       aria-labelledby={titleId}
+      data-catalogue-theme={catalogueCover?.theme}
       data-programme-outline-card={outline || undefined}
       data-paid-training-card={!outline || undefined}
     >
@@ -114,6 +119,7 @@ function ReferenceCard({
         className={styles.image}
         src={image.src}
         alt={image.alt[locale]}
+        quality={catalogueCover ? 90 : 75}
         width={image.width}
         height={image.height}
         sizes="(max-width: 580px) 92vw, (max-width: 920px) 45vw, 370px"
