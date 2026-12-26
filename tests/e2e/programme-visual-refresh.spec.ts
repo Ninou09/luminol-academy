@@ -312,6 +312,8 @@ test('catalogue request information and view programme share dimensions and fit 
 test('approved supplemental photos fill existing course gaps; brief layouts use full-width information rows', async ({
   page,
 }) => {
+  // Traverses 36 localized routes at four widths; allow cold CI navigation time.
+  test.setTimeout(120_000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const withPhotos = new Set(
     courses.filter(
