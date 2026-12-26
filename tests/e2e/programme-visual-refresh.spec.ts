@@ -92,7 +92,8 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
       await expect(gallery).toBeVisible();
       const note = main.locator('[data-programme-media-note]');
       await expect(note).toHaveCount(1);
-      await expect(note).toBeVisible();
+      await expect(note).toHaveCSS('position', 'absolute');
+      await expect(note).toHaveCSS('clip-path', 'inset(50%)');
       await expect(note).toContainText(
         {
           en: 'Example learning scenes',
@@ -194,7 +195,10 @@ test('strong-colour programme keeps exposed text legible, artwork and extensible
       await expect(
         main.locator('figure[data-programme-photo-slot] > img'),
       ).toHaveCount(3);
-      await expect(main.locator('[data-programme-media-note]')).toBeVisible();
+      await expect(main.locator('[data-programme-media-note]')).toHaveCSS(
+        'clip-path',
+        'inset(50%)',
+      );
       for (const width of [320, 390, 1024, 1920]) {
         await page.setViewportSize({ width, height: 900 });
         const metrics = await page.locator('html').evaluate((el) => ({
@@ -302,5 +306,43 @@ test('catalogue request information and view programme share dimensions and fit 
       );
     }
     await expect(request).toHaveAttribute('aria-haspopup', 'dialog');
+  }
+});
+
+test('approved supplemental photos fill existing course gaps; brief layouts use full-width information rows', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const withPhotos = new Set(
+    courses.filter(
+      (slug) => !['self-hypnosis', 'short-term-therapies'].includes(slug),
+    ),
+  );
+  for (const locale of ['en', 'fr', 'ar'] as const) {
+    for (const slug of courses) {
+      await page.setViewportSize({ width: 1366, height: 900 });
+      await page.goto(`/${locale}/programmes/${slug}`);
+      const main = page.locator('main[data-programme-theme]');
+      const photo = main.locator('[data-programme-supplemental-photo]');
+      await expect(photo).toHaveCount(withPhotos.has(slug) ? 1 : 0);
+      if (withPhotos.has(slug)) {
+        await expect(photo.locator('img')).toHaveAttribute('alt', /.+/);
+        await expect(photo).toHaveAttribute('data-media-source', /.+/);
+        await expect(photo).toBeVisible();
+      } else {
+        const detail = main.locator(
+          '[data-editorial-detail-visual] figure[data-programme-photo-slot="detail"]',
+        );
+        expect((await detail.boundingBox())!.width).toBeGreaterThan(450);
+      }
+      for (const width of [390, 768, 1366, 1920]) {
+        await page.setViewportSize({ width, height: 900 });
+        expect(
+          await page
+            .locator('html')
+            .evaluate((e) => e.scrollWidth - e.clientWidth),
+        ).toBeLessThanOrEqual(1);
+      }
+    }
   }
 });

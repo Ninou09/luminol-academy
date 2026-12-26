@@ -32,18 +32,21 @@ export function CuratedMedia({
   locale,
   title,
   existingProvenanceId,
+  wideSingle = false,
 }: {
   photos: readonly PeoplePhoto[];
   locale: Locale;
   title?: string;
   /** Reference an existing, visible note only when it covers these same photos. */
   existingProvenanceId?: string | undefined;
+  wideSingle?: boolean;
 }) {
   if (!photos.length) return null;
   return (
     <section
       className={styles.media}
       data-curated-media
+      data-curated-wide={(wideSingle && photos.length === 1) || undefined}
       aria-label={title ?? label[locale]}
       aria-describedby={existingProvenanceId}
     >
@@ -58,7 +61,10 @@ export function CuratedMedia({
             data-media-license={illustrativePhotoCredit.license}
             data-media-crop="full-frame"
             style={{
-              maxInlineSize: Math.min(640, Math.floor(photo.width / 2)),
+              maxInlineSize:
+                wideSingle && photos.length === 1
+                  ? undefined
+                  : Math.min(640, Math.floor(photo.width / 2)),
             }}
           >
             <Image
@@ -67,7 +73,11 @@ export function CuratedMedia({
               width={photo.width}
               height={photo.height}
               quality={90}
-              sizes={`(max-width: 700px) 90vw, ${Math.min(640, Math.floor(photo.width / 2))}px`}
+              sizes={
+                wideSingle && photos.length === 1
+                  ? '(max-width: 900px) 90vw, 1120px'
+                  : `(max-width: 700px) 90vw, ${Math.min(640, Math.floor(photo.width / 2))}px`
+              }
             />
           </figure>
         ))}

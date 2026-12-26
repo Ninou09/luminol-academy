@@ -3045,3 +3045,159 @@
 .page[data-programme-theme] .syllabus .editorialCompanion .facts > h2 {
   text-shadow: var(--course-type-shadow);
 }
+
+/* Add photographs only in the measured openings of the existing chapter.
+   Keep the surrounding chapter order, backgrounds, and editorial framing. */
+.accessibleMediaNote {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.supplementalPhoto {
+  position: relative;
+  min-inline-size: 0;
+  overflow: hidden;
+  margin: 0;
+  padding: 0.3rem;
+  border: 1px solid var(--course-gold-rule);
+  border-radius: 0.55rem 1.35rem;
+  background: var(--course-dark);
+}
+.supplementalPhoto img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  border-radius: inherit;
+  object-fit: cover;
+}
+/* The short column is stretched by the original opposite column, so the
+   new figure can fill the actual remaining height without changing content. */
+@media (min-width: 821px) {
+  .page[data-programme-theme]
+    .syllabus[data-course-content='outline']
+    .editorialRow[data-editorial-chapter='syllabus']
+    > :first-child:has(.supplementalPhoto) {
+    align-self: stretch;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    align-content: stretch;
+  }
+  .page[data-programme-theme]
+    .syllabus[data-course-content='outline']
+    .editorialRow[data-editorial-chapter='syllabus']
+    > :first-child:has(.supplementalPhoto):not(:has(.learningResources)) {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .page[data-programme-theme]
+    .syllabus[data-course-content='outline']
+    .editorialRow[data-editorial-chapter='syllabus']
+    > :first-child
+    > .supplementalPhoto {
+    min-block-size: clamp(7rem, 11vw, 10rem);
+  }
+  .page[data-programme-theme]
+    .syllabus[data-course-content='outline']
+    .editorialRow[data-editorial-chapter='syllabus']
+    > :first-child
+    > .supplementalPhoto
+    img {
+    position: absolute;
+    inset: 0.3rem;
+    inline-size: calc(100% - 0.6rem);
+    block-size: calc(100% - 0.6rem);
+    object-position: center 62%;
+  }
+}
+/* Only two brief curricula have the tiny-photo / empty-column regression. */
+.page[data-programme-theme]
+  .syllabus[data-course-content='brief']:is(
+    [data-course-specific='self-hypnosis'],
+    [data-course-specific='short-term-therapies']
+  )
+  .editorialRow[data-editorial-chapter='syllabus'] {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 0.85rem;
+}
+.page[data-programme-theme]
+  .syllabus[data-course-content='brief']:is(
+    [data-course-specific='self-hypnosis'],
+    [data-course-specific='short-term-therapies']
+  )
+  .editorialRow[data-editorial-chapter='syllabus']
+  > :first-child {
+  align-self: start;
+  grid-column: 1;
+  grid-row: 1;
+}
+.page[data-programme-theme]
+  .syllabus[data-course-content='brief']:is(
+    [data-course-specific='self-hypnosis'],
+    [data-course-specific='short-term-therapies']
+  )
+  [data-editorial-detail-visual] {
+  grid-column: 1;
+  grid-row: 2;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  align-items: start;
+  gap: 0.85rem;
+}
+.page[data-programme-theme]
+  .syllabus[data-course-content='brief']:is(
+    [data-course-specific='self-hypnosis'],
+    [data-course-specific='short-term-therapies']
+  )
+  [data-editorial-detail-visual]
+  > .editorialPhoto {
+  grid-row: span 2;
+  inline-size: 100%;
+  align-self: center;
+}
+.page[data-programme-theme]
+  .syllabus[data-course-content='brief']:is(
+    [data-course-specific='self-hypnosis'],
+    [data-course-specific='short-term-therapies']
+  )
+  [data-editorial-detail-visual]
+  .facts
+  dl {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+@media (max-width: 820px) {
+  .page[data-programme-theme]
+    .syllabus[data-course-content='brief']:is(
+      [data-course-specific='self-hypnosis'],
+      [data-course-specific='short-term-therapies']
+    )
+    [data-editorial-detail-visual] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .page[data-programme-theme]
+    .syllabus[data-course-content='brief']:is(
+      [data-course-specific='self-hypnosis'],
+      [data-course-specific='short-term-therapies']
+    )
+    [data-editorial-detail-visual]
+    > .editorialPhoto {
+    grid-row: auto;
+  }
+}
+.page[data-act-programme] .actNext .facts .supplementalPhoto {
+  margin-block-start: 0.8rem;
+}
+.page[data-act-programme] .actNext .facts {
+  align-self: stretch;
+}
+.page[data-act-programme] .detailGrid .detailCard {
+  align-content: start;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global(html[data-motion='full'])
+    .supplementalPhoto[data-photo-revealed]
+    > img {
+    animation: editorial-photo-opening 1.45s var(--luminol-ease-out, ease-out)
+      both;
+  }
+}

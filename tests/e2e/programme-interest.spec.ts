@@ -205,6 +205,10 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
     await page.goto(
       `/${locale}/contact?programme=short-term-therapies&intake=programme&source=${source}#contact-form`,
     );
-    await expect(page.locator('[data-native-programme]')).toHaveCount(0);
+    if (source === 'reviewed-outline') {
+      await expect(page.locator('[data-native-programme]')).toBeVisible();
+    } else {
+      await expect(page.locator('[data-native-programme]')).toHaveCount(0);
+    }
   });
 }

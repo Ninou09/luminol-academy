@@ -68,3 +68,8 @@
     transform: none;
   }
 }
+
+.media[data-curated-wide='true'] .frame {
+  flex: 1 1 100%;
+  max-inline-size: 70rem;
+}
