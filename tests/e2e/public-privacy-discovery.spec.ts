@@ -295,3 +295,29 @@ test('opt-in conversion events never include form values and stop on withdrawal'
   );
   expect(after).toEqual(events);
 });
+
+test('comparison deduplicates entries and ignores invalid selections before applying the three-course limit', async ({
+  page,
+}) => {
+  for (const [locale, width] of [
+    ['en', 1440],
+    ['fr', 768],
+    ['ar', 320],
+  ] as const) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(
+      '/' +
+        locale +
+        '/programmes/compare?programme=invalid-selection&programme=schema-therapy-course&programme=schema-therapy-course&programme=cbt-techniques-course',
+    );
+    await expect(page.locator('[data-comparison-programme]')).toHaveCount(2);
+    await expect(page.locator('[data-comparison-count]')).toBeVisible();
+    await expect(page.locator('main')).toHaveCSS(
+      'background-image',
+      /compare\.svg/,
+    );
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+  }
+});

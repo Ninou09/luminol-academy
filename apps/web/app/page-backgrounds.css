@@ -45,9 +45,12 @@ main[data-edition='search'] {
   --academy-art: url('/media/page-backgrounds/continuous/search.svg');
 }
 main[data-edition='programmes'],
-main[data-edition='programmes-slug'],
-main[data-edition='programmes-compare'] {
+main[data-edition='programmes-slug'] {
   --academy-art: url('/media/page-backgrounds/continuous/programmes.svg');
+}
+main[data-edition='programmes-compare'] {
+  --academy-art: url('/media/page-backgrounds/continuous/compare.svg');
+  --chapter-copy-shadow: none;
 }
 main[data-edition='schools'] {
   --academy-art: url('/media/page-backgrounds/continuous/schools.svg');
@@ -181,6 +184,8 @@ main#main-content[data-edition='search'] {
   padding-inline: max(var(--luminol-page-gutter), (100% - 80rem) / 2);
 }
 main#main-content[data-edition='programmes-compare'] {
+  --chapter-copy-shadow: none;
+  --academy-art-veil: 12%;
   max-inline-size: none;
   padding-inline: calc(
     var(--luminol-page-gutter) + max(0px, (100% - 80rem) / 2)
