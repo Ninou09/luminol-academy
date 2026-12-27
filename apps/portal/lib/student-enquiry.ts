@@ -98,3 +98,21 @@ export function studentEnquiriesWhere(userId: string) {
     status: { not: 'SPAM' as const },
   };
 }
+
+/** Keep an already validated request identity across a retry, but never treat it as proof of saving. */
+export function studentEnquiryRetryQuery(
+  input: StudentEnquiryInput,
+  result: string,
+) {
+  const query = new URLSearchParams({ result });
+  if (result !== 'saved') {
+    query.set('programme', input.slug);
+    query.set('operation', input.operationId);
+  }
+  return query.toString();
+}
+
+export function studentEnquiryOperation(value: unknown) {
+  const parsed = z.uuidv4().safeParse(value);
+  return parsed.success ? parsed.data : null;
+}

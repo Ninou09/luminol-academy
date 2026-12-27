@@ -9,6 +9,7 @@ import {
   studentEnquiryInput,
   getStudentRequestSubject,
   studentEnquiryId,
+  studentEnquiryRetryQuery,
 } from '../../lib/student-enquiry';
 import { saveStudentEnquiry } from '../../lib/student-enquiry.server';
 
@@ -36,8 +37,8 @@ export async function submitStudentEnquiry(formData: FormData) {
   revalidatePath('/requests');
   redirect(
     base +
-      '?result=' +
-      result +
+      '?' +
+      studentEnquiryRetryQuery(parsed.data, result) +
       (result === 'saved'
         ? '&receipt=' + studentEnquiryId(user.id, parsed.data)
         : ''),

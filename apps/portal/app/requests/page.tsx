@@ -7,6 +7,7 @@ import { getPortalRequestLocale } from '../../lib/request-locale';
 import {
   consultationRequestSlug,
   getStudentRequestSubject,
+  studentEnquiryOperation,
 } from '../../lib/student-enquiry';
 import {
   getStudentEnquiries,
@@ -130,6 +131,7 @@ export default async function RequestsPage({
     programme?: string | string[];
     result?: string | string[];
     receipt?: string | string[];
+    operation?: string | string[];
   }>;
 }) {
   const user = await requireUser();
@@ -147,6 +149,10 @@ export default async function RequestsPage({
   // A URL flag must never be treated as evidence of registration: the page
   // displays a saved request notice only when an owned row exists.
   const result = typeof query.result === 'string' ? query.result : '';
+  const retryOperation =
+    ['unavailable', 'profile', 'limit'].includes(result) && programme
+      ? studentEnquiryOperation(query.operation)
+      : null;
   const message =
     result === 'saved' &&
     typeof query.receipt === 'string' &&
@@ -217,7 +223,7 @@ export default async function RequestsPage({
                   <input
                     type="hidden"
                     name="operationId"
-                    value={randomUUID()}
+                    value={retryOperation ?? randomUUID()}
                   />
                   <label>
                     <input

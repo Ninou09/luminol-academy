@@ -4,6 +4,8 @@ import { buildCrmIntakePayload } from '@luminol/database';
 import {
   buildStudentEnquiry,
   studentEnquiryId,
+  studentEnquiryRetryQuery,
+  studentEnquiryOperation,
   studentEnquiriesWhere,
   studentEnquiryInput,
   getStudentRequestSubject,
@@ -119,4 +121,20 @@ describe('portal programme enquiry', () => {
       }),
     ).not.toBe(studentEnquiryId(profile.id, input));
   });
+});
+
+it('retains the exact programme and idempotency key on retry, not on success', () => {
+  for (const result of ['profile', 'limit', 'unavailable']) {
+    const query = new URLSearchParams(studentEnquiryRetryQuery(input, result));
+    expect(query.get('programme')).toBe(input.slug);
+    expect(studentEnquiryOperation(query.get('operation'))).toBe(
+      input.operationId,
+    );
+    expect(query.get('result')).toBe(result);
+  }
+  const saved = new URLSearchParams(studentEnquiryRetryQuery(input, 'saved'));
+  expect(saved.has('programme')).toBe(false);
+  expect(saved.has('operation')).toBe(false);
+  expect(studentEnquiryOperation(['invalid'])).toBeNull();
+  expect(studentEnquiryOperation('malformed')).toBeNull();
 });
