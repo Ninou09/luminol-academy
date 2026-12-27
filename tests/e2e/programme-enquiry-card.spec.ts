@@ -79,6 +79,30 @@ for (const locale of ['ar', 'fr', 'en'] as const) {
   }
 }
 
+test('published programme variants redirect to one localized canonical', async ({
+  request,
+  baseURL,
+}) => {
+  for (const locale of ['en', 'fr', 'ar'] as const) {
+    const expectedPath = `/${locale}/programmes/${slug}`;
+    const response = await request.get(
+      `/${locale}/programmes/${slug.toUpperCase()}`,
+      { maxRedirects: 0 },
+    );
+    expect(response.status()).toBe(308);
+    const destination = new URL(response.headers().location!, baseURL);
+    expect(destination.pathname).toBe(expectedPath);
+    const published = await request.get(expectedPath);
+    expect(published.status()).toBe(200);
+    const html = await published.text();
+    expect(html).toContain('data-programme-enquiry-card');
+    const canonicalLinks = html.match(/<link[^>]+rel="canonical"[^>]+>/g) ?? [];
+    expect(canonicalLinks).toHaveLength(1);
+    const canonicalLink = canonicalLinks[0];
+    expect(canonicalLink).toContain(`${expectedPath}"`);
+  }
+});
+
 test('programme enquiry remains a usable native link without JavaScript', async ({
   browser,
   baseURL,

@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { getPublicProgrammeBySlug } from './programme-detail';
+import {
+  getPublicProgrammeBySlug,
+  normalizePublicProgrammeSlug,
+} from './programme-detail';
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -148,5 +151,28 @@ describe('getPublicProgrammeBySlug', () => {
     );
 
     await expect(getPublicProgrammeBySlug('bad-programme')).resolves.toBeNull();
+  });
+});
+
+describe('programme route slug normalization', () => {
+  it.each([
+    ['SCHEMA-THERAPY-COURSE', 'schema-therapy-course'],
+    ['  ACT-THERAPY-TECHNIQUES-COURSE  ', 'act-therapy-techniques-course'],
+    ['learning-difficulties-course', 'learning-difficulties-course'],
+  ])(
+    'normalizes a valid public slug for the same lookup',
+    (input, canonical) => {
+      expect(normalizePublicProgrammeSlug(input)).toBe(canonical);
+    },
+  );
+
+  it.each([
+    '../draft',
+    'example/course',
+    'example?draft=true',
+    '',
+    'x'.repeat(97),
+  ])('rejects non-addressable programme routes', (input) => {
+    expect(normalizePublicProgrammeSlug(input)).toBeNull();
   });
 });

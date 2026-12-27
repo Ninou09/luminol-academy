@@ -92,13 +92,17 @@ export type PublicProgrammeDetail = z.infer<typeof publicProgrammeDetailSchema>;
 
 const safeSlugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-export function isPublicProgrammeSlug(slug: string): boolean {
+export function normalizePublicProgrammeSlug(slug: string): string | null {
   const normalizedSlug = slug.trim().toLowerCase();
-  return (
-    normalizedSlug.length > 0 &&
+  return normalizedSlug.length > 0 &&
     normalizedSlug.length <= 96 &&
     safeSlugPattern.test(normalizedSlug)
-  );
+    ? normalizedSlug
+    : null;
+}
+
+export function isPublicProgrammeSlug(slug: string): boolean {
+  return normalizePublicProgrammeSlug(slug) !== null;
 }
 
 export async function getPublicProgrammeBySlug(
@@ -106,8 +110,8 @@ export async function getPublicProgrammeBySlug(
   verifySubmission = false,
   throwOnUnavailable = false,
 ): Promise<PublicProgrammeDetail | null> {
-  const normalizedSlug = slug.trim().toLowerCase();
-  if (!isPublicProgrammeSlug(normalizedSlug)) return null;
+  const normalizedSlug = normalizePublicProgrammeSlug(slug);
+  if (!normalizedSlug) return null;
 
   const config = getSanityConfig();
   if (!config) {
