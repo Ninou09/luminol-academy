@@ -1,7 +1,12 @@
 import 'server-only';
 
 import { auth, clerkClient } from '@clerk/nextjs/server';
-import { db } from '@luminol/database';
+import {
+  captureVerifiedPortalRegistration,
+  db,
+  portalRegistrationCaptureEnabled,
+  portalRegistrationEventId,
+} from '@luminol/database';
 import type { PermissionKey } from '@luminol/types';
 import { Webhook } from 'svix';
 import { z } from 'zod';
@@ -239,8 +244,57 @@ export async function provisionAuthenticatedLearner() {
       create: { userId: user.id, roleId: role.id },
       update: {},
     });
+    if (portalRegistrationCaptureEnabled()) {
+      await captureVerifiedPortalRegistration(
+        tx,
+        user.id,
+        userId,
+        identity.createdAt,
+      );
+    }
   });
   // An email collision must never attach an existing record to a different
   // Clerk subject. The lookup is by the same authenticated provider ID.
   return requireUser();
+}
+
+/**
+ * Capture a verified Clerk-backed student after the first real portal visit,
+ * including accounts created by the signed webhook. The browser supplies no ID.
+ * This never gates or grants educational access and remains off by default.
+ */
+export async function captureAuthenticatedLearnerRegistration() {
+  if (!portalRegistrationCaptureEnabled()) return false;
+  const user = await requireUser();
+  if (user.roles.length !== 1 || user.roles[0]?.role.key !== 'student')
+    return false;
+  const previous = await db.portalRegistrationOutbox.findUnique({
+    where: {
+      id: portalRegistrationEventId(user.id, 'VERIFIED_STUDENT_REGISTERED'),
+    },
+    select: { id: true },
+  });
+  if (previous) return false;
+
+  const provider = await clerkClient();
+  const identity = await provider.users.getUser(user.clerkId);
+  const primary = identity.emailAddresses.find(
+    (email) => email.id === identity.primaryEmailAddressId,
+  );
+  if (
+    identity.id !== user.clerkId ||
+    !primary ||
+    primary.verification?.status !== 'verified' ||
+    !z.email().safeParse(primary.emailAddress).success
+  )
+    return false;
+
+  return db.$transaction((tx) =>
+    captureVerifiedPortalRegistration(
+      tx,
+      user.id,
+      user.clerkId,
+      identity.createdAt,
+    ),
+  );
 }

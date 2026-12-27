@@ -2,6 +2,7 @@ import {
   requireUser,
   AuthorizationError,
   provisionAuthenticatedLearner,
+  captureAuthenticatedLearnerRegistration,
 } from '@luminol/auth';
 import {
   formatLocalizedDate,
@@ -117,6 +118,15 @@ export default async function Page() {
           </section>
         </main>
       );
+    }
+  }
+  // A transient registration projection failure must not block an existing
+  // learner's courses. The next visit retries idempotently; no PII is logged.
+  if (process.env.LUMINOL_PORTAL_REGISTRATION_SYNC_ENABLED === '1') {
+    try {
+      await captureAuthenticatedLearnerRegistration();
+    } catch {
+      console.error('portal_registration_projection_failed');
     }
   }
   const copy = getPortalCopy(locale).dashboard;

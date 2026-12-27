@@ -2132,3 +2132,17 @@ model LuminolPointsEntry {
   @@index([actorUserId])
 }
 
+
+enum PortalRegistrationEvent {
+  VERIFIED_STUDENT_REGISTERED
+  VERIFIED_STUDENT_DELETED
+}
+
+model PortalRegistrationOutbox {
+  id         String                  @id
+  learnerId  String
+  event      PortalRegistrationEvent
+  verifiedAt DateTime
+
+  @@index([verifiedAt, id])
+}
