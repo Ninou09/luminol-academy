@@ -48,7 +48,9 @@ beforeEach(() => {
 });
 describe('own private reference', () => {
   it('never queries when notice or registration gate is absent', async () => {
-    expect(await getOwnLearnerAccountReference(makeUser(), { NODE_ENV: 'test' })).toBeNull();
+    expect(
+      await getOwnLearnerAccountReference(makeUser(), { NODE_ENV: 'test' }),
+    ).toBeNull();
     mock.gate.mockReturnValue(false);
     expect(await getOwnLearnerAccountReference(makeUser(), env)).toBeNull();
     expect(mock.transaction).not.toHaveBeenCalled();
