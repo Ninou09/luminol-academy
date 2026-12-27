@@ -31,6 +31,7 @@ type Earn = {
   points: number;
   policyVersion: string;
   paymentAllocationRef?: string;
+  sessionId?: string;
 };
 type Reversal = {
   kind: 'ATTENDANCE_REVERSAL';
@@ -132,6 +133,7 @@ export function applySyntheticCoinCommand(
         points: policy.attendanceAmount,
         policyVersion: policy.version,
         paymentAllocationRef: evidence.paymentAllocationRef,
+        sessionId: evidence.sessionId,
       };
     }
     const prior = state.entries.find((row) => row.evidenceKey === evidenceKey);
@@ -149,6 +151,16 @@ export function applySyntheticCoinCommand(
       entry.kind === 'WELCOME' &&
       state.entries.some(
         (row) => row.kind === 'WELCOME' && row.learnerId === entry.learnerId,
+      )
+    )
+      return done('rejected');
+    if (
+      entry.kind === 'ATTENDANCE' &&
+      state.entries.some(
+        (row) =>
+          row.kind === 'ATTENDANCE' &&
+          row.learnerId === entry.learnerId &&
+          row.sessionId === entry.sessionId,
       )
     )
       return done('rejected');

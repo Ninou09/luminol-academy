@@ -121,3 +121,15 @@ test('refund reversal appends once, keeps original, rejects wrong payment and ca
   assert.equal(apply(s, 3, r).result, 'duplicate');
   assert.equal(apply(s, 3, attendance()).result, 'duplicate');
 });
+
+test('same learner and session cannot mint again through a replacement enrollment, even after compensation', () => {
+  const first = apply(emptySyntheticLedger(), 0, attendance()).state;
+  const changed = attendance();
+  changed.evidence.enrollmentId = 'replacement-enroll';
+  assert.equal(apply(first, 1, changed).result, 'rejected');
+  const compensated = apply(first, 1, reverse()).state;
+  assert.equal(apply(compensated, 2, changed).result, 'rejected');
+  assert.equal(syntheticLedgerTotal(compensated, 'learner-1'), 0);
+  changed.evidence.learnerId = 'learner-2';
+  assert.equal(apply(compensated, 2, changed).result, 'recorded');
+});
