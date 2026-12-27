@@ -8,7 +8,11 @@ import { useSubmissionRetry } from '../lib/use-submission-retry';
 import { TurnstileField } from './turnstile-field';
 import { localizeHref, type Locale } from '@luminol/localization';
 import { Button } from '@luminol/ui';
-import { enquiryPhoneSchema, waitlistPhoneSchema } from '@luminol/validation';
+import {
+  enquiryNameSchema,
+  enquiryPhoneSchema,
+  waitlistPhoneSchema,
+} from '@luminol/validation';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 
 import {
@@ -134,6 +138,15 @@ export function EnquiryForm({
     if (readOnlyPreview || confirmationShown || submissionLock.current) return;
     const form = event.currentTarget;
     const formData = new FormData(form);
+    if (!enquiryNameSchema.safeParse(formData.get('name')).success) {
+      setErrors((previous) => ({
+        ...previous,
+        name: fieldHints.name!,
+      }));
+      const nameField = form.elements.namedItem('name');
+      if (nameField instanceof HTMLInputElement) nameField.focus();
+      return;
+    }
     if (
       !requiresEmail &&
       !(
@@ -327,6 +340,8 @@ export function EnquiryForm({
         if (
           field instanceof HTMLInputElement &&
           field.validity.valid &&
+          (field.name !== 'name' ||
+            enquiryNameSchema.safeParse(field.value).success) &&
           errors[field.name]
         )
           setErrors((previous) => ({ ...previous, [field.name]: '' }));

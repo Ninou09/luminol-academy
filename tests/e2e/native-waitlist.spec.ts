@@ -150,11 +150,19 @@ for (const [locale, title] of [
         body: JSON.stringify({ submitted: true }),
       });
     });
-    await form
-      .getByRole('button', {
-        name: /Join the waitlist|Rejoindre la liste d’attente|انضم إلى قائمة الانتظار/,
-      })
-      .click();
+    const name = form.locator('[name="name"]');
+    const submitWaitlist = form.getByRole('button', {
+      name: /Join the waitlist|Rejoindre la liste d’attente|انضم إلى قائمة الانتظار/,
+    });
+    await name.fill(' A ');
+    await submitWaitlist.click();
+    await expect(name).toBeFocused();
+    await expect(name).toHaveAttribute('aria-invalid', 'true');
+    await expect(form.locator('#error-name')).toBeVisible();
+    expect(requests).toBe(0);
+    await name.fill('Synthetic Waitlist');
+    await expect(name).toHaveAttribute('aria-invalid', 'false');
+    await submitWaitlist.click();
     await expect(form.locator('.form-status')).toHaveClass(
       /form-status-success/,
     );
