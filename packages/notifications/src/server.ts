@@ -226,9 +226,10 @@ export async function deliverEmail(
 
 export async function claimDueEmailDeliveries(batchSize: number) {
   const limit = Math.max(1, Math.min(100, Math.trunc(batchSize)));
-  const lockToken = randomUUID();
+  // Notification leases are unique per row, including within a single batch.
+  const batchToken = randomUUID();
   const lockedUntil = new Date(Date.now() + 5 * 60_000);
-  const rows = await db.$queryRaw<Array<{ id: string }>>`
+  const rows = await db.$queryRaw<Array<{ id: string; lockToken: string }>>`
     WITH candidates AS (
       SELECT "id" FROM "Notification"
       WHERE "channel" = 'EMAIL'
@@ -242,11 +243,11 @@ export async function claimDueEmailDeliveries(batchSize: number) {
       FOR UPDATE SKIP LOCKED
     )
     UPDATE "Notification" AS n
-    SET "status" = 'PROCESSING', "lockToken" = ${lockToken},
+    SET "status" = 'PROCESSING', "lockToken" = ${batchToken}::text || ':' || n."id",
         "lockedUntil" = ${lockedUntil}, "updatedAt" = NOW()
     FROM candidates
     WHERE n."id" = candidates."id"
-    RETURNING n."id"
+    RETURNING n."id", n."lockToken"
   `;
-  return { ids: rows.map(({ id }) => id), lockToken };
+  return rows;
 }

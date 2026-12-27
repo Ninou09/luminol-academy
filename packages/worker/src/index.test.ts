@@ -16,7 +16,7 @@ function dependencies(ids: string[] = []): WorkerDependencies {
   return {
     claimDueEmailDeliveries: vi
       .fn()
-      .mockResolvedValue({ ids, lockToken: 'lease' }),
+      .mockResolvedValue(ids.map((id) => ({ id, lockToken: `lease-${id}` }))),
     deliverEmail: vi.fn().mockResolvedValue(undefined),
     disconnect: vi.fn().mockResolvedValue(undefined),
     sleep: vi.fn().mockResolvedValue(undefined),
@@ -44,7 +44,8 @@ describe('run-once notification worker', () => {
     await expect(runWorker('once', environment, worker)).resolves.toBe(0);
     expect(worker.claimDueEmailDeliveries).toHaveBeenCalledWith(10);
     expect(worker.deliverEmail).toHaveBeenCalledTimes(2);
-    expect(worker.deliverEmail).toHaveBeenCalledWith('first', 'lease');
+    expect(worker.deliverEmail).toHaveBeenCalledWith('first', 'lease-first');
+    expect(worker.deliverEmail).toHaveBeenCalledWith('second', 'lease-second');
     expect(worker.disconnect).toHaveBeenCalledOnce();
   });
 
