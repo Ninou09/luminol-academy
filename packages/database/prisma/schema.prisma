@@ -2163,3 +2163,28 @@ model PortalRegistrationOutbox {
   @@index([deliveryStatus, nextAttemptAt])
   @@index([deliveryStatus, lockedUntil])
 }
+
+/// Dedicated synthetic audit ledger only; no entitlement or student FK.
+enum SyntheticOwnerAccessDecision {
+  GRANT_PAID
+  GRANT_FREE
+  GRANT_LEGACY
+  REVOKE
+}
+
+model SyntheticOwnerAccessReceipt {
+  commandId        String                       @id
+  contractVersion  Int
+  scope            String
+  ownerDecisionRef String                       @unique
+  learnerId        String
+  enrollmentRef    String
+  courseRef        String
+  cohortRef        String
+  decision         SyntheticOwnerAccessDecision
+  version          BigInt
+  decidedAt        DateTime                     @db.Timestamptz(3)
+  evidenceRef      String?                      @unique
+
+  @@unique([enrollmentRef, version])
+}
