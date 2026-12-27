@@ -13,14 +13,15 @@ import Link from 'next/link';
 
 import { StudentOverview } from '../components/student-overview';
 import { StudentSidePanel } from '../components/student-side-panel';
-import {
-  courseAccessOnDashboard,
-  dashboardOverviewCopy,
-} from '../lib/dashboard-overview';
+import { dashboardOverviewCopy } from '../lib/dashboard-overview';
 import { getLearnerSessionSchedule } from '../lib/learner-session-schedule.server';
 import { PortalHeader } from '../components/portal-header';
 import { getLearnerDashboard } from '../lib/dashboard.server';
-import { getPortalCopy } from '../lib/portal-localization';
+import { isDashboardCertificateValid } from '../lib/dashboard';
+import {
+  getPortalCopy,
+  getPortalStatusLabel,
+} from '../lib/portal-localization';
 import { getPortalArrow } from '../lib/portal-direction';
 import { getPortalRequestLocale } from '../lib/request-locale';
 import { setCertificateVisibility } from './certificates/actions';
@@ -122,7 +123,7 @@ export default async function Page() {
   const extras = dashboardExtras[locale];
   const now = new Date();
   const [dashboard, schedule] = await Promise.all([
-    getLearnerDashboard(user.id),
+    getLearnerDashboard(user.id, now),
     getLearnerSessionSchedule(now),
   ]);
   const overviewCopy = dashboardOverviewCopy[locale];
@@ -170,15 +171,7 @@ export default async function Page() {
             >
               <article>
                 <span>{copy.activeProgrammes}</span>
-                <strong>
-                  {number(
-                    dashboard.courses.filter(
-                      (course) =>
-                        course.status === 'ACTIVE' &&
-                        courseAccessOnDashboard(course, now),
-                    ).length,
-                  )}
-                </strong>
+                <strong>{number(dashboard.summary.activeCourses)}</strong>
               </article>
               <article>
                 <span>{copy.averageProgress}</span>
@@ -268,15 +261,21 @@ export default async function Page() {
                       </div>
                       <div className="certificate-verification">
                         <span>
-                          {certificate.revokedAt
-                            ? copy.revoked
+                          {!isDashboardCertificateValid(certificate)
+                            ? getPortalStatusLabel(
+                                locale,
+                                certificate.revokedAt
+                                  ? 'REVOKED'
+                                  : certificate.status,
+                              )
                             : certificate.publiclyVisible
                               ? copy.publicVerification
                               : copy.privateVerification}
                         </span>
                         <code dir="ltr">{certificate.verificationId}</code>
                         <div className="certificate-actions">
-                          {certificate.publiclyVisible ? (
+                          {certificate.publiclyVisible &&
+                          isDashboardCertificateValid(certificate) ? (
                             <a
                               href={new URL(
                                 localizeHref(
@@ -291,7 +290,7 @@ export default async function Page() {
                               {copy.openVerification}
                             </a>
                           ) : null}
-                          {!certificate.revokedAt ||
+                          {isDashboardCertificateValid(certificate) ||
                           certificate.publiclyVisible ? (
                             <form action={setCertificateVisibility}>
                               <input

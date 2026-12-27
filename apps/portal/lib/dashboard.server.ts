@@ -9,7 +9,7 @@ import {
   type DashboardRecordRow,
 } from './dashboard';
 
-export async function getLearnerDashboard(userId: string) {
+export async function getLearnerDashboard(userId: string, now = new Date()) {
   const [enrollments, records, certificates] = await Promise.all([
     db.enrollment.findMany({
       where: { userId },
@@ -54,6 +54,7 @@ export async function getLearnerDashboard(userId: string) {
         verificationId: true,
         issuedAt: true,
         revokedAt: true,
+        status: true,
         publiclyVisible: true,
         recipientName: true,
         course: { select: { slug: true, title: true } },
@@ -76,6 +77,7 @@ export async function getLearnerDashboard(userId: string) {
       },
     })) satisfies DashboardEnrollmentRow[],
     records as DashboardRecordRow[],
-    certificates as DashboardCertificateRow[],
+    certificates satisfies DashboardCertificateRow[],
+    now,
   );
 }

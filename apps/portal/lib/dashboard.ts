@@ -1,3 +1,6 @@
+import type { CertificateStatus } from '@luminol/database';
+import { isLearnerEnrollmentAccessible } from './learner-enrollment-access';
+
 export type EnrollmentStatus = 'PENDING' | 'ACTIVE' | 'COMPLETED' | 'CANCELLED';
 
 export interface DashboardEnrollmentRow {
@@ -29,9 +32,16 @@ export interface DashboardCertificateRow {
   verificationId: string;
   issuedAt: Date;
   revokedAt: Date | null;
+  status: CertificateStatus;
   publiclyVisible: boolean;
   recipientName: string | null;
   course: { slug: string; title: string };
+}
+
+export function isDashboardCertificateValid(
+  certificate: Pick<DashboardCertificateRow, 'status' | 'revokedAt'>,
+): boolean {
+  return certificate.status === 'ACTIVE' && certificate.revokedAt === null;
 }
 
 export interface LearnerCourse {
@@ -68,6 +78,7 @@ export function buildLearnerDashboard(
   enrollments: DashboardEnrollmentRow[],
   records: DashboardRecordRow[],
   certificates: DashboardCertificateRow[],
+  now = new Date(),
 ): LearnerDashboard {
   const recordsByCourse = new Map<string, DashboardRecordRow[]>();
 
@@ -122,10 +133,12 @@ export function buildLearnerDashboard(
     courses,
     certificates,
     summary: {
-      activeCourses: courses.filter(({ status }) => status === 'ACTIVE').length,
+      activeCourses: courses.filter((course) =>
+        isLearnerEnrollmentAccessible(course, now, 'active'),
+      ).length,
       completedCourses: courses.filter(({ status }) => status === 'COMPLETED')
         .length,
-      validCertificates: certificates.filter(({ revokedAt }) => !revokedAt)
+      validCertificates: certificates.filter(isDashboardCertificateValid)
         .length,
       averageProgress:
         courses.length > 0

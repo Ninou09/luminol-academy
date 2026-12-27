@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   buildLearnerDashboard,
+  isDashboardCertificateValid,
   type DashboardCertificateRow,
   type DashboardEnrollmentRow,
   type DashboardRecordRow,
@@ -54,6 +55,7 @@ describe('buildLearnerDashboard', () => {
         verificationId: 'verify-1',
         issuedAt: now,
         revokedAt: null,
+        status: 'ACTIVE',
         publiclyVisible: false,
         recipientName: null,
         course: { slug: 'leadership', title: 'Leadership' },
@@ -142,6 +144,61 @@ describe('buildLearnerDashboard', () => {
       totalLessons: 2,
     });
   });
+  it('counts only published, unexpired active enrolments at the same instant', () => {
+    const dashboard = buildLearnerDashboard(
+      [
+        enrollment(),
+        enrollment({ id: 'expired', expiresAt: now }),
+        enrollment({
+          id: 'unpublished',
+          course: { ...enrollment().course, published: false },
+        }),
+        enrollment({ id: 'pending', status: 'PENDING' }),
+        enrollment({ id: 'completed', status: 'COMPLETED' }),
+        enrollment({
+          id: 'upcoming-expiry',
+          expiresAt: new Date(now.getTime() + 1),
+        }),
+      ],
+      [],
+      [],
+      now,
+    );
+    expect(dashboard.summary.activeCourses).toBe(2);
+    expect(dashboard.courses).toHaveLength(6);
+  });
+
+  it('does not count or offer publication for revoked and superseded certificates', () => {
+    const active: DashboardCertificateRow = {
+      id: 'active',
+      verificationId: 'verify-active',
+      issuedAt: now,
+      revokedAt: null,
+      status: 'ACTIVE',
+      publiclyVisible: true,
+      recipientName: null,
+      course: { slug: 'leadership', title: 'Leadership' },
+    };
+    const superseded = {
+      ...active,
+      id: 'superseded',
+      status: 'SUPERSEDED' as const,
+    };
+    const revoked = { ...active, id: 'revoked', status: 'REVOKED' as const };
+    const legacy = { ...active, id: 'legacy', revokedAt: now };
+    const dashboard = buildLearnerDashboard(
+      [],
+      [],
+      [active, superseded, revoked, legacy],
+      now,
+    );
+    expect(dashboard.summary.validCertificates).toBe(1);
+    expect(dashboard.certificates).toHaveLength(4);
+    expect(
+      [active, superseded, revoked, legacy].map(isDashboardCertificateValid),
+    ).toEqual([true, false, false, false]);
+  });
+
   it('returns safe zero-value empty states', () => {
     expect(buildLearnerDashboard([], [], []).summary).toEqual({
       activeCourses: 0,
