@@ -138,3 +138,31 @@ it('retains the exact programme and idempotency key on retry, not on success', (
   expect(studentEnquiryOperation(['invalid'])).toBeNull();
   expect(studentEnquiryOperation('malformed')).toBeNull();
 });
+
+it('matches the isolated cross-repository CRM contract fixture', () => {
+  const data = buildStudentEnquiry(input, profile, 'fr');
+  expect(data).not.toBeNull();
+  const payload = buildCrmIntakePayload({
+    ...data!,
+    id: studentEnquiryId(profile.id, input),
+    createdAt: new Date('2026-12-27T00:00:00Z'),
+  });
+  expect(payload).toEqual({
+    contract_version: 2,
+    external_id:
+      'website:enquiry:portal-043ebd2686f85ad49d18aa96e1697573be4cd0d4ed0b8780a095dd00524456f0',
+    name: profile.name,
+    email: profile.email,
+    phone: '',
+    language: 'Français',
+    consent: true,
+    consent_scope: 'ENQUIRY_REPLY_ONLY',
+    preferred_contact: 'EMAIL',
+    service_type: 'Psychology course',
+    course_interest: 'Techniques de thérapie cognitivo-comportementale',
+    source: 'website',
+    campaign: '',
+    submitted_at: '2026-12-27T00:00:00.000Z',
+    programme_slug: input.slug,
+  });
+});
