@@ -171,4 +171,89 @@ suite('notification worker batch leases', () => {
       ]),
     );
   });
+
+  it.each(['Etc/GMT-2', 'Etc/GMT+2'])(
+    'uses UTC eligibility and lease timestamps in session timezone %s',
+    async (timeZone) => {
+      await db.$transaction(async (tx) => {
+        // Transaction-local settings and a temporary copy isolate the global claim
+        // from every other notification and database connection in the test suite.
+        await tx.$queryRaw`SELECT set_config('TimeZone', ${timeZone}, true)`;
+        await tx.$executeRaw`
+          CREATE TEMP TABLE "Notification" (LIKE public."Notification" INCLUDING ALL) ON COMMIT DROP
+        `;
+        const settings = await tx.$queryRaw<
+          { timezone: string; tempTable: boolean }[]
+        >`
+          SELECT current_setting('TimeZone') AS timezone,
+                 to_regclass('"Notification"') = to_regclass('pg_temp."Notification"') AS "tempTable"
+        `;
+        expect(settings[0]).toEqual({ timezone: timeZone, tempTable: true });
+        await tx.$executeRaw`
+          WITH clock AS (SELECT statement_timestamp() AT TIME ZONE 'UTC' AS utc)
+          INSERT INTO "Notification" (
+            "id", "eventId", "recipientId", "channel", "status", "title", "preview", "body",
+            "scheduledAt", "updatedAt", "lockToken", "lockedUntil"
+          )
+          SELECT f.id, f.id || '-event', 'synthetic-user', f.channel::"NotificationChannel",
+                 f.status::"NotificationStatus", 'Fixture', 'Fixture', 'Fixture',
+                 clock.utc + f.schedule_offset, clock.utc, f.token, clock.utc + f.lease_offset
+          FROM clock CROSS JOIN (VALUES
+            ('due-pending', 'EMAIL', 'PENDING', INTERVAL '-5 minutes', NULL::text, NULL::interval),
+            ('future-pending', 'EMAIL', 'PENDING', INTERVAL '5 minutes', NULL, NULL),
+            ('due-retry', 'EMAIL', 'RETRY_SCHEDULED', INTERVAL '-5 minutes', NULL, NULL),
+            ('future-retry', 'EMAIL', 'RETRY_SCHEDULED', INTERVAL '5 minutes', NULL, NULL),
+            ('active', 'EMAIL', 'PROCESSING', INTERVAL '-5 minutes', 'active-lease', INTERVAL '5 minutes'),
+            ('expired', 'EMAIL', 'PROCESSING', INTERVAL '-5 minutes', 'expired-lease', INTERVAL '-5 minutes'),
+            ('in-app', 'IN_APP', 'PENDING', INTERVAL '-5 minutes', NULL, NULL)
+          ) AS f(id, channel, status, schedule_offset, token, lease_offset)
+        `;
+
+        const claims = await claimDueEmailDeliveries(10, tx);
+        expect(claims.map(({ id }) => id).sort()).toEqual([
+          'due-pending',
+          'due-retry',
+          'expired',
+        ]);
+        expect(new Set(claims.map(({ lockToken }) => lockToken)).size).toBe(3);
+        expect(claims.find(({ id }) => id === 'expired')?.lockToken).not.toBe(
+          'expired-lease',
+        );
+        const claimed = await tx.$queryRaw<
+          {
+            id: string;
+            lockToken: string;
+            leaseSeconds: number;
+            updateAgeSeconds: number;
+          }[]
+        >`
+          SELECT "id", "lockToken",
+            EXTRACT(EPOCH FROM ("lockedUntil" - "updatedAt"))::int AS "leaseSeconds",
+            ABS(EXTRACT(EPOCH FROM ("updatedAt" - (statement_timestamp() AT TIME ZONE 'UTC'))))::float8 AS "updateAgeSeconds"
+          FROM "Notification" WHERE "id" IN ('due-pending', 'due-retry', 'expired')
+        `;
+        expect(claimed).toHaveLength(3);
+        for (const row of claimed) {
+          expect(row.lockToken).toBe(
+            claims.find(({ id }) => id === row.id)?.lockToken,
+          );
+          expect(row.leaseSeconds).toBe(300);
+          expect(row.updateAgeSeconds).toBeLessThan(5);
+        }
+        const untouched = await tx.$queryRaw<
+          { id: string; status: string; lockToken: string | null }[]
+        >`
+          SELECT "id", "status"::text, "lockToken" FROM "Notification"
+          WHERE "id" IN ('future-pending', 'future-retry', 'active', 'in-app') ORDER BY "id"
+        `;
+        expect(untouched).toEqual([
+          { id: 'active', status: 'PROCESSING', lockToken: 'active-lease' },
+          { id: 'future-pending', status: 'PENDING', lockToken: null },
+          { id: 'future-retry', status: 'RETRY_SCHEDULED', lockToken: null },
+          { id: 'in-app', status: 'PENDING', lockToken: null },
+        ]);
+        expect(await claimDueEmailDeliveries(10, tx)).toEqual([]);
+      });
+    },
+  );
 });

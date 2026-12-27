@@ -224,19 +224,22 @@ export async function deliverEmail(
   }
 }
 
-export async function claimDueEmailDeliveries(batchSize: number) {
+export async function claimDueEmailDeliveries(
+  batchSize: number,
+  client: Pick<Prisma.TransactionClient, '$queryRaw'> = db,
+) {
   const limit = Math.max(1, Math.min(100, Math.trunc(batchSize)));
   // Notification leases are unique per row, including within a single batch.
   const batchToken = randomUUID();
-  const lockedUntil = new Date(Date.now() + 5 * 60_000);
-  const rows = await db.$queryRaw<Array<{ id: string; lockToken: string }>>`
+  // These timestamp columns store UTC wall time, not the database session timezone.
+  const rows = await client.$queryRaw<Array<{ id: string; lockToken: string }>>`
     WITH candidates AS (
       SELECT "id" FROM "Notification"
       WHERE "channel" = 'EMAIL'
-        AND "scheduledAt" <= NOW()
+        AND "scheduledAt" <= (statement_timestamp() AT TIME ZONE 'UTC')
         AND (
           "status" IN ('PENDING', 'RETRY_SCHEDULED')
-          OR ("status" = 'PROCESSING' AND "lockedUntil" < NOW())
+          OR ("status" = 'PROCESSING' AND "lockedUntil" < (statement_timestamp() AT TIME ZONE 'UTC'))
         )
       ORDER BY "scheduledAt", "id"
       LIMIT ${limit}
@@ -244,7 +247,8 @@ export async function claimDueEmailDeliveries(batchSize: number) {
     )
     UPDATE "Notification" AS n
     SET "status" = 'PROCESSING', "lockToken" = ${batchToken}::text || ':' || n."id",
-        "lockedUntil" = ${lockedUntil}, "updatedAt" = NOW()
+        "lockedUntil" = (statement_timestamp() AT TIME ZONE 'UTC') + INTERVAL '5 minutes',
+        "updatedAt" = statement_timestamp() AT TIME ZONE 'UTC'
     FROM candidates
     WHERE n."id" = candidates."id"
     RETURNING n."id", n."lockToken"
