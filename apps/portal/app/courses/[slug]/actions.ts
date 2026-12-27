@@ -29,78 +29,94 @@ export async function completeLesson(formData: FormData) {
 
   const now = new Date();
   const activeAccess = getLearnerEnrollmentAccessWhere(user.id, now, 'active');
-  const lesson = await db.lesson.findFirst({
-    where: {
-      id: lessonId,
-      published: true,
-      module: {
+  const course = await db.$transaction(async (transaction) => {
+    // Serialize the mutation with enrollment revocation and content unpublishing.
+    // Acquire the exact active ownership rows before updating learning records.
+    const locked = await transaction.$queryRaw<{ id: string }[]>`
+      SELECT enrollment."id"
+      FROM "Enrollment" AS enrollment
+      JOIN "Course" AS course ON course."id" = enrollment."courseId"
+      JOIN "CourseModule" AS module ON module."courseId" = course."id"
+      JOIN "Lesson" AS lesson ON lesson."moduleId" = module."id"
+      WHERE enrollment."userId" = ${user.id}
+        AND enrollment."status" = 'ACTIVE'::"EnrollmentStatus"
+        AND (enrollment."expiresAt" IS NULL OR enrollment."expiresAt" > CURRENT_TIMESTAMP)
+        AND course."published" = true AND module."published" = true
+        AND lesson."published" = true AND lesson."id" = ${lessonId}
+      FOR UPDATE OF enrollment, course, module, lesson
+    `;
+    if (locked.length !== 1) throw new AuthorizationError();
+    const lesson = await transaction.lesson.findFirst({
+      where: {
+        id: lessonId,
         published: true,
-        course: {
-          enrollments: {
-            some: activeAccess,
+        module: {
+          published: true,
+          course: {
+            enrollments: {
+              some: activeAccess,
+            },
           },
         },
       },
-    },
-    select: {
-      id: true,
-      module: {
-        select: {
-          course: { select: { id: true, slug: true } },
+      select: {
+        id: true,
+        module: {
+          select: {
+            course: { select: { id: true, slug: true } },
+          },
         },
       },
-    },
-  });
+    });
 
-  if (!lesson) throw new AuthorizationError();
+    if (!lesson) throw new AuthorizationError();
 
-  const course = lesson.module.course;
+    const course = lesson.module.course;
 
-  await db.learningRecord.upsert({
-    where: {
-      userId_courseId_lessonId: {
+    await transaction.learningRecord.upsert({
+      where: {
+        userId_courseId_lessonId: {
+          userId: user.id,
+          courseId: course.id,
+          lessonId: lesson.id,
+        },
+      },
+      create: {
         userId: user.id,
         courseId: course.id,
         lessonId: lesson.id,
+        status: 'COMPLETED',
+        progress: 100,
+        startedAt: now,
+        completedAt: now,
+        lastActivityAt: now,
       },
-    },
-    create: {
-      userId: user.id,
-      courseId: course.id,
-      lessonId: lesson.id,
-      status: 'COMPLETED',
-      progress: 100,
-      startedAt: now,
-      completedAt: now,
-      lastActivityAt: now,
-    },
-    update: {
-      status: 'COMPLETED',
-      progress: 100,
-      completedAt: now,
-      lastActivityAt: now,
-    },
-  });
+      update: {
+        status: 'COMPLETED',
+        progress: 100,
+        completedAt: now,
+        lastActivityAt: now,
+      },
+    });
 
-  const publishedLessons = await db.lesson.findMany({
-    where: {
-      published: true,
-      module: { published: true, courseId: course.id },
-    },
-    select: { id: true },
-  });
-  const lessonCount = publishedLessons.length;
-  const completedCount = await db.learningRecord.count({
-    where: {
-      userId: user.id,
-      courseId: course.id,
-      status: 'COMPLETED',
-      lessonId: { in: publishedLessons.map(({ id }) => id) },
-    },
-  });
+    const publishedLessons = await transaction.lesson.findMany({
+      where: {
+        published: true,
+        module: { published: true, courseId: course.id },
+      },
+      select: { id: true },
+    });
+    const lessonCount = publishedLessons.length;
+    const completedCount = await transaction.learningRecord.count({
+      where: {
+        userId: user.id,
+        courseId: course.id,
+        status: 'COMPLETED',
+        lessonId: { in: publishedLessons.map(({ id }) => id) },
+      },
+    });
 
-  if (lessonCount > 0 && completedCount >= lessonCount) {
-    await db.$transaction(async (transaction) => {
+    if (lessonCount > 0 && completedCount >= lessonCount) {
       const updated = await transaction.enrollment.updateMany({
         where: {
           ...activeAccess,
@@ -125,8 +141,9 @@ export async function completeLesson(formData: FormData) {
           },
         });
       }
-    });
-  }
+    }
+    return course;
+  });
 
   revalidatePath('/');
   revalidatePath(`/courses/${course.slug}`);

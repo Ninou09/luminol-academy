@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => {
+  const lockQuery = vi.fn();
   const enrollmentFindFirst = vi.fn();
   const enrollmentFindMany = vi.fn();
   const enrollmentUpdateMany = vi.fn();
@@ -13,6 +14,7 @@ const mocks = vi.hoisted(() => {
   const sessionsFindMany = vi.fn();
   const eventCreate = vi.fn();
   return {
+    lockQuery,
     enrollmentFindFirst,
     enrollmentFindMany,
     enrollmentUpdateMany,
@@ -25,6 +27,7 @@ const mocks = vi.hoisted(() => {
     sessionsFindMany,
     eventCreate,
     db: {
+      $queryRaw: lockQuery,
       enrollment: {
         findFirst: enrollmentFindFirst,
         findMany: enrollmentFindMany,
@@ -80,6 +83,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.useFakeTimers();
   vi.setSystemTime(now);
+  mocks.lockQuery.mockResolvedValue([{ id: 'enrollment-id' }]);
   mocks.enrollmentFindFirst.mockResolvedValue(null);
   mocks.enrollmentFindMany.mockResolvedValue([]);
   mocks.sessionsFindMany.mockResolvedValue([]);
@@ -129,6 +133,23 @@ describe('learner paid-content authorization queries', () => {
       }),
     );
     expect(mocks.learningUpsert).not.toHaveBeenCalled();
+  });
+
+  it('rejects a stale or revoked enrollment before reading or writing lesson progress', async () => {
+    mocks.lockQuery.mockResolvedValueOnce([]);
+    const form = new FormData();
+    form.set('lessonId', 'lesson-1');
+    await expect(completeLesson(form)).rejects.toThrow();
+    expect(mocks.lessonFindFirst).not.toHaveBeenCalled();
+    expect(mocks.learningUpsert).not.toHaveBeenCalled();
+    const sql = (
+      mocks.lockQuery.mock.calls[0]?.[0] as TemplateStringsArray
+    ).join('?');
+    expect(sql).toContain('FOR UPDATE OF enrollment, course, module, lesson');
+    expect(sql).toContain('enrollment."expiresAt" > CURRENT_TIMESTAMP');
+    expect(sql).toContain('course."published" = true');
+    expect(mocks.lockQuery.mock.calls[0]).toContain('learner-1');
+    expect(mocks.lockQuery.mock.calls[0]).toContain('lesson-1');
   });
 
   it('keeps the active, unexpired confirmation guard on the final completion transition', async () => {
