@@ -69,6 +69,7 @@ export default async function LearnerProjectsPage() {
             <div className="course-grid">
               {projects.map((project) => {
                 const editable =
+                  project.submissionId &&
                   project.canEdit &&
                   isLearnerSubmissionEditable(project.status);
                 const safeArtifactHref = getSafeHttpHref(project.artifactUrl);
@@ -130,7 +131,7 @@ export default async function LearnerProjectsPage() {
                           <input
                             type="hidden"
                             name="submissionId"
-                            value={project.submissionId}
+                            value={project.submissionId ?? ''}
                           />
                           <label>
                             <span>{copy.artifactUrl}</span>
