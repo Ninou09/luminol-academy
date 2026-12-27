@@ -14,6 +14,8 @@ const copy = {
   en: {
     profile: 'My profile',
     signOut: 'Sign out',
+    signOutError:
+      'Sign-out could not be confirmed. Retry before leaving a shared device.',
     loading: 'Loading profile…',
     info: 'Personal information',
     photo: 'Change photo',
@@ -38,6 +40,8 @@ const copy = {
   fr: {
     profile: 'Mon profil',
     signOut: 'Se déconnecter',
+    signOutError:
+      'La déconnexion n’a pas pu être confirmée. Réessayez avant de quitter un appareil partagé.',
     loading: 'Chargement du profil…',
     info: 'Informations personnelles',
     photo: 'Changer la photo',
@@ -63,6 +67,8 @@ const copy = {
   ar: {
     profile: 'ملفي الشخصي',
     signOut: 'تسجيل الخروج',
+    signOutError:
+      'تعذّر تأكيد تسجيل الخروج. حاول مجددًا قبل مغادرة الجهاز المشترك.',
     loading: 'جارٍ تحميل الملف…',
     info: 'المعلومات الشخصية',
     photo: 'تغيير الصورة',
@@ -115,6 +121,7 @@ export function AccountMenu({ locale }: { locale: Locale }) {
   const { signOut } = useClerk();
   const t = copy[locale];
   const [busy, setBusy] = useState(false);
+  const [signOutFailed, setSignOutFailed] = useState(false);
   return (
     <div className="account-menu">
       <Link
@@ -135,9 +142,11 @@ export function AccountMenu({ locale }: { locale: Locale }) {
         disabled={busy}
         onClick={async () => {
           setBusy(true);
+          setSignOutFailed(false);
           try {
             await signOut({ redirectUrl: localizeHref(locale, '/sign-in') });
           } catch {
+            setSignOutFailed(true);
             setBusy(false);
           }
         }}
@@ -154,6 +163,11 @@ export function AccountMenu({ locale }: { locale: Locale }) {
           <path d="M10 4H5v16h5m5-12 4 4-4 4m4-4H9" />
         </svg>
       </button>
+      {signOutFailed && (
+        <p role="alert" className="account-message" data-error="true">
+          {t.signOutError}
+        </p>
+      )}
     </div>
   );
 }
