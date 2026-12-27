@@ -88,6 +88,9 @@ for (const [locale, resources, search] of [
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`/${locale}/contact`);
+    await page
+      .locator('html[data-motion-ready]')
+      .waitFor({ state: 'attached' });
     const desktopResources = page
       .getByRole('banner')
       .getByRole('button', { name: resources, exact: true });
@@ -100,6 +103,9 @@ for (const [locale, resources, search] of [
     for (const width of [320, 820]) {
       await page.setViewportSize({ width, height: 844 });
       await page.goto(`/${locale}/contact`);
+      await page
+        .locator('html[data-motion-ready]')
+        .waitFor({ state: 'attached' });
       const toggle = page.locator('button[aria-controls="mobile-menu-panel"]');
       await toggle.press('Enter');
       const menu = page.locator('#mobile-menu-panel');
