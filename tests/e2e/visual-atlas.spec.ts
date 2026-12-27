@@ -122,3 +122,46 @@ test('owner-supplied seminar photograph preserves its orientation in all languag
     );
   }
 });
+
+test('library final image is wide and programme link stays internal', async ({
+  page,
+}) => {
+  for (const [locale, width] of [
+    ['en', 1440],
+    ['fr', 768],
+    ['ar', 390],
+  ] as const) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/' + locale + '/psy-library');
+    const closing = page.locator('[data-editorial-closing]');
+    await expect(closing.locator('img')).toHaveCount(1);
+    await expect(closing.locator('[data-media-note]')).toHaveCount(0);
+    await expect(page.locator('main a[href*="luminolacademy.nl"]')).toHaveCount(
+      0,
+    );
+    await expect(
+      page.locator('main a[href="/' + locale + '/programmes"]'),
+    ).not.toHaveCount(0);
+    const box = await closing.locator('figure').boundingBox();
+    expect(box!.width).toBeGreaterThan(width * 0.8);
+  }
+});
+test('editorial resource covers and favourites survive reload', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.goto('/en' + atlas);
+  const card = page.locator('[data-resource-card="m03"]');
+  await expect(card).toContainText('Luminol Academy');
+  await card.getByRole('button').click();
+  await page.reload();
+  await expect(card.getByRole('button')).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(320);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(page.locator('[class*="libraryBook"] svg')).toBeVisible();
+});

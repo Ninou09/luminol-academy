@@ -153,3 +153,45 @@
     box-shadow: 0 0 0 transparent;
   }
 }
+
+/* Library finale: let the approved photo and the background share the stage. */
+.media[data-editorial-closing='true'] {
+  inline-size: min(100%, 78rem);
+  margin-block: clamp(1.3rem, 3vw, 2.4rem);
+  gap: clamp(0.7rem, 2vw, 1.3rem);
+}
+.media[data-editorial-closing='true'] .frame {
+  max-inline-size: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  padding: clamp(0.28rem, 0.6vw, 0.55rem);
+  border-radius: 2rem 0.55rem 2rem 0.55rem;
+  background: color-mix(in srgb, var(--color-brand-night) 62%, transparent);
+}
+.media[data-editorial-closing='true'] .frame img {
+  aspect-ratio: 2.15;
+  object-fit: cover;
+  object-position: center 43%;
+  border-radius: inherit;
+}
+.media[data-editorial-closing='true'] .frame::after {
+  content: '';
+  position: absolute;
+  inset: clamp(0.5rem, 0.9vw, 0.85rem);
+  border: 1px solid
+    color-mix(in srgb, var(--color-editorial-brass-light) 68%, transparent);
+  border-radius: inherit;
+  pointer-events: none;
+}
+@media (max-width: 700px) {
+  .media[data-editorial-closing='true'] .frame img {
+    aspect-ratio: 1.5;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global(html[data-motion='full'])
+    .media[data-editorial-closing='true']
+    .frame[data-photo-revealed]::after {
+    animation: closing-gold-trace 2.2s ease-out both;
+  }
+}

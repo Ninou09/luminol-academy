@@ -52,12 +52,60 @@ export default async function VisualResourcesPage() {
 
             <p>{copy.description}</p>
             <p className={styles.review}>{copy.review}</p>
-            <div className={styles.plate} aria-hidden="true">
-              <span />
-              <span />
-              <span className={styles.plateFace}>
-                <i />
-              </span>
+            <div className={styles.libraryBook} aria-hidden="true">
+              <svg viewBox="0 0 360 250" fill="none" focusable="false">
+                <ellipse
+                  cx="180"
+                  cy="214"
+                  rx="144"
+                  ry="12"
+                  className={styles.bookShadow}
+                />
+                <g
+                  className={styles.bookBody}
+                  stroke="currentColor"
+                  strokeLinejoin="round"
+                >
+                  <path
+                    d="M37 68Q106 46 180 89Q254 46 323 68V198Q250 180 180 219Q110 180 37 198Z"
+                    fill="#132a39"
+                    strokeWidth="2"
+                  />
+                  <path
+                    d="M51 58Q114 45 180 88Q246 45 309 58L309 184Q246 174 180 211Q114 174 51 184Z"
+                    fill="#e8dcc5"
+                    strokeWidth="2"
+                  />
+                  <path
+                    d="M180 88V211M67 79Q123 77 163 103M67 94Q123 92 163 118M67 109Q123 107 163 133M67 124Q123 122 163 148M67 139Q123 137 163 163M197 103Q237 77 293 79M197 118Q237 92 293 94M197 133Q237 107 293 109M197 148Q237 122 293 124M197 163Q237 137 293 139"
+                    stroke="#9e7b4e"
+                    strokeWidth="1.2"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    className={styles.bookTurn}
+                    d="M180 88Q246 45 309 58V184Q246 174 180 211Z"
+                    fill="#f3e8d2"
+                    stroke="#b48b52"
+                    strokeWidth="1.5"
+                  />
+                  <path
+                    d="M168 92V151L180 141L192 151V91"
+                    fill="#ad8350"
+                    stroke="#d7bb82"
+                    strokeWidth="1.2"
+                  />
+                </g>
+                <g
+                  className={styles.bookSparkles}
+                  stroke="currentColor"
+                  strokeLinecap="round"
+                >
+                  <path d="M34 38V54M26 46H42M320 27V49M309 38H331M284 15V27M278 21H290M84 23V39M76 31H92" />
+                  <circle cx="18" cy="93" r="2" fill="currentColor" />
+                  <circle cx="339" cy="95" r="2" fill="currentColor" />
+                </g>
+              </svg>
             </div>
           </header>
           <ReadingShelf locale={locale} />

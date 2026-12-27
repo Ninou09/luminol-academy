@@ -1757,3 +1757,177 @@ main:global(#main-content).page .paper h2:dir(rtl) {
     break-inside: avoid;
   }
 }
+
+/* Editorial book, and compact archival stationery cards. Screen only:
+   the established A4 document and printable copy are deliberately unchanged. */
+@media screen {
+  .libraryBook {
+    display: none;
+    color: var(--color-editorial-brass-light);
+    pointer-events: none;
+  }
+  .libraryBook svg {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    overflow: visible;
+  }
+  .bookShadow {
+    fill: #000;
+    opacity: 0.24;
+  }
+  .bookBody {
+    filter: drop-shadow(0 1rem 1rem rgba(0, 0, 0, 0.24));
+  }
+  .bookTurn {
+    transform-origin: 50% 50%;
+    opacity: 0;
+  }
+  .bookSparkles {
+    opacity: 0.8;
+  }
+  @media (min-width: 48rem) {
+    .intro {
+      min-block-size: 16rem;
+      padding-inline-end: 34%;
+      isolation: isolate;
+    }
+    .libraryBook {
+      display: block;
+      position: absolute;
+      inset-inline-end: 0;
+      inset-block-start: 50%;
+      inline-size: min(32%, 21rem);
+      transform: translateY(-50%);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html[data-motion='full']) .bookTurn {
+      animation: atlas-page-turn 7s ease-in-out infinite;
+    }
+    :global(html[data-motion='full']) .bookSparkles {
+      animation: atlas-gold-glow 4s ease-in-out infinite;
+    }
+    :global(html[data-motion='full']) .coverBrand {
+      transition: color 0.25s ease;
+    }
+    :global(html[data-motion='full'])
+      .card:is(:hover, :focus-within)
+      .coverBrand {
+      color: #172f42;
+    }
+  }
+  .grid .card {
+    --cover-tint: #dce5df;
+    background: linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--atlas-night) 88%, #375466),
+      var(--atlas-night) 70%
+    );
+    border: 1px solid
+      color-mix(in srgb, var(--color-editorial-brass) 65%, transparent);
+    border-radius: 1.15rem 0.45rem;
+  }
+  .card[data-resource-format='comparison'] {
+    --cover-tint: #e4d7cb;
+  }
+  .card[data-resource-format='worksheet'] {
+    --cover-tint: #dfd6e5;
+  }
+  .card .illustration {
+    min-block-size: 12.25rem;
+    margin: 0.52rem;
+    padding: 2.4rem 0.8rem 1rem;
+    background:
+      radial-gradient(ellipse at 86% 12%, #fff5df, transparent 58%),
+      linear-gradient(145deg, var(--atlas-paper), var(--cover-tint));
+    border: 1px solid #ae8c58;
+    border-radius: 0.85rem 0.3rem;
+    box-shadow: none;
+    overflow: hidden;
+  }
+  .card .illustration::after {
+    content: '';
+    position: absolute;
+    inset: 0.28rem;
+    border: 1px solid color-mix(in srgb, #ae8c58 55%, transparent);
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  .coverBrand {
+    position: absolute;
+    inset-block-start: 0.72rem;
+    inset-inline-start: 0.75rem;
+    color: #6b512b;
+    font: 650 0.67rem/1.3 var(--font-display);
+    letter-spacing: 0.05em;
+  }
+  .cardBody {
+    padding: 0.8rem 1.05rem 1.05rem;
+    gap: 0.6rem;
+  }
+  .cardBody h2 {
+    font-size: clamp(1.25rem, 2vw, 1.75rem);
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+  .cardBody > p {
+    line-height: 1.55;
+  }
+  .cardBody .open {
+    flex: 1;
+    justify-content: space-between;
+  }
+  .cardActions {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .cardActions .star {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    border: 1px solid var(--atlas-rule);
+    border-radius: 50%;
+    color: var(--color-editorial-brass-light);
+  }
+  .cardActions .star[aria-pressed='true'] {
+    background: var(--color-editorial-brass-light);
+    color: var(--atlas-night);
+  }
+  @media (max-width: 42rem) {
+    .card .illustration {
+      min-block-size: 11rem;
+    }
+    .cardBody {
+      padding: 0.8rem 0.85rem 0.95rem;
+    }
+  }
+}
+@keyframes atlas-page-turn {
+  0%,
+  62%,
+  100% {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+  65% {
+    opacity: 1;
+  }
+  79% {
+    opacity: 1;
+    transform: scaleX(-1);
+  }
+  80% {
+    opacity: 0;
+    transform: scaleX(-1);
+  }
+}
+@keyframes atlas-gold-glow {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+}

@@ -297,7 +297,7 @@ export function Atlas({
             aria-pressed={onlyFavourites}
             onClick={() => showFavourites(!onlyFavourites)}
           >
-            <span aria-hidden="true">{onlyFavourites ? '★' : '☆'}</span>{' '}
+            <span aria-hidden="true">{onlyFavourites ? '♥' : '♡'}</span>{' '}
             {copy.favourites}{' '}
             <b aria-hidden="true">
               {' '}
@@ -382,6 +382,7 @@ export function Atlas({
               key={resource.id}
               className={styles.card}
               data-resource-card={resource.id}
+              data-resource-format={resource.format}
               aria-labelledby={`atlas-card-${resource.id}`}
             >
               <div
@@ -389,6 +390,7 @@ export function Atlas({
                 aria-hidden="true"
                 data-format={resource.format}
               >
+                <span className={styles.coverBrand}>Luminol Academy</span>
                 <bdi className={styles.cardEdition} dir="ltr">
                   {resource.id.toUpperCase()}
                 </bdi>
@@ -450,7 +452,7 @@ export function Atlas({
                     onClick={() => toggleFavourite(resource.id)}
                   >
                     <span aria-hidden="true">
-                      {favourites.has(resource.id) ? '★' : '☆'}
+                      {favourites.has(resource.id) ? '♥' : '♡'}
                     </span>
                   </button>
                 </div>
@@ -571,7 +573,7 @@ export function Atlas({
                       onClick={() => toggleFavourite(current.id)}
                     >
                       <span aria-hidden="true">
-                        {favourites.has(current.id) ? '★' : '☆'}
+                        {favourites.has(current.id) ? '♥' : '♡'}
                       </span>{' '}
                       {copy.favourite}
                     </button>
