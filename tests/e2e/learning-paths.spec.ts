@@ -48,7 +48,7 @@ test('guided reading retains its sequence, history is opt-in and independent of 
 }) => {
   await page.goto('/en' + atlas);
   await page.locator('html[data-motion-ready]').waitFor({ state: 'attached' });
-  await page.getByRole('button', { name: /Sleep diary/ }).click();
+  await page.getByRole('link', { name: /Sleep diary/ }).click();
   const reader = page.getByRole('dialog');
   await expect(reader).toBeVisible();
   expect(
