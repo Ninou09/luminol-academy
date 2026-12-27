@@ -13,6 +13,7 @@ const labels = {
     home: 'Overview',
     courses: 'My courses',
     catalogue: 'Explore programmes',
+    requests: 'My requests',
     schedule: 'Calendar & sessions',
     progress: 'Learning progress',
     projects: 'Projects',
@@ -32,6 +33,7 @@ const labels = {
     home: 'Vue d’ensemble',
     courses: 'Mes cours',
     catalogue: 'Explorer les programmes',
+    requests: 'Mes demandes',
     schedule: 'Calendrier et séances',
     progress: 'Ma progression',
     projects: 'Projets',
@@ -51,6 +53,7 @@ const labels = {
     home: 'نظرة عامة',
     courses: 'دوراتي',
     catalogue: 'استكشاف البرامج',
+    requests: 'طلباتي',
     schedule: 'التقويم والحصص',
     progress: 'تقدّمي',
     projects: 'المشاريع',
@@ -72,6 +75,7 @@ const paths = {
     'M3 4h7a2 2 0 0 1 2 2v14a3 3 0 0 0-3-3H3zM21 4h-7a2 2 0 0 0-2 2v14a3 3 0 0 1 3-3h6z',
   catalogue: 'M12 3 21 8 12 13 3 8zM3 12l9 5 9-5M3 16l9 5 9-5',
   schedule: 'M4 5h16v16H4zM8 3v4m8-4v4M4 10h16',
+  requests: 'M5 3h10l4 4v14H5zM14 3v5h5M8 12h8m-8 4h6',
   progress: 'M3 3v18h18M7 15l4-4 3 3 5-7',
   projects: 'M3 6h7l2 2h9v12H3z',
   languages: 'M4 4h16v13H9l-5 4zM8 9h8m-8 4h5',
@@ -89,17 +93,20 @@ export type StudentSidebarExtra = { label: string; path: string };
 export function StudentSidebar({
   locale,
   extra = [],
+  showRequests = false,
 }: {
   locale: Locale;
   extra?: readonly StudentSidebarExtra[];
+  showRequests?: boolean;
 }) {
   const copy = labels[locale];
   const pathname = usePathname();
   const path = parseLocalizedPathname(pathname)?.pathname ?? pathname;
-  const items: readonly [EntryKey, string][] = [
+  const items: readonly (readonly [EntryKey, string])[] = [
     ['home', '/'],
     ['courses', '/courses'],
     ['catalogue', '/catalogue'],
+    ...(showRequests ? ([['requests', '/requests']] as const) : []),
     ['schedule', '/schedule'],
     ['finance', '/finance'],
     ['account', '/account'],

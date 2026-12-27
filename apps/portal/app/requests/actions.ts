@@ -7,7 +7,7 @@ import { revalidatePath } from 'next/cache';
 import { getPortalRequestLocale } from '../../lib/request-locale';
 import {
   studentEnquiryInput,
-  getStudentEnquiryProgramme,
+  getStudentRequestSubject,
   studentEnquiryId,
 } from '../../lib/student-enquiry';
 import { saveStudentEnquiry } from '../../lib/student-enquiry.server';
@@ -24,7 +24,7 @@ export async function submitStudentEnquiry(formData: FormData) {
   if (
     !parsed.success ||
     !user.roles.some(({ role }) => role.key === 'student') ||
-    !getStudentEnquiryProgramme(parsed.data.slug, locale)
+    !getStudentRequestSubject(parsed.data.slug, locale)
   )
     redirect(base + '?result=invalid');
   let result;

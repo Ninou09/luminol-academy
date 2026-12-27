@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest';
+import { buildCrmIntakePayload } from '@luminol/database';
+
 import {
   buildStudentEnquiry,
   studentEnquiryId,
   studentEnquiriesWhere,
   studentEnquiryInput,
+  getStudentRequestSubject,
+  getStudentEnquiryProgramme,
+  consultationRequestSlug,
 } from './student-enquiry';
 
 const profile = {
@@ -51,6 +56,49 @@ describe('portal programme enquiry', () => {
         'en',
       ),
     ).toBeNull();
+  });
+  it('accepts a consultation without a programme or personal health details', () => {
+    const consultation = { ...input, slug: consultationRequestSlug };
+    for (const locale of ['en', 'fr', 'ar'] as const) {
+      expect(
+        getStudentRequestSubject(consultationRequestSlug, locale)?.title,
+      ).toBeTruthy();
+      expect(
+        getStudentEnquiryProgramme(consultationRequestSlug, locale),
+      ).toBeNull();
+      const data = buildStudentEnquiry(consultation, profile, locale);
+      expect(data).toMatchObject({
+        school: 'PSYCHOLOGY',
+        programmeSlug: null,
+        programmeTitleSnapshot: null,
+        preferredContact: 'EMAIL',
+        consent: true,
+        message: '',
+        landingPath: '/support',
+      });
+      expect(
+        data &&
+          buildCrmIntakePayload({
+            ...data,
+            id: studentEnquiryId(profile.id, consultation),
+            createdAt: new Date('2026-12-27T00:00:00Z'),
+          }),
+      ).toMatchObject({
+        service_type: 'Psychology consultation',
+        contract_version: 2,
+        consent_scope: 'ENQUIRY_REPLY_ONLY',
+        course_interest: '',
+      });
+    }
+    expect(
+      studentEnquiryInput.safeParse({
+        ...consultation,
+        healthDetails: 'private',
+      }).success,
+    ).toBe(false);
+    expect(studentEnquiryId(profile.id, consultation)).not.toBe(
+      studentEnquiryId(profile.id, input),
+    );
   });
   it('does not link requests by email or expose another account', () => {
     expect(studentEnquiriesWhere(profile.id)).toEqual({

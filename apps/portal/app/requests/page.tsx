@@ -4,7 +4,10 @@ import { randomUUID } from 'node:crypto';
 import Link from 'next/link';
 import { PortalHeader } from '../../components/portal-header';
 import { getPortalRequestLocale } from '../../lib/request-locale';
-import { getStudentEnquiryProgramme } from '../../lib/student-enquiry';
+import {
+  consultationRequestSlug,
+  getStudentRequestSubject,
+} from '../../lib/student-enquiry';
 import {
   getStudentEnquiries,
   studentEnquiriesEnabled,
@@ -17,8 +20,12 @@ import styles from './requests.module.css';
 const copy = {
   en: {
     title: 'My requests',
-    intro: 'Keep track of enquiries sent from your student account.',
+    intro:
+      'Keep track of programme and consultation requests from your account.',
     subject: 'Request programme information',
+    consultation: 'Request a consultation',
+    consultationNote:
+      'The academy will contact you to agree on a time. This is not a confirmed appointment or emergency service. Please do not include personal or medical details.',
     consent:
       'I agree that the academy may use my name and verified email to reply to this enquiry.',
     note: 'This asks the team for information; it does not reserve a place, confirm payment or unlock a course.',
@@ -29,6 +36,7 @@ const copy = {
     disabled:
       'Online requests in the student portal are not available yet. Use the academy website to contact the team.',
     empty: 'No requests submitted from your account yet.',
+    historyTitle: 'Request history',
     saved:
       'Your request was saved for the academy. Await confirmation from the team.',
     unavailable:
@@ -48,8 +56,11 @@ const copy = {
   },
   fr: {
     title: 'Mes demandes',
-    intro: 'Suivez les demandes envoyées depuis votre compte étudiant.',
+    intro: 'Suivez vos demandes de programme et de consultation.',
     subject: 'Demander des informations',
+    consultation: 'Demander une consultation',
+    consultationNote:
+      'L’académie vous contactera pour convenir d’un rendez-vous. Ce n’est ni un rendez-vous confirmé ni un service d’urgence. Ne communiquez pas de détails personnels ou médicaux.',
     consent:
       'J’accepte que l’académie utilise mon nom et mon e-mail vérifié pour répondre à cette demande.',
     note: 'Cette demande ne réserve pas de place, ne confirme pas de paiement et ne débloque pas de cours.',
@@ -60,6 +71,7 @@ const copy = {
     disabled:
       'Les demandes depuis l’espace étudiant ne sont pas encore disponibles. Contactez l’équipe sur le site de l’académie.',
     empty: 'Aucune demande envoyée depuis votre compte.',
+    historyTitle: 'Historique des demandes',
     saved:
       'Votre demande a été enregistrée pour l’académie. Attendez la confirmation de l’équipe.',
     unavailable:
@@ -79,8 +91,11 @@ const copy = {
   },
   ar: {
     title: 'طلباتي',
-    intro: 'تابع الاستفسارات المرسلة من حسابك الطلابي.',
+    intro: 'تابع طلبات البرامج والاستشارات من حسابك الطلابي.',
     subject: 'طلب معلومات عن البرنامج',
+    consultation: 'طلب استشارة',
+    consultationNote:
+      'ستتواصل معك الأكاديمية لتحديد موعد. هذا ليس موعدًا مؤكدًا ولا خدمة طوارئ. يُرجى عدم إرسال تفاصيل شخصية أو طبية.',
     consent:
       'أوافق على استخدام الأكاديمية لاسمي وبريدي الإلكتروني الموثّق للرد على هذا الاستفسار.',
     note: 'هذا طلب معلومات فقط، ولا يحجز مقعدًا أو يؤكد الدفع أو يفتح أي دورة.',
@@ -91,6 +106,7 @@ const copy = {
     disabled:
       'إرسال الطلبات من فضاء الطالب غير متاح بعد. تواصل مع الفريق عبر موقع الأكاديمية.',
     empty: 'لم ترسل أي طلبات من حسابك بعد.',
+    historyTitle: 'سجل الطلبات',
     saved: 'تم حفظ طلبك لدى الأكاديمية. انتظر تأكيد الفريق.',
     unavailable: 'تعذّر إرسال الطلب. حاول لاحقًا أو تواصل مع الأكاديمية.',
     profile: 'أضف اسمك وبريدك الإلكتروني الموثّق إلى ملفك قبل الإرسال.',
@@ -122,7 +138,7 @@ export default async function RequestsPage({
   const t = copy[locale];
   const programme =
     typeof query.programme === 'string'
-      ? getStudentEnquiryProgramme(query.programme, locale)
+      ? getStudentRequestSubject(query.programme, locale)
       : null;
   const student = user.roles.some(({ role }) => role.key === 'student');
   const enabled = student && studentEnquiriesEnabled();
@@ -179,7 +195,10 @@ export default async function RequestsPage({
             <p>{t.disabled}</p>
             <a
               className={styles.action}
-              href={getWebsiteHref(locale, '/contact')}
+              href={getWebsiteHref(
+                locale,
+                programme?.consultation ? '/consultations' : '/contact',
+              )}
             >
               {t.site}
             </a>
@@ -188,9 +207,11 @@ export default async function RequestsPage({
           <>
             {programme ? (
               <section className={styles.card}>
-                <h2>{t.subject}</h2>
-                <h3>{programme.title}</h3>
-                <p>{t.note}</p>
+                <h2>{programme.consultation ? t.consultation : t.subject}</h2>
+                {!programme.consultation ? (
+                  <h3 dir="auto">{programme.title}</h3>
+                ) : null}
+                <p>{programme.consultation ? t.consultationNote : t.note}</p>
                 <form action={submitStudentEnquiry} className={styles.form}>
                   <input type="hidden" name="slug" value={programme.slug} />
                   <input
@@ -221,12 +242,23 @@ export default async function RequestsPage({
           </>
         )}
         {historyEnabled ? (
-          <>
+          <section
+            aria-labelledby="request-history-title"
+            className={styles.list}
+          >
+            <h2 id="request-history-title">{t.historyTitle}</h2>
             {rows.length ? (
               <div className={styles.list}>
                 {rows.map((row) => (
                   <article key={row.id} className={styles.card}>
-                    <h3>{row.programmeTitleSnapshot ?? row.programmeSlug}</h3>
+                    <h3 dir="auto">
+                      {row.programmeTitleSnapshot ??
+                        row.programmeSlug ??
+                        getStudentRequestSubject(
+                          consultationRequestSlug,
+                          locale,
+                        )?.title}
+                    </h3>
                     <p>
                       {row.status === 'NEW' &&
                       row.deliveryStatus !== 'DELIVERED'
@@ -245,10 +277,21 @@ export default async function RequestsPage({
             ) : (
               <p>{t.empty}</p>
             )}
-          </>
+          </section>
         ) : null}
         <nav className={styles.nav}>
           <Link href={localizeHref(locale, '/catalogue')}>{t.browse}</Link>
+          <a
+            href={
+              enabled
+                ? localizeHref(locale, '/requests') +
+                  '?programme=' +
+                  consultationRequestSlug
+                : getWebsiteHref(locale, '/consultations')
+            }
+          >
+            {t.consultation}
+          </a>
           <Link href={localizeHref(locale, '/courses')}>{t.account}</Link>
         </nav>
       </section>

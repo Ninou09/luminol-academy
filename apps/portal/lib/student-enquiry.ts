@@ -32,12 +32,32 @@ export function getStudentEnquiryProgramme(slug: string, locale: Locale) {
     : null;
 }
 
+export const consultationRequestSlug = 'psychology-consultation';
+
+const consultationTitle = {
+  en: 'Psychology consultation',
+  fr: 'Consultation psychologique',
+  ar: 'استشارة نفسية',
+} satisfies Record<Locale, string>;
+
+export function getStudentRequestSubject(slug: string, locale: Locale) {
+  if (slug === consultationRequestSlug)
+    return {
+      slug,
+      title: consultationTitle[locale],
+      school: 'PSYCHOLOGY' as const,
+      consultation: true as const,
+    };
+  const programme = getStudentEnquiryProgramme(slug, locale);
+  return programme ? { ...programme, consultation: false as const } : null;
+}
+
 export function buildStudentEnquiry(
   input: StudentEnquiryInput,
   profile: StudentEnquiryProfile,
   locale: Locale,
 ) {
-  const programme = getStudentEnquiryProgramme(input.slug, locale);
+  const programme = getStudentRequestSubject(input.slug, locale);
   const name = z.string().trim().min(2).max(100).safeParse(profile.name);
   const email = z.email().max(254).safeParse(profile.email);
   if (!programme || !name.success || !email.success || !profile.id) return null;
@@ -46,13 +66,13 @@ export function buildStudentEnquiry(
     email: email.data,
     preferredContact: 'EMAIL' as const,
     school: programme.school,
-    programmeSlug: programme.slug,
-    programmeTitleSnapshot: programme.title,
+    programmeSlug: programme.consultation ? null : programme.slug,
+    programmeTitleSnapshot: programme.consultation ? null : programme.title,
     consent: true,
     message: '',
     source: 'website',
     locale,
-    landingPath: '/catalogue',
+    landingPath: programme.consultation ? '/support' : '/catalogue',
   };
 }
 

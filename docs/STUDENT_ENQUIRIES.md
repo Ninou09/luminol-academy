@@ -2,7 +2,12 @@
 
 The new student request screen uses the existing general CRM contract v2.
 Only signed-in student accounts with a verified primary email and a name can
-submit an information request for an exact published outline. It is not a
+submit an information request for an exact published outline or a request
+for a psychology consultation through Help & appointments. The consultation
+request uses the existing general CRM contract with no programme slug,
+free text, medical details or appointment time. The academy must separately
+confirm the appointment. My requests is directly reachable from the student
+sidebar. It is not a
 reservation, payment, enrollment, or a request for the specialist waitlist.
 
 An additive StudentEnquiryRequest table ties each receipt to the authenticated

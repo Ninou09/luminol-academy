@@ -1,4 +1,7 @@
 import { requireUser } from '@luminol/auth';
+import { localizeHref } from '@luminol/localization';
+import { consultationRequestSlug } from '../../lib/student-enquiry';
+import { studentEnquiriesEnabled } from '../../lib/student-enquiry.server';
 import { PortalHeader } from '../../components/portal-header';
 import { getPortalRequestLocale } from '../../lib/request-locale';
 import { getWebsiteHref } from '../../lib/website-url';
@@ -32,9 +35,12 @@ const copy = {
   },
 } as const;
 export default async function SupportPage() {
-  await requireUser();
+  const user = await requireUser();
   const locale = await getPortalRequestLocale();
   const t = copy[locale];
+  const enabled =
+    user.roles.some(({ role }) => role.key === 'student') &&
+    studentEnquiriesEnabled();
   return (
     <main>
       <PortalHeader />
@@ -61,7 +67,13 @@ export default async function SupportPage() {
             <p>{t.consultText}</p>
             <a
               className="student-calendar-link"
-              href={getWebsiteHref(locale, '/consultations')}
+              href={
+                enabled
+                  ? localizeHref(locale, '/requests') +
+                    '?programme=' +
+                    consultationRequestSlug
+                  : getWebsiteHref(locale, '/consultations')
+              }
             >
               {t.consult}
             </a>

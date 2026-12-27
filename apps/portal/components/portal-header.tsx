@@ -75,7 +75,11 @@ export async function PortalHeader() {
           <AccountMenu locale={locale} />
         </div>
       </header>
-      <StudentSidebar locale={locale} extra={extra} />
+      <StudentSidebar
+        locale={locale}
+        extra={extra}
+        showRequests={user.roles.some(({ role }) => role.key === 'student')}
+      />
     </>
   );
 }
