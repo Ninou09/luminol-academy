@@ -7,6 +7,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 
+import { getCourseCompletionReturnTo } from '../../../lib/course';
 import { getLearnerEnrollmentAccessWhere } from '../../../lib/learner-enrollment-access';
 import { getPortalRequestLocale } from '../../../lib/request-locale';
 
@@ -132,6 +133,11 @@ export async function completeLesson(formData: FormData) {
 
   if (redirectTo) {
     const locale = await getPortalRequestLocale();
-    redirect(localizeHref(locale, redirectTo));
+    redirect(
+      localizeHref(
+        locale,
+        getCourseCompletionReturnTo(course.slug, redirectTo),
+      ),
+    );
   }
 }

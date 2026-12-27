@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { isLearnerEnrollmentAccessible } from './learner-enrollment-access';
+import {
+  getLearnerEnrollmentAccessWhere,
+  isLearnerEnrollmentAccessible,
+} from './learner-enrollment-access';
 
 const now = new Date('2026-12-26T17:00:00.000Z');
 const active = {
@@ -56,5 +59,33 @@ describe('learner enrollment access', () => {
     expect(
       isLearnerEnrollmentAccessible({ ...active, coursePublished: false }, now),
     ).toBe(false);
+  });
+});
+
+describe('server-side learner ownership scope', () => {
+  it('uses the verified learner identifier for both reading and completion', () => {
+    const alice = getLearnerEnrollmentAccessWhere(
+      'learner-a',
+      now,
+      'read',
+      'academic-course',
+    );
+    const bob = getLearnerEnrollmentAccessWhere(
+      'learner-b',
+      now,
+      'active',
+      'academic-course',
+    );
+    expect(alice).toEqual({
+      userId: 'learner-a',
+      status: { in: ['ACTIVE', 'COMPLETED'] },
+      OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
+      course: { published: true, slug: 'academic-course' },
+    });
+    expect(bob).toEqual({
+      ...alice,
+      userId: 'learner-b',
+      status: { in: ['ACTIVE'] },
+    });
   });
 });
