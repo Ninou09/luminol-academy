@@ -30,6 +30,12 @@ export const dashboardOverviewCopy = {
     awaitingBody:
       'The academy will confirm your place before lessons become available.',
     myCourses: 'My courses',
+    reviewAccess: 'Check your course access',
+    reviewAccessBody:
+      'An existing enrolment is unavailable. Open your courses to check the status or contact the academy.',
+    completedNext: 'Review your completed programmes',
+    completedNextBody:
+      'Your completed programmes remain listed in My courses. Available materials are shown there.',
     next: 'Next step',
     resume: 'Continue learning',
     ready: 'Find your next programme',
@@ -59,6 +65,12 @@ export const dashboardOverviewCopy = {
     awaiting: 'Votre inscription est en attente de confirmation',
     awaitingBody: 'L’académie confirmera votre place avant l’accès aux leçons.',
     myCourses: 'Mes cours',
+    reviewAccess: 'Vérifiez votre accès aux cours',
+    reviewAccessBody:
+      'Une inscription existante est indisponible. Consultez vos cours ou contactez l’académie.',
+    completedNext: 'Retrouvez vos formations terminées',
+    completedNextBody:
+      'Vos formations terminées restent dans Mes cours. Les ressources encore accessibles y sont indiquées.',
     next: 'Prochaine étape',
     resume: 'Continuer ma formation',
     ready: 'Trouvez votre prochaine formation',
@@ -87,6 +99,12 @@ export const dashboardOverviewCopy = {
     awaiting: 'تسجيلك بانتظار التأكيد',
     awaitingBody: 'ستؤكد الأكاديمية تسجيلك قبل إتاحة الدروس.',
     myCourses: 'دوراتي',
+    reviewAccess: 'تحقّق من الوصول إلى دوراتك',
+    reviewAccessBody:
+      'إحدى تسجيلاتك غير متاحة. راجع حالة دوراتك أو تواصل مع الأكاديمية.',
+    completedNext: 'راجع برامجك المكتملة',
+    completedNextBody:
+      'تبقى برامجك المكتملة ضمن دوراتي، حيث تظهر الموارد التي لا يزال الوصول إليها متاحًا.',
     next: 'خطوتك التالية',
     resume: 'تابع التعلّم',
     ready: 'اكتشف برنامجك القادم',

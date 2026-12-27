@@ -25,15 +25,38 @@ export function StudentOverview({
   const pending = dashboard.courses.some(
     (course) => getStudentEnrollmentView(course, now) === 'pending',
   );
+  const unavailable = dashboard.courses.some(
+    (course) =>
+      course.status !== 'CANCELLED' &&
+      getStudentEnrollmentView(course, now) === 'unavailable',
+  );
+  const completed = dashboard.courses.some(
+    (course) => getStudentEnrollmentView(course, now) === 'completed',
+  );
+  const hasExisting = pending || unavailable || completed;
+  const title = pending
+    ? copy.awaiting
+    : unavailable
+      ? copy.reviewAccess
+      : completed
+        ? copy.completedNext
+        : copy.ready;
+  const body = pending
+    ? copy.awaitingBody
+    : unavailable
+      ? copy.reviewAccessBody
+      : completed
+        ? copy.completedNextBody
+        : copy.readyBody;
   const href = next
     ? localizeHref(locale, `/courses/${encodeURIComponent(next.slug)}`)
-    : localizeHref(locale, pending ? '/courses' : '/catalogue');
+    : localizeHref(locale, hasExisting ? '/courses' : '/catalogue');
   return (
     <section className="student-overview" aria-label={copy.workspace}>
       <article className="student-next" aria-labelledby="student-next-heading">
         <p className="student-kicker">{copy.next}</p>
         <h2 id="student-next-heading" dir="auto">
-          {next?.title ?? (pending ? copy.awaiting : copy.ready)}
+          {next?.title ?? title}
         </h2>
         {next ? (
           <>
@@ -48,10 +71,10 @@ export function StudentOverview({
             />
           </>
         ) : (
-          <p>{pending ? copy.awaitingBody : copy.readyBody}</p>
+          <p>{body}</p>
         )}
         <Link href={href} className="student-gold-action">
-          {next ? copy.resume : pending ? copy.myCourses : copy.catalogue}
+          {next ? copy.resume : hasExisting ? copy.myCourses : copy.catalogue}
           <span aria-hidden="true">{locale === 'ar' ? '←' : '→'}</span>
         </Link>
       </article>

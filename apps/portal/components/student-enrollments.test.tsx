@@ -83,3 +83,31 @@ describe('student course experience', () => {
     },
   );
 });
+
+it.each(['EN', 'FR', 'AR'] as const)(
+  'existing inaccessible/completed courses remain visible as next action %s',
+  (lang) => {
+    const locale = lang.toLowerCase() as 'en' | 'fr' | 'ar';
+    for (const course of [
+      { ...base, expiresAt: now },
+      { ...base, coursePublished: false },
+      { ...base, status: 'COMPLETED' as const },
+    ]) {
+      const dashboard: LearnerDashboard = {
+        courses: [course],
+        certificates: [],
+        summary: {
+          activeCourses: 0,
+          completedCourses: 0,
+          validCertificates: 0,
+          averageProgress: 0,
+        },
+      };
+      const html = renderToStaticMarkup(
+        <StudentOverview locale={locale} now={now} dashboard={dashboard} />,
+      );
+      expect(html).toContain('href="/' + locale + '/courses"');
+      expect(html).not.toContain('href="/' + locale + '/catalogue"');
+    }
+  },
+);

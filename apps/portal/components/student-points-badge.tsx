@@ -5,9 +5,9 @@ import {
 } from '@luminol/localization';
 import type { LuminolPointsBalance } from '@luminol/database';
 const copy = {
-  en: { label: 'Luminol Coins', soon: 'Soon', review: 'Review' },
-  fr: { label: 'Luminol Coins', soon: 'Bientôt', review: 'Vérification' },
-  ar: { label: 'عملات لومينول', soon: 'قريبًا', review: 'قيد المراجعة' },
+  en: { label: 'Luminol Coins', soon: 'Unavailable', review: 'Review' },
+  fr: { label: 'Luminol Coins', soon: 'Indisponible', review: 'Vérification' },
+  ar: { label: 'عملات لومينول', soon: 'غير متاح', review: 'قيد المراجعة' },
 } as const;
 export function StudentPointsBadge({
   locale,
@@ -25,7 +25,7 @@ export function StudentPointsBadge({
   return (
     <a
       className="student-points-badge"
-      href={localizeHref(locale, points ? '/account#points-title' : '/account')}
+      href={localizeHref(locale, '/account#points-title')}
       aria-label={`${t.label}: ${amount}`}
     >
       <svg

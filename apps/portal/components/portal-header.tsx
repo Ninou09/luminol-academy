@@ -28,14 +28,13 @@ export async function PortalHeader() {
   const managerCopy = getOrganizationManagerCopy(locale);
   const organizationAnalyticsCopy = getOrganizationAnalyticsCopy(locale);
   const common = getCommonDictionary(locale);
+  const isStudent = user.roles.some(({ role }) => role.key === 'student');
   const [canTeachCohorts, canReviewProjects, canManageOrganization, points] =
     await Promise.all([
       hasInstructorWorkspaceAccess(user.id),
       hasProfessionalReviewerAccess(user.id),
       hasOrganizationManagerAccess(user.id),
-      user.roles.some(({ role }) => role.key === 'student')
-        ? getLearnerPointsBalance(db, user.id)
-        : Promise.resolve(null),
+      isStudent ? getLearnerPointsBalance(db, user.id) : Promise.resolve(null),
     ]);
 
   const extra = [
@@ -70,16 +69,12 @@ export async function PortalHeader() {
             locale={locale}
             label={common.languageSelectorLabel}
           />
-          <StudentPointsBadge locale={locale} points={points} />
+          {isStudent && <StudentPointsBadge locale={locale} points={points} />}
           <PortalThemeToggle locale={locale} compact />
           <AccountMenu locale={locale} />
         </div>
       </header>
-      <StudentSidebar
-        locale={locale}
-        extra={extra}
-        showRequests={user.roles.some(({ role }) => role.key === 'student')}
-      />
+      <StudentSidebar locale={locale} extra={extra} showRequests={isStudent} />
     </>
   );
 }
