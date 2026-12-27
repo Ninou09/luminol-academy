@@ -19,7 +19,8 @@ const makeUser = () =>
     deletedAt: null,
     roles: [{ role: { key: 'student' } }],
   }) as unknown as Parameters<typeof getOwnLearnerAccountReference>[0];
-const env = {
+const env: NodeJS.ProcessEnv = {
+  NODE_ENV: 'test',
   LUMINOL_PORTAL_ACCOUNT_REFERENCE_NOTICE_VERIFIED: '1',
   LUMINOL_PORTAL_REGISTRATION_CAPTURE_AFTER: '2026-01-01T00:00:00.000Z',
 };
@@ -47,7 +48,7 @@ beforeEach(() => {
 });
 describe('own private reference', () => {
   it('never queries when notice or registration gate is absent', async () => {
-    expect(await getOwnLearnerAccountReference(makeUser(), {})).toBeNull();
+    expect(await getOwnLearnerAccountReference(makeUser(), { NODE_ENV: 'test' })).toBeNull();
     mock.gate.mockReturnValue(false);
     expect(await getOwnLearnerAccountReference(makeUser(), env)).toBeNull();
     expect(mock.transaction).not.toHaveBeenCalled();
