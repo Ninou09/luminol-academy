@@ -815,7 +815,8 @@ main:global(#main-content).page .paper h2:dir(rtl) {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.6rem;
 }
-.trails button {
+.trails a {
+  text-decoration: none;
   display: grid;
   grid-template-columns: auto 1fr;
   gap: 0.22rem 0.9rem;
@@ -829,22 +830,22 @@ main:global(#main-content).page .paper h2:dir(rtl) {
   color: var(--color-brand-ink);
   font: inherit;
 }
-.trails button > span {
+.trails a > span {
   font: 500 1.95rem/1 var(--font-display);
   grid-row: span 2;
   color: var(--color-editorial-brass-light);
 }
-.trails button > small {
+.trails a > small {
   color: var(--color-brand-muted);
   font-size: 0.77rem;
   line-height: 1.55;
 }
-.trails button:is(:hover, :focus-visible),
+.trails a:is(:hover, :focus-visible),
 .grid .card:is(:hover, :focus-within) {
   border-color: var(--color-editorial-brass-light);
   box-shadow: inset 0 0 0 1px var(--gilt-rule);
 }
-.trails button:hover {
+.trails a:hover {
   background: var(--gilt-wash);
 }
 .controls .topics summary,
@@ -1006,7 +1007,7 @@ main:global(#main-content).page .paper h2:dir(rtl) {
   .paper .resourceLinks {
     grid-template-columns: minmax(0, 1fr);
   }
-  .trails button {
+  .trails a {
     padding: 0.5rem 0.85rem;
   }
   .readerBar {
@@ -1054,12 +1055,12 @@ main:global(#main-content).page .paper h2:dir(rtl) {
   }
 }
 @media (prefers-reduced-motion: no-preference) and (hover: hover) {
-  :global(html[data-motion='full']) :is(.trails button, .grid .card) {
+  :global(html[data-motion='full']) :is(.trails a, .grid .card) {
     transition:
       border-color 220ms ease,
       translate 220ms ease;
   }
-  :global(html[data-motion='full']) :is(.trails button, .grid .card):hover {
+  :global(html[data-motion='full']) :is(.trails a, .grid .card):hover {
     translate: 0 -0.18rem;
   }
 }
@@ -1097,10 +1098,10 @@ main:global(#main-content).page .paper h2:dir(rtl) {
 .shell .controls {
   background: color-mix(in srgb, var(--atlas-night) 94%, transparent);
 }
-.trails button {
+.trails a {
   background: color-mix(in srgb, var(--atlas-night) 95%, transparent);
 }
-.trails button strong {
+.trails a strong {
   color: var(--color-editorial-cream);
 }
 .grid .card {

@@ -43,10 +43,15 @@ test('Reading paths move through a specific set and restore the catalogue', asyn
   page,
 }) => {
   await page.goto('/en/psy-library/visual-resources');
-  const path = page.getByRole('button', { name: /Values in action/ });
+  const path = page.getByRole('link', { name: /Values in action/ });
   if (!(await path.isVisible()))
     await page.getByText('Guided reading paths', { exact: true }).click();
+  await expect(path).toHaveAttribute(
+    'href',
+    '/en/psy-library/visual-resources?resource=m02&trail=m02',
+  );
   await path.click();
+  await expect(page).toHaveURL(/resource=m02&trail=m02/);
   await expect(page.locator('[data-resource-paper=m02]')).toBeVisible();
   await page.locator('dialog[open] button').last().click();
   await expect(page.locator('[data-resource-paper=w02]')).toBeVisible();

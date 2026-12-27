@@ -345,10 +345,20 @@ export function Atlas({
           </summary>
           <div>
             {trails.map((t, i) => (
-              <button
-                type="button"
+              <a
                 key={t.en}
-                onClick={() => open(t.ids[0]!, true, t.ids[0])}
+                href={resourceHref(locale, t.ids[0]!) + '&trail=' + t.ids[0]}
+                onClick={(event) => {
+                  if (
+                    event.metaKey ||
+                    event.ctrlKey ||
+                    event.shiftKey ||
+                    event.altKey
+                  )
+                    return;
+                  event.preventDefault();
+                  open(t.ids[0]!, true, t.ids[0]);
+                }}
               >
                 <span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
                 <strong>{t[locale]}</strong>
@@ -362,7 +372,7 @@ export function Atlas({
                     ),
                   ].join(' · ')}
                 </small>
-              </button>
+              </a>
             ))}
           </div>
         </details>
