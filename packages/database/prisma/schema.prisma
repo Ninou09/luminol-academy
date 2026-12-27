@@ -2132,17 +2132,34 @@ model LuminolPointsEntry {
   @@index([actorUserId])
 }
 
-
 enum PortalRegistrationEvent {
   VERIFIED_STUDENT_REGISTERED
   VERIFIED_STUDENT_DELETED
 }
 
+enum PortalRegistrationDeliveryStatus {
+  PENDING
+  PROCESSING
+  DELIVERED
+  NEEDS_REVIEW
+  SUPERSEDED
+}
+
 model PortalRegistrationOutbox {
-  id         String                  @id
-  learnerId  String
-  event      PortalRegistrationEvent
-  verifiedAt DateTime
+  id             String                           @id
+  learnerId      String
+  event          PortalRegistrationEvent
+  verifiedAt     DateTime
+  deliveryStatus PortalRegistrationDeliveryStatus @default(PENDING)
+  attempts       Int                              @default(0)
+  nextAttemptAt  DateTime                         @default(now())
+  lockedUntil    DateTime?
+  lockToken      String?
+  errorCode      String?
+  receiptStatus  String?
+  deliveredAt    DateTime?
 
   @@index([verifiedAt, id])
+  @@index([deliveryStatus, nextAttemptAt])
+  @@index([deliveryStatus, lockedUntil])
 }

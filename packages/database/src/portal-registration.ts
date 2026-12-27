@@ -76,7 +76,7 @@ export function portalRegistrationCaptureEnabled(
  * createdAt must come from the authoritative provider identity response.
  * Lock the active account and recheck its exclusive student role. No identity,
  * contact, course or payment metadata is captured. This only records a local
- * event and has deliberately no network transport or credential.
+ * event; external delivery is separately gated.
  */
 export async function captureVerifiedPortalRegistration(
   tx: Prisma.TransactionClient,

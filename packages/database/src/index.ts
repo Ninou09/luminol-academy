@@ -193,3 +193,5 @@ export * from './luminol-points';
 export * from './student-enquiry-crm-status';
 
 export * from './portal-registration';
+
+export * from './portal-registration-delivery';
