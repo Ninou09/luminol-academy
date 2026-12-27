@@ -94,7 +94,7 @@ jobs:
         run: |
           set -o pipefail
           pnpm test 2>&1 | tee test.log
-          node --experimental-strip-types --test packages/database/src/luminol-attendance.test.mjs packages/database/src/luminol-points-gate.test.mjs 2>&1 | tee -a test.log
+          node --experimental-strip-types --test packages/database/src/luminol-attendance.test.mjs packages/database/src/luminol-points-gate.test.mjs packages/database/src/luminol-welcome-coins.test.mjs 2>&1 | tee -a test.log
         env:
           TEST_DATABASE_URL: postgresql://luminol:luminol@localhost:5432/luminol
           DATABASE_URL: postgresql://luminol:luminol@localhost:5432/luminol
