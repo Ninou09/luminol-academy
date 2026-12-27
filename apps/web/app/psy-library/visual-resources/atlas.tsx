@@ -277,17 +277,23 @@ export function Atlas({
     if (resource) open(resource.id);
   }
 
-  function toggleFavourite(id: string) {
-    if (favourites.has(id)) favourites.delete(id);
-    else favourites.add(id);
-    const value = JSON.stringify([...favourites]);
+  function saveFavourites(next: Set<string>) {
+    const value = JSON.stringify([...next]);
     try {
-      localStorage.setItem(favouriteKey, value);
+      if (next.size === 0) localStorage.removeItem(favouriteKey);
+      else localStorage.setItem(favouriteKey, value);
       sessionFavourites = undefined;
     } catch {
       sessionFavourites = value;
     }
     window.dispatchEvent(new Event(favouriteEvent));
+  }
+
+  function toggleFavourite(id: string) {
+    const next = parseFavourites(getFavourites());
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    saveFavourites(next);
   }
 
   function reset() {
@@ -505,6 +511,16 @@ export function Atlas({
               </div>
             </article>
           ))}
+        </div>
+        <div className={styles.favouritePreference}>
+          <p>{copy.favouritesStorage}</p>
+          <button
+            type="button"
+            disabled={favourites.size === 0}
+            onClick={() => saveFavourites(new Set())}
+          >
+            {copy.clearFavourites}
+          </button>
         </div>
         <HistoryPreference locale={locale} />
         <p className={styles.notice}>{copy.notice}</p>

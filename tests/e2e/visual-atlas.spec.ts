@@ -180,3 +180,31 @@ test('editorial resource covers and favourites survive reload', async ({
   await page.setViewportSize({ width: 1440, height: 900 });
   await expect(page.locator('[class*="libraryBook"] svg')).toBeVisible();
 });
+
+test('favourites are browser-local and can be cleared in every language', async ({
+  page,
+}) => {
+  for (const [locale, clear] of [
+    ['en', 'Clear favourites'],
+    ['fr', 'Effacer les favoris'],
+    ['ar', 'مسح المفضلة'],
+  ] as const) {
+    await page.goto('/' + locale + atlas);
+    const card = page.locator('[data-resource-card="m03"]');
+    const bookmark = card.getByRole('button');
+    const clearButton = page.getByRole('button', { name: clear, exact: true });
+    await expect(clearButton).toBeDisabled();
+    await bookmark.click();
+    await expect(clearButton).toBeEnabled();
+    await page.reload();
+    await expect(bookmark).toHaveAttribute('aria-pressed', 'true');
+    await clearButton.click();
+    await expect(bookmark).toHaveAttribute('aria-pressed', 'false');
+    await expect(clearButton).toBeDisabled();
+    expect(
+      await page.evaluate(() => localStorage.getItem('luminol-psy-favs')),
+    ).toBeNull();
+    await page.reload();
+    await expect(bookmark).toHaveAttribute('aria-pressed', 'false');
+  }
+});

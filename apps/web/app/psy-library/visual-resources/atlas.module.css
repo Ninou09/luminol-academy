@@ -1965,3 +1965,34 @@ main:global(#main-content).page .paper h2:dir(rtl) {
     transform: scale(1.025);
   }
 }
+
+/* Match the optional reading-history controls without using a new card. */
+.favouritePreference {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  margin-block: 1.25rem 0.75rem;
+  color: var(--color-editorial-cream);
+  font-size: 0.85rem;
+}
+
+.favouritePreference p {
+  margin: 0;
+  min-inline-size: 0;
+}
+
+.favouritePreference button {
+  min-block-size: 44px;
+  padding-inline: 0.3rem;
+  color: var(--color-editorial-brass-light);
+  text-decoration: underline;
+  text-underline-offset: 0.24em;
+  cursor: pointer;
+}
+
+.favouritePreference button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
