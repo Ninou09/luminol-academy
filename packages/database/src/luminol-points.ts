@@ -60,6 +60,7 @@ export async function awardLuminolPoints(
   },
   _env: NodeJS.ProcessEnv = process.env,
 ): Promise<never> {
+  void _env;
   throw new Error(
     'Payment-only points awards disabled; verified attendance required',
   );
