@@ -153,6 +153,21 @@ test('editorial resource covers and favourites survive reload', async ({
   await page.goto('/en' + atlas);
   const card = page.locator('[data-resource-card="m03"]');
   await expect(card).toContainText('Luminol Academy');
+  await expect(
+    page.locator('[data-photographic-cover="true"] img'),
+  ).toHaveCount(30);
+  const covers = await page
+    .locator('[data-resource-card]')
+    .evaluateAll((cards) =>
+      cards.map((card) => card.getAttribute('data-resource-card')),
+    );
+  for (const id of covers) {
+    const response = await page.request.get(
+      `/images/psy-library/covers/${id}.webp`,
+    );
+    expect(response.ok()).toBe(true);
+    expect(response.headers()['content-type']).toContain('image/webp');
+  }
   await card.getByRole('button').click();
   await page.reload();
   await expect(card.getByRole('button')).toHaveAttribute(

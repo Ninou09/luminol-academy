@@ -6,6 +6,7 @@ import {
   SUPPORTED_LOCALES,
   type Locale,
 } from '@luminol/localization';
+import Image from 'next/image';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { z } from 'zod';
@@ -22,6 +23,40 @@ import {
 import { HistoryPreference } from '../../../components/reading-history';
 import { ResourceDocument } from './resource-document';
 import styles from './atlas.module.css';
+
+// All current resources have an approved cover; unknown future IDs retain the generated layout.
+const photographicCovers = new Set([
+  'c01',
+  'c02',
+  'c03',
+  'c04',
+  'm01',
+  'm02',
+  'm03',
+  'm04',
+  'm05',
+  'm06',
+  'm07',
+  'm08',
+  'm09',
+  'm10',
+  'm11',
+  'm12',
+  'm13',
+  'm14',
+  'm15',
+  'm16',
+  'm17',
+  'm18',
+  'm19',
+  'm20',
+  'm21',
+  'm22',
+  'w01',
+  'w02',
+  'w03',
+  'w04',
+]);
 
 const favouriteKey = 'luminol-psy-favs';
 const favouriteEvent = 'luminol:psy-favourites';
@@ -389,12 +424,23 @@ export function Atlas({
                 className={styles.illustration}
                 aria-hidden="true"
                 data-format={resource.format}
+                data-photographic-cover={
+                  photographicCovers.has(resource.id) || undefined
+                }
               >
                 <span className={styles.coverBrand}>Luminol Academy</span>
                 <bdi className={styles.cardEdition} dir="ltr">
                   {resource.id.toUpperCase()}
                 </bdi>
-                {'nodes' in resource ? (
+                {photographicCovers.has(resource.id) ? (
+                  <Image
+                    src={`/images/psy-library/covers/${resource.id}.webp`}
+                    alt=""
+                    fill
+                    sizes="(max-width: 42rem) 95vw, (max-width: 68rem) 45vw, 30vw"
+                    className={styles.photographicCover}
+                  />
+                ) : 'nodes' in resource ? (
                   <div className={styles.miniMap}>
                     <span>{resource.center}</span>
                     {resource.nodes.slice(0, 4).map(({ label }) => (
