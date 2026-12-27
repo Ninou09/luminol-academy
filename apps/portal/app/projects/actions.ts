@@ -62,11 +62,20 @@ async function getLockedLearnerSubmission(
   learnerUserId: string,
 ) {
   const rows = await transaction.$queryRaw<LockedSubmission[]>`
-    SELECT "id", "status", "reviewerUserId"
-    FROM "ProfessionalProjectSubmission"
-    WHERE "id" = ${submissionId}
-      AND "learnerUserId" = ${learnerUserId}
-    FOR UPDATE
+    SELECT submission."id", submission."status", submission."reviewerUserId"
+    FROM "ProfessionalProjectSubmission" AS submission
+    JOIN "ProfessionalProject" AS project ON project."id" = submission."projectId"
+      AND project."courseId" = submission."courseId"
+    JOIN "Course" AS course ON course."id" = project."courseId"
+    JOIN "Enrollment" AS enrollment ON enrollment."id" = submission."enrollmentId"
+      AND enrollment."courseId" = submission."courseId"
+    WHERE submission."id" = ${submissionId}
+      AND submission."learnerUserId" = ${learnerUserId}
+      AND enrollment."userId" = ${learnerUserId}
+      AND enrollment."status" = 'ACTIVE'::"EnrollmentStatus"
+      AND (enrollment."expiresAt" IS NULL OR enrollment."expiresAt" > CURRENT_TIMESTAMP)
+      AND project."active" = true AND course."published" = true
+    FOR UPDATE OF submission, enrollment, project, course
   `;
 
   return rows[0] ?? null;
@@ -91,14 +100,18 @@ export async function createProfessionalSubmissionDraft(formData: FormData) {
         project."courseId" AS "courseId",
         enrollment."id" AS "enrollmentId"
       FROM "ProfessionalProject" AS project
+      JOIN "Course" AS course ON course."id" = project."courseId"
       JOIN "Enrollment" AS enrollment
         ON enrollment."courseId" = project."courseId"
       WHERE project."id" = ${projectId}
         AND project."active" = true
         AND enrollment."userId" = ${user.id}
         AND enrollment."status" = 'ACTIVE'::"EnrollmentStatus"
+        AND (enrollment."expiresAt" IS NULL OR enrollment."expiresAt" > CURRENT_TIMESTAMP)
+        AND course."published" = true
       ORDER BY enrollment."enrolledAt" DESC, enrollment."id" DESC
       LIMIT 1
+      FOR UPDATE OF enrollment, project, course
     `;
 
     const scope = eligible[0];

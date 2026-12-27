@@ -68,7 +68,9 @@ export default async function LearnerProjectsPage() {
           {projects.length > 0 ? (
             <div className="course-grid">
               {projects.map((project) => {
-                const editable = isLearnerSubmissionEditable(project.status);
+                const editable =
+                  project.canEdit &&
+                  isLearnerSubmissionEditable(project.status);
                 const safeArtifactHref = getSafeHttpHref(project.artifactUrl);
 
                 return (
@@ -109,7 +111,7 @@ export default async function LearnerProjectsPage() {
                         </div>
                       ) : null}
 
-                      {!project.submissionId ? (
+                      {!project.submissionId && project.canEdit ? (
                         <form action={createProfessionalSubmissionDraft}>
                           <input
                             type="hidden"
