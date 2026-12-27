@@ -1,4 +1,4 @@
-import type { PeoplePhoto } from './people-photos';
+import { illustrativePhotoCredit, type PeoplePhoto } from './people-photos';
 
 export const founderPhotoCredit = {
   source: 'luminol-owner-supplied-founder-photos',
@@ -17,14 +17,15 @@ export const founderPhotos = {
     },
   },
   milestones: {
-    src: '/media/people/founder-milestone-materials.webp',
+    src: '/media/refresh-2026/founder-milestones-moonlight.webp',
     width: 1536,
     height: 1024,
     alt: {
-      en: 'Books, a plum notebook and a brass bookmark in the window light',
-      fr: 'Des livres, un carnet prune et un marque-page en laiton près de la fenêtre',
-      ar: 'كتب ودفتر بلون البرقوق وعلامة صفحات نحاسية في ضوء النافذة',
+      en: 'Academic books, a plum notebook and brass objects on a desk under a crescent moon',
+      fr: 'Des livres, un carnet prune et des objets en laiton sur un bureau sous un croissant de lune',
+      ar: 'كتب أكاديمية ودفتر بلون البرقوق وقطع نحاسية على مكتب تحت هلال القمر',
     },
+    credit: { ...illustrativePhotoCredit, crop: 'moonlit-desk-center' },
   },
   teaching: {
     src: '/media/people/founder-teaching-detail.webp',

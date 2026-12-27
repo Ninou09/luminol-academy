@@ -229,3 +229,8 @@
     margin-block: 0.35rem;
   }
 }
+
+.cardPhoto[data-school-cover='languages'] img,
+.cardPhoto[data-school-cover='psychology'] img {
+  object-position: center;
+}

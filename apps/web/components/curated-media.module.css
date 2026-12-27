@@ -68,3 +68,88 @@
     transform: none;
   }
 }
+
+.media[data-curated-wide='true'] .frame {
+  flex: 1 1 100%;
+  max-inline-size: 70rem;
+}
+
+/* Closing photographs are a compact gallery for the four requested courses. */
+.media[data-programme-finish='true'] {
+  inline-size: min(calc(100% - 2 * var(--luminol-page-gutter)), 62rem);
+  margin-block: clamp(1.2rem, 2.5vw, 2rem);
+}
+.media[data-programme-finish='true'] .grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  align-items: center;
+}
+.media[data-programme-finish='true'] .frame {
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 2.7rem 0.7rem 2.7rem 0.7rem;
+  box-shadow: 0 0 0 3px
+    color-mix(in srgb, var(--color-editorial-brass) 13%, transparent);
+  padding: 0.38rem;
+  max-inline-size: 100%;
+  justify-self: center;
+}
+.media[data-programme-finish='true'] .frame:only-child {
+  inline-size: min(100%, 52rem);
+}
+.media[data-programme-finish='true'] .frame img {
+  aspect-ratio: 2 / 1;
+  max-block-size: clamp(11rem, 31vw, 23rem);
+  object-fit: cover;
+  object-position: center;
+  border-radius: inherit;
+}
+.media[data-programme-finish='true'] .frame::after {
+  content: '';
+  position: absolute;
+  inset: 0.65rem;
+  border: 1px solid
+    color-mix(in srgb, var(--color-editorial-brass-light) 75%, transparent);
+  border-radius: inherit;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global(html[data-motion='full'])
+    .media[data-programme-finish='true']
+    .frame[data-photo-revealed] {
+    animation: curated-arrival 1.8s ease-out both;
+  }
+  :global(html[data-motion='full'])
+    .media[data-programme-finish='true']
+    .frame[data-photo-revealed]::after {
+    animation: closing-gold-trace 2.5s ease-in-out both;
+  }
+  :global(html[data-motion='full'])
+    .media[data-programme-finish='true']
+    .frame
+    img {
+    transition: transform 650ms ease;
+  }
+  @media (hover: hover) {
+    :global(html[data-motion='full'])
+      .media[data-programme-finish='true']
+      .frame:hover
+      img {
+      transform: scale(1.035);
+    }
+  }
+}
+@keyframes closing-gold-trace {
+  0% {
+    opacity: 0;
+    box-shadow: 0 0 0 transparent;
+  }
+  45% {
+    opacity: 1;
+    box-shadow: inset 0 0 0.6rem var(--color-editorial-brass-light);
+  }
+  100% {
+    opacity: 0.7;
+    box-shadow: 0 0 0 transparent;
+  }
+}

@@ -300,9 +300,9 @@ export default async function FounderPage() {
             </div>
             <figure
               className={styles.milestonePhoto}
-              data-media-source={founderPhotoCredit.source}
-              data-media-license={founderPhotoCredit.license}
-              data-media-crop="desk-and-books"
+              data-media-source={founderPhotos.milestones.credit.source}
+              data-media-license={founderPhotos.milestones.credit.license}
+              data-media-crop={founderPhotos.milestones.credit.crop}
               data-founder-photo-reveal
             >
               <Image

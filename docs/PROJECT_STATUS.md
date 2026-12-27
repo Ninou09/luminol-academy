@@ -1,5 +1,9 @@
 # Luminol Academy Project Status
 
+## Student portal and standalone CRM · 27 December 2026
+
+The student-portal and standalone CRM changes remain under review in [portal PR #669](https://github.com/Ninou09/luminol-academy/pull/669) and [CRM PR #16](https://github.com/Ninou09/luminol-academy-crm/pull/16). See the [current release evidence and acceptance steps (RU)](student-portal-v2.ru.md) for what has passed CI and what still requires an isolated operational test. Production public photographs were separately approved and delivered; see [approved school photos](DECEMBER_APPROVED_SCHOOL_PHOTOS.md).
+
 ## Public experience · 25 December 2026
 
 [PR #645](https://github.com/Ninou09/luminol-academy/pull/645) merged at [4dd7d4b8](https://github.com/Ninou09/luminol-academy/commit/4dd7d4b82c565bf16ee2688fef14a417b98b20d7). GitHub Actions quality run [51690733318](https://github.com/Ninou09/luminol-academy/actions/runs/51690733318) succeeded and the production web alias resolved to the new READY Vercel release. The update adds seven individually themed page backgrounds (15 themes total), improved text contrast, translated page location navigation and restored photographic motion. [Latest visual showcase](showcase/README.md).

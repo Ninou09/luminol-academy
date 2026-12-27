@@ -14,7 +14,10 @@ import {
   isProgrammeWaitlist,
   localizeProgrammePublicCopy,
 } from '../../lib/programme-presentation';
-import { getReviewedProgrammeOutline } from '../../lib/reviewed-programme-outlines';
+import {
+  getReviewedProgrammeOutline,
+  shortTermProgramme,
+} from '../../lib/reviewed-programme-outlines';
 import { localizeHref } from '@luminol/localization';
 import type { Metadata } from 'next';
 
@@ -105,7 +108,9 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
     programmeSource === 'reviewed-outline' &&
     programmeSlug &&
     !isProgrammeWaitlist(programmeSlug)
-      ? getReviewedProgrammeOutline(programmeSlug)
+      ? programmeSlug === shortTermProgramme.slug
+        ? shortTermProgramme
+        : getReviewedProgrammeOutline(programmeSlug)
       : null;
   const programme =
     programmeSlug &&
@@ -328,7 +333,11 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
                 programmeIntent={compactWaitlist ? 'waitlist' : 'interest'}
                 initialSchool={
                   (waitlist ? nativeWaitlist.school : undefined) ??
-                  (reviewedOutline ? 'PSYCHOLOGY' : undefined) ??
+                  (reviewedOutline
+                    ? reviewedOutline.slug === shortTermProgramme.slug
+                      ? 'TRAINING'
+                      : 'PSYCHOLOGY'
+                    : undefined) ??
                   enquiryDefaults?.school ??
                   (params.school === 'languages'
                     ? 'LANGUAGES'

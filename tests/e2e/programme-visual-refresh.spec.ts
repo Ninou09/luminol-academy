@@ -92,7 +92,8 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
       await expect(gallery).toBeVisible();
       const note = main.locator('[data-programme-media-note]');
       await expect(note).toHaveCount(1);
-      await expect(note).toBeVisible();
+      await expect(note).toHaveCSS('position', 'absolute');
+      await expect(note).toHaveCSS('clip-path', 'inset(50%)');
       await expect(note).toContainText(
         {
           en: 'Example learning scenes',
@@ -194,7 +195,10 @@ test('strong-colour programme keeps exposed text legible, artwork and extensible
       await expect(
         main.locator('figure[data-programme-photo-slot] > img'),
       ).toHaveCount(3);
-      await expect(main.locator('[data-programme-media-note]')).toBeVisible();
+      await expect(main.locator('[data-programme-media-note]')).toHaveCSS(
+        'clip-path',
+        'inset(50%)',
+      );
       for (const width of [320, 390, 1024, 1920]) {
         await page.setViewportSize({ width, height: 900 });
         const metrics = await page.locator('html').evaluate((el) => ({
@@ -239,7 +243,7 @@ test('programme editorial photographs reveal once, respect reduced motion and Ca
   await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced');
   await expect(hero).toHaveCSS('animation-name', 'none');
   await expect(visual).toHaveCSS('animation-name', 'none');
-  await expect(photo).toBeVisible();
+  await expect(photo.first()).toBeVisible();
 });
 
 test('chapter links stay usable by keyboard on the Arabic mobile course', async ({
@@ -302,5 +306,106 @@ test('catalogue request information and view programme share dimensions and fit 
       );
     }
     await expect(request).toHaveAttribute('aria-haspopup', 'dialog');
+  }
+});
+
+test('approved supplemental photos fill existing course gaps; brief layouts use full-width information rows', async ({
+  page,
+}) => {
+  // Traverses 36 localized routes at four widths; allow cold CI navigation time.
+  test.setTimeout(120_000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const withPhotos = new Set(
+    courses.filter(
+      (slug) => !['self-hypnosis', 'short-term-therapies'].includes(slug),
+    ),
+  );
+  for (const locale of ['en', 'fr', 'ar'] as const) {
+    for (const slug of courses) {
+      await page.setViewportSize({ width: 1366, height: 900 });
+      await page.goto(`/${locale}/programmes/${slug}`);
+      const main = page.locator('main[data-programme-theme]');
+      const photo = main.locator('[data-programme-supplemental-photo]');
+      const audiencePhoto = main.locator(
+        '[data-supplemental-placement="act-audience"]',
+      );
+      const audienceCount = await audiencePhoto.count();
+      await expect(photo).toHaveCount(
+        withPhotos.has(slug) ? 1 + audienceCount : 0,
+      );
+      if (slug !== 'acceptance-commitment-therapy-act')
+        expect(audienceCount).toBe(0);
+      if (withPhotos.has(slug)) {
+        await expect(photo.first().locator('img')).toHaveAttribute('alt', /.+/);
+        await expect(photo.first()).toHaveAttribute('data-media-source', /.+/);
+        await expect(photo.first()).toBeVisible();
+      } else {
+        const detail = main.locator(
+          '[data-editorial-detail-visual] figure[data-programme-photo-slot="detail"]',
+        );
+        expect((await detail.boundingBox())!.width).toBeGreaterThan(450);
+      }
+      for (const width of [390, 768, 1366, 1920]) {
+        await page.setViewportSize({ width, height: 900 });
+        expect(
+          await page
+            .locator('html')
+            .evaluate((e) => e.scrollWidth - e.clientWidth),
+        ).toBeLessThanOrEqual(1);
+      }
+    }
+  }
+});
+
+test('brief information panels and compact closing gallery are aligned on desktop', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const locale of ['en', 'fr', 'ar'] as const) {
+    await page.setViewportSize({ width: 1790, height: 900 });
+    for (const slug of ['self-hypnosis', 'short-term-therapies']) {
+      await page.goto(`/${locale}/programmes/${slug}`);
+      const row = page.locator('[data-editorial-chapter="syllabus"]');
+      const study = row.locator('[data-programme-detail-region="syllabus"]');
+      const image = row.locator('[data-programme-photo-slot="detail"]');
+      const data = await study.boundingBox();
+      const photo = await image.boundingBox();
+      expect(data!.width).toBeLessThan(1100);
+      expect(photo!.width).toBeGreaterThan(500);
+      expect(Math.abs(data!.y - photo!.y)).toBeLessThan(160);
+      const tiles = row.locator(
+        '[data-programme-detail-region="facts"] dl > div',
+      );
+      const first = await tiles.nth(0).boundingBox(),
+        second = await tiles.nth(1).boundingBox(),
+        third = await tiles.nth(2).boundingBox(),
+        fourth = await tiles.nth(3).boundingBox();
+      expect(Math.round(first!.y)).toBe(Math.round(second!.y));
+      expect(Math.round(third!.y)).toBe(Math.round(fourth!.y));
+    }
+    for (const slug of [
+      'family-counselor-course',
+      'child-psychology-diagnosis-intervention',
+      'effective-parenting-program',
+      'learning-difficulties-parents-teachers',
+    ]) {
+      await page.goto(`/${locale}/programmes/${slug}`);
+      const closing = page.locator('[data-programme-finish]');
+      await expect(closing).toHaveCount(1);
+      const dimensions = await closing
+        .locator('figure')
+        .evaluateAll((elements) =>
+          elements.map((e) => ({
+            h: e.getBoundingClientRect().height,
+            y: e.getBoundingClientRect().top,
+          })),
+        );
+      for (const size of dimensions) expect(size.h).toBeLessThan(390);
+      if (slug === 'effective-parenting-program') {
+        expect(dimensions).toHaveLength(2);
+        expect(Math.abs(dimensions[0]!.h - dimensions[1]!.h)).toBeLessThan(2);
+        expect(Math.abs(dimensions[0]!.y - dimensions[1]!.y)).toBeLessThan(2);
+      }
+    }
   }
 });

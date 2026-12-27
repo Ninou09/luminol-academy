@@ -94,8 +94,8 @@ test('hero and school photographs retain their source metadata', async ({
   await expect(hero.locator('img')).toHaveAttribute('alt', /round tables/);
   await expect(page.locator('#top canvas')).toHaveCount(0);
   const schoolPhotos = {
-    psychology: 'home-psych.webp',
-    languages: 'home-languages.webp',
+    psychology: 'school-psychology-seminar.webp',
+    languages: 'school-languages-flags.webp',
     training: 'home-training.webp',
   };
   for (const [school, file] of Object.entries(schoolPhotos)) {
@@ -126,4 +126,66 @@ test('hero and school photographs retain their source metadata', async ({
   await expect(
     page.locator('[data-gallery-spread] img[src*="child-psychology-lesson"]'),
   ).toHaveAttribute('alt', /Kheddaoui Fettouma teaches/);
+});
+
+test('approved school covers and Founder milestones keep their provenance and load', async ({
+  page,
+  request,
+}) => {
+  for (const file of [
+    'school-psychology-seminar',
+    'school-languages-flags',
+    'founder-milestones-moonlight',
+  ]) {
+    const response = await request.get('/media/refresh-2026/' + file + '.webp');
+    expect(response.ok()).toBe(true);
+    expect(response.headers()['content-type']).toContain('image/webp');
+    expect((await response.body()).length).toBeGreaterThan(100_000);
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const [locale, width] of [
+    ['en', 1440],
+    ['fr', 900],
+    ['ar', 390],
+  ] as const) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/' + locale + '/schools');
+    for (const [school, file] of [
+      ['psychology', 'school-psychology-seminar'],
+      ['languages', 'school-languages-flags'],
+    ] as const) {
+      const cover = page.locator('[data-school-cover="' + school + '"]');
+      await expect(cover).toHaveAttribute(
+        'data-media-source',
+        'luminol-illustrative-photo',
+      );
+      await expect(cover.locator('img')).toHaveAttribute(
+        'src',
+        new RegExp(file),
+      );
+      await expect(cover.locator('img')).toHaveAttribute('alt', /.+/);
+      expect(
+        await cover.evaluate((node) => {
+          const box = node.getBoundingClientRect();
+          return (
+            box.width > box.height &&
+            box.left >= 0 &&
+            box.right <= innerWidth + 1
+          );
+        }),
+      ).toBe(true);
+    }
+    await page.goto('/' + locale + '/about/founder', { timeout: 60000 });
+    const milestone = page.locator(
+      'figure[data-media-crop="moonlit-desk-center"]',
+    );
+    await expect(milestone).toHaveAttribute(
+      'data-media-source',
+      'luminol-illustrative-photo',
+    );
+    await expect(milestone.locator('img')).toHaveAttribute(
+      'src',
+      /founder-milestones-moonlight/,
+    );
+  }
 });

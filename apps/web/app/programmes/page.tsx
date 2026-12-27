@@ -53,6 +53,7 @@ import {
 } from '../../lib/sanity';
 import { getSchools, type SchoolSlug } from '../../lib/schools';
 import { familyPathways } from '../../lib/psychology-library';
+import { getProgrammeCatalogueCover } from '../../lib/programme-catalogue-covers';
 import {
   getProgrammeCover,
   programmeCoverCredit,
@@ -282,7 +283,9 @@ export default async function ProgrammesPage({
     const schoolActionLabel = `${copy.viewSchool}: ${schoolName}`;
     const titleId = `programme-card-${programme.slug.current}-title`;
 
-    const dedicatedCover = getProgrammeCover(programme.slug.current);
+    const catalogueCover = getProgrammeCatalogueCover(programme.slug.current);
+    const dedicatedCover =
+      catalogueCover ?? getProgrammeCover(programme.slug.current);
     const cover =
       dedicatedCover ??
       (programme.school === 'psychology'
@@ -298,27 +301,37 @@ export default async function ProgrammesPage({
         key={programme._id}
         aria-labelledby={titleId}
         data-programme-card
+        data-catalogue-theme={catalogueCover?.theme}
         data-catalogue-feature={
           featuredProgramme?._id === programme._id || undefined
         }
       >
-        {programme.image ? (
+        {programme.image && !catalogueCover ? (
           <Image
             className={styles.image}
             src={buildSanityProgrammeImageUrl(programme.image)}
             alt={programme.image.alt}
             width={1200}
             height={675}
-            sizes="(max-width: 580px) 92vw, (max-width: 920px) 45vw, 370px"
+            sizes={
+              featuredProgramme?._id === programme._id
+                ? '(max-width: 760px) 92vw, 530px'
+                : '(max-width: 580px) 92vw, (max-width: 920px) 45vw, 370px'
+            }
           />
         ) : (
           <Image
             className={styles.image}
             src={cover.src}
             alt={cover.alt[locale]}
+            quality={catalogueCover ? 90 : 75}
             width={cover.width}
             height={cover.height}
-            sizes="(max-width: 580px) 92vw, (max-width: 920px) 45vw, 370px"
+            sizes={
+              featuredProgramme?._id === programme._id
+                ? '(max-width: 760px) 92vw, 530px'
+                : '(max-width: 580px) 92vw, (max-width: 920px) 45vw, 370px'
+            }
             data-media-source={credit.source}
             data-media-license={credit.license}
             data-media-crop={cover.credit?.crop ?? 'center-center'}

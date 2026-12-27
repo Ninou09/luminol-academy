@@ -20,102 +20,82 @@ for (const [locale, title] of [
     await page.setViewportSize({ width: 320, height: 800 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(`/${locale}/programmes`);
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-motion-ready',
+      'true',
+    );
+    const cookieNotice = page.locator('#luminol-cookie-preferences');
+    if (await cookieNotice.isVisible()) {
+      await cookieNotice
+        .getByRole('button', {
+          name: /Got it|Essential only|Compris|Essentiels uniquement|حسنًا|الضروري فقط/,
+        })
+        .click();
+      await expect(cookieNotice).toHaveCount(0);
+    }
     const card = page.locator(
       '[aria-labelledby="catalogue-reference-short-term-therapies"]',
     );
-    const preview = process.env.VERCEL_ENV === 'preview' && !flagsEnabled;
-    const href =
-      flagsEnabled || preview
-        ? `/${locale}/contact?waitlist=short-term-therapies#contact-form`
-        : 'https://tally.so/r/Ek9gVA';
-    const action = card.locator('a').first();
-    await expect(action).toHaveAttribute('href', href);
-    if (preview || flagsEnabled) {
-      await action.click();
-      const dialog = page.getByRole('dialog');
-      await expect(dialog).toBeVisible();
-      const form = dialog.locator('form[action="/api/enquiries"]');
-      await expect(form.locator('[name="waitlistRole"]')).toBeVisible();
-      await expect(
-        form.locator(
-          '[name="message"], [name="city"], [name="timingPreference"]',
-        ),
-      ).toHaveCount(0);
-      const scroller = dialog.locator('[data-waitlist-scroll]');
-      const close = dialog.getByRole('button', { name: /Close|Fermer|إغلاق/ });
-      await expect(close).toBeVisible();
-      await expect(dialog).toHaveAttribute(
-        'dir',
-        locale === 'ar' ? 'rtl' : 'ltr',
-      );
-      for (const viewport of [
-        { width: 320, height: 640 },
-        { width: 760, height: 430 },
-        { width: 1440, height: 900 },
-      ]) {
-        await page.setViewportSize(viewport);
-        const metrics = await scroller.evaluate((el) => ({
-          scrollWidth: el.scrollWidth,
-          clientWidth: el.clientWidth,
-          scrollHeight: el.scrollHeight,
-          clientHeight: el.clientHeight,
-        }));
-        expect(metrics.scrollWidth).toBeLessThanOrEqual(
-          metrics.clientWidth + 1,
-        );
-        expect(metrics.clientHeight).toBeGreaterThan(100);
-        await scroller.evaluate((el) => (el.scrollTop = el.scrollHeight));
-        if (metrics.scrollHeight > metrics.clientHeight)
-          expect(await scroller.evaluate((el) => el.scrollTop)).toBeGreaterThan(
-            0,
-          );
-        await expect(close).toBeInViewport();
-        await expect(form.locator('button[type="submit"]')).toBeInViewport();
-      }
-      if (preview)
-        await expect(form.locator('button[type="submit"]')).toBeDisabled();
-      else {
-        await expect(form.locator('button[type="submit"]')).toBeEnabled();
-        await form.locator('[name="name"]').fill('Synthetic Waitlist');
-        await form.locator('[name="phone"]').fill('+213555123456');
-        await form
-          .locator('[name="waitlistRole"]')
-          .selectOption('PRACTITIONER');
-        await form
-          .locator('[name="deliveryPreference"]')
-          .selectOption('ONLINE');
-        await form.locator('[name="consent"]').check();
-        let modalRequests = 0;
-        await page.route('**/api/enquiries', async (route) => {
-          const body = route.request().postDataJSON();
-          modalRequests++;
-          expect(contactSchema.safeParse(body).success).toBe(true);
-          expect(body).toMatchObject({
-            locale,
-            waitlistSlug: 'short-term-therapies',
-            consent: true,
-          });
-          expect(body.city).toBeUndefined();
-          await route.fulfill({
-            status: 201,
-            contentType: 'application/json',
-            body: JSON.stringify({ submitted: true }),
-          });
+    const generalFlagsEnabled =
+      process.env.LUMINOL_NATIVE_WAITLIST_ENABLED === '1' &&
+      process.env.LUMINOL_CRM_INTAKE_CAPTURE_ENABLED === '1' &&
+      process.env.LUMINOL_CRM_INTAKE_DELIVERY_ENABLED === '1' &&
+      process.env.LUMINOL_CRM_WORKER_VERIFIED === '1' &&
+      process.env.LUMINOL_CRM_INTAKE_CONTRACT_VERIFIED === '1' &&
+      process.env.LUMINOL_CRM_GENERAL_ENQUIRIES_VERIFIED === '1' &&
+      Boolean(process.env.LUMINOL_CRM_INTAKE_TOKEN);
+    const detailHref = `/${locale}/programmes/short-term-therapies`;
+    const enquiryHref = `/${locale}/contact?programme=short-term-therapies&intake=programme&source=reviewed-outline#contact-form`;
+    await expect(card.locator('a').first()).toHaveAttribute('href', detailHref);
+    const action = card.locator('[data-programme-enquiry-action]');
+    await expect(action).toHaveAttribute('href', enquiryHref);
+    await action.click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    const enquiryForm = dialog.locator('form[action="/api/enquiries"]');
+    await expect(enquiryForm.locator('[name="waitlistRole"]')).toHaveCount(0);
+    await expect(
+      enquiryForm.locator('[name="deliveryPreference"]'),
+    ).toBeVisible();
+    const submit = enquiryForm.locator('button[type="submit"]');
+    if (!generalFlagsEnabled) {
+      await expect(submit).toBeDisabled();
+    } else {
+      await expect(submit).toBeEnabled();
+      await enquiryForm.locator('[name="name"]').fill('Synthetic Training');
+      await enquiryForm.locator('[name="phone"]').fill('+213555123456');
+      await enquiryForm.locator('[name="consent"]').check();
+      let requests = 0;
+      await page.route('**/api/enquiries', async (route) => {
+        const body = route.request().postDataJSON();
+        requests++;
+        expect(contactSchema.safeParse(body).success).toBe(true);
+        expect(body).toMatchObject({
+          locale,
+          programmeSlug: 'short-term-therapies',
+          programmeInterest: 'reviewed-outline',
+          school: 'TRAINING',
+          consent: true,
         });
-        await form.locator('button[type="submit"]').click();
-        await expect(form.locator('.form-status')).toHaveClass(
-          /form-status-success/,
-        );
-        expect(modalRequests).toBe(1);
-        await page.unroute('**/api/enquiries');
-      }
-      expect(new URL(page.url()).pathname).toBe(`/${locale}/programmes`);
-      await page.keyboard.press('Escape');
-      await expect(dialog).not.toBeVisible();
-      await expect(action).toBeFocused();
-      if (preview) return;
-      await page.setViewportSize({ width: 320, height: 800 });
+        expect(body.waitlistSlug).toBeUndefined();
+        await route.fulfill({
+          status: 201,
+          contentType: 'application/json',
+          body: JSON.stringify({ submitted: true }),
+        });
+      });
+      await submit.click();
+      await expect(enquiryForm.locator('.form-status')).toHaveClass(
+        /form-status-success/,
+      );
+      expect(requests).toBe(1);
+      await page.unroute('**/api/enquiries');
     }
+    await page.keyboard.press('Escape');
+    await expect(dialog).not.toBeVisible();
+    await expect(action).toBeFocused();
+    await page.setViewportSize({ width: 320, height: 800 });
+
     await page.goto(
       `/${locale}/contact?waitlist=short-term-therapies#contact-form`,
     );
