@@ -304,6 +304,11 @@ export async function SiteHeader({
                   match: '/events',
                 },
                 {
+                  href: localizeHref(locale, '/search'),
+                  label: discoverCopy[locale].search,
+                  match: '/search',
+                },
+                {
                   href: localizeHref(locale, '/psy-library'),
                   label: libraryLabel[locale],
                   match: '/psy-library',

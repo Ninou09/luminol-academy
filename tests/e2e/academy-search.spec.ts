@@ -76,3 +76,65 @@ test('course suggestions link to the localized internal programme', async ({
   await expect(page).toHaveURL('/fr/programmes/cbt-techniques-course');
   await expect(page.locator('#programme-detail-title')).toBeVisible();
 });
+
+for (const [locale, resources, search] of [
+  ['en', 'Resources', 'Search the academy'],
+  ['fr', 'Ressources', 'Rechercher dans l’académie'],
+  ['ar', 'موارد', 'البحث في الأكاديمية'],
+] as const) {
+  test(`${locale} search is reachable through desktop and narrow navigation`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`/${locale}/contact`);
+    const desktopResources = page
+      .getByRole('banner')
+      .getByRole('button', { name: resources, exact: true });
+    await desktopResources.press('Enter');
+    await expect(
+      page.getByRole('banner').getByRole('link', { name: search, exact: true }),
+    ).toBeVisible();
+    await page.keyboard.press('Escape');
+
+    for (const width of [320, 820]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto(`/${locale}/contact`);
+      const toggle = page.locator('button[aria-controls="mobile-menu-panel"]');
+      await toggle.press('Enter');
+      const menu = page.locator('#mobile-menu-panel');
+      await expect(menu).toBeVisible();
+      await expect(menu).toHaveCSS(
+        'direction',
+        locale === 'ar' ? 'rtl' : 'ltr',
+      );
+      const searchLink = menu.getByRole('link', { name: search, exact: true });
+      await expect(searchLink).toHaveAttribute('href', `/${locale}/search`);
+      await expect(searchLink).toHaveCSS('min-height', '44px');
+      for (
+        let index = 0;
+        index < (await menu.getByRole('link').count());
+        index++
+      ) {
+        if (
+          await searchLink.evaluate((link) => link === document.activeElement)
+        )
+          break;
+        await page.keyboard.press('Tab');
+      }
+      await expect(searchLink).toBeFocused();
+      await expect(searchLink).toBeInViewport();
+      expect(
+        await menu.evaluate((panel) => panel.scrollWidth - panel.clientWidth),
+      ).toBeLessThanOrEqual(1);
+      await page.keyboard.press('Enter');
+      await expect(page).toHaveURL(`/${locale}/search`);
+      await expect(page.getByRole('combobox')).toBeVisible();
+      await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+      await toggle.press('Enter');
+      await expect(searchLink).toHaveAttribute('aria-current', 'page');
+      await page.keyboard.press('Escape');
+      await expect(toggle).toBeFocused();
+    }
+  });
+}
