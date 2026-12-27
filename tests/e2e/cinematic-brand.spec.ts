@@ -136,6 +136,7 @@ test('approved school covers and Founder milestones keep their provenance and lo
     'school-psychology-seminar',
     'school-languages-flags',
     'founder-milestones-moonlight',
+    'founder-classroom-modest',
   ]) {
     const response = await request.get('/media/refresh-2026/' + file + '.webp');
     expect(response.ok()).toBe(true);
@@ -187,5 +188,17 @@ test('approved school covers and Founder milestones keep their provenance and lo
       'src',
       /founder-milestones-moonlight/,
     );
+    const teaching = page.locator(
+      'figure[data-media-crop="speaker-and-learners"]',
+    );
+    await expect(teaching).toHaveAttribute(
+      'data-media-source',
+      'luminol-illustrative-photo',
+    );
+    await expect(teaching.locator('img')).toHaveAttribute(
+      'src',
+      /founder-classroom-modest/,
+    );
+    await expect(teaching.locator('img')).toHaveAttribute('alt', /.+/);
   }
 });
