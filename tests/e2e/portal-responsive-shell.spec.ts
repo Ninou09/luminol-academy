@@ -1,0 +1,93 @@
+import { readFileSync } from 'node:fs';
+import { expect, test } from '@playwright/test';
+
+// Exercise the actual portal stylesheet with synthetic navigation labels only.
+// This does not authenticate or contact the student database.
+const css = [
+  'packages/config/tailwind/tokens.css',
+  'apps/portal/app/globals.css',
+  'apps/portal/app/portal-localization.css',
+  'apps/portal/app/portal-theme.css',
+]
+  .map((path) => readFileSync(path, 'utf8'))
+  .join('\n')
+  .replace('@theme {', ':root {')
+  .replace(/^@(?:import|source).*;\s*$/gm, '');
+const labels = {
+  en: [
+    'Overview',
+    'My courses',
+    'Explore programmes',
+    'My requests',
+    'Calendar & sessions',
+    'Payments & invoices',
+    'My profile',
+    'Help & appointments',
+  ],
+  fr: [
+    'Vue d’ensemble',
+    'Mes cours',
+    'Explorer les programmes',
+    'Mes demandes',
+    'Calendrier et séances',
+    'Paiements et factures',
+    'Mon profil',
+    'Aide et rendez-vous',
+  ],
+  ar: [
+    'نظرة عامة',
+    'دوراتي',
+    'استكشاف البرامج',
+    'طلباتي',
+    'التقويم والحصص',
+    'المدفوعات والفواتير',
+    'ملفي الشخصي',
+    'المساعدة والمواعيد',
+  ],
+} as const;
+
+for (const locale of ['en', 'fr', 'ar'] as const) {
+  for (const theme of ['light', 'dark'] as const) {
+    test(`student navigation remains visible at narrow widths (${locale}, ${theme})`, async ({
+      page,
+    }) => {
+      await page.setContent(
+        `<html lang="${locale}" dir="${locale === 'ar' ? 'rtl' : 'ltr'}" data-portal-theme="${theme}"><head><style>${css}</style></head><body><main><header class="portal-header"><a class="brand-link" href="#home">Luminol Academy</a><div class="portal-account"><nav class="portal-locale-switcher"><a href="#en">EN</a><a href="#fr">FR</a><a href="#ar">AR</a></nav><a class="student-points-badge" href="#points">0</a><button class="portal-theme-icon">☀</button><div class="account-menu"><a href="#profile">S</a><button class="account-logout">↪</button></div></div></header><aside class="student-sidebar"><nav class="student-sidebar-links">${labels[locale].map((label, index) => `<a href="#item-${index}" ${index === 0 ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg><span>${label}</span></a>`).join('')}</nav></aside><div class="dashboard-shell"><h1>Student</h1></div></main></body></html>`,
+      );
+      for (const width of [320, 375, 460, 620, 760, 768, 1440, 1920]) {
+        await page.setViewportSize({ width, height: 900 });
+        const navigation = page.locator('.student-sidebar-links');
+        await expect(navigation.getByRole('link')).toHaveCount(8);
+        const dimensions = await page.evaluate(() => ({
+          document: document.documentElement.scrollWidth,
+          viewport: window.innerWidth,
+          nav: document.querySelector('.student-sidebar-links')!.scrollWidth,
+          navClient: document.querySelector('.student-sidebar-links')!
+            .clientWidth,
+        }));
+        expect(
+          dimensions.document,
+          `${locale} ${theme} ${width}px document`,
+        ).toBeLessThanOrEqual(dimensions.viewport + 1);
+        expect(
+          dimensions.nav,
+          `${locale} ${theme} ${width}px navigation`,
+        ).toBeLessThanOrEqual(dimensions.navClient + 1);
+        for (const link of await navigation.getByRole('link').all()) {
+          const box = await link.boundingBox();
+          expect(box?.height).toBeGreaterThanOrEqual(width <= 760 ? 44 : 41);
+          expect(box?.x).toBeGreaterThanOrEqual(0);
+          expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(
+            width + 1,
+          );
+        }
+        await navigation.getByRole('link').last().focus();
+        await expect(navigation.getByRole('link').last()).toBeFocused();
+        await expect(navigation.getByRole('link').last()).toHaveCSS(
+          'outline-style',
+          'solid',
+        );
+      }
+    });
+  }
+}

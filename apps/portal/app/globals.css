@@ -1846,3 +1846,53 @@ main:has(> .student-sidebar) > :not(.portal-header, .student-sidebar, footer) {
     font-size: clamp(0.9rem, 4vw, 1.2rem);
   }
 }
+
+/* A visible, compact navigation on touch screens, including narrow RTL layouts. */
+@media (max-width: 760px) {
+  .student-sidebar-links {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    overflow: visible;
+    gap: 0.3rem;
+  }
+  .student-sidebar-links a {
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    gap: 0.3rem;
+    min-height: 56px;
+    min-width: 0;
+    padding: 0.55rem 0.3rem;
+    white-space: normal;
+    line-height: 1.25;
+    border: 1px solid transparent;
+  }
+  .student-sidebar-links a[aria-current='page'] {
+    border-color: var(--color-brand-gold-strong);
+    border-block-end: 2px solid var(--color-brand-gold-strong);
+  }
+  .student-sidebar-links a span {
+    overflow-wrap: anywhere;
+  }
+  .student-sidebar-links a:focus-visible {
+    outline-offset: -2px;
+  }
+}
+@media (max-width: 460px) {
+  main:has(> .student-sidebar) > .portal-header {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 0.45rem;
+  }
+  main:has(> .student-sidebar) > .portal-header .portal-account {
+    width: 100%;
+    justify-content: center;
+  }
+  .student-sidebar-links {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .student-sidebar-links a {
+    min-height: 54px;
+  }
+}
