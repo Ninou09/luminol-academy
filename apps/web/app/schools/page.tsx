@@ -11,7 +11,7 @@ import {
   normalizeProgrammeDelivery,
   localizeProgrammePublicCopy,
 } from '../../lib/programme-presentation';
-import { refreshPhotos } from '../../lib/refresh-photos';
+import { schoolOverviewPhotos } from '../../lib/refresh-photos';
 
 import { localizeHref } from '@luminol/localization';
 import type { Metadata } from 'next';
@@ -44,11 +44,7 @@ export default async function SchoolsPage() {
   const copy = getPublicCopy(locale);
   const schools = Object.values(getSchools(locale));
   const quiz = schoolQuiz[locale];
-  const photos = {
-    psychology: refreshPhotos.homePsych,
-    languages: refreshPhotos.homeLanguages,
-    training: refreshPhotos.homeTraining,
-  };
+  const photos = schoolOverviewPhotos;
   const [published, events] = await Promise.all([
     getPublicProgrammes(),
     getPublicEvents(),

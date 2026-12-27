@@ -2846,29 +2846,3 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
     object-position: 71% 50%;
   }
 }
-
-/* Wide approved school photographs: fill the card while retaining the flags
-   and academic scene across breakpoints. */
-.schoolCard:is(
-    [data-school-tone='psychology'],
-    [data-school-tone='languages'],
-    [data-school-tone='training']
-  )
-  .schoolMedia {
-  aspect-ratio: 2.15;
-}
-@media (max-width: 700px) {
-  .schoolCard:is(
-      [data-school-tone='psychology'],
-      [data-school-tone='languages'],
-      [data-school-tone='training']
-    )
-    .schoolMedia {
-    aspect-ratio: 2.05;
-  }
-}
-.schoolCard:is([data-school-tone='languages'], [data-school-tone='training'])
-  .schoolMedia
-  img {
-  object-position: center center;
-}
