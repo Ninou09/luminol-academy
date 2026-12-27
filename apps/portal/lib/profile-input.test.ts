@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   isValidProfilePhoto,
+  hasSupportedProfilePhotoSignature,
   nameSchema,
   passwordsMatch,
   profileInitials,
@@ -39,4 +40,40 @@ describe('personal profile inputs', () => {
     expect(passwordsMatch('abcdefgh', 'abcdefghi')).toBe(false);
     expect(passwordsMatch('abcdefgh', null)).toBe(false);
   });
+});
+
+it('rejects spoofed image MIME, incorrect signatures and truncated WebP files', async () => {
+  const file = (bytes: number[], type: string) =>
+    new File([new Uint8Array(bytes)], 'photo', { type });
+  await expect(
+    hasSupportedProfilePhotoSignature(
+      file([0xff, 0xd8, 0xff, 0xe0], 'image/jpeg'),
+    ),
+  ).resolves.toBe(true);
+  await expect(
+    hasSupportedProfilePhotoSignature(
+      file([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], 'image/png'),
+    ),
+  ).resolves.toBe(true);
+  await expect(
+    hasSupportedProfilePhotoSignature(
+      file(
+        [0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50],
+        'image/webp',
+      ),
+    ),
+  ).resolves.toBe(true);
+  await expect(
+    hasSupportedProfilePhotoSignature(
+      file([0x3c, 0x73, 0x76, 0x67], 'image/png'),
+    ),
+  ).resolves.toBe(false);
+  await expect(
+    hasSupportedProfilePhotoSignature(
+      file([0x52, 0x49, 0x46, 0x46], 'image/webp'),
+    ),
+  ).resolves.toBe(false);
+  await expect(
+    hasSupportedProfilePhotoSignature(file([0xff, 0xd8, 0xff], 'image/png')),
+  ).resolves.toBe(false);
 });

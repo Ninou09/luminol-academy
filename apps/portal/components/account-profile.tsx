@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import {
   nameSchema,
-  isValidProfilePhoto,
+  hasSupportedProfilePhotoSignature,
   profileInitials,
   passwordsMatch,
 } from '../lib/profile-input';
@@ -163,8 +163,8 @@ export function AccountProfile(props: {
   fallbackEmail: string;
 }) {
   const { user, isLoaded } = useUser();
-  if (!isLoaded || !user)
-    return <p role="status">{copy[props.locale].loading}</p>;
+  if (!isLoaded) return <p role="status">{copy[props.locale].loading}</p>;
+  if (!user) return <p role="alert">{copy[props.locale].error}</p>;
   return <ProfileCards key={user.id} {...props} />;
 }
 function ProfileCards({
@@ -219,13 +219,13 @@ function ProfileCards({
   }
   async function savePhoto(file: File | null) {
     if (!user || busy) return;
-    if (file && !isValidProfilePhoto(file)) {
-      setMessage({ text: t.invalidPhoto, error: true });
-      return;
-    }
     setBusy(true);
     setMessage(null);
     try {
+      if (file && !(await hasSupportedProfilePhotoSignature(file))) {
+        setMessage({ text: t.invalidPhoto, error: true });
+        return;
+      }
       await user.setProfileImage({ file });
       await user.reload();
       setMessage({ text: t.saved });
