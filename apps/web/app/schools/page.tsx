@@ -28,7 +28,6 @@ import { getPublicCopy } from '../../lib/public-localization';
 import { getRequestLocale } from '../../lib/request-locale';
 import { schoolQuiz } from '../../lib/school-quiz';
 import { getSchools } from '../../lib/schools';
-import { schoolReviewPhotos } from '../../lib/school-review-photos';
 import styles from './page.module.css';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -48,7 +47,7 @@ export default async function SchoolsPage() {
   const photos = {
     psychology: refreshPhotos.homePsych,
     languages: refreshPhotos.homeLanguages,
-    training: schoolReviewPhotos.trainingHero,
+    training: refreshPhotos.homeTraining,
   };
   const [published, events] = await Promise.all([
     getPublicProgrammes(),

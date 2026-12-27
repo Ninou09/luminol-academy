@@ -65,10 +65,12 @@ export const refreshPhotos = {
     793,
   ),
   homeTraining: photo(
-    'home-training',
-    'A classroom prepared for a professional workshop',
-    'Une salle préparée pour un atelier professionnel',
-    'قاعة مهيّأة لورشة تدريب مهني',
+    'school-professional-training',
+    'A trainer demonstrates active listening and constructive feedback to women in a professional communication workshop',
+    'Une formatrice présente l’écoute active et le retour constructif à des femmes lors d’un atelier de communication professionnelle',
+    'مدرّبة تشرح الإصغاء الفعّال والتغذية الراجعة البنّاءة لمتعلمات في ورشة التواصل المهني',
+    1983,
+    793,
   ),
   act: photo(
     'act',

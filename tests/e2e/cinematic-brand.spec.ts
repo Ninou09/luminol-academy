@@ -96,7 +96,7 @@ test('hero and school photographs retain their source metadata', async ({
   const schoolPhotos = {
     psychology: 'school-psychology-seminar.webp',
     languages: 'school-languages-flags.webp',
-    training: 'home-training.webp',
+    training: 'school-professional-training.webp',
   };
   for (const [school, file] of Object.entries(schoolPhotos)) {
     const art = page.locator(`#${school} [data-media-source]`);
@@ -137,6 +137,7 @@ test('approved school covers and Founder milestones keep their provenance and lo
     'school-languages-flags',
     'founder-milestones-moonlight',
     'founder-classroom-modest',
+    'school-professional-training',
   ]) {
     const response = await request.get('/media/refresh-2026/' + file + '.webp');
     expect(response.ok()).toBe(true);
@@ -154,6 +155,7 @@ test('approved school covers and Founder milestones keep their provenance and lo
     for (const [school, file] of [
       ['psychology', 'school-psychology-seminar'],
       ['languages', 'school-languages-flags'],
+      ['training', 'school-professional-training'],
     ] as const) {
       const cover = page.locator('[data-school-cover="' + school + '"]');
       await expect(cover).toHaveAttribute(
