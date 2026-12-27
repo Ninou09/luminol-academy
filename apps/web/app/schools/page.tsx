@@ -11,7 +11,7 @@ import {
   normalizeProgrammeDelivery,
   localizeProgrammePublicCopy,
 } from '../../lib/programme-presentation';
-import { refreshPhotos } from '../../lib/refresh-photos';
+import { schoolOverviewPhotos } from '../../lib/refresh-photos';
 
 import { localizeHref } from '@luminol/localization';
 import type { Metadata } from 'next';
@@ -28,7 +28,6 @@ import { getPublicCopy } from '../../lib/public-localization';
 import { getRequestLocale } from '../../lib/request-locale';
 import { schoolQuiz } from '../../lib/school-quiz';
 import { getSchools } from '../../lib/schools';
-import { schoolReviewPhotos } from '../../lib/school-review-photos';
 import styles from './page.module.css';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -45,11 +44,7 @@ export default async function SchoolsPage() {
   const copy = getPublicCopy(locale);
   const schools = Object.values(getSchools(locale));
   const quiz = schoolQuiz[locale];
-  const photos = {
-    psychology: refreshPhotos.homePsych,
-    languages: refreshPhotos.homeLanguages,
-    training: schoolReviewPhotos.trainingHero,
-  };
+  const photos = schoolOverviewPhotos;
   const [published, events] = await Promise.all([
     getPublicProgrammes(),
     getPublicEvents(),

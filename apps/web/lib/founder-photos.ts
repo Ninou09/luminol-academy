@@ -28,14 +28,15 @@ export const founderPhotos = {
     credit: { ...illustrativePhotoCredit, crop: 'moonlit-desk-center' },
   },
   teaching: {
-    src: '/media/people/founder-teaching-detail.webp',
+    src: '/media/refresh-2026/founder-classroom-modest.webp',
     width: 1536,
     height: 1024,
     alt: {
-      en: 'Kheddaoui Fettouma explaining a diagram to adult learners',
-      fr: 'Kheddaoui Fettouma explique un schéma à un groupe d’adultes',
-      ar: 'خداوي فطومة تشرح مخططًا لمجموعة من المتعلمين البالغين',
+      en: 'A teacher in a lavender headscarf explains a cognitive behavioural therapy diagram to two women',
+      fr: 'Une formatrice portant un foulard lavande explique un schéma de thérapie cognitivo-comportementale à deux femmes',
+      ar: 'مدرّبة ترتدي حجابًا بلون اللافندر تشرح مخطط العلاج المعرفي السلوكي لامرأتين',
     },
+    credit: { ...illustrativePhotoCredit, crop: 'speaker-and-learners' },
   },
   wide: {
     src: '/media/people/founder-portrait-horizontal.webp',

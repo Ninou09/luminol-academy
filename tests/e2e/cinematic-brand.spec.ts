@@ -94,8 +94,8 @@ test('hero and school photographs retain their source metadata', async ({
   await expect(hero.locator('img')).toHaveAttribute('alt', /round tables/);
   await expect(page.locator('#top canvas')).toHaveCount(0);
   const schoolPhotos = {
-    psychology: 'school-psychology-seminar.webp',
-    languages: 'school-languages-flags.webp',
+    psychology: 'home-psych.webp',
+    languages: 'home-languages.webp',
     training: 'home-training.webp',
   };
   for (const [school, file] of Object.entries(schoolPhotos)) {
@@ -136,6 +136,8 @@ test('approved school covers and Founder milestones keep their provenance and lo
     'school-psychology-seminar',
     'school-languages-flags',
     'founder-milestones-moonlight',
+    'founder-classroom-modest',
+    'school-professional-training',
   ]) {
     const response = await request.get('/media/refresh-2026/' + file + '.webp');
     expect(response.ok()).toBe(true);
@@ -149,10 +151,21 @@ test('approved school covers and Founder milestones keep their provenance and lo
     ['ar', 390],
   ] as const) {
     await page.setViewportSize({ width, height: 900 });
+    await page.goto('/' + locale + '/contact');
+    for (const [school, file] of [
+      ['psychology', 'home-psych'],
+      ['languages', 'home-languages'],
+      ['training', 'home-training'],
+    ] as const) {
+      await expect(
+        page.locator(`[data-contact-path="${school}"] img`),
+      ).toHaveAttribute('src', new RegExp(file));
+    }
     await page.goto('/' + locale + '/schools');
     for (const [school, file] of [
       ['psychology', 'school-psychology-seminar'],
       ['languages', 'school-languages-flags'],
+      ['training', 'school-professional-training'],
     ] as const) {
       const cover = page.locator('[data-school-cover="' + school + '"]');
       await expect(cover).toHaveAttribute(
@@ -187,5 +200,17 @@ test('approved school covers and Founder milestones keep their provenance and lo
       'src',
       /founder-milestones-moonlight/,
     );
+    const teaching = page.locator(
+      'figure[data-media-crop="speaker-and-learners"]',
+    );
+    await expect(teaching).toHaveAttribute(
+      'data-media-source',
+      'luminol-illustrative-photo',
+    );
+    await expect(teaching.locator('img')).toHaveAttribute(
+      'src',
+      /founder-classroom-modest/,
+    );
+    await expect(teaching.locator('img')).toHaveAttribute('alt', /.+/);
   }
 });

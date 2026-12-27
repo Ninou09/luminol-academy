@@ -49,20 +49,16 @@ export const refreshPhotos = {
     'مساحة استشارة مهيّأة للحوار',
   ),
   homePsych: photo(
-    'school-psychology-seminar',
-    'Adult learners discuss a cognitive behavioural therapy diagram at a table',
-    'Des adultes examinent un schéma de thérapie cognitivo-comportementale autour d’une table',
-    'متعلمون بالغون يناقشون مخطط العلاج المعرفي السلوكي حول طاولة',
-    1774,
-    887,
+    'home-psych',
+    'Psychology teaching materials in a classroom',
+    'Du matériel pédagogique de psychologie dans une salle',
+    'مواد لتعليم علم النفس في قاعة',
   ),
   homeLanguages: photo(
-    'school-languages-flags',
-    'Algerian, French and British flags beside language textbooks and headphones',
-    'Drapeaux algérien, français et britannique près de manuels de langues et d’un casque',
-    'أعلام الجزائر وفرنسا وبريطانيا بجوار كتب اللغات وسماعات الرأس',
-    1983,
-    793,
+    'home-languages',
+    'Language learning materials in a classroom',
+    'Du matériel d’apprentissage des langues dans une salle',
+    'مواد لتعلّم اللغات في قاعة دراسية',
   ),
   homeTraining: photo(
     'home-training',
@@ -109,5 +105,33 @@ export const refreshPhotos = {
     'موظفة استقبال ترحّب بزائر',
     2172,
     724,
+  ),
+} satisfies Record<string, PeoplePhoto>;
+
+// Approved covers for the Our Schools overview only.
+export const schoolOverviewPhotos = {
+  psychology: photo(
+    'school-psychology-seminar',
+    'Adult learners discuss a cognitive behavioural therapy diagram at a table',
+    'Des adultes examinent un schéma de thérapie cognitivo-comportementale autour d’une table',
+    'متعلمون بالغون يناقشون مخطط العلاج المعرفي السلوكي حول طاولة',
+    1774,
+    887,
+  ),
+  languages: photo(
+    'school-languages-flags',
+    'Algerian, French and British flags beside language textbooks and headphones',
+    'Drapeaux algérien, français et britannique près de manuels de langues et d’un casque',
+    'أعلام الجزائر وفرنسا وبريطانيا بجوار كتب اللغات وسماعات الرأس',
+    1983,
+    793,
+  ),
+  training: photo(
+    'school-professional-training',
+    'A trainer demonstrates active listening and constructive feedback to women in a professional communication workshop',
+    'Une formatrice présente l’écoute active et le retour constructif à des femmes lors d’un atelier de communication professionnelle',
+    'مدرّبة تشرح الإصغاء الفعّال والتغذية الراجعة البنّاءة لمتعلمات في ورشة التواصل المهني',
+    1983,
+    793,
   ),
 } satisfies Record<string, PeoplePhoto>;

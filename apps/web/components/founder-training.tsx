@@ -1,7 +1,7 @@
 import type { Locale } from '@luminol/localization';
 import Image from 'next/image';
 
-import { founderPhotoCredit, founderPhotos } from '../lib/founder-photos';
+import { founderPhotos } from '../lib/founder-photos';
 
 import { founderCourses, founderWebsite } from '../lib/founder';
 import styles from './founder-training.module.css';
@@ -25,9 +25,9 @@ export function FounderTraining({ locale }: { locale: Locale }) {
       </div>
       <figure
         className={styles.teachingPhoto}
-        data-media-source={founderPhotoCredit.source}
-        data-media-license={founderPhotoCredit.license}
-        data-media-crop="speaker-and-learners"
+        data-media-source={founderPhotos.teaching.credit.source}
+        data-media-license={founderPhotos.teaching.credit.license}
+        data-media-crop={founderPhotos.teaching.credit.crop}
         data-founder-photo-reveal
       >
         <Image

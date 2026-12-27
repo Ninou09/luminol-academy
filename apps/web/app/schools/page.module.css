@@ -231,6 +231,7 @@
 }
 
 .cardPhoto[data-school-cover='languages'] img,
-.cardPhoto[data-school-cover='psychology'] img {
+.cardPhoto[data-school-cover='psychology'] img,
+.cardPhoto[data-school-cover='training'] img {
   object-position: center;
 }
