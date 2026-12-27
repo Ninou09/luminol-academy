@@ -104,3 +104,5 @@ This index lists every document in the repository, grouped by purpose. Guides ma
 - [Единая CRM и личный кабинет](standalone-crm-cutover.ru.md): решение владельца, встроенная форма и контролируемый переход.
 
 - [Личный кабинет 2.0: текущая готовность и приёмка (RU)](student-portal-v2.ru.md).
+
+- [Архитектура Owner CRM, посещаемости Zoom и Luminol Coins (RU)](STUDENT_OWNER_ATTENDANCE_ROADMAP.ru.md).

@@ -5,9 +5,9 @@ import {
 } from '@luminol/localization';
 import type { LuminolPointsBalance } from '@luminol/database';
 const copy = {
-  en: { label: 'Luminol Points', soon: 'Soon', review: 'Review' },
-  fr: { label: 'Points Luminol', soon: 'Bientôt', review: 'Vérification' },
-  ar: { label: 'نقاط لومينول', soon: 'قريبًا', review: 'قيد المراجعة' },
+  en: { label: 'Luminol Coins', soon: 'Soon', review: 'Review' },
+  fr: { label: 'Luminol Coins', soon: 'Bientôt', review: 'Vérification' },
+  ar: { label: 'عملات لومينول', soon: 'قريبًا', review: 'قيد المراجعة' },
 } as const;
 export function StudentPointsBadge({
   locale,

@@ -12,7 +12,7 @@ const copy = {
     next: 'Upcoming sessions',
     noSessions: 'No sessions scheduled yet.',
     calendar: 'Open calendar',
-    points: 'Luminol Points',
+    points: 'Luminol Coins',
     pointsReview: 'Balance under review',
     pointsBody:
       'Rewards are not active yet. The academy will announce the conditions before launch.',
@@ -27,7 +27,7 @@ const copy = {
     next: 'Prochaines séances',
     noSessions: 'Aucune séance planifiée.',
     calendar: 'Ouvrir le calendrier',
-    points: 'Points Luminol',
+    points: 'Luminol Coins',
     pointsReview: 'Solde en cours de vérification',
     pointsBody:
       'Les récompenses ne sont pas encore actives. L’académie annoncera les conditions avant le lancement.',
@@ -42,7 +42,7 @@ const copy = {
     next: 'الحصص القادمة',
     noSessions: 'لا توجد حصص مجدولة حالياً.',
     calendar: 'فتح التقويم',
-    points: 'نقاط لومينول',
+    points: 'عملات لومينول',
     pointsReview: 'الرصيد قيد المراجعة',
     pointsBody:
       'المكافآت غير مفعّلة بعد. ستعلن الأكاديمية عن الشروط قبل الإطلاق.',

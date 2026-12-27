@@ -18,27 +18,30 @@ const copy = {
     subtitle: 'Make your learning space your own.',
     preferences: 'Preferences',
     notifications: 'Notifications',
-    points: 'Luminol Points',
+    points: 'Luminol Coins',
     review: 'Balance under review',
-    rewards: 'Learning rewards, not a cash balance.',
+    rewards:
+      'Learning rewards for verified participation in paid courses, not a cash balance.',
   },
   fr: {
     title: 'Mon profil',
     subtitle: 'Personnalisez votre espace de formation.',
     preferences: 'Préférences',
     notifications: 'Notifications',
-    points: 'Points Luminol',
+    points: 'Luminol Coins',
     review: 'Solde en cours de vérification',
-    rewards: 'Récompenses de formation, sans valeur monétaire.',
+    rewards:
+      'Récompenses pour la participation vérifiée aux formations payantes, sans valeur monétaire.',
   },
   ar: {
     title: 'ملفي الشخصي',
     subtitle: 'خصّص فضاءك التعليمي.',
     preferences: 'التفضيلات',
     notifications: 'الإشعارات',
-    points: 'نقاط لومينول',
+    points: 'عملات لومينول',
     review: 'الرصيد قيد المراجعة',
-    rewards: 'مكافآت تعليمية وليست رصيدًا نقديًا.',
+    rewards:
+      'مكافآت للمشاركة الموثّقة في الدورات المدفوعة وليست رصيدًا نقديًا.',
   },
 } as const satisfies Record<Locale, Record<string, string>>;
 
