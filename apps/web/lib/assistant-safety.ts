@@ -26,13 +26,22 @@ export const crisisReply: Record<Locale, string> = {
 
 /** Stop obvious credential/payment/identity disclosures before provider use. */
 export function looksLikeSensitiveDisclosure(text: string): boolean {
+  // Labelled credential lines are common when visitors paste information.
+  // Limit this check to a complete label, separator and value on the same
+  // line so ordinary questions mentioning credentials remain available.
+  if (
+    /(?:^|[\r\n])[^\S\r\n]*(?:password|api[ _-]?key|access[ _-]?token|mot de passe|cl[ée] api|jeton d['’]accès|كلم[ةه] المرور|مفتاح (?:api|واجهة برمجة التطبيقات)|رمز الوصول)[^\S\r\n]*[:=][^\S\r\n]*\S/iu.test(
+      text,
+    )
+  )
+    return true;
   return /\b(?:my\s+(?:password|passport number|credit card number|social security number)|mon\s+(?:mot de passe|numéro de passeport|numéro de carte bancaire)|ma\s+(?:carte bancaire))\s*(?:is|est|[:=])\s*\S|(?:كلمه المرور|كلمة المرور|رقم بطاقتي البنكيه|رقم بطاقتي البنكية|رقم جواز سفري)\s*(?:هو|هي|[:=])\s*\S/iu.test(
     text,
   );
 }
 
 export const disclosureReply: Record<Locale, string> = {
-  en: 'Please don’t share passwords, payment or sensitive identity details in this chat. For an academy enquiry, use the contact page or speak to reception.',
-  fr: 'Ne partagez pas de mots de passe, de données de paiement ou d’identité sensibles ici. Pour une demande à l’académie, utilisez la page Contact ou parlez à l’accueil.',
-  ar: 'يُرجى عدم مشاركة كلمات المرور أو بيانات الدفع أو الهوية الحساسة هنا. للاستفسار عن الأكاديمية، استخدم صفحة التواصل أو تحدّث إلى الاستقبال.',
+  en: 'Please don’t share passwords, API keys, access tokens, payment or sensitive identity details in this chat. For an academy enquiry, use the contact page or speak to reception.',
+  fr: 'Ne partagez pas de mots de passe, de clés API, de jetons d’accès, ni de données de paiement ou d’identité sensibles ici. Pour une demande à l’académie, utilisez la page Contact ou parlez à l’accueil.',
+  ar: 'يُرجى عدم مشاركة كلمات المرور أو مفاتيح API أو رموز الوصول أو بيانات الدفع أو الهوية الحساسة هنا. للاستفسار عن الأكاديمية، استخدم صفحة التواصل أو تحدّث إلى الاستقبال.',
 };

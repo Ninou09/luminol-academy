@@ -204,6 +204,41 @@ describe('public assistant API', () => {
     },
   );
 
+  it.each([
+    ['Password: fixture-only-value', 'en', 'API keys'],
+    ['Clé API : fixture-only-value', 'fr', 'clés API'],
+    ['مفتاح API: fixture-only-value', 'ar', 'مفاتيح API'],
+  ] as const)(
+    'protects labelled credentials in %s without provider or CMS calls',
+    async (disclosure, locale, warning) => {
+      const response = await ask(disclosure, locale);
+      expect(response.status).toBe(200);
+      expect(response.headers.get('X-Luminol-Assistant-Mode')).toBe('local');
+      expect(response.headers.get('X-Luminol-Pages')).toBe('/contact');
+      const reply = await response.text();
+      expect(reply).toContain(warning);
+      expect(reply).not.toContain('fixture-only-value');
+      expect(provider).not.toHaveBeenCalled();
+      expect(cms).not.toHaveBeenCalled();
+      expect(limit).not.toHaveBeenCalled();
+
+      const followUp = await POST(
+        request(
+          [
+            { role: 'user', content: disclosure },
+            { role: 'assistant', content: 'Please keep credentials private.' },
+            { role: 'user', content: 'Explain photosynthesis' },
+          ],
+          locale,
+        ),
+      );
+      expect(followUp.status).toBe(200);
+      expect(provider.mock.calls[0]?.[0].messages).toEqual([
+        { role: 'user', content: 'Explain photosynthesis' },
+      ]);
+    },
+  );
+
   it('rejects non-alternating or oversized conversations', async () => {
     const shuffled = await POST(
       request([

@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { crisisReply, looksLikeCrisis } from './assistant-safety';
+import {
+  crisisReply,
+  looksLikeCrisis,
+  looksLikeSensitiveDisclosure,
+} from './assistant-safety';
 
 describe('assistant crisis check', () => {
   it.each([
@@ -36,4 +40,33 @@ describe('assistant disclosure and danger checks', () => {
       expect(looksLikeCrisis(message)).toBe(true);
     },
   );
+});
+
+describe('assistant credential disclosure checks', () => {
+  it.each([
+    'Password: fixture-only-value',
+    'Notes\nAPI_KEY=fixture-only-value',
+    'ACCESS_TOKEN=fixture-only-value',
+    'Mot de passe : fixture-only-value',
+    'Clé API : fixture-only-value',
+    'Jeton d’accès : fixture-only-value',
+    'مفتاح API: fixture-only-value',
+    'رمز الوصول: fixture-only-value',
+  ])(
+    'protects a labelled credential without a possessive sentence',
+    (message) => {
+      expect(looksLikeSensitiveDisclosure(message)).toBe(true);
+    },
+  );
+
+  it.each([
+    'What is an API key?',
+    'How do I protect an access token?',
+    'Comment protéger une clé API ?',
+    'كيف أحمي مفتاح API؟',
+    'API key:   \nWhat is this label?',
+    'Please explain: what is a password?',
+  ])('allows ordinary educational questions', (message) => {
+    expect(looksLikeSensitiveDisclosure(message)).toBe(false);
+  });
 });
