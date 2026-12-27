@@ -11,7 +11,7 @@ import {
   normalizeProgrammeDelivery,
   localizeProgrammePublicCopy,
 } from '../../lib/programme-presentation';
-import { academyArchive } from '../../lib/academy-archive';
+import { refreshPhotos } from '../../lib/refresh-photos';
 
 import { localizeHref } from '@luminol/localization';
 import type { Metadata } from 'next';
@@ -23,10 +23,7 @@ import Link from 'next/link';
 
 import { SchoolQuiz } from '../../components/school-quiz';
 import { SiteFooter, SiteHeader } from '../../components/site-shell';
-import {
-  homeSchoolPhotos,
-  illustrativePhotoCredit,
-} from '../../lib/people-photos';
+import { illustrativePhotoCredit } from '../../lib/people-photos';
 import { getPublicCopy } from '../../lib/public-localization';
 import { getRequestLocale } from '../../lib/request-locale';
 import { schoolQuiz } from '../../lib/school-quiz';
@@ -49,9 +46,8 @@ export default async function SchoolsPage() {
   const schools = Object.values(getSchools(locale));
   const quiz = schoolQuiz[locale];
   const photos = {
-    ...homeSchoolPhotos,
-    psychology: academyArchive.classroom,
-    languages: schoolReviewPhotos.overviewLanguage,
+    psychology: refreshPhotos.homePsych,
+    languages: refreshPhotos.homeLanguages,
     training: schoolReviewPhotos.trainingHero,
   };
   const [published, events] = await Promise.all([
@@ -99,6 +95,7 @@ export default async function SchoolsPage() {
             >
               <span
                 className={styles.cardPhoto}
+                data-school-cover={school.slug}
                 data-media-source={
                   (photos[school.slug].credit ?? illustrativePhotoCredit).source
                 }
@@ -115,6 +112,7 @@ export default async function SchoolsPage() {
                   alt={photos[school.slug].alt[locale]}
                   fill
                   sizes="(max-width: 900px) 100vw, 33vw"
+                  quality={90}
                 />
               </span>
               {photos[school.slug].credit && (
