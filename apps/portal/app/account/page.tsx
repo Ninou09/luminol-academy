@@ -2,6 +2,8 @@ import { requireUser } from '@luminol/auth';
 import { db, getLearnerPointsBalance } from '@luminol/database';
 import { localizeHref, type Locale } from '@luminol/localization';
 import Link from 'next/link';
+import { LearnerAccountReference } from '../../components/learner-account-reference';
+import { getOwnLearnerAccountReference } from '../../lib/learner-account-reference.server';
 import { StudentCoinsStatus } from '../../components/student-coins-status';
 import { AccountProfile } from '../../components/account-profile';
 import { PortalHeader } from '../../components/portal-header';
@@ -35,7 +37,10 @@ export default async function AccountPage() {
   const locale = await getPortalRequestLocale();
   const t = copy[locale];
   const isStudent = user.roles.some(({ role }) => role.key === 'student');
-  const points = isStudent ? await getLearnerPointsBalance(db, user.id) : null;
+  const [points, accountReference] = await Promise.all([
+    isStudent ? getLearnerPointsBalance(db, user.id) : Promise.resolve(null),
+    getOwnLearnerAccountReference(user),
+  ]);
   return (
     <main>
       <PortalHeader />
@@ -67,6 +72,12 @@ export default async function AccountPage() {
             </Link>
           </section>
           {isStudent && <StudentCoinsStatus locale={locale} points={points} />}
+          {accountReference && (
+            <LearnerAccountReference
+              locale={locale}
+              reference={accountReference}
+            />
+          )}
         </div>
         <PortalPrivacyLinks locale={locale} />
       </div>
