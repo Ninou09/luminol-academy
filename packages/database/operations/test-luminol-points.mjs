@@ -116,6 +116,13 @@ export async function runPointsContract(db) {
   await payment('p-missing', 'student-a', { receipt: false });
   await payment('p-unpaid', 'student-a', { invoiceStatus: 'OPEN' });
   assert.equal(await balance('student-a'), null);
+  // The legacy contract remains runnable on an explicitly pre-cutover local DB.
+  // Latest migrated databases must never mint coins from payment alone.
+  const attendanceOnly = (
+    await scalar(
+      "SELECT pg_get_functiondef('public.luminol_points_earn_amount(text,text,text,text)'::regprocedure)",
+    )
+  ).includes('verified attendance required');
   await assert.rejects(award('operator', 'enroll-a', 'p-a'), /disabled/);
   await assert.rejects(
     q(
@@ -146,6 +153,30 @@ export async function runPointsContract(db) {
   );
   check('explicit policy activation; immutable rate; student-only balance');
   await assert.rejects(award('student-a', 'enroll-a', 'p-a'), /not authorized/);
+  if (attendanceOnly) {
+    await assert.rejects(
+      award('operator', 'enroll-a', 'p-a'),
+      /verified attendance required/,
+    );
+    await assert.rejects(
+      award('operator', 'enroll-b', 'p-b'),
+      /verified attendance required/,
+    );
+    await assert.rejects(
+      q(
+        'INSERT INTO "LuminolPointsEntry" ("operationKey","userId","actorUserId",kind,delta,"policyId","paymentIntentId","enrollmentId") VALUES ($1,$2,$3,\'EARN\',$4,$5,$6,$7)',
+        ['earn:p-a', 'student-a', 'operator', 20, prefix, 'p-a', 'enroll-a'],
+      ),
+      /verified attendance required/,
+    );
+    assert.equal(await count(), 0);
+    assert.deepEqual(await balance('student-a'), {
+      availablePoints: 0,
+      reviewRequired: false,
+    });
+    check('payment-only award and direct legacy EARN insert both fail closed');
+    return;
+  }
   await assert.rejects(award('operator', 'enroll-b', 'p-a'), /student payment/);
   await assert.rejects(award('operator', 'enroll-a', 'p-missing'), /receipt/);
   await assert.rejects(

@@ -108,3 +108,18 @@ test('enabled balance query is parameterized and scoped to the passed student id
     { availablePoints: 16, reviewRequired: false },
   );
 });
+
+test('even with feature enabled, payment-only awards never query the database', async () => {
+  await assert.rejects(
+    awardLuminolPoints(
+      {
+        $queryRaw() {
+          throw Error('unexpected DB request');
+        },
+      },
+      { actorUserId: 'operator', enrollmentId: 'e', paymentIntentId: 'p' },
+      { LUMINOL_POINTS_ENABLED: '1' },
+    ),
+    /verified attendance required/,
+  );
+});

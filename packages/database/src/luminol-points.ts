@@ -50,21 +50,19 @@ export async function getLearnerPointsBalance(
   }
 }
 
-/** Internal operator primitive, not a server action or API route.
- * The DB verifies the actor's current platform admin finance permission,
- * active learner, exact paid receipt, enrollment, and configured rule.
- * Do not pass an actor identity obtained from a client request. */
+/** Legacy API deliberately fails closed until an attendance-based award policy is approved. */
 export async function awardLuminolPoints(
-  client: PointsClient,
-  input: { actorUserId: string; enrollmentId: string; paymentIntentId: string },
-  env: NodeJS.ProcessEnv = process.env,
-) {
-  requireFeature(env);
-  const rows = await client.$queryRaw<{ operationKey: string }[]>`
-    SELECT public.luminol_points_award(${input.actorUserId}::text,
-      ${input.enrollmentId}::text, ${input.paymentIntentId}::text) AS "operationKey"
-  `;
-  return rows[0]!.operationKey;
+  _client: PointsClient,
+  _input: {
+    actorUserId: string;
+    enrollmentId: string;
+    paymentIntentId: string;
+  },
+  _env: NodeJS.ProcessEnv = process.env,
+): Promise<never> {
+  throw new Error(
+    'Payment-only points awards disabled; verified attendance required',
+  );
 }
 
 /** Internal, staff-reviewed reservation only. Does not grant a coupon,

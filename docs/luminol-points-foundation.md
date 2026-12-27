@@ -1,8 +1,16 @@
-# Luminol Points: disabled-by-default foundation
+# Luminol Points / Coins: attendance-only transition
 
 This additive release provides an internal, points-only ledger. It does **not**
 set exchange rates, grant discounts, unlock content, transfer money, add
 credits, migrate production data, or enable public redemption.
+
+## Attendance-only transition
+
+New payment-only awards are deliberately blocked in both the application and SQL. The appended migration preserves historical ledger entries, balance projection and compensation. Existing historical entries are not reclassified or silently reversed. No attendance awards are enabled or implemented as a ledger mutation yet.
+
+A proposed 70% threshold is available only as an explicit input to the pure assessment helper. Trusted report data must bind the exact Zoom meeting occurrence to the immutable learner identity; overlapping reconnects are merged, intervals clipped to the scheduled session, and verified payment allocation to that enrollment is required. An incomplete report, unmatched participant, pending/confirmed refund or invalid timestamps fails closed. Before launch the academy must approve the threshold, reward amount, eligibility, refund treatment and retention rules. The pure helper does not retrieve Zoom data or create an award.
+
+The following describes the existing historical payment-ledger mechanics; it does not authorize payment-only earning.
 
 ## Source and authorization
 
@@ -32,7 +40,7 @@ credits, migrate production data, or enable public redemption.
 ## Ledger behavior
 
 An immutable entry and its balance projection commit in the same PostgreSQL
-transaction. Earn keys are unique per payment, reservations use one stable
+transaction. Historical earn keys are unique per payment, reservations use one stable
 request id, and compensations uniquely reference their original entry. A
 conditional balance update prevents overspending; duplicate insert retries do
 not adjust balances. Negative net points may arise after a valid refund
@@ -54,7 +62,7 @@ the reward fulfillment and refund reconciliation workflow and verify it.
 - Apply the existing migrations and this additive migration to a **disposable
   local database**, then run
   `LUMINOL_POINTS_TEST_DISPOSABLE=1 TEST_DATABASE_URL=... node packages/database/operations/test-luminol-points.mjs`.
-  It creates synthetic fixtures in the isolated database and does not remove
+  The latest schema checks that payment-only awards and direct legacy EARN inserts are rejected. The same contract can also check original historical mechanics on an explicitly pre-cutover local schema. It creates synthetic fixtures in the isolated database and does not remove
   append-only history. The script refuses remote database URLs and refuses a
   database containing existing points configuration or entries.
 - Review accounting/expiry/eligibility and refund rules with the academy owner.
