@@ -56,7 +56,6 @@ LearningRecord, Certificate, CohortSession и существующий инте�
 
 Расположение опирается на подходы [Moodle](https://docs.moodle.org/503/en/Dashboard), [Open edX](https://docs.openedx.org/en/latest/learners/concepts/open_edx_platform/what_is_course_dashboard.html) и [Canvas LMS](https://github.com/instructure/canvas-lms): навигация, центральная рабочая область и отдельная колонка ближайших событий. В мобильной версии пункты бокового меню превращаются в компактную адаптивную сетку без горизонтальной прокрутки. Каталог 12 программ, событий и трёх школ использует проверенные данные сайта; неопубликованная цена обозначена как доступная по запросу. Сгенерированный снимок обновляется командой `node scripts/generate-portal-catalogue.mjs` после изменений исходного контента и проверяется тестом на расхождение. Публичные темы программы не заменяют защищённые уроки и модули.
 
-
 ## Статус на 27 декабря 2026 года
 
 Рабочий клиентский портал отделён от CRM сотрудников. [PR портала #669](https://github.com/Ninou09/luminol-academy/pull/669) и [PR CRM #16](https://github.com/Ninou09/luminol-academy-crm/pull/16) остаются на проверке; готовность сборки не означает готовность платёжного или клиентского потока в production.
