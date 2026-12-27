@@ -38,16 +38,8 @@ export default async function CertificateVerificationPage({
   const locale = await getRequestLocale();
   const copy = getPublicCopy(locale).certificate;
   const requestHeaders = await headers();
-  const clientAddress =
-    process.env.VERCEL === '1'
-      ? (requestHeaders.get('x-forwarded-for')?.split(',')[0]?.trim() ??
-        'unknown')
-      : 'untrusted-proxy';
-
   try {
-    await enforceCertificateVerificationLimit(
-      `${clientAddress}:${verificationId}`,
-    );
+    await enforceCertificateVerificationLimit(requestHeaders);
   } catch {
     notFound();
   }

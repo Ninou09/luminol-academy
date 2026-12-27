@@ -12,7 +12,7 @@ export function responseHeaders(): Headers {
 // A custom proxy must overwrite both private ingress headers. Never infer
 // its authority from an arbitrary Forwarded or X-Forwarded-* header.
 function customIngress(
-  request: Request,
+  request: Pick<Request, 'headers'>,
 ): { kind: 'none' | 'rejected' } | { kind: 'verified'; origin: string } {
   const secret = process.env.LUMINOL_TRUSTED_PROXY_SECRET;
   if (process.env.VERCEL === '1' || !secret) return { kind: 'none' };
@@ -43,7 +43,9 @@ function customIngress(
   }
 }
 
-export function trustedClientAddress(request: Request): string | null {
+export function trustedClientAddress(
+  request: Pick<Request, 'headers'>,
+): string | null {
   let address: string | undefined;
   if (process.env.VERCEL === '1') {
     const forwarded =

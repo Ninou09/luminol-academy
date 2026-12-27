@@ -20,13 +20,14 @@ export async function setCertificateVisibility(formData: FormData) {
   });
   const certificate = await db.certificate.findFirst({
     where: { id: input.certificateId, userId: user.id },
-    select: { id: true, revokedAt: true },
+    select: { id: true, revokedAt: true, status: true },
   });
 
   if (!certificate) throw new AuthorizationError();
 
   if (input.visibility === 'public') {
-    if (certificate.revokedAt) throw new AuthorizationError();
+    if (certificate.revokedAt || certificate.status !== 'ACTIVE')
+      throw new AuthorizationError();
 
     const recipientName = createCertificateRecipientName(
       user.firstName,
@@ -38,14 +39,16 @@ export async function setCertificateVisibility(formData: FormData) {
       );
     }
 
-    await db.certificate.updateMany({
+    const result = await db.certificate.updateMany({
       where: {
         id: certificate.id,
         userId: user.id,
         revokedAt: null,
+        status: 'ACTIVE',
       },
       data: { publiclyVisible: true, recipientName },
     });
+    if (result.count !== 1) throw new AuthorizationError();
   } else {
     await db.certificate.updateMany({
       where: { id: certificate.id, userId: user.id },
