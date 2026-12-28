@@ -30,11 +30,17 @@
 
 [Launch evidence and remaining gates](docs/PROJECT_STATUS.md) · [Next-development brief (Russian)](docs/next-development-prompt.ru.md)
 
+## Development preview status · 28 December 2026
+
+Public site [PR #672](https://github.com/Ninou09/luminol-academy/pull/672) passed 1,526 Vitest and 410 public browser tests at `86400a99`. Student Portal [draft PR #669](https://github.com/Ninou09/luminol-academy/pull/669) passed 1,798 Vitest, 41 Node and 392 public browser tests at `a7f6470`; the separate synthetic cross-repository test passed with standalone [CRM draft PR #16](https://github.com/Ninou09/luminol-academy-crm/pull/16) pinned to `2dae9488` (164 CRM tests passed). The Academy authenticated preview smoke steps were skipped. Eight new public browser captures passed in the site CI (EN/FR/AR, desktop and mobile); the Portal policy-navigation checks also passed. No authenticated learner capture was made.
+
+[Exact commits, CI links, skipped tests, application boundaries and remaining release gates](docs/PROJECT_STATUS.md#development-preview-evidence--28-december-2026). These previews are not a new production deployment or an approved commercial launch.
+
 ## Platform
 
-Luminol Academy is a trilingual (Arabic, French, English) learning institution based in Blida, Algeria, with three schools: the **School of Psychology**, the **School of Languages** and the **School of Professional Development**. This repository is the production monorepo behind its public website, learner portal, administration and CRM workspace, and editorial CMS.
+Luminol Academy is a trilingual (Arabic, French, English) learning institution based in Blida, Algeria, with three schools: the **School of Psychology**, the **School of Languages** and the **School of Professional Development**. This repository contains the public website, learner portal, existing administration application and editorial CMS. The standalone CRM is developed separately; see the development preview status for the current integration evidence.
 
-| Application   | Purpose                                                    | Production                                | Local                 |
+| Application   | Purpose                                                    | Production alias (reference)              | Local                 |
 | ------------- | ---------------------------------------------------------- | ----------------------------------------- | --------------------- |
 | `apps/web`    | Public website: schools, programmes, consultations         | https://luminol-academy-web.vercel.app    | http://localhost:3000 |
 | `apps/admin`  | Administration, CRM, operations and finance                | https://luminol-academy-admin.vercel.app  | http://localhost:3001 |
