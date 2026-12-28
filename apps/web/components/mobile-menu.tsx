@@ -18,7 +18,7 @@ function inertMenuBackground(opener: HTMLElement, panel: HTMLElement) {
       branch && branch !== document.body;
       branch = branch.parentElement
     ) {
-      const parent = branch.parentElement;
+      const parent: HTMLElement | null = branch.parentElement;
       if (!parent) break;
       observer.observe(parent, { childList: true });
       for (const sibling of parent.children) {
