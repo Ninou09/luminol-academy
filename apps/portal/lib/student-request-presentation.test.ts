@@ -32,7 +32,7 @@ describe('student request presentation', () => {
       ['CONTACTED', 'contacted'],
       ['CLOSED', 'closed'],
       ['UNKNOWN', 'deliveryUnknown'],
-    ]) {
+    ] as const) {
       expect(
         getStudentRequestPresentation({
           status,
