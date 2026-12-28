@@ -6,6 +6,7 @@ import {
   formatLocalizedNumber,
 } from '@luminol/localization';
 import {
+  ACADEMY_CALENDAR_TIME_ZONE,
   calendarDayKey,
   calendarLocale,
   calendarMonthDays,
@@ -196,7 +197,7 @@ export function StudentCalendarMonth({
                   {formatLocalizedDate(new Date(event.startsAt), locale, {
                     hour: '2-digit',
                     minute: '2-digit',
-                    timeZone: 'Africa/Algiers',
+                    timeZone: ACADEMY_CALENDAR_TIME_ZONE,
                   })}
                 </time>
               </article>

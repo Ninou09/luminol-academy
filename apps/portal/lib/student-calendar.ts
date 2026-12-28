@@ -1,7 +1,7 @@
 import type { Locale } from '@luminol/localization';
 
 export type CalendarMonth = { year: number; month: number };
-const zone = 'Africa/Algiers';
+export const ACADEMY_CALENDAR_TIME_ZONE = 'Africa/Algiers';
 export const calendarLocale = {
   en: 'en-GB',
   fr: 'fr-FR',
@@ -9,7 +9,7 @@ export const calendarLocale = {
 } as const;
 export function calendarDayKey(date: Date) {
   const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: zone,
+    timeZone: ACADEMY_CALENDAR_TIME_ZONE,
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',

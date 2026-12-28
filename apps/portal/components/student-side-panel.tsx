@@ -4,12 +4,14 @@ import {
   type Locale,
 } from '@luminol/localization';
 import type { LearnerSessionScheduleItem } from '../lib/learner-session-schedule';
+import { ACADEMY_CALENDAR_TIME_ZONE } from '../lib/student-calendar';
 import { StudentCalendarMonth } from './student-calendar-month';
 
 const copy = {
   en: {
     today: 'Study desk',
     next: 'Upcoming sessions',
+    zone: 'Algeria time',
     noSessions: 'No sessions scheduled yet.',
     calendar: 'Open calendar',
     points: 'Luminol Coins',
@@ -25,6 +27,7 @@ const copy = {
   fr: {
     today: 'Mon espace de travail',
     next: 'Prochaines séances',
+    zone: 'Heure d’Algérie',
     noSessions: 'Aucune séance planifiée.',
     calendar: 'Ouvrir le calendrier',
     points: 'Luminol Coins',
@@ -40,6 +43,7 @@ const copy = {
   ar: {
     today: 'مساحة دراستي',
     next: 'الحصص القادمة',
+    zone: 'توقيت الجزائر',
     noSessions: 'لا توجد حصص مجدولة حالياً.',
     calendar: 'فتح التقويم',
     points: 'عملات لومينول',
@@ -78,6 +82,9 @@ export function StudentSidePanel({
           }))}
         />
         <h2>{t.next}</h2>
+        <p>
+          <small>{t.zone}</small>
+        </p>
         <div className="student-rail-sessions">
           {sessions.length ? (
             sessions.slice(0, 3).map((session) => (
@@ -95,7 +102,7 @@ export function StudentSidePanel({
                       month: 'short',
                       hour: '2-digit',
                       minute: '2-digit',
-                      timeZone: session.timeZone,
+                      timeZone: ACADEMY_CALENDAR_TIME_ZONE,
                     })}
                   </time>
                 </div>
