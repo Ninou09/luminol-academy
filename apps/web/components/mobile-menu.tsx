@@ -9,6 +9,41 @@ import styles from './mobile-menu.module.css';
 
 type MenuLink = { href: string; label: string; match: string; group?: string };
 
+function inertMenuBackground(opener: HTMLElement, panel: HTMLElement) {
+  const changed = new Set<HTMLElement>();
+
+  function isolate() {
+    for (
+      let branch: HTMLElement | null = opener;
+      branch && branch !== document.body;
+      branch = branch.parentElement
+    ) {
+      const parent = branch.parentElement;
+      if (!parent) break;
+      observer.observe(parent, { childList: true });
+      for (const sibling of parent.children) {
+        if (
+          sibling instanceof HTMLElement &&
+          sibling !== branch &&
+          !sibling.contains(panel) &&
+          !sibling.matches('script, style, link, template') &&
+          !sibling.inert
+        ) {
+          changed.add(sibling);
+          sibling.inert = true;
+        }
+      }
+    }
+  }
+
+  const observer = new MutationObserver(isolate);
+  isolate();
+  return () => {
+    observer.disconnect();
+    for (const element of changed) element.inert = false;
+  };
+}
+
 /**
  * Phone navigation: a burger button opens a full-screen glass panel with
  * large links, direct contacts and the opening hours.
@@ -41,19 +76,23 @@ export function MobileMenu({
   }, [pathname]);
 
   useEffect(() => {
-    if (!open) return;
+    const opener = buttonRef.current;
+    const panel = panelRef.current;
+    if (!open || !opener || !panel) return;
     const previous = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     document.documentElement.dataset.menuOpen = 'true';
-    panelRef.current?.querySelector<HTMLElement>('a')?.focus();
+    const restoreBackground = inertMenuBackground(opener, panel);
+    panel.querySelector<HTMLElement>('a')?.focus();
+    let moveFocusAfterResize = false;
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Tab') {
         const controls = [
-          buttonRef.current,
-          ...panelRef.current!.querySelectorAll<HTMLAnchorElement>('a[href]'),
+          opener,
+          ...panel.querySelectorAll<HTMLAnchorElement>('a[href]'),
         ];
-        const current = controls.indexOf(
-          document.activeElement as HTMLAnchorElement,
+        const current = controls.findIndex(
+          (control) => control === document.activeElement,
         );
         const next =
           (current + (event.shiftKey ? -1 : 1) + controls.length) %
@@ -63,12 +102,15 @@ export function MobileMenu({
       }
       if (event.key === 'Escape') {
         setOpen(false);
-        buttonRef.current?.focus();
+        opener.focus();
       }
     };
     const wide = window.matchMedia('(width > 1180px)');
     const closeWide = () => {
-      if (wide.matches) setOpen(false);
+      if (wide.matches) {
+        moveFocusAfterResize = true;
+        setOpen(false);
+      }
     };
     wide.addEventListener('change', closeWide);
     document.addEventListener('keydown', onKey);
@@ -77,8 +119,11 @@ export function MobileMenu({
       delete document.documentElement.dataset.menuOpen;
       wide.removeEventListener('change', closeWide);
       document.removeEventListener('keydown', onKey);
+      restoreBackground();
+      if (moveFocusAfterResize)
+        document.getElementById('main-content')?.focus({ preventScroll: true });
     };
-  }, [open]);
+  }, [open, mounted]);
 
   const localPath = pathname.replace(/^\/(en|fr|ar)(?=\/|$)/, '') || '/';
 

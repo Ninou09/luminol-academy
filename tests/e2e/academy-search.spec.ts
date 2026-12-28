@@ -1,4 +1,12 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
+
+async function expectInert(locator: Locator, inert: boolean) {
+  await expect
+    .poll(() =>
+      locator.evaluate((element) => Boolean(element.closest('[inert]'))),
+    )
+    .toBe(inert);
+}
 
 for (const [locale, text, pageTitle] of [
   ['en', 'Psychology consult', 'Psychology Consultations'],
@@ -110,6 +118,12 @@ for (const [locale, resources, search] of [
       await toggle.press('Enter');
       const menu = page.locator('#mobile-menu-panel');
       await expect(menu).toBeVisible();
+      const main = page.locator('main#main-content');
+      const footer = page.locator('footer').last();
+      await expectInert(main, true);
+      await expectInert(footer, true);
+      await expectInert(toggle, false);
+      await expectInert(menu, false);
       await expect(menu).toHaveCSS(
         'direction',
         locale === 'ar' ? 'rtl' : 'ltr',
@@ -137,10 +151,47 @@ for (const [locale, resources, search] of [
       await expect(page).toHaveURL(`/${locale}/search`);
       await expect(page.getByRole('combobox')).toBeVisible();
       await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+      await expectInert(main, false);
+      await expectInert(footer, false);
+
+      await page.evaluate(() => {
+        const existing = document.createElement('div');
+        existing.id = 'menu-existing-inert-fixture';
+        existing.inert = true;
+        document.body.append(existing);
+      });
+      const existing = page.locator('#menu-existing-inert-fixture');
       await toggle.press('Enter');
       await expect(searchLink).toHaveAttribute('aria-current', 'page');
+      await expectInert(main, true);
+      await page.evaluate(() => {
+        const late = document.createElement('div');
+        late.id = 'menu-late-inert-fixture';
+        document.body.append(late);
+      });
+      const late = page.locator('#menu-late-inert-fixture');
+      await expectInert(late, true);
       await page.keyboard.press('Escape');
       await expect(toggle).toBeFocused();
+      await expectInert(main, false);
+      await expectInert(footer, false);
+      await expectInert(late, false);
+      await expectInert(existing, true);
+
+      await toggle.press('Enter');
+      await expectInert(main, true);
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+      await expect(menu).toBeHidden();
+      await expectInert(main, false);
+      await expectInert(footer, false);
+      await expectInert(late, false);
+      await expectInert(existing, true);
+      await expect(main).toBeFocused();
+      await page.evaluate(() => {
+        document.getElementById('menu-existing-inert-fixture')?.remove();
+        document.getElementById('menu-late-inert-fixture')?.remove();
+      });
     }
   });
 }
