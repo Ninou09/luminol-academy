@@ -193,6 +193,24 @@ describe('website intake contract', () => {
       ).toBe(kind);
     },
   );
+  it('rejects oversized receipts and preserves uncertain transport for malformed bodies', async () => {
+    const transport = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(
+        new Response('x', { headers: { 'content-length': '2049' } }),
+      )
+      .mockResolvedValueOnce(new Response('x'.repeat(2049)))
+      .mockResolvedValueOnce(new Response('{'));
+    expect(
+      await sendCrmIntake(payload(), crmIntakeConfig(flags), transport),
+    ).toEqual({ kind: 'review', code: 'INVALID_RECEIPT' });
+    expect(
+      await sendCrmIntake(payload(), crmIntakeConfig(flags), transport),
+    ).toEqual({ kind: 'review', code: 'INVALID_RECEIPT' });
+    expect(
+      await sendCrmIntake(payload(), crmIntakeConfig(flags), transport),
+    ).toEqual({ kind: 'retry', code: 'TRANSPORT_UNCERTAIN' });
+  });
   it('keeps transport failure uncertain', async () => {
     const transport = vi
       .fn<typeof fetch>()
