@@ -3,6 +3,8 @@
 import { usePathname } from 'next/navigation';
 import { useEffect, useLayoutEffect, useRef } from 'react';
 
+import { motionAllowed } from '../lib/calm-mode';
+
 type LenisLike = { stop: () => void; scrollTo: (target: number) => void };
 
 /** New pages start at the beginning; intentional section links keep their target. */
@@ -26,16 +28,29 @@ export function PageNavigation() {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
         return;
       const anchor = (event.target as Element | null)?.closest?.('a[href]');
-      if (!(anchor instanceof HTMLAnchorElement) || anchor.target) return;
+      if (
+        !(anchor instanceof HTMLAnchorElement) ||
+        anchor.target ||
+        anchor.hasAttribute('download')
+      )
+        return;
       const url = new URL(anchor.href, window.location.href);
       if (url.origin !== window.location.origin || url.hash) return;
+      // Calendar endpoints return an attachment rather than navigating. Do
+      // not stop Lenis when the visitor will stay on the same document.
+      if (/^\/api\/events\/[^/]+\/calendar\/?$/.test(url.pathname)) return;
       const lenis = (window as Window & { __luminolLenis?: LenisLike })
         .__luminolLenis;
       if (url.pathname === window.location.pathname) {
         // Filter links on the same page keep the visitor where they are.
         if (url.search !== window.location.search) return;
-        if (lenis) lenis.scrollTo(0);
-        else window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (!motionAllowed()) {
+          window.scrollTo({ top: 0, behavior: 'instant' });
+        } else if (lenis) {
+          lenis.scrollTo(0);
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
         return;
       }
       lenis?.stop();
