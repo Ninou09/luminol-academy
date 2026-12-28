@@ -53,11 +53,11 @@ export function assessAttendance(input: AttendanceInput): Assessment {
     thresholdBps > 10000
   )
     return reject('invalid-input');
-  if (!session.completed) return reject('session-not-completed');
-  if (!report.complete) return reject('incomplete-report');
+  if (session.completed !== true) return reject('session-not-completed');
+  if (report.complete !== true) return reject('incomplete-report');
   if (
-    !allocation.verifiedPaid ||
-    allocation.refundPendingOrConfirmed ||
+    allocation.verifiedPaid !== true ||
+    allocation.refundPendingOrConfirmed !== false ||
     allocation.learnerId !== input.learnerId ||
     allocation.enrollmentId !== input.enrollmentId
   )

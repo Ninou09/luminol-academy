@@ -77,3 +77,19 @@ test('invalid intervals fail closed; shorter and nonoverlapping connections coun
   x.report.rows = [row(100, 900), row(200, 100)];
   assert.equal(assessAttendance(x).eligible, false);
 });
+
+test('paid and completed evidence must be explicit, including a confirmed absence of refunds', () => {
+  for (const change of [
+    (x) => delete x.allocation.refundPendingOrConfirmed,
+    (x) => (x.allocation.refundPendingOrConfirmed = null),
+    (x) => (x.allocation.refundPendingOrConfirmed = 0),
+    (x) => (x.allocation.verifiedPaid = 'true'),
+    (x) => (x.session.completed = 'false'),
+    (x) => (x.report.complete = 1),
+  ]) {
+    const x = input();
+    change(x);
+    assert.equal(assessAttendance(x).eligible, false);
+  }
+  assert.equal(assessAttendance(input()).eligible, true);
+});
