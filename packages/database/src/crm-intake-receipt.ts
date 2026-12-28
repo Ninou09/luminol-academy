@@ -3,9 +3,7 @@ const MAX_RECEIPT_BYTES = 2048;
 /** Invalid or oversized complete receipts require review. Reader failures
  * propagate because a lost transport response may be safely replayed.
  */
-type IntakeReceiptBody =
-  | { kind: 'body'; value: unknown }
-  | { kind: 'invalid' };
+type IntakeReceiptBody = { kind: 'body'; value: unknown } | { kind: 'invalid' };
 
 export async function readCrmIntakeReceipt(
   response: Response,
