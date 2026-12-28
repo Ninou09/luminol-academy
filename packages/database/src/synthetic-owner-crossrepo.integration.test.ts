@@ -193,6 +193,15 @@ suite(
         ): {
           enqueue(input: ReturnType<typeof fixture>): FixtureResult;
           getReceipt(commandId: string): OutboxReceipt;
+          verifyFixtureAcknowledgment(
+            expectedCommandId: string,
+            acknowledgment: unknown,
+          ): {
+            kind: string;
+            reason?: string;
+            liveDispatchEligible: false;
+            liveAccessGranted: false;
+          };
         };
       };
       const sqlite = new DatabaseSync(':memory:');
@@ -237,6 +246,22 @@ suite(
           expect(row.delivery_state).toBe('NOT_SENT');
           return { parsed, bytes: row.payload_json, receipt: queued.receipt };
         };
+        const verify = (
+          id: string,
+          acknowledgment: unknown,
+          receipt: OutboxReceipt,
+          kind: 'ACCEPT' | 'REPLAY',
+        ) => {
+          expect(
+            outbox.verifyFixtureAcknowledgment(id, acknowledgment),
+          ).toEqual({
+            kind: 'fixture-acknowledgment-matched',
+            acknowledgmentKind: kind,
+            receipt,
+            liveDispatchEligible: false,
+            liveAccessGranted: false,
+          });
+        };
         const free = fixture(1, 1, 'GRANT_FREE');
         const p1 = commandBytes(free);
         // One canonical payload from CRM, concurrently offered to actual local PG inbox.
@@ -252,6 +277,20 @@ suite(
         expect(attempts.filter((x) => x.kind === 'ACCEPT')).toHaveLength(1);
         expect(attempts.filter((x) => x.kind === 'REPLAY')).toHaveLength(7);
         expect(attempts.every((x) => x.liveApplyEligible === false)).toBe(true);
+        for (const response of attempts) {
+          if (response.kind === 'REJECT') throw new Error('Unexpected reject');
+          verify(p1.parsed.command_id, response, p1.receipt, response.kind);
+        }
+        const accepted = attempts.find(
+          (response) => response.kind === 'ACCEPT',
+        );
+        if (!accepted) throw new Error('Missing fixture acceptance');
+        expect(
+          outbox.verifyFixtureAcknowledgment(p1.parsed.command_id, {
+            ...accepted,
+            payload_sha256: '0'.repeat(64),
+          }),
+        ).toMatchObject({ kind: 'review', reason: 'acknowledgment-conflict' });
         expect(
           (await outbox.getReceipt(free.request.commandId)).payloadSha256,
         ).toBe(p1.receipt.payloadSha256);
@@ -290,22 +329,24 @@ suite(
             paidEvidence: null,
           }),
         ).toMatchObject({ code: 'UNVERIFIED_PAYMENT' });
+        const paidAck = await recordSyntheticOwnerAccessReceipt(
+          pg,
+          JSON.parse(p2.bytes),
+          portalFacts(paid),
+        );
+        verify(p2.parsed.command_id, paidAck, p2.receipt, 'ACCEPT');
         expect(
-          await recordSyntheticOwnerAccessReceipt(
-            pg,
-            JSON.parse(p2.bytes),
-            portalFacts(paid),
-          ),
-        ).toMatchObject({ kind: 'ACCEPT', liveApplyEligible: false });
+          outbox.verifyFixtureAcknowledgment(p1.parsed.command_id, paidAck),
+        ).toMatchObject({ kind: 'review', reason: 'acknowledgment-conflict' });
 
         const revoke = fixture(4, 3, 'REVOKE');
         const p3 = commandBytes(revoke);
-        expect(
-          await recordSyntheticOwnerAccessReceipt(pg, JSON.parse(p3.bytes), {
-            ...portalFacts(revoke),
-            learnerActiveStudentOnly: false,
-          }),
-        ).toMatchObject({ kind: 'ACCEPT', liveApplyEligible: false });
+        const revokeAck = await recordSyntheticOwnerAccessReceipt(
+          pg,
+          JSON.parse(p3.bytes),
+          { ...portalFacts(revoke), learnerActiveStudentOnly: false },
+        );
+        verify(p3.parsed.command_id, revokeAck, p3.receipt, 'ACCEPT');
         const after = fixture(5, 4, 'GRANT_FREE');
         expect(outbox.enqueue(after).kind).toBe('review');
         expect(
@@ -324,17 +365,16 @@ suite(
           kind: 'fixture-replayed',
           receipt: p1.receipt,
         });
-        expect(
-          await recordSyntheticOwnerAccessReceipt(pg, JSON.parse(p1.bytes), {
+        const replay = await recordSyntheticOwnerAccessReceipt(
+          pg,
+          JSON.parse(p1.bytes),
+          {
             ...portalFacts(free),
             binding: null,
             learnerActiveStudentOnly: false,
-          }),
-        ).toEqual({
-          kind: 'REPLAY',
-          command_id: p1.parsed.command_id,
-          liveApplyEligible: false,
-        });
+          },
+        );
+        verify(p1.parsed.command_id, replay, p1.receipt, 'REPLAY');
 
         const rows = await pg.query(
           `SELECT "commandId","contractVersion","scope","ownerDecisionRef","learnerId","enrollmentRef","courseRef","cohortRef","decision","version"::text AS "version","decidedAt","evidenceRef" FROM "SyntheticOwnerAccessReceipt" ORDER BY "SyntheticOwnerAccessReceipt"."version"`,

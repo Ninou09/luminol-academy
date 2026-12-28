@@ -7,13 +7,11 @@ import {
   type OwnerCommandHistory,
 } from '@luminol/professional/owner-portal-commands';
 
+import { bindSyntheticAccessReceipt } from './synthetic-owner-receipt-binding';
+
 type FixtureFacts = Omit<OwnerAccessFacts, 'history'>;
 type Rejected = { kind: 'REJECT'; code: string; liveApplyEligible: false };
-type Stored = {
-  kind: 'ACCEPT' | 'REPLAY';
-  command_id: string;
-  liveApplyEligible: false;
-};
+type Stored = ReturnType<typeof bindSyntheticAccessReceipt>;
 const reject = (code: string): Rejected => ({
   kind: 'REJECT',
   code,
@@ -180,11 +178,7 @@ export async function recordSyntheticOwnerAccessReceipt(
     await client.query('COMMIT');
     return assessment.kind === 'REJECT'
       ? assessment
-      : {
-          kind: assessment.kind,
-          command_id: command.command_id,
-          liveApplyEligible: false,
-        };
+      : bindSyntheticAccessReceipt(assessment.kind, command);
   } catch {
     // Roll back before releasing a pooled connection. Do not expose SQL,
     // command references, payment evidence identifiers or internal details.

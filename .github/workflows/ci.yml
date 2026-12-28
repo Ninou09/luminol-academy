@@ -237,7 +237,7 @@ jobs:
       - run: pnpm install --frozen-lockfile --ignore-scripts
       - name: Fetch pinned public CRM fixture source without credentials
         env:
-          CRM_SHA: bfd4bdcae2f877cbe1abb26e37305771237a1135
+          CRM_SHA: 2dae9488483aa0f956d04af801484a02eb287186
           GIT_TERMINAL_PROMPT: '0'
         run: |
           set -euo pipefail

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { Pool } from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type {
@@ -39,6 +40,10 @@ const facts: Omit<OwnerAccessFacts, 'history'> = {
   approvedBasis: 'GRANT_FREE',
   paidEvidence: null,
 };
+const digest = (command: OwnerAccessDecision) =>
+  createHash('sha256')
+    .update(JSON.stringify(command, Object.keys(command).sort()), 'utf8')
+    .digest('hex');
 const next = (
   id: string,
   ref: string,
@@ -81,6 +86,16 @@ suite('real disposable PostgreSQL synthetic access receipts', () => {
     expect(results.filter((x) => x.kind === 'ACCEPT')).toHaveLength(1);
     expect(results.filter((x) => x.kind === 'REPLAY')).toHaveLength(7);
     expect(results.every((x) => !x.liveApplyEligible)).toBe(true);
+    for (const result of results) {
+      expect(result).toEqual({
+        kind: result.kind,
+        contract_version: 1,
+        scope: 'ACCOUNT_ADMINISTRATION_ONLY',
+        command_id: base.command_id,
+        payload_sha256: digest(base),
+        liveApplyEligible: false,
+      });
+    }
     expect(
       (
         await pool.query(
@@ -167,7 +182,10 @@ suite('real disposable PostgreSQL synthetic access receipts', () => {
       }),
     ).toEqual({
       kind: 'REPLAY',
+      contract_version: 1,
+      scope: 'ACCOUNT_ADMINISTRATION_ONLY',
       command_id: base.command_id,
+      payload_sha256: digest(base),
       liveApplyEligible: false,
     });
     expect(

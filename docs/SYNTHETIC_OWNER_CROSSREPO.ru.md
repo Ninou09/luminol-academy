@@ -17,14 +17,14 @@ DATABASE_URL="$SYNTHETIC_OWNER_INBOX_TEST_DATABASE_URL" pnpm --filter @luminol/d
 pnpm exec vitest run packages/database/src/synthetic-owner-crossrepo.integration.test.ts
 ```
 
-По умолчанию тест пропускается в CI, где нет обоих checkout, Node 24 и отдельной БД. Явное включение без необходимых условий приводит к ошибке. Проверенное испытание: один integration suite, все assertions прошли на PostgreSQL 17 + Node 24. Строгий TypeScript и formatting также проверены.
+По умолчанию тест пропускается в CI, где нет обоих checkout, Node 24 и отдельной БД. Явное включение без необходимых условий приводит к ошибке. Предыдущее испытание: один integration suite, все assertions прошли на PostgreSQL 17 + Node 24. Строгий TypeScript и formatting также проверены. Для расширенных assertions синтетического ACK требуется отдельный повторный запуск; результат предыдущего испытания их не подтверждает.
 
 ## Что доказано
 
 - Реальный synthetic CRM outbox сохраняет три канонические команды GRANT_FREE → GRANT_PAID → REVOKE и их SHA-256; тест-адаптер читает именно сохранённые bytes, передаёт их напрямую в реальный synthetic Portal inbox, сравнивает wire-schema и восстановленные из PostgreSQL канонические bytes. Никакого сетевого отправителя.
 - Восемь одновременных попыток одной команды дают одну ACCEPT и семь REPLAY, без лишних записей.
 - Изменённый duplicate, gap и повторный grant после terminal revoke отклоняются в обеих реализациях; paid без independent hypothetical evidence отклоняется Portal.
-- Исторический точный replay после revoke возвращает только оригинальный synthetic receipt; три строки остаются byte-equivalent, все CRM outbox rows остаются NOT_SENT.
+- После коммита ACCEPT и при историческом REPLAY inbox возвращает идентификатор команды, версию и scope контракта, SHA-256 канонической команды и liveApplyEligible=false. CRM проверяет ACK относительно отдельно выбранной неизменяемой команды; неверный digest или идентификатор отклоняются. Исторический точный replay после revoke возвращает тот же digest; три строки остаются byte-equivalent, все CRM outbox rows остаются NOT_SENT.
 - PostgreSQL fixture имеет только synthetic receipt table; реальных Enrollment или других рабочих таблиц нет. Тест использует test-only owner/binding/payment facts, не удостоверяет подлинность финансового или владельческого события.
 
-Не расширять тест в настоящий sender/ACK и не отключать SSRF, auth, role checks или production gates. Отдельная регистрация/identity, actual payment evidence, Zoom reports, Coins ledger, staging auth и deployment остаются самостоятельными этапами [приёмки](STUDENT_PORTAL_RELEASE_ACCEPTANCE.ru.md).
+Не расширять синтетическую сверку ACK в настоящий sender/ACK и не отключать SSRF, auth, role checks или production gates. Отдельная регистрация/identity, actual payment evidence, Zoom reports, Coins ledger, staging auth и deployment остаются самостоятельными этапами [приёмки](STUDENT_PORTAL_RELEASE_ACCEPTANCE.ru.md).
