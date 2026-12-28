@@ -73,7 +73,17 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
         expect(attempts).toHaveLength(2);
         expect(attempts[0]?.key).toMatch(/^[a-f0-9-]{36}$/i);
         expect(attempts[1]).toEqual(attempts[0]);
-        await expect(email).toHaveValue('');
+        if (enquiry) {
+          await expect(form.locator('[name="preferredContact"]')).toHaveValue(
+            'WHATSAPP',
+          );
+          await expect(form.locator('[name="phone"]')).toHaveValue('');
+          await expect(form.locator('[name="name"]')).toHaveValue('');
+          await expect(email).toHaveCount(0);
+        } else {
+          await expect(email).toHaveValue('');
+        }
+        await expect(consent).not.toBeChecked();
       } finally {
         releaseFirst();
         await page.unroute(pattern);
