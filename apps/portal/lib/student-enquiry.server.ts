@@ -3,7 +3,6 @@ import 'server-only';
 import { createHash } from 'node:crypto';
 import { clerkClient } from '@clerk/nextjs/server';
 import { crmIntakeConfig, db, buildCrmIntakePayload } from '@luminol/database';
-import { hasStudentRequestDeliveryReceipt } from './student-request-presentation';
 import type { Locale } from '@luminol/localization';
 import {
   buildStudentEnquiry,
@@ -119,9 +118,7 @@ export async function getStudentEnquiries(userId: string) {
       status: true,
       createdAt: true,
       studentRequest: { select: { crmStatus: true } },
-      crmIntake: {
-        select: { status: true, receiptId: true, deliveredAt: true },
-      },
+      crmIntake: { select: { status: true } },
     },
     orderBy: { createdAt: 'desc' },
     take: 50,
@@ -133,6 +130,5 @@ export async function getStudentEnquiries(userId: string) {
         ? row.status
         : (studentRequest?.crmStatus ?? row.status),
     deliveryStatus: crmIntake?.status ?? null,
-    deliveryReceiptRecorded: hasStudentRequestDeliveryReceipt(crmIntake),
   }));
 }
