@@ -26,9 +26,7 @@ export function StudentOverview({
     (course) => getStudentEnrollmentView(course, now) === 'pending',
   );
   const unavailable = dashboard.courses.some(
-    (course) =>
-      course.status !== 'CANCELLED' &&
-      getStudentEnrollmentView(course, now) === 'unavailable',
+    (course) => getStudentEnrollmentView(course, now) === 'unavailable',
   );
   const completed = dashboard.courses.some(
     (course) => getStudentEnrollmentView(course, now) === 'completed',

@@ -88,47 +88,46 @@ export function buildLearnerDashboard(
     recordsByCourse.set(record.courseId, courseRecords);
   }
 
-  const courses = enrollments
-    .filter(({ status }) => status !== 'CANCELLED')
-    .map((enrollment) => {
-      const lessonIds = new Set(enrollment.course.lessonIds);
-      const courseRecords = (
-        recordsByCourse.get(enrollment.course.id) ?? []
-      ).filter(({ lessonId }) => lessonIds.has(lessonId));
-      const progress =
-        lessonIds.size > 0
-          ? clampProgress(
-              courseRecords.reduce(
-                (total, record) => total + clampProgress(record.progress),
-                0,
-              ) / lessonIds.size,
-            )
-          : enrollment.status === 'COMPLETED'
-            ? 100
-            : 0;
-      const lastActivityAt =
-        courseRecords
-          .map(({ lastActivityAt }) => lastActivityAt)
-          .sort((left, right) => right.getTime() - left.getTime())[0] ?? null;
+  const courses = enrollments.map((enrollment) => {
+    const lessonIds = new Set(enrollment.course.lessonIds);
+    const courseRecords = (
+      recordsByCourse.get(enrollment.course.id) ?? []
+    ).filter(({ lessonId }) => lessonIds.has(lessonId));
+    const progress =
+      lessonIds.size > 0
+        ? clampProgress(
+            courseRecords.reduce(
+              (total, record) => total + clampProgress(record.progress),
+              0,
+            ) / lessonIds.size,
+          )
+        : enrollment.status === 'COMPLETED'
+          ? 100
+          : 0;
+    const lastActivityAt =
+      courseRecords
+        .map(({ lastActivityAt }) => lastActivityAt)
+        .sort((left, right) => right.getTime() - left.getTime())[0] ?? null;
 
-      return {
-        id: enrollment.course.id,
-        enrollmentId: enrollment.id,
-        slug: enrollment.course.slug,
-        title: enrollment.course.title,
-        status: enrollment.status,
-        progress,
-        completedLessons: courseRecords.filter(
-          ({ status }) => status === 'COMPLETED',
-        ).length,
-        totalLessons: lessonIds.size,
-        coursePublished: enrollment.course.published,
-        enrolledAt: enrollment.enrolledAt,
-        lastActivityAt,
-        expiresAt: enrollment.expiresAt,
-      };
-    });
+    return {
+      id: enrollment.course.id,
+      enrollmentId: enrollment.id,
+      slug: enrollment.course.slug,
+      title: enrollment.course.title,
+      status: enrollment.status,
+      progress,
+      completedLessons: courseRecords.filter(
+        ({ status }) => status === 'COMPLETED',
+      ).length,
+      totalLessons: lessonIds.size,
+      coursePublished: enrollment.course.published,
+      enrolledAt: enrollment.enrolledAt,
+      lastActivityAt,
+      expiresAt: enrollment.expiresAt,
+    };
+  });
 
+  const studyCourses = courses.filter(({ status }) => status !== 'CANCELLED');
   return {
     courses,
     certificates,
@@ -141,10 +140,12 @@ export function buildLearnerDashboard(
       validCertificates: certificates.filter(isDashboardCertificateValid)
         .length,
       averageProgress:
-        courses.length > 0
+        studyCourses.length > 0
           ? Math.round(
-              courses.reduce((total, course) => total + course.progress, 0) /
-                courses.length,
+              studyCourses.reduce(
+                (total, course) => total + course.progress,
+                0,
+              ) / studyCourses.length,
             )
           : 0,
     },

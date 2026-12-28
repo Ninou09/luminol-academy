@@ -111,3 +111,36 @@ it.each(['EN', 'FR', 'AR'] as const)(
     }
   },
 );
+
+it.each([
+  ['en', 'Enrolment cancelled'],
+  ['fr', 'Inscription annulée'],
+  ['ar', 'تم إلغاء التسجيل'],
+] as const)(
+  'shows withdrawn-only history without course access in %s',
+  (locale, label) => {
+    const course = { ...base, status: 'CANCELLED' as const };
+    const courseHtml = renderToStaticMarkup(
+      <StudentEnrollments locale={locale} now={now} courses={[course]} />,
+    );
+    expect(courseHtml).toContain(label);
+    expect(courseHtml).toContain('data-status="unavailable"');
+    expect(courseHtml).toContain('href="/' + locale + '/support"');
+    expect(courseHtml).not.toContain('href="/' + locale + '/courses/course"');
+    const dashboard: LearnerDashboard = {
+      courses: [course],
+      certificates: [],
+      summary: {
+        activeCourses: 0,
+        completedCourses: 0,
+        validCertificates: 0,
+        averageProgress: 0,
+      },
+    };
+    const overviewHtml = renderToStaticMarkup(
+      <StudentOverview locale={locale} now={now} dashboard={dashboard} />,
+    );
+    expect(overviewHtml).toContain('href="/' + locale + '/courses"');
+    expect(overviewHtml).not.toContain('href="/' + locale + '/catalogue"');
+  },
+);

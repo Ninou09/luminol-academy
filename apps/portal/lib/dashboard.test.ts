@@ -82,7 +82,7 @@ describe('buildLearnerDashboard', () => {
     });
   });
 
-  it('omits cancelled enrolments and treats completed courses as complete', () => {
+  it('preserves cancelled enrollment history but excludes it from progress', () => {
     const dashboard = buildLearnerDashboard(
       [
         enrollment({
@@ -111,7 +111,8 @@ describe('buildLearnerDashboard', () => {
       [],
     );
 
-    expect(dashboard.courses).toHaveLength(1);
+    expect(dashboard.courses).toHaveLength(2);
+    expect(dashboard.courses[1]?.status).toBe('CANCELLED');
     expect(dashboard.courses[0]?.progress).toBe(100);
     expect(dashboard.summary.completedCourses).toBe(1);
     expect(dashboard.summary.averageProgress).toBe(100);
@@ -207,4 +208,17 @@ describe('buildLearnerDashboard', () => {
       averageProgress: 0,
     });
   });
+});
+
+it('keeps cancelled-only history without active progress', () => {
+  const dashboard = buildLearnerDashboard(
+    [enrollment({ status: 'CANCELLED' })],
+    [],
+    [],
+    now,
+  );
+  expect(dashboard.courses).toHaveLength(1);
+  expect(dashboard.summary.activeCourses).toBe(0);
+  expect(dashboard.summary.completedCourses).toBe(0);
+  expect(dashboard.summary.averageProgress).toBe(0);
 });

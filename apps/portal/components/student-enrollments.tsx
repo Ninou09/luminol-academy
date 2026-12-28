@@ -16,6 +16,7 @@ const copy = {
     pending: 'Awaiting confirmation',
     completed: 'Completed',
     unavailable: 'Access unavailable',
+    cancelled: 'Enrolment cancelled',
     activeBody: 'Open your lessons and materials.',
     pendingBody:
       'The academy must confirm your enrolment before lessons become available.',
@@ -43,6 +44,7 @@ const copy = {
     pending: 'En attente de confirmation',
     completed: 'Terminés',
     unavailable: 'Accès indisponible',
+    cancelled: 'Inscription annulée',
     activeBody: 'Ouvrez vos leçons et supports.',
     pendingBody:
       'L’académie doit confirmer votre inscription avant que les leçons soient accessibles.',
@@ -70,6 +72,7 @@ const copy = {
     pending: 'بانتظار التأكيد',
     completed: 'مكتملة',
     unavailable: 'الوصول غير متاح',
+    cancelled: 'تم إلغاء التسجيل',
     activeBody: 'افتح دروسك والمواد التعليمية.',
     pendingBody: 'يتعين على الأكاديمية تأكيد تسجيلك قبل إتاحة الدروس.',
     completedBody: 'راجع برامجك المكتملة ما دام الوصول متاحًا.',
@@ -161,6 +164,7 @@ export function StudentEnrollments({
               {group.courses.map((course) => (
                 <article key={course.enrollmentId} className={styles.card}>
                   <h3 dir="auto">{course.title}</h3>
+                  {course.status === 'CANCELLED' && <p>{t.cancelled}</p>}
                   {group.id === 'active' || group.id === 'completed' ? (
                     <>
                       {course.totalLessons > 0 ? (

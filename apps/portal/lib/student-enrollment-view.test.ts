@@ -54,7 +54,7 @@ describe('student enrollment view', () => {
       ),
     ).toBe('unavailable');
   });
-  it('groups actual records once and never includes cancelled enrollments', () => {
+  it('groups actual records once; cancelled enrollment stays unavailable', () => {
     const courses = [
       base,
       { ...base, enrollmentId: 'p', status: 'PENDING' as const },
@@ -69,7 +69,7 @@ describe('student enrollment view', () => {
       ['active', ['enrollment']],
       ['pending', ['p']],
       ['completed', ['c']],
-      ['unavailable', ['e']],
+      ['unavailable', ['e', 'x']],
     ]);
   });
   it('returns an empty list for an account with no enrollments', () => {

@@ -31,9 +31,7 @@ export function groupStudentEnrollments(
     .map((id) => ({
       id,
       courses: courses.filter(
-        (course) =>
-          course.status !== 'CANCELLED' &&
-          getStudentEnrollmentView(course, now) === id,
+        (course) => getStudentEnrollmentView(course, now) === id,
       ),
     }))
     .filter((group) => group.courses.length > 0);
