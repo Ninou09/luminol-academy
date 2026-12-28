@@ -14,6 +14,7 @@ import {
   studentEnquiriesEnabled,
   studentEnquiryHistoryEnabled,
 } from '../../lib/student-enquiry.server';
+import { getStudentRequestPresentation } from '../../lib/student-request-presentation';
 import { getWebsiteHref } from '../../lib/website-url';
 import { submitStudentEnquiry } from './actions';
 import styles from './requests.module.css';
@@ -38,8 +39,7 @@ const copy = {
       'Online requests in the student portal are not available yet. Use the academy website to contact the team.',
     empty: 'No requests submitted from your account yet.',
     historyTitle: 'Request history',
-    saved:
-      'Your request was saved for the academy. Await confirmation from the team.',
+    saved: 'Saved in your account. Check its delivery status below.',
     unavailable:
       'Could not submit the request. Please try again later or contact the academy.',
     profile:
@@ -54,6 +54,18 @@ const copy = {
     review: 'Under review',
     contacted: 'Contacted',
     closed: 'Closed',
+    deliveryUnknown: 'Delivery not confirmed',
+    guidance: {
+      queued: 'Saved. A reply is only possible after delivery.',
+      delayed: 'Contact the academy directly if you need an answer.',
+      deliveryUnknown: 'Contact the academy to confirm receipt.',
+      received: 'Wait for the academy to contact you.',
+      review: 'Wait for confirmation of the next steps.',
+      contacted: 'Follow the instructions received or contact the academy.',
+      closed: 'Contact the academy if you still need help.',
+    },
+    historyNote:
+      'These are enquiry updates only. They do not confirm payment, reserve a place, confirm an appointment or give access to a course.',
   },
   fr: {
     title: 'Mes demandes',
@@ -73,8 +85,7 @@ const copy = {
       'Les demandes depuis l’espace étudiant ne sont pas encore disponibles. Contactez l’équipe sur le site de l’académie.',
     empty: 'Aucune demande envoyée depuis votre compte.',
     historyTitle: 'Historique des demandes',
-    saved:
-      'Votre demande a été enregistrée pour l’académie. Attendez la confirmation de l’équipe.',
+    saved: 'Demande enregistrée. Consultez son état de transmission.',
     unavailable:
       'Impossible d’envoyer la demande. Réessayez plus tard ou contactez l’académie.',
     profile:
@@ -89,6 +100,18 @@ const copy = {
     review: 'En cours d’examen',
     contacted: 'Contact établi',
     closed: 'Clôturée',
+    deliveryUnknown: 'Transmission non confirmée',
+    guidance: {
+      queued: 'Demande enregistrée. Attendez sa transmission.',
+      delayed: 'Contactez directement l’académie si nécessaire.',
+      deliveryUnknown: 'Contactez l’académie pour confirmer la réception.',
+      received: 'Attendez que l’académie vous contacte.',
+      review: 'Attendez la confirmation des prochaines étapes.',
+      contacted: 'Suivez les instructions reçues ou contactez l’académie.',
+      closed: 'Contactez l’académie si vous avez encore besoin d’aide.',
+    },
+    historyNote:
+      'Ces statuts concernent uniquement votre demande. Ils ne confirment ni paiement, ni place, ni rendez-vous, ni accès à un cours.',
   },
   ar: {
     title: 'طلباتي',
@@ -108,7 +131,7 @@ const copy = {
       'إرسال الطلبات من فضاء الطالب غير متاح بعد. تواصل مع الفريق عبر موقع الأكاديمية.',
     empty: 'لم ترسل أي طلبات من حسابك بعد.',
     historyTitle: 'سجل الطلبات',
-    saved: 'تم حفظ طلبك لدى الأكاديمية. انتظر تأكيد الفريق.',
+    saved: 'تم حفظ طلبك في حسابك. تابع حالة إرساله أدناه.',
     unavailable: 'تعذّر إرسال الطلب. حاول لاحقًا أو تواصل مع الأكاديمية.',
     profile: 'أضف اسمك وبريدك الإلكتروني الموثّق إلى ملفك قبل الإرسال.',
     limit: 'عدد الطلبات كبير. حاول لاحقًا.',
@@ -121,6 +144,18 @@ const copy = {
     review: 'قيد المراجعة',
     contacted: 'تم التواصل',
     closed: 'مغلق',
+    deliveryUnknown: 'لم يُؤكَّد الإرسال',
+    guidance: {
+      queued: 'تم حفظ طلبك. انتظر وصوله إلى الأكاديمية.',
+      delayed: 'تواصل مباشرةً مع الأكاديمية إذا كنت بحاجة إلى رد.',
+      deliveryUnknown: 'تواصل مع الأكاديمية للتأكد من استلام الطلب.',
+      received: 'انتظر تواصل الأكاديمية معك.',
+      review: 'انتظر تأكيد الخطوات التالية من الفريق.',
+      contacted: 'اتبع التعليمات أو تواصل مع الأكاديمية.',
+      closed: 'تواصل مع الأكاديمية إذا كنت بحاجة إلى المساعدة.',
+    },
+    historyNote:
+      'هذه تحديثات لحالة الطلب فقط، ولا تؤكد الدفع ولا حجز مقعد أو موعد ولا تمنحك حق الوصول إلى دورة.',
   },
 } as const;
 
@@ -167,13 +202,6 @@ export default async function RequestsPage({
             : result === 'unavailable'
               ? t.unavailable
               : null;
-  const statuses = {
-    NEW: t.received,
-    IN_REVIEW: t.review,
-    CONTACTED: t.contacted,
-    CLOSED: t.closed,
-    SPAM: t.closed,
-  };
   return (
     <main>
       <PortalHeader />
@@ -253,32 +281,49 @@ export default async function RequestsPage({
             className={styles.list}
           >
             <h2 id="request-history-title">{t.historyTitle}</h2>
+            <p>{t.historyNote}</p>
             {rows.length ? (
               <div className={styles.list}>
-                {rows.map((row) => (
-                  <article key={row.id} className={styles.card}>
-                    <h3 dir="auto">
-                      {row.programmeTitleSnapshot ??
-                        row.programmeSlug ??
-                        getStudentRequestSubject(
-                          consultationRequestSlug,
-                          locale,
-                        )?.title}
-                    </h3>
-                    <p>
-                      {row.status === 'NEW' &&
-                      row.deliveryStatus !== 'DELIVERED'
-                        ? row.deliveryStatus === 'NEEDS_REVIEW'
-                          ? t.delayed
-                          : t.queued
-                        : statuses[row.status]}{' '}
-                      ·{' '}
-                      <time dateTime={row.createdAt.toISOString()}>
-                        {formatLocalizedDate(row.createdAt, locale)}
-                      </time>
-                    </p>
-                  </article>
-                ))}
+                {rows.map((row) => {
+                  const state = getStudentRequestPresentation(row);
+                  const showContact = [
+                    'delayed',
+                    'deliveryUnknown',
+                    'closed',
+                    'contacted',
+                  ].includes(state);
+                  return (
+                    <article key={row.id} className={styles.card}>
+                      <h3 dir="auto">
+                        {row.programmeTitleSnapshot ??
+                          row.programmeSlug ??
+                          getStudentRequestSubject(
+                            consultationRequestSlug,
+                            locale,
+                          )?.title}
+                      </h3>
+                      <p>
+                        {t[state]} ·{' '}
+                        <time dateTime={row.createdAt.toISOString()}>
+                          {formatLocalizedDate(row.createdAt, locale)}
+                        </time>
+                      </p>
+                      <p>{t.guidance[state]}</p>
+                      {showContact ? (
+                        <a
+                          href={getWebsiteHref(
+                            locale,
+                            row.programmeSlug === null
+                              ? '/consultations'
+                              : '/contact',
+                          )}
+                        >
+                          {t.site}
+                        </a>
+                      ) : null}
+                    </article>
+                  );
+                })}
               </div>
             ) : (
               <p>{t.empty}</p>
