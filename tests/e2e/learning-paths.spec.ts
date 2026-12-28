@@ -58,7 +58,17 @@ test('guided reading retains its sequence, history is opt-in and independent of 
   await reader.getByRole('button', { name: 'Favourite', exact: true }).click();
   await reader.getByRole('button', { name: 'Next' }).click();
   await expect(page).toHaveURL(/resource=w03&trail=m19/);
-  await reader.getByRole('link', { name: 'Français' }).click();
+  await expect(reader.locator('[data-resource-paper=w03]')).toBeVisible();
+  const french = reader.getByRole('link', { name: 'Français' });
+  // Simulate the previous resource's href surviving until React commits.
+  // The actual current reading position must win over that stale render.
+  await french.evaluate((link) =>
+    link.setAttribute(
+      'href',
+      '/fr/psy-library/visual-resources?resource=m19&trail=m19',
+    ),
+  );
+  await french.click();
   await expect(page).toHaveURL(
     /fr\/psy-library\/visual-resources\?resource=w03&trail=m19/,
   );

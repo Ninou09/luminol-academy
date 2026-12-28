@@ -565,6 +565,26 @@ export function Atlas({
                     }
                     hrefLang={target}
                     lang={target}
+                    onClick={(event) => {
+                      // History changes the URL before React may render the
+                      // new resource. Resolve the actual current reading
+                      // position for immediate language switches.
+                      const location = new URL(window.location.href);
+                      const selected = location.searchParams.get('resource');
+                      if (
+                        !selected ||
+                        !resources.some((r) => r.id === selected)
+                      )
+                        return;
+                      const trail = trails.find(
+                        (item) =>
+                          item.ids[0] === location.searchParams.get('trail') &&
+                          item.ids.includes(selected),
+                      );
+                      event.currentTarget.href =
+                        resourceHref(target, selected) +
+                        (trail ? '&trail=' + trail.ids[0] : '');
+                    }}
                     aria-label={LOCALE_DEFINITIONS[target].nativeLabel}
                     aria-current={target === locale ? 'page' : undefined}
                   >
