@@ -3,6 +3,7 @@ import { localizeHref } from '@luminol/localization';
 import { consultationRequestSlug } from '../../lib/student-enquiry';
 import { studentEnquiriesEnabled } from '../../lib/student-enquiry.server';
 import { PortalHeader } from '../../components/portal-header';
+import { PortalPrivacyLinks } from '../../components/portal-privacy-links';
 import { getPortalRequestLocale } from '../../lib/request-locale';
 import { getWebsiteHref } from '../../lib/website-url';
 const copy = {
@@ -78,6 +79,9 @@ export default async function SupportPage() {
               {t.consult}
             </a>
           </article>
+        </div>
+        <div className="student-rail-card portal-policy-card">
+          <PortalPrivacyLinks locale={locale} />
         </div>
       </div>
     </main>

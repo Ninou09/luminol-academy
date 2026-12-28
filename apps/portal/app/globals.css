@@ -980,7 +980,25 @@ main.auth-page {
   line-height: 1.65;
   overflow-wrap: anywhere;
 }
+.portal-policy-card {
+  margin-block-start: 1rem;
+}
+.portal-privacy strong {
+  display: block;
+  margin-block-end: 0.35rem;
+}
+.portal-privacy ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
 .portal-privacy a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
