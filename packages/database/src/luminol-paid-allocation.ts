@@ -178,8 +178,10 @@ export function assessPaidAllocation(input: Input): Result {
     string,
     { settlement: Allocation['settlement']; allocated: bigint }
   >();
-  const settlementToPayment = new Map<string, string>();
-  const receiptToPayment = new Map<string, string>();
+  const proofReferences = new Map<
+    string,
+    { paymentReference: string; kind: 'payment' | 'settlement' | 'receipt' }
+  >();
   let confirmed = 0n;
   for (const row of input.allocations) {
     const { settlement } = row;
@@ -233,20 +235,25 @@ export function assessPaidAllocation(input: Input): Result {
     const existing = payments.get(row.paymentReference);
     if (existing && !sameSettlement(existing.settlement, settlement))
       return reject('conflicting-evidence');
-    if (
-      (settlementToPayment.has(settlement.settlementReference) &&
-        settlementToPayment.get(settlement.settlementReference) !==
-          row.paymentReference) ||
-      (receiptToPayment.has(settlement.receiptReference) &&
-        receiptToPayment.get(settlement.receiptReference) !==
-          row.paymentReference)
-    )
-      return reject('conflicting-evidence');
-    settlementToPayment.set(
-      settlement.settlementReference,
-      row.paymentReference,
-    );
-    receiptToPayment.set(settlement.receiptReference, row.paymentReference);
+    // Provider adapters must namespace proof references by authority and role.
+    // Distinct roles must never reuse the same normalized proof identity.
+    for (const [kind, reference] of [
+      ['payment', row.paymentReference],
+      ['settlement', settlement.settlementReference],
+      ['receipt', settlement.receiptReference],
+    ] as const) {
+      const previousProof = proofReferences.get(reference);
+      if (
+        previousProof &&
+        (previousProof.paymentReference !== row.paymentReference ||
+          previousProof.kind !== kind)
+      )
+        return reject('conflicting-evidence');
+      proofReferences.set(reference, {
+        paymentReference: row.paymentReference,
+        kind,
+      });
+    }
     const allocated = (existing?.allocated ?? 0n) + BigInt(row.allocatedMinor);
     if (allocated > BigInt(settlement.amountMinor))
       return reject('conflicting-evidence');

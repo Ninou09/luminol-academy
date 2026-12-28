@@ -190,3 +190,32 @@ test('stale, invalid or future financial status and disputes require review', ()
     assert.equal(assessPaidAllocation(x).reason, 'dispute-review');
   }
 });
+
+test('proof references are unique across payment, settlement and receipt roles', () => {
+  for (const mutate of [
+    (first, second) =>
+      (second.settlement.receiptReference =
+        first.settlement.settlementReference),
+    (first, second) =>
+      (second.settlement.settlementReference = first.paymentReference),
+    (first, second) =>
+      (second.paymentReference = first.settlement.receiptReference),
+    (first) =>
+      (first.settlement.receiptReference =
+        first.settlement.settlementReference),
+    (first) => (first.settlement.settlementReference = first.paymentReference),
+  ]) {
+    const x = input();
+    x.allocations = [row('a', 50), row('b', 50)];
+    mutate(...x.allocations);
+    assert.equal(assessPaidAllocation(x).reason, 'conflicting-evidence');
+  }
+});
+test('distinct allocations of one settlement retain the same proof identity', () => {
+  const x = input();
+  const first = row('a', 50);
+  first.settlement.amountMinor = 100;
+  const second = { ...first, allocationId: 'b' };
+  x.allocations = [first, second];
+  assert.equal(assessPaidAllocation(x).eligible, true);
+});
