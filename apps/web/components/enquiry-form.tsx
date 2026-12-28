@@ -5,6 +5,10 @@ import {
   usePublicFormReady,
 } from './public-form-readiness';
 import { useSubmissionRetry } from '../lib/use-submission-retry';
+import {
+  PUBLIC_SUBMISSION_TIMEOUT_MS,
+  publicSubmissionUnconfirmed,
+} from '../lib/public-submission-feedback';
 import { TurnstileField } from './turnstile-field';
 import { localizeHref, type Locale } from '@luminol/localization';
 import { Button } from '@luminol/ui';
@@ -176,6 +180,7 @@ export function EnquiryForm({
     setSubmission({ status: 'submitting', message: copy.sending });
     const turnstileToken = formData.get('cf-turnstile-response');
 
+    let timeout: AbortSignal | undefined;
     try {
       const body = JSON.stringify({
         name: formData.get('name'),
@@ -204,6 +209,7 @@ export function EnquiryForm({
         website: formData.get('website'),
       });
       const key = retry.keyFor(body);
+      timeout = AbortSignal.timeout(PUBLIC_SUBMISSION_TIMEOUT_MS);
       const response = await fetch('/api/enquiries', {
         method: 'POST',
         headers: {
@@ -214,6 +220,7 @@ export function EnquiryForm({
             : {}),
         },
         body,
+        signal: timeout,
       });
 
       const payload = (await response.json()) as {
@@ -303,7 +310,12 @@ export function EnquiryForm({
                 })[locale],
       });
     } catch {
-      setSubmission({ status: 'error', message: copy.error });
+      setSubmission({
+        status: 'error',
+        message: timeout?.aborted
+          ? publicSubmissionUnconfirmed[locale]
+          : copy.error,
+      });
     } finally {
       setChallenge((value) => value + 1);
       submissionLock.current = false;
