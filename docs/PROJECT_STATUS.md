@@ -1,5 +1,34 @@
 # Luminol Academy Project Status
 
+## Development preview evidence · 28 December 2026
+
+The public site, Student Portal and standalone CRM have separate green development checks. These are pinned preview results, not confirmation of a new deployment, authenticated acceptance, real client operations or commercial readiness.
+
+| Preview                                                                               | Tested commit                              | CI evidence                                                                            | Result                                                                                                                                                                                                                              |
+| ------------------------------------------------------------------------------------- | ------------------------------------------ | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Public site PR #672](https://github.com/Ninou09/luminol-academy/pull/672)            | `86400a990ef4d764d7376c3cb8a554362ff25037` | [52390106612](https://github.com/Ninou09/luminol-academy/actions/runs/52390106612)     | 1,526 Vitest and 410 public browser tests passed; 2 browser tests skipped.                                                                                                                                                          |
+| [Student Portal draft PR #669](https://github.com/Ninou09/luminol-academy/pull/669)   | `a7f6470dacd431a886f32d10e2e73e54871823b5` | [52390009643](https://github.com/Ninou09/luminol-academy/actions/runs/52390009643)     | 1,798 Vitest (1 conditional test skipped in the normal job), 41 Node and 392 public browser tests passed (2 browser tests skipped); a separate paired synthetic test actually executed and passed with the pinned CRM commit below. |
+| [Standalone CRM draft PR #16](https://github.com/Ninou09/luminol-academy-crm/pull/16) | `2dae9488483aa0f956d04af801484a02eb287186` | [52381900854](https://github.com/Ninou09/luminol-academy-crm/actions/runs/52381900854) | 164 isolated tests passed, with typecheck, build and dependency audit.                                                                                                                                                              |
+
+The Academy quality jobs also passed frozen installation, secret and action-pin checks, ephemeral PostgreSQL migration replay and worker/queue checks, documentation checks, lint, formatting, strict typecheck, builds and production dependency audit. The configured authenticated preview smoke test step was skipped in both jobs. The paired job used a pinned CRM fixture and synthetic records, not working accounts or live services.
+
+Eight new public browser screenshots passed at the exact public-site revision: [CI artifact](https://github.com/Ninou09/luminol-academy/actions/runs/52390106612/artifacts/18091025981). Captured at 1440 × 900 or 390 × 844 in English, French and Arabic, from an isolated public fixture without authenticated learner data. The Portal policy-navigation test is also green; existing policy links are not legal approval of draft terms. Earlier production snapshots below are historical.
+
+### Application boundaries and data flow
+
+- Visitors discover programmes and resources on `apps/web` (EN/FR/AR) and submit a validated enquiry. Public content uses Sanity and reviewed fallbacks. Request intake uses an idempotent queue/outbox with a separately controlled staff delivery path.
+- Learners use `apps/portal`, with server-side identity and role checks, PostgreSQL/Prisma-backed scoped data, and access/attendance/notification contracts. Existing `apps/admin` remains a separate monorepo application; the standalone CRM is an independent operational application.
+- Standalone CRM holds staff operational records in its own store. The tested cross-repo path replays synthetic CRM access commands into an isolated PostgreSQL inbox, preserving exact references and repeat/deny/revoke handling. Production identity, approval and payment settlement, transport/acknowledgment and data-sharing are not established by this fixture.
+- External identity, AI, messaging, meeting and storage providers require separately approved configuration and operational acceptance; code presence is not provider availability.
+
+### Release decisions still required
+
+1. Approve an isolated staging environment and dedicated test identities for learner A/B, owner, staff and instructor; verify authorized signup/sign-in/reset/deletion, account recovery, scoped reads and writes, session revocation and rejection on mismatched identity.
+2. Approve exact learner/course/cohort/enrollment references, payment evidence and owner authorization (including free, legacy and revoke rules). Prove an authorized enquiry-to-staff and registration-to-access journey, duplicates, failure and retry. Do not equate CRM status with payment or attendance evidence.
+3. Approve privacy, retention and notice, payment/refund and Coins rules, legal/publication decisions, domain and production provider configuration. Validate Zoom instance/attendance and participant-only links, and approved private storage with expiring access; no genuine consultation or client data in fixtures.
+4. Appoint backup and operations owners, verify restore against an isolated database, confirm migration compatibility and rollback, notification delivery to controlled test recipients, worker schedule and operational monitoring.
+5. Reconcile current main and both Academy branches using exact merged SHA/CI and verify the paired CRM pin; resolve failures and inspect screenshots (if produced). Obtain separate owner approval before any merge, production migration, deployment or provider activation.
+
 ## Public experience · 25 December 2026
 
 [PR #645](https://github.com/Ninou09/luminol-academy/pull/645) merged at [4dd7d4b8](https://github.com/Ninou09/luminol-academy/commit/4dd7d4b82c565bf16ee2688fef14a417b98b20d7). GitHub Actions quality run [51690733318](https://github.com/Ninou09/luminol-academy/actions/runs/51690733318) succeeded and the production web alias resolved to the new READY Vercel release. The update adds seven individually themed page backgrounds (15 themes total), improved text contrast, translated page location navigation and restored photographic motion. [Latest visual showcase](showcase/README.md).
