@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { getStudentRequestPresentation, hasStudentRequestDeliveryReceipt } from './student-request-presentation';
+import {
+  getStudentRequestPresentation,
+  hasStudentRequestDeliveryReceipt,
+} from './student-request-presentation';
 
 describe('student request presentation', () => {
   it('distinguishes locally saved, delayed and unconfirmed delivery even with a status projection', () => {

@@ -39,8 +39,7 @@ const copy = {
       'Online requests in the student portal are not available yet. Use the academy website to contact the team.',
     empty: 'No requests submitted from your account yet.',
     historyTitle: 'Request history',
-    saved:
-      'Your request was saved in your account. Check its delivery status below.',
+    saved: 'Saved in your account. Check its delivery status below.',
     unavailable:
       'Could not submit the request. Please try again later or contact the academy.',
     profile:
@@ -57,20 +56,13 @@ const copy = {
     closed: 'Closed',
     deliveryUnknown: 'Delivery not confirmed',
     guidance: {
-      queued:
-        'Your request is saved. A reply is only possible after delivery.',
-      delayed:
-        'If you need an answer, contact the academy directly.',
-      deliveryUnknown:
-        'Contact the academy if you need to confirm receipt.',
-      received:
-        'Wait for the academy to contact you about the next steps.',
-      review:
-        'The request is being reviewed. Wait for the team to confirm the next steps.',
-      contacted:
-        'Follow the instructions you received, or contact the academy if you need clarification.',
-      closed:
-        'If you still need help, contact the academy about this request.',
+      queued: 'Saved. A reply is only possible after delivery.',
+      delayed: 'Contact the academy directly if you need an answer.',
+      deliveryUnknown: 'Contact the academy to confirm receipt.',
+      received: 'Wait for the academy to contact you.',
+      review: 'Wait for confirmation of the next steps.',
+      contacted: 'Follow the instructions received or contact the academy.',
+      closed: 'Contact the academy if you still need help.',
     },
     historyNote:
       'These are enquiry updates only. They do not confirm payment, reserve a place, confirm an appointment or give access to a course.',
@@ -93,8 +85,7 @@ const copy = {
       'Les demandes depuis l’espace étudiant ne sont pas encore disponibles. Contactez l’équipe sur le site de l’académie.',
     empty: 'Aucune demande envoyée depuis votre compte.',
     historyTitle: 'Historique des demandes',
-    saved:
-      'Votre demande a été enregistrée dans votre compte. Consultez son état de transmission ci-dessous.',
+    saved: 'Demande enregistrée. Consultez son état de transmission.',
     unavailable:
       'Impossible d’envoyer la demande. Réessayez plus tard ou contactez l’académie.',
     profile:
@@ -111,20 +102,13 @@ const copy = {
     closed: 'Clôturée',
     deliveryUnknown: 'Transmission non confirmée',
     guidance: {
-      queued:
-        'Votre demande est enregistrée. Une réponse ne sera possible qu’après sa transmission.',
-      delayed:
-        'Si vous avez besoin d’une réponse, contactez directement l’académie.',
-      deliveryUnknown:
-        'Contactez l’académie si vous souhaitez confirmer la réception.',
-      received:
-        'Attendez que l’académie vous contacte pour les prochaines étapes.',
-      review:
-        'La demande est en cours d’examen. Attendez la confirmation des prochaines étapes.',
-      contacted:
-        'Suivez les instructions reçues ou contactez l’académie pour toute précision.',
-      closed:
-        'Si vous avez encore besoin d’aide, contactez l’académie au sujet de cette demande.',
+      queued: 'Demande enregistrée. Attendez sa transmission.',
+      delayed: 'Contactez directement l’académie si nécessaire.',
+      deliveryUnknown: 'Contactez l’académie pour confirmer la réception.',
+      received: 'Attendez que l’académie vous contacte.',
+      review: 'Attendez la confirmation des prochaines étapes.',
+      contacted: 'Suivez les instructions reçues ou contactez l’académie.',
+      closed: 'Contactez l’académie si vous avez encore besoin d’aide.',
     },
     historyNote:
       'Ces statuts concernent uniquement votre demande. Ils ne confirment ni paiement, ni place, ni rendez-vous, ni accès à un cours.',
@@ -162,15 +146,16 @@ const copy = {
     closed: 'مغلق',
     deliveryUnknown: 'لم يُؤكَّد الإرسال',
     guidance: {
-      queued: 'تم حفظ طلبك. يمكن للأكاديمية الرد بعد وصوله إليها.',
-      delayed: 'إذا كنت بحاجة إلى رد، تواصل مع الأكاديمية مباشرة.',
-      deliveryUnknown: 'تواصل مع الأكاديمية إذا أردت التأكد من استلام الطلب.',
-      received: 'انتظر تواصل الأكاديمية معك لتوضيح الخطوات التالية.',
-      review: 'طلبك قيد المراجعة. انتظر تأكيد الفريق للخطوات التالية.',
-      contacted: 'اتبع التعليمات التي تلقيتها أو تواصل مع الأكاديمية للاستفسار.',
-      closed: 'إذا كنت لا تزال بحاجة إلى المساعدة، تواصل مع الأكاديمية بشأن هذا الطلب.',
+      queued: 'تم حفظ طلبك. انتظر وصوله إلى الأكاديمية.',
+      delayed: 'تواصل مباشرةً مع الأكاديمية إذا كنت بحاجة إلى رد.',
+      deliveryUnknown: 'تواصل مع الأكاديمية للتأكد من استلام الطلب.',
+      received: 'انتظر تواصل الأكاديمية معك.',
+      review: 'انتظر تأكيد الخطوات التالية من الفريق.',
+      contacted: 'اتبع التعليمات أو تواصل مع الأكاديمية.',
+      closed: 'تواصل مع الأكاديمية إذا كنت بحاجة إلى المساعدة.',
     },
-    historyNote: 'هذه تحديثات لحالة الطلب فقط، ولا تؤكد الدفع ولا حجز مقعد أو موعد ولا تمنحك حق الوصول إلى دورة.',
+    historyNote:
+      'هذه تحديثات لحالة الطلب فقط، ولا تؤكد الدفع ولا حجز مقعد أو موعد ولا تمنحك حق الوصول إلى دورة.',
   },
 } as const;
 
@@ -301,6 +286,12 @@ export default async function RequestsPage({
               <div className={styles.list}>
                 {rows.map((row) => {
                   const state = getStudentRequestPresentation(row);
+                  const showContact = [
+                    'delayed',
+                    'deliveryUnknown',
+                    'closed',
+                    'contacted',
+                  ].includes(state);
                   return (
                     <article key={row.id} className={styles.card}>
                       <h3 dir="auto">
@@ -319,10 +310,7 @@ export default async function RequestsPage({
                         </time>
                       </p>
                       <p>{t.guidance[state]}</p>
-                      {state === 'delayed' ||
-                      state === 'deliveryUnknown' ||
-                      state === 'closed' ||
-                      state === 'contacted' ? (
+                      {showContact ? (
                         <a
                           href={getWebsiteHref(
                             locale,
