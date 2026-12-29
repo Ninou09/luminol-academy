@@ -903,7 +903,9 @@
 .heroCopy .filters [data-filter-toggle] {
   display: none;
 }
-@media (max-width: 700px) {
+/* Match the compact mobile layout from the initial HTML, without hiding
+   ordinary GET filters when scripting is disabled or unsupported. */
+@media (max-width: 700px) and (scripting: enabled) {
   .hero .heroCopy .filters [data-filter-toggle] {
     display: block;
     min-height: 44px;
@@ -915,6 +917,8 @@
   .hero .heroCopy .filters [data-filter-toggle][aria-expanded='false'] ~ label {
     display: none;
   }
+}
+@media (max-width: 700px) {
   .hero {
     padding-block: 1rem;
     min-height: 0;
