@@ -90,3 +90,16 @@ A claim must reuse the existing CRM intake receipt, not create a duplicate
 lead or grant enrollment/payment/Zoom access. The current CRM student-status
 contract accepts portal-originated receipt IDs only; its reviewed extension
 and paired acceptance tests are prerequisites to tracking guest status.
+
+## Isolated round-trip acceptance
+
+The dedicated cross-repository CI gate uses a separately migrated loopback
+PostgreSQL database, an in-memory CRM at the pinned reviewed commit and
+fictional learner identities (Clerk mocked). It exercises a guest programme
+request and a signed-in consultation using the actual application persistence,
+intake sender, CRM receiver, staff review endpoint and student status projection.
+It checks a lost receipt, retry without duplicate review tasks, the original
+contact not creating an ownership link, exact receipt matching, and the correct
+learner seeing a closed request without granting enrolment. It does not activate
+any production flags, credentials, notifications or guest claim mechanism.
+A green gate is synthetic acceptance, not proof of deployed services or Clerk.

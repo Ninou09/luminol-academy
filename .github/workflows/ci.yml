@@ -259,6 +259,16 @@ jobs:
           set -euo pipefail
           test "$(docker port "$POSTGRES_CONTAINER" 5432/tcp)" = '127.0.0.1:5432'
           docker exec -i "$POSTGRES_CONTAINER" psql -X -v ON_ERROR_STOP=1 --single-transaction -U luminol_fixture -d luminol_owner_inbox_test < packages/database/prisma/migrations/20261227050000_synthetic_owner_access_inbox/migration.sql
+      - name: Prepare separate synthetic enquiry database
+        env:
+          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+          DATABASE_URL: postgresql://luminol_fixture@127.0.0.1:5432/luminol_enquiry_test
+        run: |
+          set -euo pipefail
+          test "$(docker port "$POSTGRES_CONTAINER" 5432/tcp)" = '127.0.0.1:5432'
+          docker exec "$POSTGRES_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U luminol_fixture -d luminol_owner_inbox_test -c 'CREATE DATABASE luminol_enquiry_test;'
+          pnpm db:generate
+          pnpm --filter @luminol/database migrate:deploy
       - name: Run and require the paired synthetic test
         env:
           SYNTHETIC_OWNER_CROSSREPO: '1'
@@ -271,3 +281,13 @@ jobs:
           report="$RUNNER_TEMP/synthetic-owner-crossrepo.json"
           pnpm exec vitest run packages/database/src/synthetic-owner-crossrepo.integration.test.ts packages/database/src/portal-registration-crossrepo.integration.test.ts --reporter=default --reporter=json --outputFile.json="$report"
           node --input-type=module -e 'import assert from "node:assert/strict"; import { readFileSync } from "node:fs"; const r = JSON.parse(readFileSync(process.argv[1], "utf8")); assert.equal(r.success, true); assert.equal(r.numPassedTests, 2); assert.equal(r.numPassedTests, r.numTotalTests); console.log("Executed and passed " + r.numPassedTests + " paired synthetic test(s).");' "$report"
+      - name: Require actual synthetic guest and consultation intake round trip
+        env:
+          SYNTHETIC_ENQUIRY_CROSSREPO: '1'
+          SYNTHETIC_OWNER_CRM_CHECKOUT: ${{ runner.temp }}/synthetic-owner-crm
+          DATABASE_URL: postgresql://luminol_fixture@127.0.0.1:5432/luminol_enquiry_test
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/synthetic-enquiry-crossrepo.json"
+          pnpm exec vitest run apps/portal/lib/student-enquiry-crossrepo.integration.test.ts --reporter=default --reporter=json --outputFile.json="$report"
+          node --input-type=module -e 'import assert from "node:assert/strict"; import { readFileSync } from "node:fs"; const r = JSON.parse(readFileSync(process.argv[1], "utf8")); assert.equal(r.success, true); assert.equal(r.numPassedTests, 1); assert.equal(r.numPassedTests, r.numTotalTests); console.log("Executed and passed the paired synthetic enquiry test.");' "$report"
