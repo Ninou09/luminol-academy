@@ -26,6 +26,8 @@ import {
 import { getEnquiryQualificationCopy } from '../lib/enquiry-qualification-localization';
 import { publicEvents, trackPublicEvent } from '../lib/public-analytics-events';
 import { type PublicEnquirySchool } from '../lib/programme-enquiry';
+import { getPortalHref, getPortalRequestHref } from '../lib/portal-link';
+import accountStyles from './enquiry-account.module.css';
 import { publicLegal } from '../lib/public-legal';
 import {
   waitlistCopy,
@@ -61,6 +63,7 @@ type EnquiryFormProps = {
   programmeIntent?: ProgrammeInterestIntent;
   readOnlyPreview?: boolean;
   confirmInPlace?: boolean;
+  consultationRequest?: boolean;
 };
 
 export function EnquiryForm({
@@ -77,6 +80,7 @@ export function EnquiryForm({
   programmeIntent = 'interest',
   readOnlyPreview = false,
   confirmInPlace = false,
+  consultationRequest = false,
 }: EnquiryFormProps) {
   const qualification = getEnquiryQualificationCopy(locale);
   const waitlist = waitlistCopy[locale];
@@ -136,6 +140,54 @@ export function EnquiryForm({
     if (confirmationShown) successStatus.current?.focus();
   }, [confirmationShown]);
   const requiresEmail = preferredContact === 'EMAIL';
+  const requestHistoryHref = getPortalRequestHref(locale);
+  const accountRequestHref =
+    !nativeWaitlist && programmeIntent !== 'waitlist'
+      ? getPortalRequestHref(locale, initialProgrammeSlug, consultationRequest)
+      : requestHistoryHref;
+  const canStartAccountRequest = accountRequestHref !== requestHistoryHref;
+  const signUpHref =
+    getPortalHref(locale) +
+    '/sign-up?redirect_url=' +
+    encodeURIComponent(accountRequestHref);
+  const accountCopy = {
+    en: {
+      title: 'Send from your account',
+      body: 'Sign in or create an account before sending to keep this request in My requests. You can also continue as a guest.',
+      general:
+        'Sign in or create an account to see requests sent from your account. You can also send this form as a guest.',
+      action: 'Sign in',
+      create: 'Create account',
+      savedTitle: 'Your next step',
+      savedBody:
+        'Open your account to see requests submitted there. This guest request has been saved separately; please do not submit it again. Contact the academy if you need to verify this earlier request. It will not be linked automatically.',
+      history: 'Open My requests',
+    },
+    fr: {
+      title: 'Envoyer depuis votre compte',
+      body: 'Connectez-vous ou créez un compte avant l’envoi pour retrouver cette demande dans Mes demandes. Vous pouvez aussi continuer sans compte.',
+      general:
+        'Connectez-vous ou créez un compte pour retrouver les demandes envoyées depuis votre compte. Vous pouvez aussi envoyer ce formulaire sans compte.',
+      action: 'Se connecter',
+      create: 'Créer un compte',
+      savedTitle: 'La prochaine étape',
+      savedBody:
+        'Ouvrez votre espace pour voir les demandes envoyées depuis votre compte. Cette demande sans compte a été enregistrée séparément ; ne la renvoyez pas. Contactez l’académie pour vérifier cette demande antérieure. Elle ne sera pas rattachée automatiquement.',
+      history: 'Ouvrir Mes demandes',
+    },
+    ar: {
+      title: 'أرسل من حسابك',
+      body: 'سجّل الدخول أو أنشئ حسابًا قبل الإرسال لتجد هذا الطلب في طلباتي. ويمكنك أيضًا المتابعة دون حساب.',
+      general:
+        'سجّل الدخول أو أنشئ حسابًا للاطلاع على الطلبات المرسلة من حسابك. ويمكنك أيضًا إرسال هذا النموذج دون حساب.',
+      action: 'تسجيل الدخول',
+      create: 'إنشاء حساب',
+      savedTitle: 'الخطوة التالية',
+      savedBody:
+        'افتح حسابك للاطلاع على الطلبات المرسلة منه. تم حفظ هذا الطلب دون حساب بشكل منفصل؛ لا ترسله مرة أخرى. تواصل مع الأكاديمية للتحقق من هذا الطلب السابق. لن يتم ربطه بحسابك تلقائيًا.',
+      history: 'افتح طلباتي',
+    },
+  }[locale];
 
   async function submitEnquiry(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -397,6 +449,22 @@ export function EnquiryForm({
           )}
         </div>
 
+        {!readOnlyPreview && submission.status !== 'success' ? (
+          <aside className={accountStyles.panel} data-enquiry-account-entry>
+            <strong>{accountCopy.title}</strong>
+            <p>
+              {canStartAccountRequest ? accountCopy.body : accountCopy.general}
+            </p>
+            <div className={accountStyles.actions}>
+              <a href={accountRequestHref} className={accountStyles.action}>
+                {accountCopy.action}
+              </a>
+              <a href={signUpHref} className={accountStyles.action}>
+                {accountCopy.create}
+              </a>
+            </div>
+          </aside>
+        ) : null}
         {initialMessage && showInitialMessage ? (
           <p className="enquiry-context">{initialMessage}</p>
         ) : null}
@@ -691,6 +759,27 @@ export function EnquiryForm({
           >
             {submission.message}
           </p>
+          {submission.status === 'success' && !readOnlyPreview ? (
+            <aside className={accountStyles.panel} data-enquiry-account-next>
+              <strong>{accountCopy.savedTitle}</strong>
+              <p>{accountCopy.savedBody}</p>
+              <div className={accountStyles.actions}>
+                <a href={requestHistoryHref} className={accountStyles.action}>
+                  {accountCopy.history}
+                </a>
+                <a
+                  href={
+                    getPortalHref(locale) +
+                    '/sign-up?redirect_url=' +
+                    encodeURIComponent(requestHistoryHref)
+                  }
+                  className={accountStyles.action}
+                >
+                  {accountCopy.create}
+                </a>
+              </div>
+            </aside>
+          ) : null}
         </div>
       </div>
     </form>

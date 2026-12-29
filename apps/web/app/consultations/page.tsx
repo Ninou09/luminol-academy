@@ -300,6 +300,7 @@ export default async function ConsultationsPage() {
                 intro: copy.formBody,
               }}
               headingId="consultation-enquiry-title"
+              consultationRequest
               initialSchool="PSYCHOLOGY"
               initialMessage={copy.initialMessage as string}
             />

@@ -13,6 +13,17 @@ for (const locale of ['ar', 'fr', 'en'] as const) {
     });
     await page.goto(`/${locale}/contact`);
     const form = page.locator('.enquiry-form');
+    const entry = form.locator('[data-enquiry-account-entry]');
+    await expect(entry).toBeVisible();
+    await expect(entry.locator('a').first()).toHaveAttribute(
+      'href',
+      new RegExp('/' + locale + '/requests$'),
+    );
+    await expect(entry.locator('a').last()).toHaveAttribute(
+      'href',
+      new RegExp('/' + locale + '/sign-up[?]redirect_url='),
+    );
+    await expect(form.locator('[data-enquiry-account-next]')).toHaveCount(0);
     await form.locator('[name="name"]').fill('Enquiry browser test');
     await form.locator('[name="phone"]').fill('0555 12 34 56');
     await form.locator('[name="school"]').selectOption('PSYCHOLOGY');
@@ -37,6 +48,13 @@ for (const locale of ['ar', 'fr', 'en'] as const) {
     await expect(form.locator('[name="consent"]')).toBeChecked();
     await form.locator('[type="submit"]').click();
     await expect(form.locator('.form-status-success')).toBeVisible();
+    await expect(form.locator('[data-enquiry-account-entry]')).toHaveCount(0);
+    const next = form.locator('[data-enquiry-account-next]');
+    await expect(next).toBeVisible();
+    await expect(next.locator('a').first()).toHaveAttribute(
+      'href',
+      new RegExp('/' + locale + '/requests$'),
+    );
     expect(submissions).toHaveLength(1);
     expect(submissions[0]).toMatchObject({
       name: 'Enquiry browser test',
@@ -75,6 +93,12 @@ test('email enquiries preserve optional details after failure and can be retried
   await page.setViewportSize({ width: 320, height: 680 });
   await page.goto('/ar/consultations');
   const form = page.locator('.enquiry-form');
+  await expect(
+    form.locator('[data-enquiry-account-entry] a').first(),
+  ).toHaveAttribute(
+    'href',
+    /\/ar\/requests\?programme=psychology-consultation$/,
+  );
   await form.locator('[name="name"]').fill('Enquiry retry test');
   await form.locator('[name="preferredContact"]').selectOption('EMAIL');
   await expect(form.locator('[name="phone"]')).toHaveCount(0);

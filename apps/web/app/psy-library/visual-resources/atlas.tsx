@@ -58,6 +58,10 @@ const photographicCovers = new Set([
   'w04',
 ]);
 
+const subscribeToHydration = () => () => {};
+const hydratedSnapshot = () => true;
+const serverHydrationSnapshot = () => false;
+
 const favouriteKey = 'luminol-psy-favs';
 const favouriteEvent = 'luminol:psy-favourites';
 const favouriteSchema = z.array(z.string());
@@ -107,6 +111,11 @@ export function Atlas({
     label: string;
   }[];
 }) {
+  const ready = useSyncExternalStore(
+    subscribeToHydration,
+    hydratedSnapshot,
+    serverHydrationSnapshot,
+  );
   const copy = visualResourcesCopy[locale];
   const search = useSearchParams();
   const id = search.get('resource');
@@ -389,6 +398,7 @@ export function Atlas({
               <button
                 type="button"
                 key={t.en}
+                disabled={!ready}
                 onClick={() => open(t.ids[0]!, true, t.ids[0])}
               >
                 <span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
