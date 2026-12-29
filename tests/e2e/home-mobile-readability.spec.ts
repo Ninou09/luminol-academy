@@ -244,3 +244,53 @@ for (const [locale, width, height] of [
     ).toBe('home-contact-title');
   });
 }
+
+// Mobile editorial hierarchy uses a full-width, one-column CTA stack in every locale.
+// The photographic credit has its own area, away from the bottom controls/dock.
+for (const locale of ['en', 'fr', 'ar'] as const) {
+  for (const width of [320, 360, 390, 430]) {
+    test(`${locale} mobile hero aligns actions and preserves archive credit at ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 844 });
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.addInitScript(() =>
+        localStorage.setItem('luminol:analytics-choice:v1', 'declined'),
+      );
+      await page.goto(`/${locale}`);
+      await page.evaluate(() => document.fonts.ready);
+      const hero = page.locator('[data-home-hero]');
+      const actions = hero.locator(
+        'a[href*="/programmes"], a[href*="/consultations"]',
+      );
+      await expect(actions).toHaveCount(2);
+      const [first, second] = await Promise.all([
+        actions.nth(0).boundingBox(),
+        actions.nth(1).boundingBox(),
+      ]);
+      expect(first).not.toBeNull();
+      expect(second).not.toBeNull();
+      expect(first!.width).toBeGreaterThanOrEqual(width - 48);
+      expect(Math.abs(first!.x - second!.x)).toBeLessThan(1);
+      expect(Math.abs(first!.width - second!.width)).toBeLessThan(1);
+      expect(second!.y).toBeGreaterThanOrEqual(first!.y + first!.height + 5);
+      const slide = hero.locator('[data-home-orbit] [data-slide]');
+      const photo = slide.locator('img').first();
+      await expect(photo).toBeVisible();
+      const credit = slide.locator('[data-hero-photo-credit]');
+      await expect(credit).toBeVisible();
+      const controls = slide.getByRole('group');
+      const [captionBox, controlBox, slideBox] = await Promise.all([
+        credit.boundingBox(),
+        controls.boundingBox(),
+        slide.boundingBox(),
+      ]);
+      expect(captionBox!.y).toBeGreaterThanOrEqual(slideBox!.y);
+      expect(captionBox!.y + captionBox!.height + 8).toBeLessThan(
+        controlBox!.y,
+      );
+      expect(captionBox!.x).toBeGreaterThanOrEqual(0);
+      expect(captionBox!.x + captionBox!.width).toBeLessThanOrEqual(width);
+    });
+  }
+}

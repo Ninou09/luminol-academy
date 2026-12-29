@@ -1129,13 +1129,17 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
 }
 
 @media (max-width: 440px) {
-  .heroActions {
+  .heroCopy > .heroActions {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+    inline-size: 100%;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.65rem;
   }
 
   .heroActions a {
-    padding-inline: 0.65rem;
+    inline-size: 100%;
+    min-inline-size: 0;
+    padding-inline: 0.85rem;
   }
 
   .founderCopy .eyebrow {
@@ -2929,5 +2933,20 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
   100% {
     stroke-dashoffset: -0.87;
     opacity: 0;
+  }
+}
+
+/* Phone composition: keep the archive attribution away from the lower
+   carousel buttons and fixed contact controls. The desktop crop is unchanged. */
+@media (max-width: 440px) {
+  .hero .heroPhoto .heroCaption {
+    inset-block-start: 0.75rem;
+    inset-block-end: auto;
+    inset-inline-end: 0.75rem;
+    max-inline-size: min(60%, 14rem);
+    padding: 0.38rem 0.65rem;
+    text-align: start;
+    line-height: 1.4;
+    font-size: 0.72rem;
   }
 }

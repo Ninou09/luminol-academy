@@ -118,7 +118,9 @@ export function BlidaSlides({ locale }: { locale: Locale }) {
         ))}
       </div>
       {photo.credit && (
-        <span className={styles.heroCaption}>{photo.credit.label[locale]}</span>
+        <span className={styles.heroCaption} data-hero-photo-credit>
+          {photo.credit.label[locale]}
+        </span>
       )}
     </div>
   );
