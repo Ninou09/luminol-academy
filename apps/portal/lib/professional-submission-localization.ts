@@ -36,7 +36,7 @@ const copy = {
     eyebrow: 'Practical work',
     title: 'My project submissions',
     intro:
-      'Create and submit practical project work only for programmes you are currently eligible to access. Your submissions stay private to you and explicitly assigned reviewers.',
+      'Create and submit practical project work only for programmes you are currently eligible to access. In this portal, submissions are visible only to you and explicitly assigned reviewers. Check access permissions on the external file separately.',
     back: 'Back to dashboard',
     available: 'Available project work',
     programme: 'Programme',
@@ -45,7 +45,7 @@ const copy = {
     startDraft: 'Start draft',
     artifactUrl: 'Project link',
     artifactHint:
-      'Use a valid https:// or http:// link to your project artifact.',
+      'Use a valid https:// link to your project artifact without a username or password.',
     reflection: 'Reflection',
     reflectionHint:
       'When submitting, include at least 20 characters describing your work and decisions.',
@@ -75,7 +75,7 @@ const copy = {
     eyebrow: 'Travaux pratiques',
     title: 'Mes projets soumis',
     intro:
-      'Créez et soumettez vos travaux pratiques uniquement pour les programmes auxquels vous avez actuellement accès. Vos contenus restent privés entre vous et les évaluateurs explicitement désignés.',
+      'Créez et soumettez vos travaux pratiques uniquement pour les programmes auxquels vous avez actuellement accès. Dans ce portail, vos travaux ne sont visibles que par vous et les évaluateurs explicitement désignés. Vérifiez séparément les permissions du fichier externe.',
     back: 'Retour au tableau de bord',
     available: 'Projets disponibles',
     programme: 'Programme',
@@ -84,7 +84,8 @@ const copy = {
       'Aucun projet professionnel éligible n’est disponible pour le moment.',
     startDraft: 'Commencer un brouillon',
     artifactUrl: 'Lien du projet',
-    artifactHint: 'Utilisez un lien valide commençant par https:// ou http://.',
+    artifactHint:
+      'Utilisez un lien HTTPS valide, sans identifiant ni mot de passe.',
     reflection: 'Réflexion',
     reflectionHint:
       'Lors de l’envoi, ajoutez au moins 20 caractères décrivant votre travail et vos décisions.',
@@ -114,7 +115,7 @@ const copy = {
     eyebrow: 'العمل التطبيقي',
     title: 'مشاريعي المقدمة',
     intro:
-      'أنشئ وقدّم أعمالك التطبيقية فقط ضمن البرامج التي يحق لك الوصول إليها حالياً. تبقى مشاركاتك خاصة بينك وبين المراجعين المعيّنين بشكل صريح.',
+      'أنشئ وقدّم أعمالك التطبيقية فقط ضمن البرامج التي يحق لك الوصول إليها حالياً. في هذه البوابة لا يطّلع على مشاركاتك إلا أنت والمراجعون المعيّنون بشكل صريح. تحقّق من أذونات الوصول إلى الملف الخارجي بشكل منفصل.',
     back: 'العودة إلى لوحة التحكم',
     available: 'المشاريع المتاحة',
     programme: 'البرنامج',
@@ -122,7 +123,8 @@ const copy = {
     noProjects: 'لا توجد حالياً مشاريع مهنية مؤهلة متاحة لك.',
     startDraft: 'بدء مسودة',
     artifactUrl: 'رابط المشروع',
-    artifactHint: 'استخدم رابطاً صالحاً يبدأ بـ https:// أو http://.',
+    artifactHint:
+      'استخدم رابطاً صالحاً يبدأ بـ https:// دون اسم مستخدم أو كلمة مرور.',
     reflection: 'الانعكاس والتعليق',
     reflectionHint:
       'عند التقديم، اكتب 20 حرفاً على الأقل تصف فيها عملك والقرارات التي اتخذتها.',

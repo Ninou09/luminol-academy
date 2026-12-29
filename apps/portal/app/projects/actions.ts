@@ -11,22 +11,11 @@ import {
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 
+import { getSafeProjectArtifactHref } from '../../lib/project-artifact-url';
 import { createProfessionalTransitionNotification } from '../../lib/professional-notifications.server';
 
 const projectIdSchema = z.string().trim().min(1).max(160);
 const submissionIdSchema = z.string().trim().min(1).max(128);
-
-function isHttpUrl(value: string) {
-  if (!value) return true;
-  if (/\s/.test(value)) return false;
-
-  try {
-    const url = new URL(value);
-    return url.protocol === 'https:' || url.protocol === 'http:';
-  } catch {
-    return false;
-  }
-}
 
 const editableContentSchema = z.object({
   submissionId: submissionIdSchema,
@@ -34,7 +23,10 @@ const editableContentSchema = z.object({
     .string()
     .trim()
     .max(2048)
-    .refine(isHttpUrl, 'Project link must use HTTP(S).'),
+    .refine(
+      (value) => !value || getSafeProjectArtifactHref(value) !== null,
+      'Project link must use HTTPS without embedded credentials.',
+    ),
   reflection: z.string().trim().max(5000),
 });
 
@@ -44,7 +36,10 @@ const submittedContentSchema = editableContentSchema.extend({
     .trim()
     .min(1)
     .max(2048)
-    .refine(isHttpUrl, 'Project link must use HTTP(S).'),
+    .refine(
+      (value) => !value || getSafeProjectArtifactHref(value) !== null,
+      'Project link must use HTTPS without embedded credentials.',
+    ),
   reflection: z.string().trim().min(20).max(5000),
 });
 

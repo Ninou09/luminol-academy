@@ -65,3 +65,33 @@ describe('project action access guard', () => {
     expect(mock.execute).toHaveBeenCalledTimes(2);
   });
 });
+
+describe('project link validation', () => {
+  it.each([
+    'http://example.test/work',
+    'https://user:pass@example.test/work',
+    'https://user@example.test/work',
+    'https://example.test/a b',
+    'javascript:alert(1)',
+  ])('rejects unsafe links before accessing the database (%s)', async (url) => {
+    const input = form();
+    input.set('artifactUrl', url);
+    await expect(saveProfessionalSubmissionDraft(input)).rejects.toThrow();
+    await expect(submitProfessionalSubmission(input)).rejects.toThrow();
+    expect(mock.query).not.toHaveBeenCalled();
+    expect(mock.execute).not.toHaveBeenCalled();
+  });
+
+  it('still permits an empty draft but not an empty submission', async () => {
+    const input = form();
+    input.set('artifactUrl', '');
+    mock.query.mockResolvedValueOnce([
+      { id: 'submission-id', status: 'DRAFT', reviewerUserId: null },
+    ]);
+    await saveProfessionalSubmissionDraft(input);
+    expect(mock.execute).toHaveBeenCalledTimes(2);
+    vi.clearAllMocks();
+    await expect(submitProfessionalSubmission(input)).rejects.toThrow();
+    expect(mock.query).not.toHaveBeenCalled();
+  });
+});
