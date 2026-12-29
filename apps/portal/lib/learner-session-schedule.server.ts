@@ -1,14 +1,14 @@
-import "server-only";
+import 'server-only';
 
-import { requireUser } from "@luminol/auth";
-import { db, type Prisma } from "@luminol/database";
+import { requireUser } from '@luminol/auth';
+import { db, type Prisma } from '@luminol/database';
 
-import { getActiveLearnerCohortMembershipWhere } from "./learner-enrollment-access";
-import { getLearnerJoinableZoomSessionIds } from "./learner-zoom.server";
+import { getActiveLearnerCohortMembershipWhere } from './learner-enrollment-access';
+import { getLearnerJoinableZoomSessionIds } from './learner-zoom.server';
 import {
   splitLearnerSessionSchedule,
   type LearnerSessionScheduleItem,
-} from "./learner-session-schedule";
+} from './learner-session-schedule';
 
 const SESSION_LIMIT = 100;
 
@@ -38,7 +38,7 @@ export async function getLearnerSessionSchedule(now = new Date()) {
         },
       },
       take: 1,
-      orderBy: [{ recordedAt: "desc" }, { id: "desc" }],
+      orderBy: [{ recordedAt: 'desc' }, { id: 'desc' }],
       select: {
         status: true,
         recordedAt: true,
@@ -49,26 +49,26 @@ export async function getLearnerSessionSchedule(now = new Date()) {
   const [upcoming, past] = await Promise.all([
     db.cohortSession.findMany({
       where: {
-        status: "SCHEDULED",
+        status: 'SCHEDULED',
         endsAt: { gt: now },
         cohort: {
-          status: { in: ["PLANNED", "ACTIVE"] },
+          status: { in: ['PLANNED', 'ACTIVE'] },
           enrollments: {
             some: getActiveLearnerCohortMembershipWhere(user.id, now),
           },
         },
       },
       take: SESSION_LIMIT,
-      orderBy: [{ startsAt: "asc" }, { id: "asc" }],
+      orderBy: [{ startsAt: 'asc' }, { id: 'asc' }],
       select,
     }),
     db.cohortSession.findMany({
       where: {
-        OR: [{ status: { not: "SCHEDULED" } }, { endsAt: { lte: now } }],
+        OR: [{ status: { not: 'SCHEDULED' } }, { endsAt: { lte: now } }],
         cohort: { enrollments: { some: { enrollment: { userId: user.id } } } },
       },
       take: SESSION_LIMIT,
-      orderBy: [{ startsAt: "desc" }, { id: "desc" }],
+      orderBy: [{ startsAt: 'desc' }, { id: 'desc' }],
       select,
     }),
   ]);

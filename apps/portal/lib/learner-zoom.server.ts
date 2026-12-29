@@ -1,14 +1,14 @@
-import "server-only";
+import 'server-only';
 
-import { requireUser } from "@luminol/auth";
-import { db, type Prisma } from "@luminol/database";
+import { requireUser } from '@luminol/auth';
+import { db, type Prisma } from '@luminol/database';
 import {
   isZoomParticipantLinksEnabled,
   normalizeZoomParticipantUrl,
   zoomParticipantJoinWindowEnd,
-} from "@luminol/professional";
+} from '@luminol/professional';
 
-import { getActiveLearnerCohortMembershipWhere } from "./learner-enrollment-access";
+import { getActiveLearnerCohortMembershipWhere } from './learner-enrollment-access';
 
 function joinableSessionScope(
   userId: string,
@@ -16,11 +16,11 @@ function joinableSessionScope(
 ): Prisma.CohortSessionWhereInput {
   const openingWindow = zoomParticipantJoinWindowEnd(now);
   return {
-    status: "SCHEDULED",
+    status: 'SCHEDULED',
     startsAt: { lte: openingWindow },
     endsAt: { gt: now },
     cohort: {
-      status: "ACTIVE",
+      status: 'ACTIVE',
       course: { published: true },
       AND: [
         { OR: [{ startsAt: null }, { startsAt: { lte: openingWindow } }] },
