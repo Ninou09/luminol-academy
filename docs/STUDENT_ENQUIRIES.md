@@ -60,3 +60,33 @@ or stale responses never replace previously verified state. No scheduled
 network access is enabled by this change; authorize and verify the runner
 separately. Do not automatically associate a contact, paid course, appointment,
 or Zoom link with a learner based on status, name, or email.
+
+## Website entry and guest enquiries
+
+The public form offers a direct account-first route into My requests for
+supported information requests and consultations. Signing in before submitting
+allows the portal to bind a new enquiry to the verified student identity.
+Public guest forms continue to save separately and the guest success message
+does not claim that a CRM reply, booking, course access, or account link exists.
+The signed-in request history can only show rows explicitly bound to that
+student. Do not resend a guest request merely to create an account history.
+The account-first entry has no personal information in its URL. The two
+event-only programmes and specialist waitlist keep their separate public
+eligibility flow; the portal does not silently convert them into a different
+request type.
+
+### Remaining guest claim gate
+
+Do not backfill by matching name, phone or email alone. In particular,
+a phone-only guest message does not prove which signed-in account owns it.
+Design a separate, bounded and audited ownership-verification procedure
+before exposing a guest record: immutable enquiry ID, independent proof of
+control of the original contact channel, verified active learner identity,
+explicit confirmation to link, one claim per enquiry, concurrency and replay
+protection, no record content returned prior to verification, and revocation
+and deletion rules. For historical requests, an authorized operator must
+verify the request and learner separately. Do not silently link bulk records.
+A claim must reuse the existing CRM intake receipt, not create a duplicate
+lead or grant enrollment/payment/Zoom access. The current CRM student-status
+contract accepts portal-originated receipt IDs only; its reviewed extension
+and paired acceptance tests are prerequisites to tracking guest status.

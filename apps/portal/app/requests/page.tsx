@@ -2,6 +2,7 @@ import { requireUser } from '@luminol/auth';
 import { formatLocalizedDate, localizeHref } from '@luminol/localization';
 import { randomUUID } from 'node:crypto';
 import Link from 'next/link';
+import { getStudentCatalogue } from '../../lib/catalogue';
 import { PortalHeader } from '../../components/portal-header';
 import { getPortalRequestLocale } from '../../lib/request-locale';
 import {
@@ -22,6 +23,11 @@ import styles from './requests.module.css';
 const copy = {
   en: {
     title: 'My requests',
+    choose: 'Start a new request',
+    chooseNote:
+      'Choose a programme or consultation. Requests sent as a guest are saved separately; contact the academy to verify them. Do not send the same request twice.',
+    chooseProgramme: 'Select a programme',
+    continue: 'Continue',
     intro:
       'Keep track of programme and consultation requests from your account.',
     subject: 'Request programme information',
@@ -37,7 +43,8 @@ const copy = {
     site: 'Contact the academy',
     disabled:
       'Online requests in the student portal are not available yet. Use the academy website to contact the team.',
-    empty: 'No requests submitted from your account yet.',
+    empty:
+      'No requests submitted from your account yet. Requests submitted without signing in are saved separately.',
     historyTitle: 'Request history',
     saved: 'Saved in your account. Check its delivery status below.',
     unavailable:
@@ -69,6 +76,11 @@ const copy = {
   },
   fr: {
     title: 'Mes demandes',
+    choose: 'Nouvelle demande',
+    chooseNote:
+      'Choisissez un programme ou une consultation. Les demandes sans compte sont enregistrées séparément ; contactez l’académie pour les vérifier. N’envoyez pas deux fois la même demande.',
+    chooseProgramme: 'Choisir un programme',
+    continue: 'Continuer',
     intro: 'Suivez vos demandes de programme et de consultation.',
     subject: 'Demander des informations',
     consultation: 'Demander une consultation',
@@ -83,7 +95,8 @@ const copy = {
     site: 'Contacter l’académie',
     disabled:
       'Les demandes depuis l’espace étudiant ne sont pas encore disponibles. Contactez l’équipe sur le site de l’académie.',
-    empty: 'Aucune demande envoyée depuis votre compte.',
+    empty:
+      'Aucune demande envoyée depuis votre compte. Les demandes envoyées sans connexion sont enregistrées séparément.',
     historyTitle: 'Historique des demandes',
     saved: 'Demande enregistrée. Consultez son état de transmission.',
     unavailable:
@@ -115,6 +128,11 @@ const copy = {
   },
   ar: {
     title: 'طلباتي',
+    choose: 'ابدأ طلبًا جديدًا',
+    chooseNote:
+      'اختر برنامجًا أو استشارة. تُحفظ الطلبات المرسلة دون حساب بشكل منفصل؛ تواصل مع الأكاديمية للتحقق منها. لا ترسل الطلب نفسه مرتين.',
+    chooseProgramme: 'اختر برنامجًا',
+    continue: 'متابعة',
     intro: 'تابع طلبات البرامج والاستشارات من حسابك الطلابي.',
     subject: 'طلب معلومات عن البرنامج',
     consultation: 'طلب استشارة',
@@ -129,7 +147,8 @@ const copy = {
     site: 'تواصل مع الأكاديمية',
     disabled:
       'إرسال الطلبات من فضاء الطالب غير متاح بعد. تواصل مع الفريق عبر موقع الأكاديمية.',
-    empty: 'لم ترسل أي طلبات من حسابك بعد.',
+    empty:
+      'لم ترسل أي طلبات من حسابك بعد. تُحفظ الطلبات المرسلة دون تسجيل الدخول بشكل منفصل.',
     historyTitle: 'سجل الطلبات',
     saved: 'تم حفظ طلبك في حسابك. تابع حالة إرساله أدناه.',
     unavailable: 'تعذّر إرسال الطلب. حاول لاحقًا أو تواصل مع الأكاديمية.',
@@ -180,6 +199,9 @@ export default async function RequestsPage({
   const student = user.roles.some(({ role }) => role.key === 'student');
   const enabled = student && studentEnquiriesEnabled();
   const historyEnabled = student && studentEnquiryHistoryEnabled();
+  const requestProgrammes = getStudentCatalogue(locale).programmes.filter(
+    (entry) => entry.sourceKind === 'published-outline',
+  );
   const rows = historyEnabled ? await getStudentEnquiries(user.id) : [];
   // A URL flag must never be treated as evidence of registration: the page
   // displays a saved request notice only when an owned row exists.
@@ -272,7 +294,40 @@ export default async function RequestsPage({
                   </button>
                 </form>
               </section>
-            ) : null}
+            ) : (
+              <section className={styles.card}>
+                <h2>{t.choose}</h2>
+                <p>{t.chooseNote}</p>
+                <form
+                  method="get"
+                  action={localizeHref(locale, '/requests')}
+                  className={styles.form}
+                >
+                  <label htmlFor="request-programme">{t.chooseProgramme}</label>
+                  <select
+                    id="request-programme"
+                    name="programme"
+                    required
+                    defaultValue=""
+                  >
+                    <option value="" disabled>
+                      {t.chooseProgramme}
+                    </option>
+                    <option value={consultationRequestSlug}>
+                      {t.consultation}
+                    </option>
+                    {requestProgrammes.map((entry) => (
+                      <option key={entry.slug} value={entry.slug}>
+                        {entry.title}
+                      </option>
+                    ))}
+                  </select>
+                  <button type="submit" className={styles.action}>
+                    {t.continue}
+                  </button>
+                </form>
+              </section>
+            )}
           </>
         )}
         {historyEnabled ? (
