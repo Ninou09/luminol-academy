@@ -1826,6 +1826,14 @@ main:has(> .student-sidebar) > :not(.portal-header, .student-sidebar, footer) {
   padding-block: 0.3rem;
   font-size: 0.85rem;
 }
+.month-calendar-compact .month-selected article {
+  flex-wrap: wrap;
+  align-items: baseline;
+}
+.month-selected article strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .month-selected p {
   font-size: 0.85rem;
   color: var(--color-brand-muted);

@@ -186,27 +186,25 @@ export function StudentCalendarMonth({
         </button>
         <small>{t.zone}</small>
       </div>
-      {!compact && (
-        <div className="month-selected" aria-live="polite">
-          <h3>{selectedDate}</h3>
-          {selectedEvents.length ? (
-            selectedEvents.map((event) => (
-              <article key={event.id}>
-                <strong>{event.title}</strong>
-                <time dateTime={event.startsAt}>
-                  {formatLocalizedDate(new Date(event.startsAt), locale, {
-                    hour: '2-digit',
-                    minute: '2-digit',
-                    timeZone: ACADEMY_CALENDAR_TIME_ZONE,
-                  })}
-                </time>
-              </article>
-            ))
-          ) : (
-            <p>{t.empty}</p>
-          )}
-        </div>
-      )}
+      <div className="month-selected" aria-live="polite">
+        <h3>{selectedDate}</h3>
+        {selectedEvents.length ? (
+          selectedEvents.map((event) => (
+            <article key={event.id}>
+              <strong dir="auto">{event.title}</strong>
+              <time dateTime={event.startsAt}>
+                {formatLocalizedDate(new Date(event.startsAt), locale, {
+                  hour: '2-digit',
+                  minute: '2-digit',
+                  timeZone: ACADEMY_CALENDAR_TIME_ZONE,
+                })}
+              </time>
+            </article>
+          ))
+        ) : (
+          <p>{t.empty}</p>
+        )}
+      </div>
     </section>
   );
 }
