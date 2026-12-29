@@ -1,7 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { db } from '@luminol/database';
-import { claimDueEmailDeliveries, deliverEmail } from './server';
+import {
+  claimDueEmailDeliveries,
+  createNotificationEvent,
+  deliverEmail,
+} from './server';
 import type { EmailProvider } from './index';
 
 // Claims are global, so only run against the explicitly configured test database.
@@ -170,6 +174,111 @@ suite('notification worker batch leases', () => {
         { id: active.id, status: 'PROCESSING', lockToken: activeToken },
       ]),
     );
+  });
+
+  it('cancels a queued retry after withdrawal and does not send to a deleted learner', async () => {
+    const learnerId = `${fixtureId}-consent`;
+    await db.user.create({
+      data: {
+        id: learnerId,
+        clerkId: learnerId,
+        email: `${learnerId}@example.test`,
+      },
+    });
+    try {
+      const preference = await db.notificationPreference.create({
+        data: {
+          userId: learnerId,
+          channel: 'EMAIL',
+          category: 'MARKETING',
+          enabled: true,
+          consentedAt: new Date(),
+        },
+      });
+      const queued = await createNotificationEvent({
+        idempotencyKey: `${learnerId}-marketing`,
+        recipientId: learnerId,
+        templateKey: 'account_notice',
+        category: 'marketing',
+        payload: {
+          subject: 'Synthetic marketing',
+          message: 'Synthetic message',
+        },
+        channels: ['email'],
+      });
+      expect(queued.notifications).toHaveLength(1);
+      const id = queued.notifications[0]!.id;
+      const lease = `${learnerId}-retry`;
+      await db.notification.update({
+        where: { id },
+        data: {
+          status: 'PROCESSING',
+          lockToken: lease,
+          lockedUntil: futureDue,
+          attemptCount: 1,
+        },
+      });
+      await db.notificationPreference.update({
+        where: { id: preference.id },
+        data: { enabled: false, consentedAt: null },
+      });
+      const provider: EmailProvider = {
+        send: vi
+          .fn()
+          .mockResolvedValue({ providerReference: `${learnerId}-sent` }),
+      };
+      await expect(deliverEmail(id, provider, lease)).resolves.toMatchObject({
+        status: 'CANCELLED',
+        attemptCount: 1,
+        lockToken: null,
+        lockedUntil: null,
+        lastErrorCode: 'MARKETING_CONSENT_MISSING',
+      });
+      expect(provider.send).not.toHaveBeenCalled();
+      expect(
+        await db.notificationDeliveryAttempt.count({
+          where: { notificationId: id },
+        }),
+      ).toBe(0);
+      await db.notificationPreference.update({
+        where: { id: preference.id },
+        data: { enabled: true, consentedAt: new Date() },
+      });
+      await deliverEmail(id, provider, lease);
+      expect(provider.send).not.toHaveBeenCalled();
+
+      const transactional = await createNotificationEvent({
+        idempotencyKey: `${learnerId}-transactional`,
+        recipientId: learnerId,
+        templateKey: 'account_notice',
+        category: 'transactional',
+        payload: {
+          subject: 'Synthetic account notice',
+          message: 'Synthetic message',
+        },
+        channels: ['email'],
+      });
+      const transactionalId = transactional.notifications[0]!.id;
+      await db.user.update({
+        where: { id: learnerId },
+        data: { deletedAt: new Date() },
+      });
+      await expect(
+        deliverEmail(transactionalId, provider),
+      ).resolves.toMatchObject({
+        status: 'CANCELLED',
+        attemptCount: 0,
+        lockToken: null,
+        lockedUntil: null,
+        lastErrorCode: 'RECIPIENT_DELETED',
+      });
+      expect(provider.send).not.toHaveBeenCalled();
+    } finally {
+      await db.notificationEvent.deleteMany({
+        where: { recipientId: learnerId },
+      });
+      await db.user.deleteMany({ where: { id: learnerId } });
+    }
   });
 
   it.each(['Etc/GMT-2', 'Etc/GMT+2'])(

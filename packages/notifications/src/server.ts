@@ -141,18 +141,23 @@ export async function deliverEmail(
   provider: EmailProvider,
   existingLockToken?: string,
 ) {
-  const item = await db.notification.findUnique({
+  const initial = await db.notification.findUnique({
     where: { id: notificationId },
-    include: { recipient: { select: { email: true } } },
+    select: { id: true, channel: true, status: true, lockToken: true },
   });
-  if (!item || item.channel !== 'EMAIL')
+  if (!initial || initial.channel !== 'EMAIL')
     throw new Error('Email notification not found');
-  if (item.status === 'DELIVERED' || item.status === 'DEAD_LETTER') return item;
+  if (
+    initial.status === 'DELIVERED' ||
+    initial.status === 'DEAD_LETTER' ||
+    initial.status === 'CANCELLED'
+  )
+    return initial;
   const lockToken = existingLockToken ?? randomUUID();
   if (!existingLockToken) {
     const claimed = await db.notification.updateMany({
       where: {
-        id: item.id,
+        id: initial.id,
         status: { in: ['PENDING', 'RETRY_SCHEDULED'] },
         scheduledAt: { lte: new Date() },
       },
@@ -163,9 +168,67 @@ export async function deliverEmail(
       },
     });
     if (claimed.count !== 1)
-      return db.notification.findUniqueOrThrow({ where: { id: item.id } });
-  } else if (item.status !== 'PROCESSING' || item.lockToken !== lockToken) {
+      return db.notification.findUniqueOrThrow({ where: { id: initial.id } });
+  } else if (
+    initial.status !== 'PROCESSING' ||
+    initial.lockToken !== lockToken
+  ) {
+    return initial;
+  }
+  // Queue-time consent is not permanent permission. Re-read the lease and
+  // recipient preferences immediately before contacting the provider.
+  const item = await db.notification.findUnique({
+    where: { id: notificationId },
+    include: {
+      event: { select: { category: true } },
+      recipient: {
+        select: {
+          email: true,
+          deletedAt: true,
+          notificationPreferences: {
+            where: { channel: 'EMAIL', category: 'MARKETING' },
+            select: { organizationId: true, enabled: true, consentedAt: true },
+          },
+        },
+      },
+    },
+  });
+  if (
+    !item ||
+    item.status !== 'PROCESSING' ||
+    item.lockToken !== lockToken ||
+    !item.lockedUntil ||
+    item.lockedUntil <= new Date()
+  )
     return item;
+
+  const preferences = item.recipient.notificationPreferences;
+  const scoped = item.organizationId
+    ? preferences.find(
+        (preference) => preference.organizationId === item.organizationId,
+      )
+    : undefined;
+  const global = preferences.find(
+    (preference) => preference.organizationId === null,
+  );
+  const effective = scoped ?? global;
+  const blocked = item.recipient.deletedAt
+    ? 'RECIPIENT_DELETED'
+    : item.event.category === 'MARKETING' &&
+        (!effective?.enabled || !effective.consentedAt)
+      ? 'MARKETING_CONSENT_MISSING'
+      : null;
+  if (blocked) {
+    await db.notification.updateMany({
+      where: { id: item.id, status: 'PROCESSING', lockToken },
+      data: {
+        status: 'CANCELLED',
+        lastErrorCode: blocked,
+        lockToken: null,
+        lockedUntil: null,
+      },
+    });
+    return db.notification.findUniqueOrThrow({ where: { id: item.id } });
   }
   const attempt = item.attemptCount + 1;
   try {
