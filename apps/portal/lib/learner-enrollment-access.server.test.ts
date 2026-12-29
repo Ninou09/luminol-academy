@@ -187,7 +187,14 @@ describe('learner paid-content authorization queries', () => {
           endsAt: { gt: now },
           cohort: {
             status: { in: ['PLANNED', 'ACTIVE'] },
-            enrollments: { some: { active: true, enrollment: active } },
+            enrollments: {
+              some: {
+                active: true,
+                endedAt: null,
+                joinedAt: { lte: now },
+                enrollment: active,
+              },
+            },
           },
         },
         take: 100,
