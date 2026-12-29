@@ -2846,3 +2846,88 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
     object-position: 71% 50%;
   }
 }
+
+/* Champagne-gold accents in the existing hero and school threshold. */
+.orbitJewels {
+  position: absolute;
+  inset: 9%;
+  border: 1px solid rgb(226 190 123 / 0.36);
+  border-inline-end-color: transparent;
+  border-block-start-color: transparent;
+  border-radius: 50%;
+  pointer-events: none;
+  transform: rotate(38deg);
+}
+.orbitJewels::before,
+.orbitJewels::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: 50%;
+  inline-size: clamp(0.25rem, 0.5vw, 0.45rem);
+  aspect-ratio: 1;
+  background: var(--color-editorial-brass-light);
+  box-shadow: 0 0 0.65rem rgb(255 228 170 / 0.65);
+  transform: translateX(-50%) rotate(45deg);
+}
+.orbitJewels::before {
+  inset-block-start: 0;
+}
+.orbitJewels::after {
+  inset-block-end: 0;
+}
+.orbitJewels:dir(rtl)::before,
+.orbitJewels:dir(rtl)::after {
+  transform: translateX(50%) rotate(45deg);
+}
+
+.schools .schoolTrace {
+  block-size: clamp(1.45rem, 2.8vw, 2.55rem);
+  opacity: 0.94;
+}
+.schoolTraceEdge {
+  stroke-width: 2.8;
+}
+.schoolTraceLight {
+  stroke-width: 1.65;
+}
+.schoolTraceLustre {
+  stroke: #fdf0cf;
+  stroke-width: 2.6;
+  stroke-dasharray: 0.13 0.87;
+  stroke-dashoffset: 0.13;
+  opacity: 0;
+  filter: drop-shadow(0 0 2px rgb(151 101 40 / 0.55));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(html[data-motion='full'])
+    .heroPhoto[data-orbit-visible]
+    .orbitJewels {
+    animation: home-jewel-orbit 34s linear infinite reverse;
+  }
+  :global(html[data-motion='full']) .schoolTraceLustre {
+    animation: home-school-gold-flow 7.5s ease-in-out infinite;
+  }
+}
+@keyframes home-jewel-orbit {
+  from {
+    transform: rotate(38deg);
+  }
+  to {
+    transform: rotate(398deg);
+  }
+}
+@keyframes home-school-gold-flow {
+  0% {
+    stroke-dashoffset: 0.13;
+    opacity: 0;
+  }
+  12%,
+  83% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: -0.87;
+    opacity: 0;
+  }
+}

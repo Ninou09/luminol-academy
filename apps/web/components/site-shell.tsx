@@ -112,6 +112,7 @@ const learningLabel = {
 } as const;
 
 type SiteShellProps = {
+  homeAccents?: boolean;
   founderTheme?: boolean;
   locationDetail?: LocationCrumb[];
   locationIndexable?: boolean;
@@ -120,6 +121,7 @@ type SiteShellProps = {
 
 export async function SiteHeader({
   founderTheme = false,
+  homeAccents = false,
   locationDetail,
   locationIndexable = true,
   locationPathname,
@@ -136,6 +138,7 @@ export async function SiteHeader({
       <header
         className={styles.header}
         data-founder-theme={founderTheme || undefined}
+        data-home-accents={homeAccents || undefined}
       >
         <div className={styles.headerInner}>
           <CurrentPageLink
