@@ -103,3 +103,10 @@ contact not creating an ownership link, exact receipt matching, and the correct
 learner seeing a closed request without granting enrolment. It does not activate
 any production flags, credentials, notifications or guest claim mechanism.
 A green gate is synthetic acceptance, not proof of deployed services or Clerk.
+
+Account deletion and enquiry retention are separate. A deleted learner cannot
+read their previous request history or create new requests using a stale caller.
+The write transaction locks the active account before creating ownership and
+outbox rows, serializing it with a concurrent account tombstone. The existing
+request and staff receipt may remain subject to the approved enquiry retention
+and consent rules; this guard does not silently delete a staff record.

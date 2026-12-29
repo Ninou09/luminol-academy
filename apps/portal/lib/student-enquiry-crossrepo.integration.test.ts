@@ -299,6 +299,25 @@ suite('synthetic public and student enquiry to CRM round trip', () => {
         (await state()).incoming.map((r: { id: number }) => String(r.id)),
       ).toEqual([guestReceipt.receiptId]);
       expect(await db.enrollment.count()).toBe(0);
+      // A stale caller carrying a previously authenticated identity must not
+      // recreate ownership or read history after the local subject is deleted.
+      await db.user.update({
+        where: { id: a.id },
+        data: { deletedAt: new Date() },
+      });
+      expect(await getStudentEnquiries(a.id)).toEqual([]);
+      expect(await saveStudentEnquiry(a, input, 'fr')).toBe('unavailable');
+      expect(
+        await saveStudentEnquiry(
+          a,
+          { ...input, operationId: randomUUID() },
+          'fr',
+        ),
+      ).toBe('unavailable');
+      expect(await db.enquiry.count()).toBe(2);
+      expect(await db.studentEnquiryRequest.count()).toBe(1);
+      expect(await db.crmIntakeOutbox.count()).toBe(2);
+      expect(await getStudentEnquiries(b.id)).toEqual([]);
     } finally {
       lines.close();
       if (child.exitCode === null && child.signalCode === null)

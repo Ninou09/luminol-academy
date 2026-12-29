@@ -82,11 +82,15 @@ export async function saveStudentEnquiry(
   const payload = buildCrmIntakePayload({ ...data, id, createdAt });
   if (!payload) return 'unavailable' as const;
   const saved = await db.$transaction(async (tx) => {
-    const active = await tx.user.findFirst({
-      where: { id: user.id, clerkId: user.clerkId, deletedAt: null },
-      select: { id: true },
-    });
-    if (!active) return false;
+    // The account tombstone and a new request must have a definite order.
+    // Lock the active subject before persisting the enquiry and its ownership.
+    const active = await tx.$queryRaw<{ id: string }[]>`
+      SELECT "id" FROM "User"
+      WHERE "id" = ${user.id} AND "clerkId" = ${user.clerkId}
+        AND "deletedAt" IS NULL
+      FOR UPDATE
+    `;
+    if (active.length !== 1) return false;
     const inserted = await tx.enquiry.createMany({
       data: { ...data, id, createdAt },
       skipDuplicates: true,

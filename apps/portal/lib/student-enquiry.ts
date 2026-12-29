@@ -93,7 +93,7 @@ export function studentEnquiryId(userId: string, input: StudentEnquiryInput) {
 }
 export function studentEnquiriesWhere(userId: string) {
   return {
-    studentRequest: { is: { userId } },
+    studentRequest: { is: { userId, user: { deletedAt: null } } },
     consent: true,
     status: { not: 'SPAM' as const },
   };

@@ -104,7 +104,7 @@ describe('portal programme enquiry', () => {
   });
   it('does not link requests by email or expose another account', () => {
     expect(studentEnquiriesWhere(profile.id)).toEqual({
-      studentRequest: { is: { userId: profile.id } },
+      studentRequest: { is: { userId: profile.id, user: { deletedAt: null } } },
       consent: true as const,
       status: { not: 'SPAM' },
     });

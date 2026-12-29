@@ -48,6 +48,11 @@ suite('student request ownership in PostgreSQL', () => {
         select: { id: true },
       }),
     ).toEqual([{ id: prefix + '-two' }]);
+    // A soft-deleted account must lose history visibility before cleanup.
+    await db.user.update({ where: { id: a }, data: { deletedAt: new Date() } });
+    expect(await db.enquiry.count({ where: studentEnquiriesWhere(a) })).toBe(0);
+    expect(await db.enquiry.count({ where: { id: prefix + '-one' } })).toBe(1);
+    expect(await db.enquiry.count({ where: studentEnquiriesWhere(b) })).toBe(1);
     await db.user.delete({ where: { id: a } });
     expect(await db.enquiry.count({ where: { id: prefix + '-one' } })).toBe(1);
     expect(await db.enquiry.count({ where: studentEnquiriesWhere(a) })).toBe(0);
