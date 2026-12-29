@@ -1,11 +1,11 @@
-import type { EnrollmentStatus, Prisma } from '@luminol/database';
+import type { EnrollmentStatus, Prisma } from "@luminol/database";
 
-export type LearnerEnrollmentAccessMode = 'read' | 'active';
+export type LearnerEnrollmentAccessMode = "read" | "active";
 
 function enrollmentStatuses(
   mode: LearnerEnrollmentAccessMode,
 ): EnrollmentStatus[] {
-  return mode === 'active' ? ['ACTIVE'] : ['ACTIVE', 'COMPLETED'];
+  return mode === "active" ? ["ACTIVE"] : ["ACTIVE", "COMPLETED"];
 }
 
 export function isLearnerEnrollmentAccessible(
@@ -15,7 +15,7 @@ export function isLearnerEnrollmentAccessible(
     coursePublished: boolean;
   },
   now: Date,
-  mode: LearnerEnrollmentAccessMode = 'read',
+  mode: LearnerEnrollmentAccessMode = "read",
 ): boolean {
   return (
     enrollment.coursePublished &&
@@ -33,7 +33,7 @@ export function isLearnerEnrollmentAccessible(
 export function getLearnerEnrollmentAccessWhere(
   userId: string,
   now: Date,
-  mode: LearnerEnrollmentAccessMode = 'read',
+  mode: LearnerEnrollmentAccessMode = "read",
   courseSlug?: string,
 ): Prisma.EnrollmentWhereInput {
   return {
@@ -44,5 +44,17 @@ export function getLearnerEnrollmentAccessWhere(
       published: true,
       ...(courseSlug === undefined ? {} : { slug: courseSlug }),
     },
+  };
+}
+
+export function getActiveLearnerCohortMembershipWhere(
+  userId: string,
+  now: Date,
+): Prisma.CohortEnrollmentWhereInput {
+  return {
+    active: true,
+    endedAt: null,
+    joinedAt: { lte: now },
+    enrollment: getLearnerEnrollmentAccessWhere(userId, now, "active"),
   };
 }

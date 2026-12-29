@@ -1,23 +1,14 @@
-import 'server-only';
+import "server-only";
 
-import { requireUser } from '@luminol/auth';
-import { db, type Prisma } from '@luminol/database';
+import { requireUser } from "@luminol/auth";
+import { db, type Prisma } from "@luminol/database";
 import {
   isZoomParticipantLinksEnabled,
   normalizeZoomParticipantUrl,
   zoomParticipantJoinWindowEnd,
-} from '@luminol/professional';
+} from "@luminol/professional";
 
-import { getLearnerEnrollmentAccessWhere } from './learner-enrollment-access';
-
-function activeMembership(userId: string, now: Date) {
-  return {
-    active: true,
-    endedAt: null,
-    joinedAt: { lte: now },
-    enrollment: getLearnerEnrollmentAccessWhere(userId, now, 'active'),
-  } satisfies Prisma.CohortEnrollmentWhereInput;
-}
+import { getActiveLearnerCohortMembershipWhere } from "./learner-enrollment-access";
 
 function joinableSessionScope(
   userId: string,
@@ -25,17 +16,17 @@ function joinableSessionScope(
 ): Prisma.CohortSessionWhereInput {
   const openingWindow = zoomParticipantJoinWindowEnd(now);
   return {
-    status: 'SCHEDULED',
+    status: "SCHEDULED",
     startsAt: { lte: openingWindow },
     endsAt: { gt: now },
     cohort: {
-      status: 'ACTIVE',
+      status: "ACTIVE",
       course: { published: true },
       AND: [
         { OR: [{ startsAt: null }, { startsAt: { lte: openingWindow } }] },
         { OR: [{ endsAt: null }, { endsAt: { gt: now } }] },
       ],
-      enrollments: { some: activeMembership(userId, now) },
+      enrollments: { some: getActiveLearnerCohortMembershipWhere(userId, now) },
     },
   };
 }
@@ -93,7 +84,7 @@ export async function getLearnerZoomParticipantUrl(
             select: {
               courseId: true,
               enrollments: {
-                where: activeMembership(user.id, now),
+                where: getActiveLearnerCohortMembershipWhere(user.id, now),
                 select: { enrollment: { select: { courseId: true } } },
               },
             },
