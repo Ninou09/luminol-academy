@@ -237,7 +237,7 @@ jobs:
       - run: pnpm install --frozen-lockfile --ignore-scripts
       - name: Fetch pinned public CRM fixture source without credentials
         env:
-          CRM_SHA: 2dae9488483aa0f956d04af801484a02eb287186
+          CRM_SHA: f9174d803f8aee9ff7f655a5db23141faea74c12
           GIT_TERMINAL_PROMPT: '0'
         run: |
           set -euo pipefail
@@ -247,6 +247,11 @@ jobs:
           git -C "$crm_root" checkout --detach FETCH_HEAD
           test "$(git -C "$crm_root" rev-parse HEAD)" = "$CRM_SHA"
           printf 'CRM fixture commit: %s\n' "$CRM_SHA"
+      - name: Build pinned CRM for the isolated loopback registration contract
+        working-directory: ${{ runner.temp }}/synthetic-owner-crm
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
       - name: Load only synthetic receipt migration into the isolated service
         env:
           POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
@@ -257,11 +262,12 @@ jobs:
       - name: Run and require the paired synthetic test
         env:
           SYNTHETIC_OWNER_CROSSREPO: '1'
+          SYNTHETIC_REGISTRATION_CROSSREPO: '1'
           SYNTHETIC_OWNER_CRM_CHECKOUT: ${{ runner.temp }}/synthetic-owner-crm
           SYNTHETIC_OWNER_INBOX_TEST_DATABASE_URL: postgresql://luminol_fixture@127.0.0.1:5432/luminol_owner_inbox_test
         run: |
           set -euo pipefail
           node --version
           report="$RUNNER_TEMP/synthetic-owner-crossrepo.json"
-          pnpm exec vitest run packages/database/src/synthetic-owner-crossrepo.integration.test.ts --reporter=default --reporter=json --outputFile.json="$report"
-          node --input-type=module -e 'import assert from "node:assert/strict"; import { readFileSync } from "node:fs"; const r = JSON.parse(readFileSync(process.argv[1], "utf8")); assert.equal(r.success, true); assert.ok(r.numPassedTests > 0); assert.equal(r.numPassedTests, r.numTotalTests); console.log("Executed and passed " + r.numPassedTests + " paired synthetic test(s).");' "$report"
+          pnpm exec vitest run packages/database/src/synthetic-owner-crossrepo.integration.test.ts packages/database/src/portal-registration-crossrepo.integration.test.ts --reporter=default --reporter=json --outputFile.json="$report"
+          node --input-type=module -e 'import assert from "node:assert/strict"; import { readFileSync } from "node:fs"; const r = JSON.parse(readFileSync(process.argv[1], "utf8")); assert.equal(r.success, true); assert.equal(r.numPassedTests, 2); assert.equal(r.numPassedTests, r.numTotalTests); console.log("Executed and passed " + r.numPassedTests + " paired synthetic test(s).");' "$report"
