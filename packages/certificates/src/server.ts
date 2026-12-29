@@ -10,6 +10,9 @@ import {
 export async function issueCertificate(actorUserId: string, input: unknown) {
   const parsed = issueCertificateSchema.parse(input);
   return db.$transaction(async (tx: Prisma.TransactionClient) => {
+    // Serialize issue attempts for the same completion before checking the
+    // unique completion record; concurrent retries return the existing row.
+    await tx.$queryRaw`SELECT "id" FROM "Enrollment" WHERE "id" = ${parsed.completionId} FOR UPDATE`;
     const existing = await tx.certificate.findUnique({
       where: { completionId: parsed.completionId },
     });

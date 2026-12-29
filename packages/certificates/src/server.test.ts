@@ -10,7 +10,11 @@ vi.mock('@luminol/database', () => ({
   db: { $transaction: (fn: (value: typeof tx) => unknown) => fn(tx) },
   Prisma: { JsonNull: null },
 }));
-import { replaceCertificate, revokeCertificate } from './server';
+import {
+  issueCertificate,
+  replaceCertificate,
+  revokeCertificate,
+} from './server';
 const fixture = {
   id: 'fixture',
   status: 'ACTIVE',
@@ -39,6 +43,19 @@ beforeEach(() => {
   tx.certificate.update.mockResolvedValue({ id: 'fixture', status: 'REVOKED' });
 });
 describe('certificate lifecycle', () => {
+  it('locks the completion before looking for an existing issuance', async () => {
+    await expect(
+      issueCertificate('actor', { completionId: 'completion' }),
+    ).resolves.toEqual(fixture);
+    expect(tx.$queryRaw).toHaveBeenCalledTimes(1);
+    expect(tx.$queryRaw.mock.invocationCallOrder[0]).toBeLessThan(
+      tx.certificate.findUnique.mock.invocationCallOrder[0]!,
+    );
+    expect(tx.certificate.findUnique).toHaveBeenCalledWith({
+      where: { completionId: 'completion' },
+    });
+    expect(tx.certificate.create).not.toHaveBeenCalled();
+  });
   it('returns the forward replacement without further writes on replay', async () => {
     tx.certificate.findUnique.mockResolvedValue({
       ...fixture,
