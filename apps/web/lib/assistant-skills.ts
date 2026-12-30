@@ -178,6 +178,58 @@ const goalGroups = [
   },
 ] as const;
 
+function syllabusFor(
+  entry: ReviewedProgrammeOutline,
+  locale: Locale,
+): AssistantSkill {
+  const examples = entry.modules[locale].slice(0, 4);
+  const label = {
+    en: 'Examples of published topics',
+    fr: 'Exemples de thèmes publiés',
+    ar: 'أمثلة على المحاور المنشورة',
+  }[locale];
+  const unavailable = {
+    en: 'A detailed syllabus is not published yet.',
+    fr: 'Le programme détaillé n’est pas encore publié.',
+    ar: 'لم تُنشر المحاور التفصيلية بعد.',
+  }[locale];
+  return {
+    id: 'syllabus-guide',
+    text: `${state(entry, locale)} ${examples.length ? `${label}: ${examples.join(' · ')}.` : unavailable} ${followUp[locale]}`,
+    pages: paths([entry]),
+  };
+}
+
+/** Recognise a narrow syllabus follow-up about a single previously mentioned
+ * public course. The caller must pass a safe preceding USER turn only. */
+export function resolveAssistantFollowUp(
+  question: string,
+  previousUserQuestion: string,
+  locale: Locale,
+): AssistantSkill | null {
+  const text = normaliseQuestion(question);
+  const followup =
+    /^(?:and )?(?:what are (?:its|the|this course s) (?:modules|topics)|what (?:does it|does this course) cover|what will i learn in it)$|^(?:et )?(?:quels sont (?:ses|les) (?:modules|themes)|quel est son contenu|ses modules)$|^(?:و)?ما (?:محاورها|محاوره|هي محاورها|هي محاوره|المحاور|محتواها|محتواه)$/u;
+  if (!followup.test(text)) return null;
+  const previous = normaliseQuestion(previousUserQuestion);
+  if (
+    comparison.test(previous) ||
+    /\b(?:or|versus|another|others?|autres?)\b/u.test(previous) ||
+    /\bou\b/iu.test(previousUserQuestion.normalize('NFC')) ||
+    /(?:^| )(?:او|اخري|اخر)(?: |$)/u.test(previous)
+  )
+    return null;
+  // No contextual inference from personal/family health descriptions.
+  if (
+    /\b(?:my|our) (?:child|son|daughter|symptoms?|diagnosis|condition|patient|client)\b|\b(?:mon|ma|mes|notre|nos) (?:enfant|fils|fille|symptome|symptomes|diagnostic|patient|cliente)\b|طفلي|ابني|ابنتي|اعراضي|حاله ابني|حاله ابنتي/u.test(
+      previous,
+    )
+  )
+    return null;
+  const entries = matchingReviewedProgrammes(previousUserQuestion);
+  return entries.length === 1 ? syllabusFor(entries[0]!, locale) : null;
+}
+
 export function resolveAssistantSkill(
   question: string,
   locale: Locale,
@@ -197,25 +249,8 @@ export function resolveAssistantSkill(
       pages: paths(matches),
     };
   }
-  if (outline.test(text) && matches.length === 1) {
-    const entry = matches[0]!;
-    const examples = entry.modules[locale].slice(0, 4);
-    const label = {
-      en: 'Examples of published topics',
-      fr: 'Exemples de thèmes publiés',
-      ar: 'أمثلة على المحاور المنشورة',
-    }[locale];
-    const unavailable = {
-      en: 'A detailed syllabus is not published yet.',
-      fr: 'Le programme détaillé n’est pas encore publié.',
-      ar: 'لم تُنشر المحاور التفصيلية بعد.',
-    }[locale];
-    return {
-      id: 'syllabus-guide',
-      text: `${state(entry, locale)} ${examples.length ? `${label}: ${examples.join(' · ')}.` : unavailable} ${followUp[locale]}`,
-      pages: paths([entry]),
-    };
-  }
+  if (outline.test(text) && matches.length === 1)
+    return syllabusFor(matches[0]!, locale);
   if (
     choice.test(text) &&
     courseAnchor.test(text) &&

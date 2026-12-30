@@ -904,9 +904,55 @@ export function assistantPages(question: string) {
   return paths.length ? [...new Set(paths)].slice(0, 3) : ['/contact'];
 }
 
+/** A course title can itself contain a clinical word. Permit only the complete,
+ * unambiguous teaching-language question with a reviewed founder-led title,
+ * never a mixed question or general diagnosis request. */
+function isNamedCourseTeachingLanguageQuestion(question: string): boolean {
+  const entry = matchingReviewedProgramme(question);
+  if (!entry || entry.instructorHref !== founderPath) return false;
+  if (!founderTeachingLanguageAnswer(question, 'en')) return false;
+  const text = normaliseQuestion(question);
+  const titles = [
+    ...Object.values(entry.title),
+    // Alternate wording of this published course's name, not a medical query.
+    ...(entry.slug === 'child-psychology-diagnosis-intervention'
+      ? [
+          'child psychology diagnosis and intervention',
+          'psychologie de l’enfant diagnostic et intervention',
+        ]
+      : []),
+  ];
+  return titles.some((title) => {
+    const token = ` ${normaliseQuestion(title)} `;
+    if (!` ${text} `.includes(token)) return false;
+    const template = ` ${text} `.replace(token, ' course_title ').trim();
+    return (
+      /^is (?:the )?(?:course_title course|course course_title) (?:taught|offered|delivered|available) in (?:english|french|arabic)$/u.test(
+        template,
+      ) ||
+      /^(?:what|which) languages? (?:is|are) (?:the )?(?:course_title course|course course_title) taught in$/u.test(
+        template,
+      ) ||
+      /^(?:la formation|le cours) course_title est (?:elle|il) (?:dispensee?|enseignee?|proposee?|disponible) en (?:anglais|francais|arabe)$/u.test(
+        template,
+      ) ||
+      /^dans quelle langue (?:est dispensee|est enseignee) (?:la formation|le cours) course_title$/u.test(
+        template,
+      ) ||
+      /^هل (?:يتم تدريس|تدرس|يدرس) (?:دوره|برنامج|تكوين) course_title (?:باللغه ال|بال)(?:انجليزيه|فرنسيه|عربيه)$/u.test(
+        template,
+      )
+    );
+  });
+}
+
 export function medicalBoundary(question: string, locale: Locale) {
   const text = normaliseQuestion(question);
-  if (isPublishedSyllabusQuestion(question)) return null;
+  if (
+    isPublishedSyllabusQuestion(question) ||
+    isNamedCourseTeachingLanguageQuestion(question)
+  )
+    return null;
   if (
     !/diagnos|prescri|medication|dosage|what (treatment|medicine)|should i take|my symptoms|do i have (depression|anxiety|adhd|autism)|i (have|feel|am) (depressed|anxious|depression|anxiety)|mes symptomes|je suis (depressif|depressive|anxieux|anxieuse)|j ai (une depression|de l anxiete)|medicament|quel traitement|ordonnance|تشخيصي|شخصني|شخص حالتي|ما علاج|وصفه طبيه|دواء|جرعه|اعراضي|اعاني من (الاكتئاب|القلق)|اشعر بال(اكتئاب|قلق)/u.test(
       text,

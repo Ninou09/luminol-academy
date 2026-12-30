@@ -9,7 +9,10 @@ import {
 } from '../../../lib/public-request.server';
 import { consumePublicRateLimit } from '../../../lib/public-rate-limit.server';
 import { buildAssistantSystemPrompt } from '../../../lib/assistant-knowledge.server';
-import { resolveAssistantSkill } from '../../../lib/assistant-skills';
+import {
+  resolveAssistantSkill,
+  resolveAssistantFollowUp,
+} from '../../../lib/assistant-skills';
 import { getPublicProgrammes } from '../../../lib/sanity';
 import {
   answerFromSite,
@@ -157,7 +160,20 @@ export async function POST(request: Request): Promise<Response> {
     headers.set('X-Luminol-Assistant-Skill', 'founder-teaching-language');
     return replyWith('local', teachingLanguage);
   }
-  const skill = resolveAssistantSkill(question, locale);
+  const directSkill = resolveAssistantSkill(question, locale);
+  // The immediate previous visitor turn is the only context eligible for a
+  // deterministic follow-up. Never trust a client-supplied assistant answer.
+  const previous = messages.at(-3);
+  const contextualSkill =
+    !directSkill &&
+    previous?.role === 'user' &&
+    !looksLikeCrisis(previous.content) &&
+    !looksLikeSensitiveDisclosure(previous.content) &&
+    !asksForInternalSecrets(previous.content) &&
+    !medicalBoundary(previous.content, locale)
+      ? resolveAssistantFollowUp(question, previous.content, locale)
+      : null;
+  const skill = directSkill ?? contextualSkill;
   if (skill) {
     headers.set('X-Luminol-Assistant-Skill', skill.id);
     headers.set('X-Luminol-Pages', skill.pages.join(','));

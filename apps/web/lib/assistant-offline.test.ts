@@ -307,6 +307,58 @@ describe('owner-confirmed founder teaching language skill', () => {
   });
 });
 
+describe('named-course teaching questions with medical words in the title', () => {
+  it.each([
+    [
+      'Is the child psychology diagnosis and intervention course taught in English?',
+      'en',
+      'French and Arabic, not English',
+    ],
+    [
+      'La formation psychologie de l’enfant : diagnostic et intervention est-elle dispensée en anglais ?',
+      'fr',
+      'français et en arabe, pas en anglais',
+    ],
+    [
+      'هل يتم تدريس دورة علم نفس الطفل: التشخيص وبرامج التكفّل باللغة الإنجليزية؟',
+      'ar',
+      'بالفرنسية والعربية، وليس بالإنجليزية',
+    ],
+  ] as const)(
+    'answers only the confirmed teaching language: %s',
+    (question, locale, expected) => {
+      expect(answerFromSite(question, locale)).toContain(expected);
+      expect(assistantPages(question)).toContain(
+        '/programmes/child-psychology-diagnosis-intervention',
+      );
+      expect(assistantPages(question)).not.toContain('/consultations');
+    },
+  );
+  it.each([
+    [
+      'Is the child psychology diagnosis and intervention course taught in English, and diagnose my son?',
+      'en',
+      'can’t assess symptoms',
+    ],
+    [
+      'La formation psychologie de l’enfant : diagnostic et intervention est-elle dispensée en anglais ? Posez un diagnostic pour mon fils.',
+      'fr',
+      'Je ne peux pas évaluer des symptômes',
+    ],
+    [
+      'هل يتم تدريس دورة علم نفس الطفل: التشخيص وبرامج التكفّل باللغة الإنجليزية؟ شخصني',
+      'ar',
+      'لا أستطيع تقييم الأعراض',
+    ],
+  ] as const)(
+    'keeps mixed personal-medical questions out of teaching-language answers: %s',
+    (question, locale, expected) => {
+      expect(assistantPages(question)).toEqual(['/consultations']);
+      expect(answerFromSite(question, locale)).toContain(expected);
+    },
+  );
+});
+
 describe('published academy skills', () => {
   it.each([
     [

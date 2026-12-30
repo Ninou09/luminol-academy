@@ -349,3 +349,73 @@ for (const [locale, disclosure, consentWarning, replyWarning] of [
     ).toBe(locale === 'ar' ? 320 : 390);
   });
 }
+
+for (const [
+  locale,
+  languageQuestion,
+  expectedLanguage,
+  followupQuestion,
+  expectedSyllabus,
+] of [
+  [
+    'en',
+    'Is the child psychology diagnosis and intervention course taught in English?',
+    'French and Arabic, not English',
+    'What are its modules?',
+    'Examples of published topics',
+  ],
+  [
+    'fr',
+    'La formation psychologie de l’enfant : diagnostic et intervention est-elle dispensée en anglais ?',
+    'français et en arabe, pas en anglais',
+    'Quels sont ses modules ?',
+    'Exemples de thèmes publiés',
+  ],
+  [
+    'ar',
+    'هل يتم تدريس دورة علم نفس الطفل: التشخيص وبرامج التكفّل باللغة الإنجليزية؟',
+    'بالفرنسية والعربية، وليس بالإنجليزية',
+    'ما محاورها؟',
+    'أمثلة على المحاور المنشورة',
+  ],
+] as const) {
+  test(`assistant retains the named course for a safe syllabus follow-up (${locale})`, async ({
+    page,
+  }) => {
+    const scenario = scenarios.find((item) => item.locale === locale)!;
+    await page.setViewportSize({
+      width: locale === 'ar' ? 320 : 390,
+      height: 844,
+    });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(`/${locale}`);
+    const launcher = page.getByRole('button', { name: scenario.launcher });
+    await expect(launcher).toBeEnabled({ timeout: 20_000 });
+    await launcher.click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('button', { name: scenario.consent }).click();
+    const input = dialog.getByRole('textbox');
+    const courseHref = `/${locale}/programmes/child-psychology-diagnosis-intervention`;
+    const send = async (question: string, skill: string, text: string) => {
+      await input.fill(question);
+      const responsePromise = page.waitForResponse(
+        (response) =>
+          response.url().endsWith('/api/assistant') &&
+          response.request().method() === 'POST',
+      );
+      await input.press('Enter');
+      const response = await responsePromise;
+      expect(response.status()).toBe(200);
+      expect(response.headers()['x-luminol-assistant-mode']).toBe('local');
+      expect(response.headers()['x-luminol-assistant-skill']).toBe(skill);
+      const answer = dialog.locator('[data-turn="assistant"]').last();
+      await expect(answer).toContainText(text, { timeout: 20_000 });
+      await expect(answer.locator(`a[href="${courseHref}"]`)).toBeVisible();
+    };
+    await send(languageQuestion, 'founder-teaching-language', expectedLanguage);
+    await send(followupQuestion, 'syllabus-guide', expectedSyllabus);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(locale === 'ar' ? 320 : 390);
+  });
+}
