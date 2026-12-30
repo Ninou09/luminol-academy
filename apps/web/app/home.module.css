@@ -3107,28 +3107,41 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
   }
 }
 
+/* Preserve the original heading's desktop box and text flow. */
+.heroTitleFrame {
+  display: contents;
+}
+.heroCopy > .heroTitleFrame > h1 {
+  width: fit-content;
+  pointer-events: auto;
+}
+
 /* Phone editorial cover: the actual heading leads, the photograph has an
    unobstructed middle, and the supporting copy/actions sit on the lower scrim. */
 @media (max-width: 640px) {
   .hero .heroCopy {
     padding-block-start: clamp(0.9rem, 3.8vw, 1.5rem);
   }
+  .hero .heroCopy .heroTitleFrame {
+    display: block;
+    position: relative;
+    isolation: isolate;
+    inline-size: 100%;
+  }
   .hero .heroCopy h1 {
     position: relative;
     isolation: isolate;
     inline-size: 100%;
   }
-  .hero .heroCopy h1::after {
+  /* The full-width scrim belongs to the heading's frame, not the h1.
+     Its decorative gutter extension never affects the heading's text box. */
+  .hero .heroCopy .heroTitleFrame::after {
     content: '';
     pointer-events: none;
     position: absolute;
     z-index: -1;
-    /* A shadow extends the scrim visually without creating a scrollable
-       pseudo-element outside the heading's actual inline bounds. */
-    inset-inline: 0;
+    inset-inline: calc(-1 * var(--luminol-page-gutter));
     inset-block: -1.6rem -3rem;
-    box-shadow: 0 0 1.15rem 0.8rem
-      color-mix(in srgb, var(--hero-ink) 70%, transparent);
     background: linear-gradient(
       180deg,
       var(--hero-ink),

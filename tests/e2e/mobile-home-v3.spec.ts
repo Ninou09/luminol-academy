@@ -13,7 +13,7 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
     await page.evaluate(() => document.fonts.ready);
     const hero = page.locator('#top');
     const title = hero.getByRole('heading', { level: 1 });
-    const lead = hero.locator('h1 + p');
+    const lead = hero.locator('[data-home-hero-title] + p');
     const assistant = page.locator(
       '[data-site-dock] [data-assistant-launcher-root] > button',
     );

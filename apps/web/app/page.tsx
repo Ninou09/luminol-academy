@@ -163,12 +163,14 @@ export default async function Page() {
           >
             <div className={styles.heroCopy}>
               <p className={styles.eyebrow}>Luminol Academy</p>
-              <h1 id="hero-title" data-editorial-heading="hero" data-no-split>
-                <HeadingText
-                  text={publicSearch['/'][locale].heading}
-                  accent={text.heroAccent}
-                />
-              </h1>
+              <div className={styles.heroTitleFrame} data-home-hero-title>
+                <h1 id="hero-title" data-editorial-heading="hero" data-no-split>
+                  <HeadingText
+                    text={publicSearch['/'][locale].heading}
+                    accent={text.heroAccent}
+                  />
+                </h1>
+              </div>
               <p className={styles.lede}>{copy.heroLede}</p>
               <div className={styles.heroActions}>
                 <ButtonLink
