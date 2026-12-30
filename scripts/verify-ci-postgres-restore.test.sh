@@ -21,6 +21,10 @@ case "$name" in
   pg_restore) for arg in "$@"; do case "$arg" in *.dump) test -s "$arg";; esac; done;;
   psql)
     sql=$(cat)
+    if printf '%s' "$sql" | grep -q restore-canonicalizer-regression; then
+      [ "${MOCK_CANONICALIZER_FAIL:-0}" != 1 ]
+      exit
+    fi
     if printf '%s' "$sql" | grep -q restore-diagnostic-schema-constraints; then
       case "$*" in *luminol_restore_drill*) printf 'Fixture/check_positive\tCHECK (value > 1)\n';; *) printf 'Fixture/check_positive\tCHECK (value > 0)\n';; esac
       exit 0
@@ -62,6 +66,9 @@ grep -q '^Constraint schema mismatch: Fixture/check_positive$' "$work/constraint
 grep -q '^Source DDL: CHECK (value > 0)$' "$work/constraint.out"
 grep -q '^Restored DDL: CHECK (value > 1)$' "$work/constraint.out"
 : > "$WIRE_LOG"
+if LUMINOL_CI_RESTORE=1 MOCK_CANONICALIZER_FAIL=1 sh "$script" > "$work/canonicalizer.out" 2>&1; then echo 'canonicalizer failure accepted' >&2; exit 1; fi
+grep -q '^dropdb --if-exists luminol_restore_drill$' "$WIRE_LOG"
+: > "$WIRE_LOG"
 if LUMINOL_CI_RESTORE=1 MOCK_CREATE_FAIL=1 sh "$script" > "$work/existing.out" 2>&1; then echo 'create failure accepted' >&2; exit 1; fi
 if grep -q '^dropdb' "$WIRE_LOG"; then echo 'attempted to delete pre-existing database' >&2; exit 1; fi
-printf 'PASS: non-CI, wrong database, round-trip orchestration, mismatch, schema diagnostic and pre-existing DB guards (mock only).\n'
+printf 'PASS: non-CI, wrong database, round-trip orchestration, mismatch, schema diagnostic, canonicalizer failure and pre-existing DB guards (mock only).\n'
