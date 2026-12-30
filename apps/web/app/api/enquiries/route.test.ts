@@ -454,6 +454,29 @@ describe('POST /api/enquiries', () => {
     expect(createKeyedEnquiry).not.toHaveBeenCalled();
   });
 
+  it('accepts a valid enquiry but strips private path and raw contact-like campaign data before storage', async () => {
+    const response = await POST(
+      createRequest({
+        ...validEnquiry,
+        landingPath: '/en/certificates/SYNTHETIC-only-verification-id',
+        utmSource: 'instagram',
+        utmMedium: 'paid_social',
+        utmCampaign: 'Hiver 2026 – psychologie',
+        utmContent: 'fixture@example.test',
+      }),
+    );
+    expect(response.status).toBe(201);
+    expect(createEnquiry).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        landingPath: null,
+        utmSource: 'instagram',
+        utmMedium: 'paid_social',
+        utmCampaign: 'Hiver 2026 – psychologie',
+        utmContent: null,
+      }),
+    });
+  });
+
   it('persists only submitted bounded campaign attribution fields', async () => {
     const campaignEnquiry = {
       ...validEnquiry,

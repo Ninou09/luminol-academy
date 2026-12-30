@@ -162,3 +162,42 @@ test('phone-first enquiry shows an accessible correction before sending unusable
   await expect(form.locator('.form-status-success')).toBeVisible();
   expect(submissions).toHaveLength(1);
 });
+
+test('enquiry avoids private referrer identifiers and contact-like marketing values', async ({
+  page,
+  baseURL,
+}) => {
+  const submissions: Record<string, unknown>[] = [];
+  await page.route('**/api/enquiries', async (route) => {
+    submissions.push(route.request().postDataJSON() as Record<string, unknown>);
+    await route.fulfill({ status: 201, json: { submitted: true } });
+  });
+  const referrer = new URL(
+    '/en/certificates/SYNTHETIC-only-verification-id',
+    baseURL!,
+  ).href;
+  await page.goto(
+    '/en/contact?utm_source=instagram&utm_medium=paid_social&utm_campaign=Hiver-2026&utm_content=fixture%40example.test',
+    { referer: referrer },
+  );
+  expect(await page.evaluate(() => document.referrer)).toBe(referrer);
+  const form = page.locator('.enquiry-form');
+  await form.locator('[name="name"]').fill('Synthetic attribution test');
+  await form.locator('[name="phone"]').fill('0555 12 34 56');
+  await form.locator('[name="school"]').selectOption('PSYCHOLOGY');
+  await form.locator('[name="consent"]').check();
+  await form.locator('[type="submit"]').click();
+  await expect(form.locator('.form-status-success')).toBeVisible();
+  expect(submissions).toHaveLength(1);
+  expect(submissions[0]).toMatchObject({
+    landingPath: '/en/contact',
+    utmSource: 'instagram',
+    utmMedium: 'paid_social',
+    utmCampaign: 'Hiver-2026',
+  });
+  expect(submissions[0]).not.toHaveProperty('utmContent');
+  expect(JSON.stringify(submissions)).not.toContain(
+    'SYNTHETIC-only-verification-id',
+  );
+  expect(JSON.stringify(submissions)).not.toContain('fixture@example.test');
+});

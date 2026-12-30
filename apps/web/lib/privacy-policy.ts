@@ -45,7 +45,7 @@ export const privacyPolicy: Record<Locale, PrivacyCopy> = {
         title: 'What we collect',
         body: [
           'When you send an enquiry we receive the details you enter: your name, your preferred contact method, a phone number or email address, the area you are interested in and, if you choose to add them, your city, delivery and timing preferences and a message.',
-          'We also record your consent, the page you started from, the language of the site and campaign tags in the link you followed (for example utm_source). We never ask for medical, financial or identity documents through this form.',
+          'We also record your consent, the relevant public page path, the language of the site and eligible campaign labels in the link you followed (for example utm_source). We never ask for medical, financial or identity documents through this form.',
         ],
       },
       {
@@ -139,7 +139,7 @@ export const privacyPolicy: Record<Locale, PrivacyCopy> = {
         title: 'Ce que nous collectons',
         body: [
           'Lorsque vous envoyez une demande, nous recevons les informations saisies : votre nom, votre moyen de contact préféré, un numéro de téléphone ou une adresse e-mail, le domaine qui vous intéresse et, si vous les ajoutez, votre ville, vos préférences de format et de calendrier et un message.',
-          'Nous enregistrons aussi votre consentement, la page de départ, la langue du site et les paramètres de campagne du lien suivi (par exemple utm_source). Nous ne demandons jamais de documents médicaux, financiers ou d’identité via ce formulaire.',
+          'Nous enregistrons aussi votre consentement, le chemin de la page publique concernée, la langue du site et les libellés de campagne admissibles du lien suivi (par exemple utm_source). Nous ne demandons jamais de documents médicaux, financiers ou d’identité via ce formulaire.',
         ],
       },
       {
@@ -233,7 +233,7 @@ export const privacyPolicy: Record<Locale, PrivacyCopy> = {
         title: 'ما الذي نجمعه',
         body: [
           'عند إرسال طلب نتلقى البيانات التي تُدخلها: اسمك، ووسيلة التواصل المفضلة، ورقم الهاتف أو البريد الإلكتروني، والمجال الذي يهمك، وإن أردت إضافتها: مدينتك وتفضيلات الصيغة والتوقيت ورسالة.',
-          'كما نسجّل موافقتك، والصفحة التي بدأت منها، ولغة الموقع، ووسوم الحملة في الرابط الذي اتبعته (مثل utm_source). ولا نطلب أبدًا وثائق طبية أو مالية أو تعريفية عبر هذه الاستمارة.',
+          'كما نسجّل موافقتك، ومسار الصفحة العامة ذات الصلة، ولغة الموقع، ووسوم الحملة المقبولة في الرابط الذي اتبعته (مثل utm_source). ولا نطلب أبدًا وثائق طبية أو مالية أو تعريفية عبر هذه الاستمارة.',
         ],
       },
       {
