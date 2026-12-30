@@ -1,3 +1,6 @@
+import type { CertificateStatus } from '@luminol/database';
+import { isLearnerEnrollmentAccessible } from './learner-enrollment-access';
+
 export type EnrollmentStatus = 'PENDING' | 'ACTIVE' | 'COMPLETED' | 'CANCELLED';
 
 export interface DashboardEnrollmentRow {
@@ -7,11 +10,18 @@ export interface DashboardEnrollmentRow {
   startedAt: Date | null;
   completedAt: Date | null;
   expiresAt: Date | null;
-  course: { id: string; slug: string; title: string };
+  course: {
+    id: string;
+    slug: string;
+    title: string;
+    published: boolean;
+    lessonIds: string[];
+  };
 }
 
 export interface DashboardRecordRow {
   courseId: string;
+  lessonId: string;
   progress: number;
   status: 'NOT_STARTED' | 'IN_PROGRESS' | 'COMPLETED';
   lastActivityAt: Date;
@@ -22,9 +32,16 @@ export interface DashboardCertificateRow {
   verificationId: string;
   issuedAt: Date;
   revokedAt: Date | null;
+  status: CertificateStatus;
   publiclyVisible: boolean;
   recipientName: string | null;
   course: { slug: string; title: string };
+}
+
+export function isDashboardCertificateValid(
+  certificate: Pick<DashboardCertificateRow, 'status' | 'revokedAt'>,
+): boolean {
+  return certificate.status === 'ACTIVE' && certificate.revokedAt === null;
 }
 
 export interface LearnerCourse {
@@ -39,6 +56,7 @@ export interface LearnerCourse {
   enrolledAt: Date;
   lastActivityAt: Date | null;
   expiresAt: Date | null;
+  coursePublished: boolean;
 }
 
 export interface LearnerDashboard {
@@ -60,6 +78,7 @@ export function buildLearnerDashboard(
   enrollments: DashboardEnrollmentRow[],
   records: DashboardRecordRow[],
   certificates: DashboardCertificateRow[],
+  now = new Date(),
 ): LearnerDashboard {
   const recordsByCourse = new Map<string, DashboardRecordRow[]>();
 
@@ -69,57 +88,64 @@ export function buildLearnerDashboard(
     recordsByCourse.set(record.courseId, courseRecords);
   }
 
-  const courses = enrollments
-    .filter(({ status }) => status !== 'CANCELLED')
-    .map((enrollment) => {
-      const courseRecords = recordsByCourse.get(enrollment.course.id) ?? [];
-      const progress =
-        courseRecords.length > 0
-          ? clampProgress(
-              courseRecords.reduce(
-                (total, record) => total + clampProgress(record.progress),
-                0,
-              ) / courseRecords.length,
-            )
-          : enrollment.status === 'COMPLETED'
-            ? 100
-            : 0;
-      const lastActivityAt =
-        courseRecords
-          .map(({ lastActivityAt }) => lastActivityAt)
-          .sort((left, right) => right.getTime() - left.getTime())[0] ?? null;
+  const courses = enrollments.map((enrollment) => {
+    const lessonIds = new Set(enrollment.course.lessonIds);
+    const courseRecords = (
+      recordsByCourse.get(enrollment.course.id) ?? []
+    ).filter(({ lessonId }) => lessonIds.has(lessonId));
+    const progress =
+      lessonIds.size > 0
+        ? clampProgress(
+            courseRecords.reduce(
+              (total, record) => total + clampProgress(record.progress),
+              0,
+            ) / lessonIds.size,
+          )
+        : enrollment.status === 'COMPLETED'
+          ? 100
+          : 0;
+    const lastActivityAt =
+      courseRecords
+        .map(({ lastActivityAt }) => lastActivityAt)
+        .sort((left, right) => right.getTime() - left.getTime())[0] ?? null;
 
-      return {
-        id: enrollment.course.id,
-        enrollmentId: enrollment.id,
-        slug: enrollment.course.slug,
-        title: enrollment.course.title,
-        status: enrollment.status,
-        progress,
-        completedLessons: courseRecords.filter(
-          ({ status }) => status === 'COMPLETED',
-        ).length,
-        totalLessons: courseRecords.length,
-        enrolledAt: enrollment.enrolledAt,
-        lastActivityAt,
-        expiresAt: enrollment.expiresAt,
-      };
-    });
+    return {
+      id: enrollment.course.id,
+      enrollmentId: enrollment.id,
+      slug: enrollment.course.slug,
+      title: enrollment.course.title,
+      status: enrollment.status,
+      progress,
+      completedLessons: courseRecords.filter(
+        ({ status }) => status === 'COMPLETED',
+      ).length,
+      totalLessons: lessonIds.size,
+      coursePublished: enrollment.course.published,
+      enrolledAt: enrollment.enrolledAt,
+      lastActivityAt,
+      expiresAt: enrollment.expiresAt,
+    };
+  });
 
+  const studyCourses = courses.filter(({ status }) => status !== 'CANCELLED');
   return {
     courses,
     certificates,
     summary: {
-      activeCourses: courses.filter(({ status }) => status === 'ACTIVE').length,
+      activeCourses: courses.filter((course) =>
+        isLearnerEnrollmentAccessible(course, now, 'active'),
+      ).length,
       completedCourses: courses.filter(({ status }) => status === 'COMPLETED')
         .length,
-      validCertificates: certificates.filter(({ revokedAt }) => !revokedAt)
+      validCertificates: certificates.filter(isDashboardCertificateValid)
         .length,
       averageProgress:
-        courses.length > 0
+        studyCourses.length > 0
           ? Math.round(
-              courses.reduce((total, course) => total + course.progress, 0) /
-                courses.length,
+              studyCourses.reduce(
+                (total, course) => total + course.progress,
+                0,
+              ) / studyCourses.length,
             )
           : 0,
     },

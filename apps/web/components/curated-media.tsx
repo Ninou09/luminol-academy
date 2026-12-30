@@ -34,6 +34,7 @@ export function CuratedMedia({
   existingProvenanceId,
   wideSingle = false,
   programmeFinish = false,
+  editorialClosing = false,
 }: {
   photos: readonly PeoplePhoto[];
   locale: Locale;
@@ -42,6 +43,7 @@ export function CuratedMedia({
   existingProvenanceId?: string | undefined;
   wideSingle?: boolean;
   programmeFinish?: boolean;
+  editorialClosing?: boolean;
 }) {
   if (!photos.length) return null;
   return (
@@ -49,6 +51,7 @@ export function CuratedMedia({
       className={styles.media}
       data-curated-media
       data-programme-finish={programmeFinish || undefined}
+      data-editorial-closing={editorialClosing || undefined}
       data-curated-wide={(wideSingle && photos.length === 1) || undefined}
       aria-label={title ?? label[locale]}
       aria-describedby={existingProvenanceId}
@@ -89,7 +92,9 @@ export function CuratedMedia({
           </figure>
         ))}
       </div>
-      {existingProvenanceId ? null : <CuratedMediaNote locale={locale} />}
+      {existingProvenanceId || editorialClosing ? null : (
+        <CuratedMediaNote locale={locale} />
+      )}
     </section>
   );
 }

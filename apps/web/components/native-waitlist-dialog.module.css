@@ -556,7 +556,7 @@
   :global(
     .enquiry-form[data-enquiry-confirmed='true']
       .form-actions
-      > :not(.form-status)
+      > :not(.form-status, [data-enquiry-account-next])
   ) {
   display: none;
 }

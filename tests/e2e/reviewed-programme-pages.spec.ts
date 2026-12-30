@@ -77,6 +77,41 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
   });
 }
 
+for (const locale of ['en', 'fr', 'ar'] as const) {
+  test(`${locale} programme case variants resolve to one canonical detail route`, async ({
+    request,
+    baseURL,
+  }) => {
+    const query = '?utm_source=synthetic&utm_medium=qa';
+    for (const [alias, canonical] of [
+      ['SCHEMA-THERAPY-COURSE', 'schema-therapy-course'],
+      ['ACT-THERAPY-TECHNIQUES-COURSE', 'acceptance-commitment-therapy-act'],
+    ]) {
+      const expectedPath = `/${locale}/programmes/${canonical}`;
+      const response = await request.get(
+        `/${locale}/programmes/${alias}${query}`,
+        { maxRedirects: 0 },
+      );
+      expect(response.status()).toBe(308);
+      const destination = new URL(response.headers().location!, baseURL);
+      expect(destination.pathname).toBe(expectedPath);
+      expect(destination.search).toBe(query);
+
+      const detail = await request.get(
+        destination.pathname + destination.search,
+      );
+      expect(detail.status()).toBe(200);
+      const html = await detail.text();
+      const canonicalLinks =
+        html.match(/<link[^>]+rel="canonical"[^>]+>/g) ?? [];
+      expect(canonicalLinks).toHaveLength(1);
+      const canonicalLink = canonicalLinks[0];
+      expect(canonicalLink).toContain(`${expectedPath}"`);
+      expect(canonicalLink).not.toContain('utm_source');
+    }
+  });
+}
+
 test('catalogue outline routes use internal programme details and no fake waitlist', async ({
   page,
 }) => {

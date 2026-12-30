@@ -1,3 +1,4 @@
+import './billing.css';
 import { requireUser } from '@luminol/auth';
 import { getCustomerFinanceSummary } from '@luminol/finance/server';
 import {
@@ -12,6 +13,11 @@ import {
   getPortalCopy,
   getPortalStatusLabel,
 } from '../../lib/portal-localization';
+import {
+  getFinanceDisplayCopy,
+  getPaymentReceiptState,
+  getSubscriptionPeriodKey,
+} from '../../lib/finance-display';
 import { getPortalRequestLocale } from '../../lib/request-locale';
 
 export default async function FinancePage() {
@@ -20,6 +26,17 @@ export default async function FinancePage() {
   const portalCopy = getPortalCopy(locale);
   const copy = portalCopy.finance;
   const finance = await getCustomerFinanceSummary(user.id);
+  const display = getFinanceDisplayCopy(locale);
+  const now = new Date();
+  const date = (value: Date) =>
+    formatLocalizedDate(value, locale, {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    });
+  const receipts = new Map(
+    finance.receipts.map((receipt) => [receipt.paymentIntentId, receipt]),
+  );
 
   return (
     <main>
@@ -40,12 +57,21 @@ export default async function FinancePage() {
             <h2 id="invoice-title">{copy.invoices}</h2>
           </div>
           {finance.invoices.length ? (
-            <div className="certificate-list">
+            <div className="certificate-list billing-list">
               {finance.invoices.map((invoice) => (
                 <article key={invoice.id}>
                   <div>
                     <h3 dir="auto">{invoice.number}</h3>
-                    <p>{getPortalStatusLabel(locale, invoice.status)}</p>
+                    <p>
+                      {getPortalStatusLabel(locale, invoice.status)} ·{' '}
+                      {display.issued} {date(invoice.createdAt)}
+                    </p>
+                    {invoice.dueAt &&
+                    ['OPEN', 'PAST_DUE'].includes(invoice.status) ? (
+                      <p>
+                        {display.due} {date(invoice.dueAt)}
+                      </p>
+                    ) : null}
                   </div>
                   <strong dir="auto">
                     {formatLocalizedCurrency(
@@ -66,28 +92,45 @@ export default async function FinancePage() {
             <h2 id="payment-title">{copy.payments}</h2>
           </div>
           {finance.payments.length ? (
-            <div className="certificate-list">
-              {finance.payments.map((payment) => (
-                <article key={payment.id}>
-                  <div>
-                    <h3 dir="auto">
-                      {formatLocalizedCurrency(
-                        payment.amountMinor,
-                        payment.currency,
-                        locale,
-                      )}
-                    </h3>
-                    <p>{getPortalStatusLabel(locale, payment.status)}</p>
-                  </div>
-                  <span>
-                    {finance.receipts.some(
-                      (receipt) => receipt.paymentIntentId === payment.id,
-                    )
-                      ? copy.receiptIssued
-                      : copy.receiptPending}
-                  </span>
-                </article>
-              ))}
+            <div className="certificate-list billing-list">
+              {finance.payments.map((payment) => {
+                const candidate = receipts.get(payment.id);
+                const receipt =
+                  candidate?.invoiceId === payment.invoiceId
+                    ? candidate
+                    : undefined;
+                const receiptState = getPaymentReceiptState(
+                  payment.status,
+                  Boolean(receipt),
+                );
+                return (
+                  <article key={payment.id}>
+                    <div>
+                      <h3 dir="auto">
+                        {formatLocalizedCurrency(
+                          payment.amountMinor,
+                          payment.currency,
+                          locale,
+                        )}
+                      </h3>
+                      <p>
+                        {getPortalStatusLabel(locale, payment.status)} ·{' '}
+                        {display.recorded} {date(payment.createdAt)}
+                      </p>
+                    </div>
+                    <span>
+                      {display[receiptState]}
+                      {receipt ? (
+                        <>
+                          {' '}
+                          <bdi>{receipt.receiptNumber}</bdi> ·{' '}
+                          {date(receipt.issuedAt)}
+                        </>
+                      ) : null}
+                    </span>
+                  </article>
+                );
+              })}
             </div>
           ) : (
             <p>{copy.noPayments}</p>
@@ -106,18 +149,21 @@ export default async function FinancePage() {
                 <h3 dir="auto">{subscription.pricingPlan.name}</h3>
                 <p>
                   {getPortalStatusLabel(locale, subscription.status)} ·{' '}
-                  {copy.renews}{' '}
-                  {formatLocalizedDate(subscription.currentPeriodEnd, locale, {
-                    day: 'numeric',
-                    month: 'long',
-                    year: 'numeric',
-                  })}
+                  {display[getSubscriptionPeriodKey(subscription, now)]}{' '}
+                  {date(subscription.currentPeriodEnd)}
                 </p>
               </article>
             ))
           ) : (
-            <p>{copy.noSubscriptions}</p>
+            <p>{display.noSubscriptions}</p>
           )}
+        </section>
+        <section className="dashboard-section" aria-labelledby="billing-help">
+          <h2 id="billing-help">{display.help}</h2>
+          <p>{display.note}</p>
+          <Link className="course-link" href={localizeHref(locale, '/support')}>
+            {display.contact}
+          </Link>
         </section>
       </div>
     </main>

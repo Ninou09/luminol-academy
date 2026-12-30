@@ -38,32 +38,39 @@ export function AssistantLauncher({
     setExpanded(false);
     button.current?.focus();
   }, []);
+  const launcher = (
+    <button
+      ref={button}
+      type="button"
+      disabled={!ready}
+      className={styles.launcher}
+      aria-expanded={expanded}
+      aria-controls={expanded ? 'luminol-assistant' : undefined}
+      aria-label={expanded ? text.close : text.open}
+      onClick={() => {
+        if (expanded) close();
+        else {
+          setStarted(true);
+          setExpanded(true);
+        }
+      }}
+    >
+      <Image
+        src="/media/people/luminol-assistant-v3.webp"
+        alt=""
+        width={56}
+        height={56}
+      />
+      <span className={styles.pulse} aria-hidden="true" />
+    </button>
+  );
   return (
-    <div className={styles.root}>
-      <button
-        ref={button}
-        type="button"
-        disabled={!ready}
-        className={styles.launcher}
-        aria-expanded={expanded}
-        aria-controls={expanded ? 'luminol-assistant' : undefined}
-        aria-label={expanded ? text.close : text.open}
-        onClick={() => {
-          if (expanded) close();
-          else {
-            setStarted(true);
-            setExpanded(true);
-          }
-        }}
-      >
-        <Image
-          src="/media/people/ai-assistant-avatar.webp"
-          alt=""
-          width={56}
-          height={56}
-        />
-        <span className={styles.pulse} aria-hidden="true" />
-      </button>
+    <div
+      className={styles.root}
+      data-assistant-launcher-root
+      data-assistant-expanded={expanded || undefined}
+    >
+      {launcher}
       {started && (
         <ChatPanel
           locale={locale}

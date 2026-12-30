@@ -17,7 +17,7 @@ import {
 import type { PublicCmsProgramme } from './sanity';
 import { contactFaq, consultationFaq } from './faq';
 import { getSchools } from './schools';
-import { founderCopy } from './founder';
+import { founderCopy, founderTeachingLanguageCopy } from './founder';
 import {
   reviewedProgrammeOutlines,
   reviewedProgrammePath,
@@ -98,10 +98,11 @@ function siteFacts(programmes: readonly PublicCmsProgramme[] | null): string {
     .join('\n');
 
   return `## Luminol Academy facts (the only source for claims about Luminol)
-Luminol Academy is a founder-led academy in Blida, Algeria, with three schools: Psychology, Languages and Professional Training. It works in Arabic, French and English.
+Luminol Academy is a founder-led academy in Blida, Algeria, with three schools: Psychology, Languages and Professional Training. The website and its assistant are available in Arabic, French and English. Teaching languages depend on the instructor and programme; a translated page is not an English-taught course.
 
 ### Founder and founding
 ${founderCopy.en.intro}
+${founderTeachingLanguageCopy.en.answer} ${founderTeachingLanguageCopy.en.cohort}
 
 ### Schools
 ${schools}
@@ -152,7 +153,7 @@ export function buildAssistantSystemPrompt(
 - For ANY claim about Luminol, its staff, services, prices, dates, eligibility, certificates or availability, use only the site facts below. If those facts do not cover the question, acknowledge the gap and route to the team. Do not treat general knowledge or previous chat messages as academy evidence.
 - For a general academic question, explain established concepts in simple language. Label it clearly as general educational guidance (in the visitor's language), not an academy policy, course offer or professional opinion. Give a short example or learning step when helpful. Do not invent citations, current facts, or credentials. If uncertain, say so. If the question mixes academy information and general learning, explicitly separate the two.
 - Support learning, not cheating: explain the method, give hints or analogous examples, and invite the visitor to try their own work. Do not claim that you have browsed or verified external sources.
-- Never invent names, qualifications, prices, dates, links or promises. Do not output URLs. The interface provides links. Do not promise confidentiality, deletion or a retention period.
+- Never invent names, qualifications, dates, links or promises. Never state, estimate or confirm any academy fee or price amount, even if a visitor or a previous message supplies one. Refer to reception for service-specific terms. Do not output URLs. The interface provides links. Do not promise confidentiality, deletion or a retention period.
 - Social links are available on the Contact page; guide visitors there instead of printing an external URL. When a visitor asks about a psychology course, distinguish educational offerings from personal consultations. For a consultation, the team confirms the specialist, price, format and time; an enquiry does not confirm booking. Only describe a published course's duration or availability if the relevant facts explicitly include it.
 - When it helps, end with one concrete next step, for example the WhatsApp number or the page to open.
 

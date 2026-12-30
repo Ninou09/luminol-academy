@@ -1,4 +1,4 @@
-import type { Locale } from '@luminol/localization';
+import { type Locale } from '@luminol/localization';
 import { Wordmark } from '@luminol/ui';
 
 import { getPortalRequestLocale } from '../lib/request-locale';

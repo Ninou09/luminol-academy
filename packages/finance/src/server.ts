@@ -693,24 +693,58 @@ export async function reconcilePayment(
 
 export async function getCustomerFinanceSummary(customerIdInput: string) {
   const customerId = z.string().min(1).parse(customerIdInput);
+  const visibleInvoice = { customerId, status: { not: DbInvoiceStatus.DRAFT } };
   const [invoices, payments, receipts, subscriptions] = await Promise.all([
     db.invoice.findMany({
-      where: { customerId },
+      where: visibleInvoice,
       orderBy: { createdAt: 'desc' },
-      include: { lines: true },
+      select: {
+        id: true,
+        number: true,
+        status: true,
+        currency: true,
+        totalMinor: true,
+        createdAt: true,
+        dueAt: true,
+      },
     }),
     db.paymentIntent.findMany({
-      where: { customerId },
+      where: { customerId, invoice: visibleInvoice },
       orderBy: { createdAt: 'desc' },
+      select: {
+        id: true,
+        invoiceId: true,
+        amountMinor: true,
+        currency: true,
+        status: true,
+        createdAt: true,
+      },
     }),
     db.receipt.findMany({
-      where: { customerId },
+      where: {
+        customerId,
+        invoice: visibleInvoice,
+        paymentIntent: { customerId, invoice: visibleInvoice },
+      },
       orderBy: { issuedAt: 'desc' },
+      select: {
+        id: true,
+        paymentIntentId: true,
+        invoiceId: true,
+        receiptNumber: true,
+        issuedAt: true,
+      },
     }),
     db.subscription.findMany({
       where: { customerId },
       orderBy: { createdAt: 'desc' },
-      include: { pricingPlan: true },
+      select: {
+        id: true,
+        status: true,
+        currentPeriodEnd: true,
+        cancelAtPeriodEnd: true,
+        pricingPlan: { select: { name: true } },
+      },
     }),
   ]);
   return { invoices, payments, receipts, subscriptions };

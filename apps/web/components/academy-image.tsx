@@ -54,11 +54,8 @@ export function AcademyImage({
           sizes={sizes}
           quality={90}
         />
-        {sceneKind !== 'photo' && (
-          <figcaption className={styles.credit}>
-            <span>{credit.label[locale]}</span>
-          </figcaption>
-        )}
+        {/* Commissioned artwork and photography retain alt and metadata,
+            without repeating a generic decorative credit over the image. */}
       </figure>
     );
   }

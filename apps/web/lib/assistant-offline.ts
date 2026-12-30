@@ -1,4 +1,10 @@
 import type { Locale } from '@luminol/localization';
+import { normaliseQuestion } from './assistant-text';
+import {
+  matchingReviewedProgrammes,
+  isPublishedSyllabusQuestion,
+  resolveAssistantSkill,
+} from './assistant-skills';
 
 import {
   officialAddress,
@@ -6,12 +12,13 @@ import {
   openingHours,
 } from './contact-channels';
 import { clinicalPathways } from './psychology-library';
-import {
-  reviewedProgrammeOutlines,
-  reviewedProgrammePath,
-} from './reviewed-programme-outlines';
+import { reviewedProgrammePath } from './reviewed-programme-outlines';
 import { getUpcomingEvents } from './events';
-import { founderCopy } from './founder';
+import {
+  founderCopy,
+  founderPath,
+  founderTeachingLanguageCopy,
+} from './founder';
 import { getUpcomingWorkshops } from './workshop-plan';
 import {
   isProgrammeWaitlist,
@@ -45,20 +52,7 @@ type Intent =
   | 'founder'
   | 'thanks';
 
-/** Lower-case, strip Latin accents and Arabic diacritics, unify alef forms. */
-export function normaliseQuestion(text: string): string {
-  return text
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/[ً-ٰٟـ]/g, '')
-    .replace(/[إأآ]/g, 'ا')
-    .replace(/ى/g, 'ي')
-    .replace(/ة/g, 'ه')
-    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
+export { normaliseQuestion } from './assistant-text';
 
 /**
  * Small, reviewed non-clinical educational glossary. These are general
@@ -576,36 +570,54 @@ function upcomingEvents(locale: Locale): string[] {
 // Only route explicit course/enrolment questions, not general explanations
 // of therapies or personal health questions.
 function matchingReviewedProgramme(question: string) {
+  const matches = matchingReviewedProgrammes(question);
+  return matches.length === 1 ? matches[0] : null;
+}
+
+/** A narrow, owner-confirmed FAQ skill. A request to explain the founder's
+ * biography in English is not a question about her teaching language. */
+export function founderTeachingLanguageAnswer(
+  question: string,
+  locale: Locale,
+): string | null {
   const text = normaliseQuestion(question);
-  if (
-    !/\b(course|courses|programme|programmes|program|programs|training|enrol|enroll|register|formation|formations|cours|inscription)\b|دوره|دورات|تكوين|برنامج|التسجيل/u.test(
+  const language =
+    /\b(languages?|langues?|english|anglais|french|francais|arabic|arabe)\b|اللغات|لغه|لغات|الانجليزيه|بالانجليزيه|الفرنسيه|بالفرنسيه|العربيه|بالعربيه/u.test(
       text,
-    )
+    );
+  const teachingVerb =
+    /\b(teach\w*|taught|enseign\w*|dispens\w*|interven\w*)\b|تدريس|تدرس|يدرس|تدرسين|تعليم/u.test(
+      text,
+    );
+  const instruction =
+    teachingVerb ||
+    /\b(courses?|classes|training|formation\w*|cours)\b|تكوين|دوره|دورات|برنامج/u.test(
+      text,
+    );
+  // “Explain/list the courses in English” specifies an answer language,
+  // unless the visitor explicitly asks which languages are used to teach.
+  const presentationRequest =
+    /^(?:please )?(?:list|explain|describe|summari[sz]e|tell me about|show|present|presente|explique|decris|liste|resume)\b|^(?:اشرح|اذكر|اعرض|لخص|صف)(?:\s|$)/u.test(
+      text,
+    );
+  const languageQuestion =
+    /\b(?:which|what) languages?\b|\bquelles? langues?\b|ما هي لغات|ما لغه|باي لغه|اي لغه/u.test(
+      text,
+    );
+  if (presentationRequest && !teachingVerb && !languageQuestion) return null;
+  const founder =
+    /\b(founder|fondatrice|kheddaoui|fettouma|fatima|fatma)\b|خداوي|فطومه|فاطمه|المؤسسه/u.test(
+      text,
+    );
+  const reviewed = matchingReviewedProgramme(question);
+  if (
+    !language ||
+    !instruction ||
+    (!founder && reviewed?.instructorHref !== founderPath)
   )
     return null;
-  const aliases: Record<string, readonly string[]> = {
-    'cbt-techniques-course': ['cbt', 'tcc', 'العلاج المعرفي السلوكي'],
-    'eft-training-course': ['eft', 'تحرير المشاعر'],
-    'schema-therapy-course': [
-      'schema therapy',
-      'therapie des schemas',
-      'العلاج بالمخططات',
-    ],
-    'acceptance-commitment-therapy-act': [
-      'act',
-      'acceptance and commitment therapy',
-      'التقبل والالتزام',
-      'العلاج بالتقبل والالتزام',
-    ],
-  };
-  const matches = reviewedProgrammeOutlines.filter((entry) =>
-    [
-      ...Object.values(entry.title),
-      ...(aliases[reviewedProgrammePath(entry.slug).split('/').at(-1) ?? ''] ??
-        []),
-    ].some((alias) => ` ${text} `.includes(` ${normaliseQuestion(alias)} `)),
-  );
-  return matches.length === 1 ? matches[0] : null;
+  const copy = founderTeachingLanguageCopy[locale];
+  return `${copy.answer} ${copy.cohort}`;
 }
 
 function catalogueAnswer(
@@ -872,6 +884,15 @@ const pages: Record<Intent, string> = {
 };
 
 export function assistantPages(question: string) {
+  if (medicalBoundary(question, 'en')) return ['/consultations'];
+  if (founderTeachingLanguageAnswer(question, 'en')) {
+    const programme = matchingReviewedProgramme(question);
+    return programme
+      ? [reviewedProgrammePath(programme.slug), founderPath]
+      : [founderPath];
+  }
+  const skill = resolveAssistantSkill(question, 'en');
+  if (skill) return skill.pages;
   if (isGeneralAcademicQuestion(question)) return [];
   const specific = matchingReviewedProgramme(question);
   const topics = questionTopics(question).slice(0, 2);
@@ -883,8 +904,55 @@ export function assistantPages(question: string) {
   return paths.length ? [...new Set(paths)].slice(0, 3) : ['/contact'];
 }
 
+/** A course title can itself contain a clinical word. Permit only the complete,
+ * unambiguous teaching-language question with a reviewed founder-led title,
+ * never a mixed question or general diagnosis request. */
+function isNamedCourseTeachingLanguageQuestion(question: string): boolean {
+  const entry = matchingReviewedProgramme(question);
+  if (!entry || entry.instructorHref !== founderPath) return false;
+  if (!founderTeachingLanguageAnswer(question, 'en')) return false;
+  const text = normaliseQuestion(question);
+  const titles = [
+    ...Object.values(entry.title),
+    // Alternate wording of this published course's name, not a medical query.
+    ...(entry.slug === 'child-psychology-diagnosis-intervention'
+      ? [
+          'child psychology diagnosis and intervention',
+          'psychologie de l’enfant diagnostic et intervention',
+        ]
+      : []),
+  ];
+  return titles.some((title) => {
+    const token = ` ${normaliseQuestion(title)} `;
+    if (!` ${text} `.includes(token)) return false;
+    const template = ` ${text} `.replace(token, ' course_title ').trim();
+    return (
+      /^is (?:the )?(?:course_title course|course course_title) (?:taught|offered|delivered|available) in (?:english|french|arabic)$/u.test(
+        template,
+      ) ||
+      /^(?:what|which) languages? (?:is|are) (?:the )?(?:course_title course|course course_title) taught in$/u.test(
+        template,
+      ) ||
+      /^(?:la formation|le cours) course_title est (?:elle|il) (?:dispensee?|enseignee?|proposee?|disponible) en (?:anglais|francais|arabe)$/u.test(
+        template,
+      ) ||
+      /^dans quelle langue (?:est dispensee|est enseignee) (?:la formation|le cours) course_title$/u.test(
+        template,
+      ) ||
+      /^هل (?:يتم تدريس|تدرس|يدرس) (?:دوره|برنامج|تكوين) course_title (?:باللغه ال|بال)(?:انجليزيه|فرنسيه|عربيه)$/u.test(
+        template,
+      )
+    );
+  });
+}
+
 export function medicalBoundary(question: string, locale: Locale) {
   const text = normaliseQuestion(question);
+  if (
+    isPublishedSyllabusQuestion(question) ||
+    isNamedCourseTeachingLanguageQuestion(question)
+  )
+    return null;
   if (
     !/diagnos|prescri|medication|dosage|what (treatment|medicine)|should i take|my symptoms|do i have (depression|anxiety|adhd|autism)|i (have|feel|am) (depressed|anxious|depression|anxiety)|mes symptomes|je suis (depressif|depressive|anxieux|anxieuse)|j ai (une depression|de l anxiete)|medicament|quel traitement|ordonnance|تشخيصي|شخصني|شخص حالتي|ما علاج|وصفه طبيه|دواء|جرعه|اعراضي|اعاني من (الاكتئاب|القلق)|اشعر بال(اكتئاب|قلق)/u.test(
       text,
@@ -906,6 +974,10 @@ export function answerFromSite(
 ): string {
   const boundary = medicalBoundary(question, locale);
   if (boundary) return boundary;
+  const teachingLanguage = founderTeachingLanguageAnswer(question, locale);
+  if (teachingLanguage) return teachingLanguage;
+  const skill = resolveAssistantSkill(question, locale);
+  if (skill) return skill.text;
   if (isGeneralAcademicQuestion(question))
     return generalOfflineAnswer(question, locale);
   const specific = matchingReviewedProgramme(question);

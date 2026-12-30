@@ -47,7 +47,8 @@
 }
 
 .portal-locale-switcher a:focus-visible {
-  outline: 2px solid var(--color-brand-gold-dark);
+  outline: 2px solid
+    var(--color-brand-gold-dark, var(--color-brand-gold-strong));
   outline-offset: 2px;
 }
 

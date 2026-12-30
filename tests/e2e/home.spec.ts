@@ -209,6 +209,13 @@ test('certificate verification does not reveal unknown or malformed records', as
 
   const malformed = await request.get('/certificates/short');
   expect(malformed.status()).toBe(404);
+  for (const locale of ['en', 'fr', 'ar']) {
+    const response = await request.get(`/${locale}/certificates/short`);
+    expect(response.status()).toBe(404);
+    expect(response.headers()['x-robots-tag']).toContain('noindex');
+    expect(response.headers()['cache-control']).toContain('no-store');
+    expect(response.headers()['referrer-policy']).toBe('no-referrer');
+  }
 });
 
 test.describe('authenticated launch journeys', () => {
@@ -236,6 +243,7 @@ test.describe('authenticated launch journeys', () => {
       page.getByRole('heading', { name: 'Certificate registry' }),
     ).toBeVisible();
     expect(protectedResponse?.headers()['cache-control']).toContain('no-store');
+    expect(protectedResponse?.headers()['x-robots-tag']).toContain('noindex');
     const staticAsset = await page
       .locator('script[src*="/_next/static/"]')
       .first()
@@ -288,6 +296,7 @@ test.describe('authenticated launch journeys', () => {
       new URL('/en/account', process.env.PLAYWRIGHT_PORTAL_BASE_URL!).href,
     );
     expect(account?.headers()['cache-control']).toContain('no-store');
+    expect(account?.headers()['x-robots-tag']).toContain('noindex');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page).toHaveURL(/\/account\/?$/);
     await page.goto(`${process.env.PLAYWRIGHT_PORTAL_BASE_URL}/finance`);

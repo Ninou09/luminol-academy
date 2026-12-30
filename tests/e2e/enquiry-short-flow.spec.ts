@@ -13,6 +13,17 @@ for (const locale of ['ar', 'fr', 'en'] as const) {
     });
     await page.goto(`/${locale}/contact`);
     const form = page.locator('.enquiry-form');
+    const entry = form.locator('[data-enquiry-account-entry]');
+    await expect(entry).toBeVisible();
+    await expect(entry.locator('a').first()).toHaveAttribute(
+      'href',
+      new RegExp('/' + locale + '/requests$'),
+    );
+    await expect(entry.locator('a').last()).toHaveAttribute(
+      'href',
+      new RegExp('/' + locale + '/sign-up[?]redirect_url='),
+    );
+    await expect(form.locator('[data-enquiry-account-next]')).toHaveCount(0);
     await form.locator('[name="name"]').fill('Enquiry browser test');
     await form.locator('[name="phone"]').fill('0555 12 34 56');
     await form.locator('[name="school"]').selectOption('PSYCHOLOGY');
@@ -21,8 +32,29 @@ for (const locale of ['ar', 'fr', 'en'] as const) {
     await form.locator('[type="submit"]').click();
     expect(submissions).toHaveLength(0);
     await form.locator('[name="consent"]').check();
+    const name = form.locator('[name="name"]');
+    await name.fill('   ');
+    await form.locator('[type="submit"]').click();
+    await expect(name).toBeFocused();
+    await expect(name).toHaveAttribute('aria-invalid', 'true');
+    await expect(name).toHaveAttribute('aria-describedby', 'error-name');
+    await expect(form.locator('#error-name')).toBeVisible();
+    expect(submissions).toHaveLength(0);
+    await name.fill(' A ');
+    await expect(name).toHaveAttribute('aria-invalid', 'true');
+    await name.fill('Enquiry browser test');
+    await expect(name).toHaveAttribute('aria-invalid', 'false');
+    await expect(form.locator('[name="phone"]')).toHaveValue('0555 12 34 56');
+    await expect(form.locator('[name="consent"]')).toBeChecked();
     await form.locator('[type="submit"]').click();
     await expect(form.locator('.form-status-success')).toBeVisible();
+    await expect(form.locator('[data-enquiry-account-entry]')).toHaveCount(0);
+    const next = form.locator('[data-enquiry-account-next]');
+    await expect(next).toBeVisible();
+    await expect(next.locator('a').first()).toHaveAttribute(
+      'href',
+      new RegExp('/' + locale + '/requests$'),
+    );
     expect(submissions).toHaveLength(1);
     expect(submissions[0]).toMatchObject({
       name: 'Enquiry browser test',
@@ -61,6 +93,12 @@ test('email enquiries preserve optional details after failure and can be retried
   await page.setViewportSize({ width: 320, height: 680 });
   await page.goto('/ar/consultations');
   const form = page.locator('.enquiry-form');
+  await expect(
+    form.locator('[data-enquiry-account-entry] a').first(),
+  ).toHaveAttribute(
+    'href',
+    /\/ar\/requests\?programme=psychology-consultation$/,
+  );
   await form.locator('[name="name"]').fill('Enquiry retry test');
   await form.locator('[name="preferredContact"]').selectOption('EMAIL');
   await expect(form.locator('[name="phone"]')).toHaveCount(0);
@@ -123,4 +161,43 @@ test('phone-first enquiry shows an accessible correction before sending unusable
   await form.locator('[type="submit"]').click();
   await expect(form.locator('.form-status-success')).toBeVisible();
   expect(submissions).toHaveLength(1);
+});
+
+test('enquiry avoids private referrer identifiers and contact-like marketing values', async ({
+  page,
+  baseURL,
+}) => {
+  const submissions: Record<string, unknown>[] = [];
+  await page.route('**/api/enquiries', async (route) => {
+    submissions.push(route.request().postDataJSON() as Record<string, unknown>);
+    await route.fulfill({ status: 201, json: { submitted: true } });
+  });
+  const referrer = new URL(
+    '/en/certificates/SYNTHETIC-only-verification-id',
+    baseURL!,
+  ).href;
+  await page.goto(
+    '/en/contact?utm_source=instagram&utm_medium=paid_social&utm_campaign=Hiver-2026&utm_content=fixture%40example.test',
+    { referer: referrer },
+  );
+  expect(await page.evaluate(() => document.referrer)).toBe(referrer);
+  const form = page.locator('.enquiry-form');
+  await form.locator('[name="name"]').fill('Synthetic attribution test');
+  await form.locator('[name="phone"]').fill('0555 12 34 56');
+  await form.locator('[name="school"]').selectOption('PSYCHOLOGY');
+  await form.locator('[name="consent"]').check();
+  await form.locator('[type="submit"]').click();
+  await expect(form.locator('.form-status-success')).toBeVisible();
+  expect(submissions).toHaveLength(1);
+  expect(submissions[0]).toMatchObject({
+    landingPath: '/en/contact',
+    utmSource: 'instagram',
+    utmMedium: 'paid_social',
+    utmCampaign: 'Hiver-2026',
+  });
+  expect(submissions[0]).not.toHaveProperty('utmContent');
+  expect(JSON.stringify(submissions)).not.toContain(
+    'SYNTHETIC-only-verification-id',
+  );
+  expect(JSON.stringify(submissions)).not.toContain('fixture@example.test');
 });

@@ -1,6 +1,8 @@
 import { formatLocalizedDate, localizeHref } from '@luminol/localization';
+import { isZoomParticipantLinksEnabled } from '@luminol/professional';
 import Link from 'next/link';
 
+import { StudentCalendarMonth } from '../../components/student-calendar-month';
 import { PortalHeader } from '../../components/portal-header';
 import { getLearnerSessionScheduleCopy } from '../../lib/learner-session-schedule-localization';
 import { getLearnerSessionSchedule } from '../../lib/learner-session-schedule.server';
@@ -11,6 +13,7 @@ export default async function LearnerSessionSchedulePage() {
   const locale = await getPortalRequestLocale();
   const copy = getLearnerSessionScheduleCopy(locale);
   const schedule = await getLearnerSessionSchedule();
+  const joinableSessionIds = new Set(schedule.joinableSessionIds);
 
   const dateTime = (value: Date, timeZone: string) =>
     formatLocalizedDate(value, locale, {
@@ -65,6 +68,19 @@ export default async function LearnerSessionSchedulePage() {
                   </div>
                 ) : null}
               </dl>
+              {joinableSessionIds.has(session.id) ? (
+                <form
+                  method="post"
+                  action={localizeHref(
+                    locale,
+                    `/schedule/${encodeURIComponent(session.id)}/join`,
+                  )}
+                >
+                  <button type="submit" className="course-link">
+                    {copy.joinZoom}
+                  </button>
+                </form>
+              ) : null}
             </div>
           </article>
         ))}
@@ -84,6 +100,18 @@ export default async function LearnerSessionSchedulePage() {
           </div>
         </section>
 
+        <StudentCalendarMonth
+          locale={locale}
+          now={new Date().toISOString()}
+          events={[...schedule.upcoming, ...schedule.past]
+            .filter((s) => s.status !== 'CANCELLED')
+            .map((s) => ({
+              id: s.id,
+              title: s.title ?? s.course.title,
+              startsAt: s.startsAt.toISOString(),
+              timeZone: s.timeZone,
+            }))}
+        />
         <section className="dashboard-section" aria-labelledby="upcoming-title">
           <div className="section-heading">
             <div>
@@ -128,6 +156,9 @@ export default async function LearnerSessionSchedulePage() {
           </div>
           <p>{copy.privacyBody}</p>
           <p>{copy.boundedNotice}</p>
+          {isZoomParticipantLinksEnabled(process.env) ? (
+            <p>{copy.zoomJoinNotice}</p>
+          ) : null}
         </section>
       </div>
     </main>

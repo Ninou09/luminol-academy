@@ -35,24 +35,31 @@ export const privacyPolicy: Record<Locale, PrivacyCopy> = {
     heroBody:
       'This page explains which personal data Luminol Academy receives through this website, why, and the choices you have.',
     updatedLabel: 'Last updated',
-    updated: '24 November 2026',
+    updated: '30 December 2026',
     contentsLabel: 'On this page',
     contactCta: 'Contact Luminol about your data',
     linkLabel: 'Privacy policy',
     sections: [
       {
+        id: 'contact-point',
+        title: 'Contact about your data',
+        body: [
+          'Luminol Academy can be contacted at Villa No. 2, Ezzayat Street, 09000 Blida, Algeria, or by email at luminolacademy09@gmail.com. This is the academy’s contact point for privacy requests.',
+        ],
+      },
+      {
         id: 'data',
         title: 'What we collect',
         body: [
           'When you send an enquiry we receive the details you enter: your name, your preferred contact method, a phone number or email address, the area you are interested in and, if you choose to add them, your city, delivery and timing preferences and a message.',
-          'We also record your consent, the page you started from, the language of the site and campaign tags in the link you followed (for example utm_source). We never ask for medical, financial or identity documents through this form.',
+          'We also record your consent, the relevant public page path, the language of the site and eligible campaign labels in the link you followed (for example utm_source). We never ask for medical, financial or identity documents through this form.',
         ],
       },
       {
         id: 'purpose',
         title: 'Why we use it',
         body: [
-          'Your details are used only to understand your request, guide you toward the right school or programme and follow up with you using the method you chose.',
+          'Your enquiry details are used to understand your request, guide you toward the right school or programme and follow up with you using the method you chose. An enquiry is not a booking, a commitment or a payment.',
           'The legal basis is your consent, given with the checkbox in the form. Your details are not sold and are not used for advertising.',
         ],
       },
@@ -61,7 +68,7 @@ export const privacyPolicy: Record<Locale, PrivacyCopy> = {
         title: 'Who processes it',
         body: [
           'Your enquiry is stored in Luminol’s database on secure hosting. Confirmation emails are sent through an email delivery provider, and the team may receive an internal notification of a new enquiry through a messaging service.',
-          'These providers act only on Luminol’s behalf. Workshop registrations use a separate Tally form, which has its own privacy terms.',
+          'Depending on the configured service, authorised providers may process information for the requested function. Workshop registrations use a separate Tally form, with its own privacy terms. The site also uses limited technical data, including pseudonymous request-limiting identifiers, to protect its services against abuse.',
           'OpenStreetMap supplies the map tiles. A typed starting point is sent to Photon to find the place. FOSSGIS receives the selected coordinates and the academy’s coordinates to calculate the driving route. If you choose “Use my location”, your browser asks permission first. Luminol does not store your starting point.',
         ],
       },
@@ -77,8 +84,9 @@ export const privacyPolicy: Record<Locale, PrivacyCopy> = {
         id: 'assistant',
         title: 'Luminol Assistant',
         body: [
-          'The website assistant is an automated AI helper. The site processes your message and recent exchanges. It may send them to Anthropic to generate a reply.',
-          'The assistant offers academy information and general educational guidance. It is not a therapist or a crisis service. Please do not share sensitive medical, financial, identity information or credentials with it.',
+          'The website assistant is an automated information helper. The local guide processes your message and recent exchanges without sending them to an external AI model. If the external AI option is made available and you separately choose it, the site may send the necessary message and recent exchanges to Anthropic to generate a reply. Changing your choice clears this chat but cannot undo messages already sent.',
+          'The assistant offers academy information and general educational guidance. It is not a therapist or a crisis service. Please do not share personal email addresses or phone numbers, sensitive medical, financial or identity information, or credentials with it.',
+          'Under the provider’s published standard commercial API terms, inputs and outputs are normally deleted within 30 days, subject to service, contractual, safety and legal exceptions. Clearing the local chat cannot erase messages already sent and the provider does not offer ad hoc deletion of a single API conversation.',
         ],
       },
       {
@@ -93,15 +101,15 @@ export const privacyPolicy: Record<Locale, PrivacyCopy> = {
         id: 'retention',
         title: 'How long we keep it',
         body: [
-          'Enquiry details are kept only as long as needed to respond and follow up, and for the relationship that may follow. After that they are deleted or anonymised.',
+          'Retention must be limited to what is needed to respond to the enquiry, follow up, and manage any resulting relationship or applicable legal obligation. You may ask the academy to review the need to retain particular data, including data held in related systems. There is no single storage period for every category of data.',
         ],
       },
       {
         id: 'rights',
         title: 'Your rights',
         body: [
-          'In line with Algerian Law No. 18-07 on the protection of natural persons in the processing of personal data, you can ask to access, correct or delete your data and you can withdraw your consent at any time.',
-          'To do so, write to luminolacademy09@gmail.com or send a request through the contact form. The team will confirm your identity before acting on the request.',
+          'Under Algerian Law No. 18-07 on personal data protection, as amended by Law No. 25-11 of 24 July 2025, you can request access, correction and, where legally permitted, erasure or blocking. You can withdraw consent and object to direct marketing. Required corrections are handled free of charge within the statutory ten-day period.',
+          'To do so, write to luminolacademy09@gmail.com or use the contact form. The team will verify identity proportionately before responding. Please do not send identity or medical documents through a public form. You may lodge a complaint with Algeria’s National Authority for Personal Data Protection (ANPDP).',
         ],
       },
       {
@@ -129,24 +137,31 @@ export const privacyPolicy: Record<Locale, PrivacyCopy> = {
     heroBody:
       'Cette page explique quelles données personnelles Luminol Academy reçoit via ce site, pourquoi, et quels sont vos choix.',
     updatedLabel: 'Dernière mise à jour',
-    updated: '24 novembre 2026',
+    updated: '30 décembre 2026',
     contentsLabel: 'Sur cette page',
     contactCta: 'Contacter Luminol au sujet de vos données',
     linkLabel: 'Politique de confidentialité',
     sections: [
       {
+        id: 'contact-point',
+        title: 'Contact au sujet de vos données',
+        body: [
+          'Vous pouvez contacter Luminol Academy à la Villa n° 2, rue Ezzayat, 09000 Blida, Algérie, ou à luminolacademy09@gmail.com. Il s’agit du point de contact de l’académie pour les demandes de confidentialité.',
+        ],
+      },
+      {
         id: 'data',
         title: 'Ce que nous collectons',
         body: [
           'Lorsque vous envoyez une demande, nous recevons les informations saisies : votre nom, votre moyen de contact préféré, un numéro de téléphone ou une adresse e-mail, le domaine qui vous intéresse et, si vous les ajoutez, votre ville, vos préférences de format et de calendrier et un message.',
-          'Nous enregistrons aussi votre consentement, la page de départ, la langue du site et les paramètres de campagne du lien suivi (par exemple utm_source). Nous ne demandons jamais de documents médicaux, financiers ou d’identité via ce formulaire.',
+          'Nous enregistrons aussi votre consentement, le chemin de la page publique concernée, la langue du site et les libellés de campagne admissibles du lien suivi (par exemple utm_source). Nous ne demandons jamais de documents médicaux, financiers ou d’identité via ce formulaire.',
         ],
       },
       {
         id: 'purpose',
         title: 'Pourquoi nous les utilisons',
         body: [
-          'Vos données servent uniquement à comprendre votre demande, à vous orienter vers la bonne école ou le bon programme et à vous recontacter par le moyen choisi.',
+          'Les données de votre demande servent à la comprendre, à vous orienter vers la bonne école ou le bon programme et à vous recontacter par le moyen choisi. Une demande de renseignements ne constitue ni une réservation, ni un engagement, ni un paiement.',
           'La base légale est votre consentement, donné par la case à cocher du formulaire. Vos données ne sont ni vendues ni utilisées à des fins publicitaires.',
         ],
       },
@@ -155,7 +170,7 @@ export const privacyPolicy: Record<Locale, PrivacyCopy> = {
         title: 'Qui les traite',
         body: [
           'Votre demande est conservée dans la base de données de Luminol sur un hébergement sécurisé. Les e-mails de confirmation passent par un prestataire d’envoi, et l’équipe peut recevoir une notification interne via un service de messagerie.',
-          'Ces prestataires agissent uniquement pour le compte de Luminol. Les inscriptions aux ateliers utilisent un formulaire Tally distinct, soumis à ses propres conditions.',
+          'Selon le service configuré, des prestataires autorisés peuvent traiter les informations nécessaires à la fonction demandée. Les inscriptions aux ateliers utilisent un formulaire Tally distinct, soumis à ses propres conditions. Le site utilise aussi des données techniques limitées, dont des identifiants pseudonymisés de limitation des requêtes, pour protéger ses services contre les abus.',
           'OpenStreetMap fournit les fonds de carte. Le point de départ saisi est transmis à Photon pour trouver le lieu. FOSSGIS reçoit les coordonnées choisies et celles de l’académie pour calculer le trajet en voiture. Si vous choisissez « Utiliser ma position », votre navigateur vous demande l’autorisation. Luminol ne conserve pas votre point de départ.',
         ],
       },
@@ -171,8 +186,9 @@ export const privacyPolicy: Record<Locale, PrivacyCopy> = {
         id: 'assistant',
         title: 'Assistant Luminol',
         body: [
-          'L’assistant du site est une aide automatique basée sur l’IA. Le site traite votre message et les échanges récents. Il peut les transmettre à Anthropic pour générer une réponse.',
-          'L’assistant fournit des informations sur l’académie et une aide générale à l’apprentissage. Il n’est ni un thérapeute ni un service d’urgence. Ne lui communiquez pas d’informations médicales, financières ou d’identité sensibles, ni de mots de passe.',
+          'L’assistant du site est une aide automatique à l’information. Le guide local traite votre message et les échanges récents sans les envoyer à un modèle externe. Si l’option IA externe est disponible et que vous la choisissez séparément, le site peut transmettre le message nécessaire et les échanges récents à Anthropic pour générer une réponse. Changer votre choix efface ce dialogue mais ne peut pas annuler les messages déjà transmis.',
+          'L’assistant fournit des informations sur l’académie et une aide générale à l’apprentissage. Il n’est ni un thérapeute ni un service d’urgence. Ne lui communiquez pas vos coordonnées personnelles (e-mail, téléphone), d’informations médicales, financières ou d’identité sensibles, ni de mots de passe.',
+          'Selon les conditions commerciales standard publiées par le fournisseur pour son API, les entrées et sorties sont normalement supprimées sous 30 jours, sous réserve d’exceptions liées au service, aux contrats, à la sécurité et à la loi. Effacer le dialogue local ne peut pas effacer les messages déjà transmis ; le fournisseur ne propose pas la suppression à la demande d’une conversation API individuelle.',
         ],
       },
       {
@@ -187,15 +203,15 @@ export const privacyPolicy: Record<Locale, PrivacyCopy> = {
         id: 'retention',
         title: 'Durée de conservation',
         body: [
-          'Les données d’une demande sont conservées le temps nécessaire pour répondre et assurer le suivi, ainsi que pour la relation qui peut en découler. Elles sont ensuite supprimées ou anonymisées.',
+          'La conservation doit être limitée au temps nécessaire à la réponse, au suivi et à la gestion de la relation qui peut en découler ou d’une obligation légale applicable. Vous pouvez demander à l’académie d’examiner la nécessité de conserver certaines données, y compris dans les systèmes associés. Il n’existe pas une durée unique pour toutes les catégories de données.',
         ],
       },
       {
         id: 'rights',
         title: 'Vos droits',
         body: [
-          'Conformément à la loi algérienne n° 18-07 relative à la protection des personnes physiques dans le traitement des données à caractère personnel, vous pouvez demander l’accès, la rectification ou la suppression de vos données et retirer votre consentement à tout moment.',
-          'Pour cela, écrivez à luminolacademy09@gmail.com ou envoyez une demande via le formulaire de contact. L’équipe vérifiera votre identité avant d’y donner suite.',
+          'Conformément à la loi algérienne n° 18-07 relative à la protection des données à caractère personnel, modifiée par la loi n° 25-11 du 24 juillet 2025, vous pouvez demander l’accès, la rectification et, lorsque la loi le permet, l’effacement ou le verrouillage. Vous pouvez retirer votre consentement et vous opposer à la prospection. Les rectifications requises sont traitées gratuitement dans le délai légal de dix jours.',
+          'Pour cela, écrivez à luminolacademy09@gmail.com ou utilisez le formulaire de contact. L’équipe vérifiera votre identité de façon proportionnée avant de répondre. N’envoyez pas de documents d’identité ou médicaux via un formulaire public. Vous pouvez déposer une réclamation auprès de l’Autorité nationale de protection des données à caractère personnel (ANPDP).',
         ],
       },
       {
@@ -223,24 +239,31 @@ export const privacyPolicy: Record<Locale, PrivacyCopy> = {
     heroBody:
       'توضّح هذه الصفحة البيانات الشخصية التي تتلقاها أكاديمية لومينول عبر هذا الموقع، وسبب ذلك، والخيارات المتاحة لك.',
     updatedLabel: 'آخر تحديث',
-    updated: '24 نوفمبر 2026',
+    updated: '30 ديسمبر 2026',
     contentsLabel: 'في هذه الصفحة',
     contactCta: 'تواصل مع لومينول بشأن بياناتك',
     linkLabel: 'سياسة الخصوصية',
     sections: [
       {
+        id: 'contact-point',
+        title: 'التواصل بشأن معطياتك',
+        body: [
+          'يمكن التواصل مع أكاديمية لومينول في شارع الزيات، فيلا رقم 2، البليدة 09000، الجزائر، أو عبر البريد الإلكتروني luminolacademy09@gmail.com. هذه جهة الاتصال بالأكاديمية للطلبات المتعلقة بالخصوصية.',
+        ],
+      },
+      {
         id: 'data',
         title: 'ما الذي نجمعه',
         body: [
           'عند إرسال طلب نتلقى البيانات التي تُدخلها: اسمك، ووسيلة التواصل المفضلة، ورقم الهاتف أو البريد الإلكتروني، والمجال الذي يهمك، وإن أردت إضافتها: مدينتك وتفضيلات الصيغة والتوقيت ورسالة.',
-          'كما نسجّل موافقتك، والصفحة التي بدأت منها، ولغة الموقع، ووسوم الحملة في الرابط الذي اتبعته (مثل utm_source). ولا نطلب أبدًا وثائق طبية أو مالية أو تعريفية عبر هذه الاستمارة.',
+          'كما نسجّل موافقتك، ومسار الصفحة العامة ذات الصلة، ولغة الموقع، ووسوم الحملة المقبولة في الرابط الذي اتبعته (مثل utm_source). ولا نطلب أبدًا وثائق طبية أو مالية أو تعريفية عبر هذه الاستمارة.',
         ],
       },
       {
         id: 'purpose',
         title: 'لماذا نستخدمها',
         body: [
-          'تُستخدم بياناتك فقط لفهم طلبك وتوجيهك نحو المدرسة أو البرنامج المناسب والتواصل معك بالوسيلة التي اخترتها.',
+          'تُستخدم بيانات طلبك لفهمه وتوجيهك نحو المدرسة أو البرنامج المناسب والتواصل معك بالوسيلة التي اخترتها. لا يشكّل طلب الاستعلام حجزًا أو التزامًا أو دفعًا.',
           'الأساس القانوني هو موافقتك المعطاة عبر خانة الاختيار في الاستمارة. لا تُباع بياناتك ولا تُستخدم لأغراض إعلانية.',
         ],
       },
@@ -249,7 +272,7 @@ export const privacyPolicy: Record<Locale, PrivacyCopy> = {
         title: 'من يعالجها',
         body: [
           'يُحفظ طلبك في قاعدة بيانات لومينول على استضافة آمنة. تُرسل رسائل التأكيد عبر مزوّد لإرسال البريد الإلكتروني، وقد يتلقى الفريق إشعارًا داخليًا بطلب جديد عبر خدمة مراسلة.',
-          'يعمل هؤلاء المزوّدون لحساب لومينول فقط. يتم التسجيل في الورشات عبر استمارة Tally منفصلة تخضع لشروط الخصوصية الخاصة بها.',
+          'بحسب الخدمة المهيأة، قد يعالج مزودون معتمدون المعلومات اللازمة للوظيفة المطلوبة. يتم التسجيل في الورشات عبر استمارة Tally منفصلة تخضع لشروط الخصوصية الخاصة بها. يستخدم الموقع أيضًا معطيات تقنية محدودة، منها معرفات مستعارة لتقييد عدد الطلبات، لحماية خدماته من إساءة الاستخدام.',
           'توفّر OpenStreetMap بيانات عرض الخريطة. يُرسل مكان الانطلاق المكتوب إلى Photon للبحث عنه. تتلقى FOSSGIS إحداثيات الانطلاق والأكاديمية لحساب المسار بالسيارة. عند اختيار «استخدم موقعي»، يطلب المتصفح إذنك أولًا. لا تحتفظ لومينول بنقطة الانطلاق.',
         ],
       },
@@ -265,8 +288,9 @@ export const privacyPolicy: Record<Locale, PrivacyCopy> = {
         id: 'assistant',
         title: 'مساعد لومينول',
         body: [
-          'مساعد الموقع أداة آلية تعمل بالذكاء الاصطناعي. يعالج الموقع رسالتك والمحادثات الأخيرة وقد يرسلها إلى Anthropic لإنشاء الرد.',
-          'يقدّم المساعد معلومات عن الأكاديمية وإرشادات تعليمية عامة. المساعد ليس معالجًا ولا خدمة طوارئ، يُرجى عدم مشاركة معلومات طبية أو مالية أو تعريفية حساسة أو كلمات المرور معه.',
+          'مساعد الموقع أداة آلية للمعلومات. يعالج الدليل المحلي رسالتك والمحادثات الأخيرة دون إرسالها إلى نموذج ذكاء اصطناعي خارجي. إذا كان خيار الذكاء الاصطناعي الخارجي متاحًا واخترته بشكل منفصل، فقد يرسل الموقع الرسالة اللازمة والمحادثات الأخيرة إلى Anthropic لإنشاء الرد. يتيح تغيير الاختيار مسح هذه المحادثة ولكنه لا يلغي الرسائل المرسلة سابقًا.',
+          'يقدّم المساعد معلومات عن الأكاديمية وإرشادات تعليمية عامة. المساعد ليس معالجًا ولا خدمة طوارئ، يُرجى عدم مشاركة بريدك الإلكتروني أو رقم هاتفك الشخصي أو معلومات طبية أو مالية أو تعريفية حساسة أو كلمات المرور معه.',
+          'وفق الشروط التجارية القياسية المنشورة لمزوّد واجهة برمجة التطبيقات، تُحذف المدخلات والمخرجات عادة خلال 30 يومًا، مع استثناءات تتعلق بالخدمة والعقود والسلامة والقانون. مسح المحادثة المحلية لا يمحو الرسائل المرسلة سابقًا، ولا يوفّر المزوّد حذف محادثة منفردة عبر الواجهة عند الطلب.',
         ],
       },
       {
@@ -281,15 +305,15 @@ export const privacyPolicy: Record<Locale, PrivacyCopy> = {
         id: 'retention',
         title: 'مدة الاحتفاظ',
         body: [
-          'تُحفظ بيانات الطلب للمدة اللازمة للرد والمتابعة وللعلاقة التي قد تنشأ بعد ذلك، ثم تُحذف أو تُجعل مجهولة الهوية.',
+          'يجب أن تقتصر مدة الاحتفاظ على ما يلزم للرد والمتابعة وإدارة العلاقة التي قد تنشأ أو الوفاء بالتزام قانوني مطبق. يمكن طلب مراجعة ضرورة الاحتفاظ بمعطيات محددة، بما في ذلك المعطيات الموجودة في الأنظمة المرتبطة. لا توجد مدة واحدة لجميع فئات المعطيات.',
         ],
       },
       {
         id: 'rights',
         title: 'حقوقك',
         body: [
-          'وفقًا للقانون الجزائري رقم 18-07 المتعلق بحماية الأشخاص الطبيعيين في مجال معالجة المعطيات ذات الطابع الشخصي، يمكنك طلب الاطلاع على بياناتك أو تصحيحها أو حذفها، وسحب موافقتك في أي وقت.',
-          'لذلك راسلنا على luminolacademy09@gmail.com أو أرسل طلبًا عبر استمارة التواصل، وسيتحقق الفريق من هويتك قبل تنفيذ الطلب.',
+          'وفقًا للقانون الجزائري رقم 18-07 المتعلق بحماية المعطيات ذات الطابع الشخصي، المعدل بالقانون رقم 25-11 المؤرخ في 24 يوليو 2025، يحق لكم طلب الولوج إلى معطياتكم وتصحيحها، وعند توفر الشروط القانونية محوها أو قفلها. ويمكن سحب الموافقة والاعتراض على التسويق المباشر. تتم التصحيحات اللازمة دون مقابل خلال الأجل القانوني البالغ عشرة أيام.',
+          'لذلك راسلنا على luminolacademy09@gmail.com أو استخدم استمارة التواصل. يتحقق الفريق من الهوية بطريقة متناسبة قبل الرد. يُرجى عدم إرسال وثائق الهوية أو الملفات الطبية عبر استمارة عامة. ويمكن تقديم شكوى إلى السلطة الوطنية لحماية المعطيات ذات الطابع الشخصي.',
         ],
       },
       {

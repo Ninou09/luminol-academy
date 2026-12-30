@@ -52,3 +52,16 @@ export function getLessonNavigation(
     next: lessons[currentIndex + 1] ?? null,
   };
 }
+
+/** A completion request may only redirect within its own published course. */
+export function getCourseCompletionReturnTo(
+  courseSlug: string,
+  requested: string | undefined,
+): string {
+  const fallback = `/courses/${encodeURIComponent(courseSlug)}`;
+  if (!requested || requested === fallback) return fallback;
+  const prefix = `${fallback}/lessons/`;
+  if (!requested.startsWith(prefix)) return fallback;
+  const slug = requested.slice(prefix.length);
+  return /^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(slug) ? requested : fallback;
+}

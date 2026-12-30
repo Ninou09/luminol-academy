@@ -89,12 +89,20 @@ jobs:
         with:
           name: typecheck-diagnostics
           path: typecheck.log
+      - name: Prepare isolated synthetic owner inbox database
+        run: |
+          docker exec ${{ job.services.postgres.id }} psql -U luminol -d luminol -v ON_ERROR_STOP=1 -c 'CREATE DATABASE luminol_owner_inbox_test;'
+          pnpm --filter @luminol/database exec prisma db execute --file prisma/migrations/20261227050000_synthetic_owner_access_inbox/migration.sql
+        env:
+          DATABASE_URL: postgresql://luminol:luminol@localhost:5432/luminol_owner_inbox_test
       - name: Run tests
         shell: bash
         run: |
           set -o pipefail
           pnpm test 2>&1 | tee test.log
+          node --experimental-strip-types --test packages/database/src/luminol-attendance.test.mjs packages/database/src/luminol-points-gate.test.mjs packages/database/src/luminol-welcome-coins.test.mjs packages/database/src/luminol-paid-allocation.test.mjs packages/database/src/luminol-zoom-evidence.test.mjs packages/database/src/luminol-coins-ledger-v2.test.mjs 2>&1 | tee -a test.log
         env:
+          SYNTHETIC_OWNER_INBOX_TEST_DATABASE_URL: postgresql://luminol:luminol@localhost:5432/luminol_owner_inbox_test
           TEST_DATABASE_URL: postgresql://luminol:luminol@localhost:5432/luminol
           DATABASE_URL: postgresql://luminol:luminol@localhost:5432/luminol
       - name: Upload test diagnostics
@@ -109,6 +117,16 @@ jobs:
           pnpm --filter @luminol/database verify:m16-organization-links
         env:
           DATABASE_URL: postgresql://luminol:luminol@localhost:5432/luminol
+      - name: Verify backup and restore on ephemeral PostgreSQL
+        timeout-minutes: 5
+        shell: bash
+        env:
+          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          sh scripts/verify-ci-postgres-restore.test.sh
+          test -n "$POSTGRES_CONTAINER"
+          docker exec -i -e LUMINOL_CI_RESTORE=1 "$POSTGRES_CONTAINER" sh -s < scripts/verify-ci-postgres-restore.sh
       - run: pnpm build
         env:
           DATABASE_URL: postgresql://luminol:luminol@localhost:5432/luminol
@@ -195,3 +213,91 @@ jobs:
           done
           echo "Production dependency audit failed after two blocking attempts."
           exit 1
+
+  synthetic-owner-crossrepo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: luminol_fixture
+          POSTGRES_DB: luminol_owner_inbox_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - '127.0.0.1:5432:5432'
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U luminol_fixture -d luminol_owner_inbox_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10.34.5
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Fetch pinned public CRM fixture source without credentials
+        env:
+          CRM_SHA: f9174d803f8aee9ff7f655a5db23141faea74c12
+          GIT_TERMINAL_PROMPT: '0'
+        run: |
+          set -euo pipefail
+          crm_root="$RUNNER_TEMP/synthetic-owner-crm"
+          git init "$crm_root"
+          git -C "$crm_root" -c credential.helper= fetch --no-tags --depth=1 https://github.com/Ninou09/luminol-academy-crm.git "$CRM_SHA"
+          git -C "$crm_root" checkout --detach FETCH_HEAD
+          test "$(git -C "$crm_root" rev-parse HEAD)" = "$CRM_SHA"
+          printf 'CRM fixture commit: %s\n' "$CRM_SHA"
+      - name: Build pinned CRM for the isolated loopback registration contract
+        working-directory: ${{ runner.temp }}/synthetic-owner-crm
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+      - name: Load only synthetic receipt migration into the isolated service
+        env:
+          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          test "$(docker port "$POSTGRES_CONTAINER" 5432/tcp)" = '127.0.0.1:5432'
+          docker exec -i "$POSTGRES_CONTAINER" psql -X -v ON_ERROR_STOP=1 --single-transaction -U luminol_fixture -d luminol_owner_inbox_test < packages/database/prisma/migrations/20261227050000_synthetic_owner_access_inbox/migration.sql
+      - name: Prepare separate synthetic enquiry database
+        env:
+          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+          DATABASE_URL: postgresql://luminol_fixture@127.0.0.1:5432/luminol_enquiry_test
+        run: |
+          set -euo pipefail
+          test "$(docker port "$POSTGRES_CONTAINER" 5432/tcp)" = '127.0.0.1:5432'
+          docker exec "$POSTGRES_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U luminol_fixture -d luminol_owner_inbox_test -c 'CREATE DATABASE luminol_enquiry_test;'
+          pnpm db:generate
+          pnpm --filter @luminol/database migrate:deploy
+      - name: Run and require the paired synthetic test
+        env:
+          SYNTHETIC_OWNER_CROSSREPO: '1'
+          SYNTHETIC_REGISTRATION_CROSSREPO: '1'
+          SYNTHETIC_OWNER_CRM_CHECKOUT: ${{ runner.temp }}/synthetic-owner-crm
+          SYNTHETIC_OWNER_INBOX_TEST_DATABASE_URL: postgresql://luminol_fixture@127.0.0.1:5432/luminol_owner_inbox_test
+        run: |
+          set -euo pipefail
+          node --version
+          report="$RUNNER_TEMP/synthetic-owner-crossrepo.json"
+          pnpm exec vitest run packages/database/src/synthetic-owner-crossrepo.integration.test.ts packages/database/src/portal-registration-crossrepo.integration.test.ts --reporter=default --reporter=json --outputFile.json="$report"
+          node --input-type=module -e 'import assert from "node:assert/strict"; import { readFileSync } from "node:fs"; const r = JSON.parse(readFileSync(process.argv[1], "utf8")); assert.equal(r.success, true); assert.equal(r.numPassedTests, 2); assert.equal(r.numPassedTests, r.numTotalTests); console.log("Executed and passed " + r.numPassedTests + " paired synthetic test(s).");' "$report"
+      - name: Require actual synthetic guest and consultation intake round trip
+        env:
+          SYNTHETIC_ENQUIRY_CROSSREPO: '1'
+          SYNTHETIC_OWNER_CRM_CHECKOUT: ${{ runner.temp }}/synthetic-owner-crm
+          DATABASE_URL: postgresql://luminol_fixture@127.0.0.1:5432/luminol_enquiry_test
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/synthetic-enquiry-crossrepo.json"
+          pnpm exec vitest run apps/portal/lib/student-enquiry-crossrepo.integration.test.ts --reporter=default --reporter=json --outputFile.json="$report"
+          node --input-type=module -e 'import assert from "node:assert/strict"; import { readFileSync } from "node:fs"; const r = JSON.parse(readFileSync(process.argv[1], "utf8")); assert.equal(r.success, true); assert.equal(r.numPassedTests, 1); assert.equal(r.numPassedTests, r.numTotalTests); console.log("Executed and passed the paired synthetic enquiry test.");' "$report"

@@ -9,10 +9,23 @@ import {
 } from '../../../lib/public-request.server';
 import { consumePublicRateLimit } from '../../../lib/public-rate-limit.server';
 import { buildAssistantSystemPrompt } from '../../../lib/assistant-knowledge.server';
+import {
+  resolveAssistantSkill,
+  resolveAssistantFollowUp,
+} from '../../../lib/assistant-skills';
 import { getPublicProgrammes } from '../../../lib/sanity';
+import {
+  assistantPriceReply,
+  assistantProviderDailyLimit,
+  assistantProviderInputFitsBudget,
+  hasProviderMonetaryAmount,
+  isAcademyPriceQuestion,
+} from '../../../lib/assistant-provider-policy';
+import { reserveAssistantProviderCall } from '../../../lib/assistant-provider-quota.server';
 import {
   answerFromSite,
   assistantPages,
+  founderTeachingLanguageAnswer,
   medicalBoundary,
 } from '../../../lib/assistant-offline';
 import {
@@ -20,6 +33,8 @@ import {
   disclosureReply,
   looksLikeCrisis,
   looksLikeSensitiveDisclosure,
+  asksForInternalSecrets,
+  internalSecretReply,
 } from '../../../lib/assistant-safety';
 
 /**
@@ -34,6 +49,7 @@ const CMS_TIMEOUT_MS = 2_500;
 const PROVIDER_TIMEOUT_MS = 17_000;
 const requestSchema = z.object({
   locale: z.enum(['en', 'fr', 'ar']).default('en'),
+  allowExternalProvider: z.boolean().default(false),
   messages: z
     .array(
       z.object({
@@ -70,6 +86,7 @@ function safeHistory({
         ({ content }) =>
           looksLikeCrisis(content) ||
           looksLikeSensitiveDisclosure(content) ||
+          asksForInternalSecrets(content) ||
           medicalBoundary(content, locale),
       )
     ) {
@@ -122,6 +139,8 @@ export async function POST(request: Request): Promise<Response> {
     headers.set('X-Luminol-Pages', '/contact');
     return replyWith('local', disclosureReply[locale]);
   }
+  if (asksForInternalSecrets(question))
+    return replyWith('local', internalSecretReply[locale]);
   const boundary = medicalBoundary(question, locale);
   if (boundary) {
     headers.set('X-Luminol-Pages', '/consultations');
@@ -143,6 +162,39 @@ export async function POST(request: Request): Promise<Response> {
 
   const pages = assistantPages(question);
   if (pages.length) headers.set('X-Luminol-Pages', pages.join(','));
+  // The founder’s teaching languages are an exact published fact, so the
+  // answer never depends on model guessing or temporary CMS availability.
+  const teachingLanguage = founderTeachingLanguageAnswer(question, locale);
+  if (teachingLanguage) {
+    headers.set('X-Luminol-Assistant-Skill', 'founder-teaching-language');
+    return replyWith('local', teachingLanguage);
+  }
+  const directSkill = resolveAssistantSkill(question, locale);
+  // The immediate previous visitor turn is the only context eligible for a
+  // deterministic follow-up. Never trust a client-supplied assistant answer.
+  const previous = messages.at(-3);
+  const safePrevious =
+    previous?.role === 'user' &&
+    !looksLikeCrisis(previous.content) &&
+    !looksLikeSensitiveDisclosure(previous.content) &&
+    !asksForInternalSecrets(previous.content) &&
+    !medicalBoundary(previous.content, locale)
+      ? previous.content
+      : undefined;
+  const contextualSkill =
+    !directSkill && safePrevious
+      ? resolveAssistantFollowUp(question, safePrevious, locale)
+      : null;
+  const skill = directSkill ?? contextualSkill;
+  if (skill) {
+    headers.set('X-Luminol-Assistant-Skill', skill.id);
+    headers.set('X-Luminol-Pages', skill.pages.join(','));
+    return replyWith('local', skill.text);
+  }
+  if (isAcademyPriceQuestion(question, safePrevious)) {
+    headers.set('X-Luminol-Pages', '/contact');
+    return replyWith('local', assistantPriceReply[locale]);
+  }
   // An unavailable guard must not cause unmetered calls to either external
   // service. The static academy guide still works without the CMS or model.
   if (limit || request.signal.aborted) {
@@ -154,10 +206,67 @@ export async function POST(request: Request): Promise<Response> {
   const offline = () => answerFromSite(question, locale, programmes);
 
   const apiKey = process.env.ANTHROPIC_API_KEY?.trim();
-  if (!apiKey || request.signal.aborted) {
+  // A browser choice alone is not a safety or legal approval. The provider
+  // remains off until the independent server switch and finite cap are set.
+  if (!result.data.allowExternalProvider || !apiKey || request.signal.aborted) {
     return replyWith('local', offline());
   }
-
+  const dailyLimit = assistantProviderDailyLimit(process.env);
+  if (dailyLimit === null) {
+    if (process.env.LUMINOL_ASSISTANT_PROVIDER_ENABLED === '1') {
+      console.info(
+        JSON.stringify({
+          event: 'assistant_provider_fallback',
+          requestId: headers.get('X-Request-Id'),
+          reason: 'invalid_configuration',
+        }),
+      );
+    }
+    return replyWith('local', offline());
+  }
+  const history = safeHistory(result.data);
+  let prompt: string;
+  try {
+    prompt = buildAssistantSystemPrompt(programmes);
+  } catch {
+    console.info(
+      JSON.stringify({
+        event: 'assistant_provider_fallback',
+        requestId: headers.get('X-Request-Id'),
+        reason: 'prompt_unavailable',
+      }),
+    );
+    return replyWith('local', offline());
+  }
+  if (!assistantProviderInputFitsBudget(prompt, history)) {
+    console.info(
+      JSON.stringify({
+        event: 'assistant_provider_fallback',
+        requestId: headers.get('X-Request-Id'),
+        reason: 'input_budget',
+      }),
+    );
+    return replyWith('local', offline());
+  }
+  const reservation = await reserveAssistantProviderCall(
+    dailyLimit,
+    headers.get('X-Request-Id'),
+  );
+  if (!reservation.allowed || request.signal.aborted) {
+    if (!reservation.allowed) {
+      console.info(
+        JSON.stringify({
+          event: 'assistant_provider_fallback',
+          requestId: headers.get('X-Request-Id'),
+          reason: reservation.reason,
+        }),
+      );
+    }
+    return replyWith('local', offline());
+  }
+  // Count every reserved attempt, including aborts, rejected outputs and
+  // upstream timeouts. Never refund a call because billing may still occur.
+  const startedAt = Date.now();
   try {
     const anthropic = new Anthropic({
       apiKey,
@@ -172,7 +281,7 @@ export async function POST(request: Request): Promise<Response> {
         system: [
           {
             type: 'text',
-            text: buildAssistantSystemPrompt(programmes),
+            text: prompt,
             cache_control: { type: 'ephemeral' },
           },
           {
@@ -180,7 +289,7 @@ export async function POST(request: Request): Promise<Response> {
             text: `The selected interface locale is ${locale}. Reply in the visitor's language, using that locale when the language is ambiguous.`,
           },
         ],
-        messages: safeHistory(result.data),
+        messages: history,
       },
       {
         signal: AbortSignal.any([
@@ -198,10 +307,31 @@ export async function POST(request: Request): Promise<Response> {
     if (
       answer.stop_reason !== 'end_turn' ||
       !reply ||
-      hasUnapprovedLink(reply)
+      hasUnapprovedLink(reply) ||
+      hasProviderMonetaryAmount(reply)
     ) {
+      // Only a fixed reason, never provider-generated text.
+      console.info(
+        JSON.stringify({
+          event: 'assistant_provider_fallback',
+          requestId: headers.get('X-Request-Id'),
+          reason: 'output_rejected',
+          durationMs: Date.now() - startedAt,
+        }),
+      );
       return replyWith('local', offline());
     }
+    console.info(
+      JSON.stringify({
+        event: 'assistant_provider_succeeded',
+        requestId: headers.get('X-Request-Id'),
+        durationMs: Date.now() - startedAt,
+        inputTokens: answer.usage?.input_tokens,
+        outputTokens: answer.usage?.output_tokens,
+        cacheCreationInputTokens: answer.usage?.cache_creation_input_tokens,
+        cacheReadInputTokens: answer.usage?.cache_read_input_tokens,
+      }),
+    );
     return replyWith('provider', reply);
   } catch (error) {
     if (!request.signal.aborted) {
@@ -209,6 +339,7 @@ export async function POST(request: Request): Promise<Response> {
         JSON.stringify({
           event: 'assistant_provider_failed',
           requestId: headers.get('X-Request-Id'),
+          durationMs: Date.now() - startedAt,
           status:
             error instanceof Anthropic.APIError ? error.status : undefined,
         }),

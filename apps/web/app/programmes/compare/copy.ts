@@ -3,6 +3,8 @@ export const comparisonCopy = {
     intro:
       'Place up to three programmes side by side to see what you’ll study and which options fit your plans.',
     picker: 'Build your comparison',
+    emptyHint:
+      'Choose two or three different programmes, or start with one to explore its details.',
     update: 'Show comparison',
     clear: 'Clear selection',
     available: 'Published programmes',
@@ -26,6 +28,8 @@ export const comparisonCopy = {
     intro:
       'Comparez jusqu’à trois formations côte à côte pour découvrir leur contenu et trouver celle qui vous convient.',
     picker: 'Composer votre comparaison',
+    emptyHint:
+      'Choisissez deux ou trois programmes différents, ou commencez par un seul pour découvrir ses détails.',
     update: 'Afficher la comparaison',
     clear: 'Effacer la sélection',
     available: 'Formations publiées',
@@ -49,6 +53,8 @@ export const comparisonCopy = {
     intro:
       'قارن بين ثلاثة برامج كحد أقصى لتتعرّف على محتواها وتختار ما يناسب أهدافك.',
     picker: 'اختر البرامج التي تريد مقارنتها',
+    emptyHint:
+      'اختر برنامجين أو ثلاثة برامج مختلفة، أو ابدأ ببرنامج واحد للاطلاع على تفاصيله.',
     update: 'اعرض المقارنة',
     clear: 'امسح الاختيارات',
     available: 'البرامج المنشورة',

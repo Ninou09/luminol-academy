@@ -53,9 +53,13 @@ test('Arabic mobile hero keeps RTL content and controls', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect(hero).toBeVisible();
   await expect(hero.getByRole('heading', { level: 1 })).toBeVisible();
-  await expect(
-    hero.getByText('Luminol Academy', { exact: true }),
-  ).toBeVisible();
+  // The repeated brand eyebrow intentionally gives way to the photo on
+  // phones. The official mark is still visible in the header.
+  await expect(hero.getByText('Luminol Academy', { exact: true })).toBeHidden();
+  await expect(page.locator('header [data-academy-logo]')).toBeVisible();
+  await expect(hero.locator('[data-hero-photo-credit]')).toContainText(
+    'أرشيف أكاديمية لومينول',
+  );
   await expect(hero.locator('a[href*="/consultations"]')).toBeVisible();
   await expect(hero.locator('a[href*="/programmes"]')).toBeVisible();
 

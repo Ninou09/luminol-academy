@@ -130,7 +130,7 @@ export default async function ComparePage({
     ),
   );
   const rawSelection = Array.isArray(params.programme)
-    ? params.programme.slice(0, comparisonLimit)
+    ? params.programme.slice(0, 40)
     : [params.programme];
   const selected = [
     ...new Set(
@@ -138,11 +138,13 @@ export default async function ComparePage({
         slug ? canonicalReviewedProgrammeSlug(slug) : slug,
       ),
     ),
-  ].flatMap((slug) => {
-    const entry =
-      slug && isPublicProgrammeSlug(slug) ? entries.get(slug) : undefined;
-    return entry ? [entry] : [];
-  });
+  ]
+    .flatMap((slug) => {
+      const entry =
+        slug && isPublicProgrammeSlug(slug) ? entries.get(slug) : undefined;
+      return entry ? [entry] : [];
+    })
+    .slice(0, comparisonLimit);
   const numberFormat = new Intl.NumberFormat(locale);
   const languages = new Intl.DisplayNames(locale, { type: 'language' });
   const columns = selected.map((entry) => {
@@ -243,7 +245,13 @@ export default async function ComparePage({
           <ShortlistTray entries={[...entries.values()]} locale={locale} />
         )}
         <section className={styles.picker} aria-labelledby="picker-title">
-          <h2 id="picker-title">{text.picker}</h2>
+          <div className={styles.pickerHeading}>
+            <h2 id="picker-title">{text.picker}</h2>
+            <span className={styles.selectionCount} data-comparison-count>
+              {numberFormat.format(selected.length)} /{' '}
+              {numberFormat.format(comparisonLimit)} · {text.selected}
+            </span>
+          </div>
           {programmes === null && (
             <p className={styles.notice}>{text.unavailable}</p>
           )}
@@ -277,6 +285,9 @@ export default async function ComparePage({
               {selected.length > 0 && <Link href={route}>{text.clear}</Link>}
             </div>
           </form>
+          {selected.length === 0 && (
+            <p className={styles.hint}>{text.emptyHint}</p>
+          )}
         </section>
 
         {columns.length > 0 && (
@@ -321,6 +332,7 @@ export default async function ComparePage({
             <div className={styles.cards} data-count={columns.length}>
               {columns.map((column, columnIndex) => (
                 <article
+                  data-school-tone={column.school}
                   key={column.slug}
                   id={'compare-' + column.slug}
                   data-comparison-programme={column.slug}
@@ -338,9 +350,11 @@ export default async function ComparePage({
                       <div
                         key={label}
                         data-difference={
-                          new Set(
-                            columns.map((item) => item.values[index] || null),
-                          ).size > 1 || undefined
+                          (columns.length > 1 &&
+                            new Set(
+                              columns.map((item) => item.values[index] || null),
+                            ).size > 1) ||
+                          undefined
                         }
                       >
                         <dt>{label}</dt>
@@ -393,7 +407,10 @@ export default async function ComparePage({
                           </small>
                         </Link>
                       ) : maximumSelected ? (
-                        <span className={styles.libraryItem}>
+                        <span
+                          className={styles.libraryItem}
+                          aria-disabled="true"
+                        >
                           <bdi>{entry.title}</bdi>
                         </span>
                       ) : (

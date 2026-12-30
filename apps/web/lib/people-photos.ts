@@ -28,6 +28,19 @@ export const illustrativePhotoCredit = {
   license: 'Luminol Academy commissioned photography (AI-assisted)',
 } as const;
 
+/** A decorative internal source does not need a repeated visible credit. Real
+ * documented archive and external credits are retained; alt and provenance
+ * are never removed. Select by source, not a translated label substring. */
+export function photoCreditCaption(
+  photo: PeoplePhoto,
+  locale: Locale,
+): string | null {
+  const credit = photo.credit;
+  return !credit || credit.source === illustrativePhotoCredit.source
+    ? null
+    : credit.label[locale];
+}
+
 const photo = (
   name: string,
   width: number,

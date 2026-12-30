@@ -263,6 +263,14 @@ describe.skipIf(!testUrl)(
       await createEnrollment(enroll);
       runtime.clerkId = id('learner');
       expect(
+        await getLearnerCourse((await requireUser()).id, id('programme')),
+      ).toBeNull();
+      runtime.clerkId = id('owner');
+      await createEnrollment(
+        form({ userId: learnerId, courseId, accessConfirmation: 'confirmed' }),
+      );
+      runtime.clerkId = id('learner');
+      expect(
         (await getLearnerDashboard((await requireUser()).id)).courses.map(
           (c) => c.id,
         ),

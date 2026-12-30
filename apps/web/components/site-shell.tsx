@@ -112,6 +112,8 @@ const learningLabel = {
 } as const;
 
 type SiteShellProps = {
+  homeAccents?: boolean;
+  hideNewsletter?: boolean;
   founderTheme?: boolean;
   locationDetail?: LocationCrumb[];
   locationIndexable?: boolean;
@@ -120,6 +122,7 @@ type SiteShellProps = {
 
 export async function SiteHeader({
   founderTheme = false,
+  homeAccents = false,
   locationDetail,
   locationIndexable = true,
   locationPathname,
@@ -136,6 +139,7 @@ export async function SiteHeader({
       <header
         className={styles.header}
         data-founder-theme={founderTheme || undefined}
+        data-home-accents={homeAccents || undefined}
       >
         <div className={styles.headerInner}>
           <CurrentPageLink
@@ -304,6 +308,11 @@ export async function SiteHeader({
                   match: '/events',
                 },
                 {
+                  href: localizeHref(locale, '/search'),
+                  label: discoverCopy[locale].search,
+                  match: '/search',
+                },
+                {
                   href: localizeHref(locale, '/psy-library'),
                   label: libraryLabel[locale],
                   match: '/psy-library',
@@ -357,6 +366,7 @@ export async function SiteHeader({
 
 export async function SiteFooter({
   founderTheme = false,
+  hideNewsletter = false,
 }: SiteShellProps = {}) {
   const locale = await getRequestLocale();
   const copy = getPublicCopy(locale);
@@ -366,10 +376,12 @@ export async function SiteFooter({
       className={styles.footer}
       data-founder-theme={founderTheme || undefined}
     >
-      <NewsletterSignup
-        locale={locale}
-        privacyHref={localizeHref(locale, '/privacy')}
-      />
+      {!hideNewsletter && (
+        <NewsletterSignup
+          locale={locale}
+          privacyHref={localizeHref(locale, '/privacy')}
+        />
+      )}
       <div className={styles.footerMain}>
         <div className={styles.footerBrand}>
           <CurrentPageLink href={localizeHref(locale, '/')} activePathname="/">

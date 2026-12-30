@@ -19,11 +19,7 @@ import Image from 'next/image';
 import { SiteFooter, SiteHeader } from '../../components/site-shell';
 import { founderExperience, founderPath } from '../../lib/founder';
 import { illustrativePhotoCredit } from '../../lib/people-photos';
-import {
-  clinicalPathways,
-  familyPathways,
-  founderProgrammeSource,
-} from '../../lib/psychology-library';
+import { clinicalPathways, familyPathways } from '../../lib/psychology-library';
 import { reviewedProgrammePath } from '../../lib/reviewed-programme-outlines';
 import { getRequestLocale } from '../../lib/request-locale';
 import {
@@ -51,7 +47,7 @@ const copy = {
     source: 'Based on Kheddaoui Fettouma’s published course outlines.',
     outline: 'View programme',
     act: 'View the Academy’s ACT programme',
-    personal: 'See all programmes on her site',
+    personal: 'See all Academy programmes',
   },
   fr: {
     title: 'Bibliothèque de psychologie',
@@ -72,7 +68,7 @@ const copy = {
     source: 'D’après les plans de formation publiés par Kheddaoui Fettouma.',
     outline: 'Voir le programme',
     act: 'Voir la formation ACT de l’académie',
-    personal: 'Voir toutes les formations sur son site',
+    personal: 'Voir tous les programmes de l’académie',
   },
   ar: {
     title: 'المكتبة النفسية',
@@ -92,7 +88,7 @@ const copy = {
     source: 'استنادًا إلى محاور التكوين المنشورة على موقع خداوي فطومة.',
     outline: 'عرض البرنامج',
     act: 'اطّلع على برنامج ACT في الأكاديمية',
-    personal: 'استعرض جميع الدورات على موقعها',
+    personal: 'استعرض جميع برامج الأكاديمية',
   },
 } as const;
 
@@ -289,14 +285,15 @@ export default async function PsychologyLibrary() {
 
         <p className={styles.credit}>
           {text.source}{' '}
-          <a href={founderProgrammeSource}>
-            {text.personal}{' '}
-            <span className="external-arrow" aria-hidden="true" />
+          <a href={localizeHref(locale, '/programmes')}>
+            {text.personal} <span aria-hidden="true">{direction}</span>
           </a>
         </p>
         <CuratedMedia
           photos={curatedMedia.library}
           locale={locale}
+          wideSingle
+          editorialClosing
           title={
             {
               en: 'A place for reading and reflection',

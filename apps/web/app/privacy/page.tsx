@@ -61,7 +61,7 @@ export default async function PrivacyPage() {
           <p className={styles.lede}>{copy.heroBody}</p>
           <p className={styles.updated}>
             {copy.updatedLabel}:{' '}
-            <time dateTime="2026-11-24">{copy.updated}</time>
+            <time dateTime="2026-12-30">{copy.updated}</time>
           </p>
         </section>
 
@@ -94,6 +94,34 @@ export default async function PrivacyPage() {
                 {section.body.map((paragraph) => (
                   <p key={paragraph.slice(0, 32)}>{paragraph}</p>
                 ))}
+                {section.id === 'assistant' && (
+                  <a
+                    href="https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data"
+                    rel="noopener noreferrer"
+                  >
+                    {
+                      {
+                        en: 'External AI provider’s published API retention information',
+                        fr: 'Informations publiées sur la conservation des données par le fournisseur IA externe',
+                        ar: 'معلومات الاحتفاظ المنشورة لدى مزود الذكاء الاصطناعي الخارجي',
+                      }[locale]
+                    }
+                  </a>
+                )}
+                {section.id === 'rights' && (
+                  <a
+                    href="https://plaintes.anpdp.dz/"
+                    rel="noopener noreferrer"
+                  >
+                    {
+                      {
+                        en: 'Contact the ANPDP complaints service',
+                        fr: 'Service de réclamations de l’ANPDP',
+                        ar: 'خدمة شكاوى السلطة الوطنية لحماية المعطيات',
+                      }[locale]
+                    }
+                  </a>
+                )}
                 {section.id === 'cookies' && (
                   <a
                     href={localizeHref(

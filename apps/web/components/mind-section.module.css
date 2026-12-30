@@ -481,3 +481,49 @@
     filter: blur(0.65rem);
   }
 }
+
+/* A soft lens of pearl and champagne light behind the original tree.
+   Transparent edges blend into the continuous page; no opaque card. */
+.visual::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: '';
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 43% 46% at 50% 44%,
+      rgb(240 226 198 / 0.22),
+      rgb(194 162 122 / 0.15) 48%,
+      transparent 100%
+    ),
+    radial-gradient(
+      ellipse 48% 49% at 50% 51%,
+      rgb(14 35 55 / 0.9) 12%,
+      rgb(22 46 65 / 0.76) 53%,
+      transparent 100%
+    );
+}
+.visual .frameOuter {
+  opacity: 0.84;
+  stroke-width: 1.05;
+}
+.visual .frameArc {
+  opacity: 0.9;
+  stroke-width: 1.7;
+  filter: drop-shadow(0 0 3px rgb(232 193 129 / 0.58));
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global(html[data-motion='full']) .visual::before {
+    animation: mind-lens-breathe 12s ease-in-out infinite;
+  }
+}
+@keyframes mind-lens-breathe {
+  0%,
+  100% {
+    opacity: 0.86;
+  }
+  50% {
+    opacity: 1;
+  }
+}

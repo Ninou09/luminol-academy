@@ -180,6 +180,19 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
       await form.locator('[name="email"]').fill('synthetic@example.test');
       await form.locator('[name="deliveryPreference"]').selectOption('ONLINE');
       await form.locator('[name="consent"]').check();
+      const name = form.locator('[name="name"]');
+      await name.fill('   ');
+      await submit.click();
+      await expect(name).toBeFocused();
+      await expect(name).toHaveAttribute('aria-invalid', 'true');
+      await expect(name).toHaveAttribute('aria-describedby', /error-name$/);
+      await expect(form.locator('[id$="error-name"]')).toBeVisible();
+      expect(requests).toBe(0);
+      await name.fill('Synthetic Course Interest');
+      await expect(name).toHaveAttribute('aria-invalid', 'false');
+      await expect(form.locator('[name="email"]')).toHaveValue(
+        'synthetic@example.test',
+      );
       await submit.click();
       await expect(form.locator('.form-status')).toHaveClass(
         /form-status-success/,

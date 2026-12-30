@@ -6,11 +6,15 @@ import {
   type Locale,
 } from '@luminol/localization';
 import type { Metadata } from 'next';
+import { cookies } from 'next/headers';
+import { PORTAL_THEME_COOKIE, parsePortalTheme } from '../lib/portal-theme';
+import { PortalThemeProvider } from '../components/portal-theme';
 
 import { getPortalCopy } from '../lib/portal-localization';
 import { getPortalRequestLocale } from '../lib/request-locale';
 import './globals.css';
 import './portal-localization.css';
+import './portal-theme.css';
 
 /** Clerk's own sign-in texts follow the portal language (English is Clerk's default). */
 function clerkLocalization(locale: Locale) {
@@ -35,10 +39,18 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const locale = await getPortalRequestLocale();
+  const [locale, cookieStore] = await Promise.all([
+    getPortalRequestLocale(),
+    cookies(),
+  ]);
+  const theme = parsePortalTheme(cookieStore.get(PORTAL_THEME_COOKIE)?.value);
 
   return (
-    <html lang={locale} dir={getLocaleDirection(locale)}>
+    <html
+      lang={locale}
+      dir={getLocaleDirection(locale)}
+      data-portal-theme={theme}
+    >
       <body>
         <ClerkProvider
           {...clerkLocalization(locale)}
@@ -47,7 +59,9 @@ export default async function RootLayout({
           signInFallbackRedirectUrl={localizePathname(locale, '/')}
           signUpFallbackRedirectUrl={localizePathname(locale, '/')}
         >
-          {children}
+          <PortalThemeProvider initialTheme={theme}>
+            {children}
+          </PortalThemeProvider>
         </ClerkProvider>
       </body>
     </html>

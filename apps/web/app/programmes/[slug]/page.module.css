@@ -3332,3 +3332,88 @@
   aspect-ratio: 2.4 / 1;
   object-fit: cover;
 }
+
+/* The primary enquiry remains prominent on a phone. Keep the two
+   discovery actions on one row, with wrapping and full touch targets. */
+@media (max-width: 620px) {
+  .page[data-programme-theme] .heroCopy .actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+  .page[data-programme-theme] .heroCopy .actions > :first-child {
+    grid-column: 1 / -1;
+  }
+  .page[data-programme-theme] .heroCopy .actions > :not(:first-child) {
+    min-inline-size: 0;
+    width: auto;
+    min-block-size: 44px;
+    padding-inline: 0.65rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Editorial families for individual course photographs. Never change the
+   framing or layout; the effect plays once and all photos remain visible. */
+@media (prefers-reduced-motion: no-preference) {
+  :global(html[data-motion='full'])
+    .page[data-programme-theme]
+    [data-photo-revealed][data-photo-entrance='aperture']
+    > img {
+    animation-name: programme-photo-arrival;
+    animation-duration: 0.95s;
+  }
+  :global(html[data-motion='full'])
+    .page[data-programme-theme]
+    [data-photo-revealed][data-photo-entrance='lift']
+    > img {
+    animation-name: course-photo-lift;
+    animation-duration: 0.85s;
+  }
+  :global(html[data-motion='full'])
+    .page[data-programme-theme]
+    [data-photo-revealed][data-photo-entrance='depth']
+    > img {
+    animation-name: course-photo-depth;
+    animation-duration: 1s;
+  }
+  :global(html[data-motion='full'])
+    .page[data-programme-theme]
+    [data-photo-revealed][data-photo-entrance='glide']
+    > img {
+    animation-name: course-photo-glide;
+    animation-duration: 0.85s;
+  }
+}
+@keyframes course-photo-lift {
+  from {
+    opacity: 0.88;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes course-photo-depth {
+  from {
+    opacity: 0.92;
+    transform: scale(1.055);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes course-photo-glide {
+  from {
+    opacity: 0.9;
+    clip-path: inset(0 6% 0 6%);
+    transform: translateX(6px);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0);
+    transform: none;
+  }
+}

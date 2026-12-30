@@ -11,6 +11,7 @@ import {
 } from '../../../lib/public-request.server';
 import { consumePublicRateLimit } from '../../../lib/public-rate-limit.server';
 import { getProgrammeEnquiryDefaults } from '../../../lib/programme-enquiry';
+import { sanitizeEnquiryAttribution } from '../../../lib/enquiry-attribution';
 import {
   readSubmissionId,
   savedPublicSubmission,
@@ -167,6 +168,9 @@ export async function POST(request: Request): Promise<Response> {
   const phone = result.data.phone
     ? normalizeEnquiryPhone(result.data.phone)
     : null;
+  // Only persist marketing context, not arbitrary private paths or raw tags. The
+  // validated request still supplies the original, stable idempotency key.
+  const attribution = sanitizeEnquiryAttribution(result.data);
   let enquiry: { id: string; created: boolean };
   try {
     enquiry = await storePublicSubmission(
@@ -183,11 +187,11 @@ export async function POST(request: Request): Promise<Response> {
         programmeSlug,
         programmeTitleSnapshot: programmeTitle,
         ...(waitlist ? { source: 'website-waitlist' } : {}),
-        landingPath: result.data.landingPath ?? null,
-        utmSource: result.data.utmSource ?? null,
-        utmMedium: result.data.utmMedium ?? null,
-        utmCampaign: result.data.utmCampaign ?? null,
-        utmContent: result.data.utmContent ?? null,
+        landingPath: attribution.landingPath ?? null,
+        utmSource: attribution.utmSource ?? null,
+        utmMedium: attribution.utmMedium ?? null,
+        utmCampaign: attribution.utmCampaign ?? null,
+        utmContent: attribution.utmContent ?? null,
         message,
         locale: result.data.locale,
         consent: result.data.consent,

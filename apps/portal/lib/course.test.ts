@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   calculateCourseProgress,
   getLessonNavigation,
+  getCourseCompletionReturnTo,
   getNextLearningLesson,
 } from './course';
 
@@ -72,5 +73,28 @@ describe('getLessonNavigation', () => {
 
   it('returns null for an inaccessible lesson', () => {
     expect(getLessonNavigation(modules, 'unknown')).toBeNull();
+  });
+});
+
+describe('course completion redirects', () => {
+  const course = 'academic-course';
+  const fallback = `/courses/${course}`;
+  it('keeps the redirect within its authenticated course', () => {
+    expect(
+      getCourseCompletionReturnTo(course, `${fallback}/lessons/next-lesson`),
+    ).toBe(`${fallback}/lessons/next-lesson`);
+    expect(getCourseCompletionReturnTo(course, fallback)).toBe(fallback);
+  });
+  it.each([
+    undefined,
+    '/courses/another-course/lessons/next',
+    '/courses/academic-course/lessons/../../account',
+    '/courses/academic-course/lessons/%2e%2e',
+    '/courses/academic-course/lessons/next?return=https://example.invalid',
+    '/courses/academic-course/lessons/next#hidden',
+    '/courses/academic-course/lessons/next\\broken',
+    '//example.invalid/courses/academic-course',
+  ])('falls back to the course for a noncanonical destination: %s', (value) => {
+    expect(getCourseCompletionReturnTo(course, value)).toBe(fallback);
   });
 });

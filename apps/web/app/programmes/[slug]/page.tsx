@@ -54,9 +54,13 @@ import {
   shortTermProgramme,
 } from '../../../lib/reviewed-programme-outlines';
 import { getOutlineVariants } from '../../../lib/catalogue-facts';
+import { founderPath, founderTeachingLanguageCopy } from '../../../lib/founder';
 import { SiteFooter, SiteHeader } from '../../../components/site-shell';
 import { buildProgrammeContactHref } from '../../../lib/programme-contact';
-import { getPublicProgrammeBySlug } from '../../../lib/programme-detail';
+import {
+  getPublicProgrammeBySlug,
+  normalizePublicProgrammeSlug,
+} from '../../../lib/programme-detail';
 import {
   isProgrammeWaitlist,
   localizeProgrammeDelivery,
@@ -184,6 +188,7 @@ const LANGUAGE_NAMES = {
 
 type ProgrammeDetailPageProps = {
   params: Promise<{ slug: string }>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
 };
 
 const detailEditorialCopy = {
@@ -311,15 +316,19 @@ const schoolCodes = {
   training: 'TRAINING',
 } as const;
 
-async function getDetailSources(slug: string) {
-  const canonical = canonicalReviewedProgrammeSlug(slug);
+function canonicalProgrammeRouteSlug(slug: string) {
+  const normalized = normalizePublicProgrammeSlug(slug);
+  return normalized ? canonicalReviewedProgrammeSlug(normalized) : null;
+}
+
+async function getDetailSources(canonical: string) {
   const reviewed =
     getReviewedProgrammeOutline(canonical) ??
     (canonical === nativeWaitlistSlug ? shortTermProgramme : undefined);
   // Editorial course descriptions exist independently of CMS enrollment status.
   // Submission verification still uses the strict CMS-specific path.
   const programme = await getPublicProgrammeBySlug(canonical, false, !reviewed);
-  return { canonical, reviewed, programme };
+  return { reviewed, programme };
 }
 
 function DialogueAction({
@@ -495,6 +504,12 @@ function ReviewedSyllabus({
             data-programme-detail-region="syllabus"
           >
             <h2 id="syllabus-modules-title">{text.modules}</h2>
+            {reviewed.instructorHref === founderPath ? (
+              <p data-founder-teaching-languages>
+                {founderTeachingLanguageCopy[locale].answer}{' '}
+                {founderTeachingLanguageCopy[locale].cohort}
+              </p>
+            ) : null}
             {reviewed.modules[locale].length > 0 ? (
               <ul>
                 {reviewed.modules[locale].map((module) => (
@@ -1085,10 +1100,13 @@ export async function generateMetadata({
   params,
 }: ProgrammeDetailPageProps): Promise<Metadata> {
   const [{ slug }, locale] = await Promise.all([params, getRequestLocale()]);
-  const { canonical, reviewed, programme } = await getDetailSources(slug);
+  const canonical = canonicalProgrammeRouteSlug(slug);
+  const { reviewed, programme } = canonical
+    ? await getDetailSources(canonical)
+    : { reviewed: undefined, programme: null };
   const copy = DETAIL_COPY[locale];
 
-  if (!programme && !reviewed) {
+  if (!canonical || (!programme && !reviewed)) {
     return {
       title: copy.unavailableTitle,
       robots: { index: false, follow: false },
@@ -1154,14 +1172,21 @@ export async function generateMetadata({
 
 export default async function ProgrammeDetailPage({
   params,
+  searchParams,
 }: ProgrammeDetailPageProps) {
   const [{ slug }, locale] = await Promise.all([params, getRequestLocale()]);
-  const canonicalSlug = canonicalReviewedProgrammeSlug(slug);
-  if (canonicalSlug !== slug)
-    permanentRedirect(
-      localizeHref(locale, reviewedProgrammePath(canonicalSlug)),
-    );
-  const { reviewed, programme } = await getDetailSources(slug);
+  const canonicalSlug = canonicalProgrammeRouteSlug(slug);
+  if (!canonicalSlug) notFound();
+  if (canonicalSlug !== slug) {
+    const query = new URLSearchParams();
+    for (const [key, value] of Object.entries((await searchParams) ?? {})) {
+      if (typeof value === 'string') query.append(key, value);
+      else for (const item of value ?? []) query.append(key, item);
+    }
+    const pathname = localizeHref(locale, reviewedProgrammePath(canonicalSlug));
+    permanentRedirect(query.size ? `${pathname}?${query}` : pathname);
+  }
+  const { reviewed, programme } = await getDetailSources(canonicalSlug);
   if (!programme) {
     if (reviewed)
       return <ReviewedProgrammePage locale={locale} reviewed={reviewed} />;

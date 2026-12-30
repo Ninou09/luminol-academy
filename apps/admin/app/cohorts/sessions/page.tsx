@@ -5,6 +5,7 @@ import {
   getCommonDictionary,
   localizeHref,
 } from '@luminol/localization';
+import { isZoomParticipantLinksEnabled } from '@luminol/professional';
 import Link from 'next/link';
 
 import { AdminLanguageSwitcher } from '../../../components/admin-language-switcher';
@@ -12,11 +13,14 @@ import { getAdminEnumLabel } from '../../../lib/admin-localization';
 import { formatSessionDateTimeInput } from '../../../lib/cohort-session-operations';
 import { getCohortOperationsCopy } from '../../../lib/cohort-operations-localization';
 import { getCohortOperationsDashboard } from '../../../lib/cohort-operations.server';
+import { getCohortZoomLinksStatus } from '../../../lib/cohort-zoom-links.server';
 import { getAdminRequestLocale } from '../../../lib/request-locale';
 import {
   cancelCohortSession,
   createCohortSession,
   rescheduleCohortSession,
+  removeCohortSessionZoomLink,
+  setCohortSessionZoomLink,
 } from '../session-actions';
 
 const DEFAULT_TIME_ZONE = 'Africa/Algiers';
@@ -27,6 +31,11 @@ export default async function CohortSessionOperationsPage() {
   const copy = getCohortOperationsCopy(locale);
   const common = getCommonDictionary(locale);
   const dashboard = await getCohortOperationsDashboard();
+  const zoomLinks = await getCohortZoomLinksStatus(
+    dashboard.cohorts.flatMap(({ sessions }) => sessions.map(({ id }) => id)),
+  );
+  const assignedZoomLinks = new Set(zoomLinks.assignedSessionIds);
+  const now = new Date();
   const number = (value: number) => formatLocalizedNumber(value, locale);
   const enumLabel = (value: string) => getAdminEnumLabel(locale, value);
   const date = (value: Date, timeZone: string) =>
@@ -63,6 +72,10 @@ export default async function CohortSessionOperationsPage() {
             </div>
           </section>
 
+          {isZoomParticipantLinksEnabled(process.env) &&
+          !zoomLinks.available ? (
+            <p className="admin-empty">{copy.zoomLinkUnavailable}</p>
+          ) : null}
           {dashboard.cohorts.map((cohort) => {
             const mutable =
               cohort.status === 'PLANNED' || cohort.status === 'ACTIVE';
@@ -162,6 +175,63 @@ export default async function CohortSessionOperationsPage() {
                               </button>
                             </form>
 
+                            {zoomLinks.available ? (
+                              <div>
+                                <p>
+                                  {assignedZoomLinks.has(session.id)
+                                    ? copy.zoomLinkAssigned
+                                    : copy.zoomLinkNotAssigned}
+                                </p>
+                                {session.endsAt > now ? (
+                                  <form
+                                    action={setCohortSessionZoomLink}
+                                    className="status-form"
+                                  >
+                                    <input
+                                      type="hidden"
+                                      name="cohortId"
+                                      value={cohort.id}
+                                    />
+                                    <input
+                                      type="hidden"
+                                      name="sessionId"
+                                      value={session.id}
+                                    />
+                                    <label>
+                                      <span>{copy.zoomParticipantLink}</span>
+                                      <input
+                                        type="url"
+                                        name="participantUrl"
+                                        maxLength={2048}
+                                        autoComplete="off"
+                                        dir="ltr"
+                                        required
+                                      />
+                                    </label>
+                                    <button type="submit">
+                                      {copy.zoomLinkSave}
+                                    </button>
+                                  </form>
+                                ) : null}
+                                {assignedZoomLinks.has(session.id) ? (
+                                  <form action={removeCohortSessionZoomLink}>
+                                    <input
+                                      type="hidden"
+                                      name="cohortId"
+                                      value={cohort.id}
+                                    />
+                                    <input
+                                      type="hidden"
+                                      name="sessionId"
+                                      value={session.id}
+                                    />
+                                    <button type="submit">
+                                      {copy.zoomLinkRemove}
+                                    </button>
+                                  </form>
+                                ) : null}
+                              </div>
+                            ) : null}
                             {session._count.attendance === 0 ? (
                               <form action={cancelCohortSession}>
                                 <input

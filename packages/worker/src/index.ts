@@ -25,10 +25,10 @@ export const workerEnvironmentSchema = z.object({
 
 export type WorkerEnvironment = z.infer<typeof workerEnvironmentSchema>;
 
-export type DeliveryClaim = { ids: string[]; lockToken: string };
+export type DeliveryClaim = { id: string; lockToken: string };
 
 export type WorkerDependencies = {
-  claimDueEmailDeliveries(batchSize: number): Promise<DeliveryClaim>;
+  claimDueEmailDeliveries(batchSize: number): Promise<DeliveryClaim[]>;
   deliverEmail(id: string, lockToken: string): Promise<unknown>;
   disconnect(): Promise<void>;
   sleep(milliseconds: number): Promise<void>;
@@ -38,9 +38,9 @@ export async function processOneBatch(
   batchSize: number,
   dependencies: WorkerDependencies,
 ) {
-  const claim = await dependencies.claimDueEmailDeliveries(batchSize);
+  const claims = await dependencies.claimDueEmailDeliveries(batchSize);
   const results = await Promise.allSettled(
-    claim.ids.map((id) => dependencies.deliverEmail(id, claim.lockToken)),
+    claims.map(({ id, lockToken }) => dependencies.deliverEmail(id, lockToken)),
   );
   const fatalFailures = results.filter(
     (result) => result.status === 'rejected',
@@ -50,7 +50,7 @@ export async function processOneBatch(
       fatalFailures.map(({ reason }) => reason),
       'One or more deliveries failed outside the provider retry flow',
     );
-  return claim.ids.length;
+  return claims.length;
 }
 
 export async function runWorker(

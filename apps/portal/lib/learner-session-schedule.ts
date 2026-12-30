@@ -32,7 +32,7 @@ export function splitLearnerSessionSchedule(
   const past: LearnerSessionScheduleItem[] = [];
 
   for (const session of sessions) {
-    if (session.status === 'SCHEDULED' && session.startsAt >= now) {
+    if (session.status === 'SCHEDULED' && session.endsAt > now) {
       upcoming.push(session);
     } else {
       past.push(session);

@@ -20,6 +20,7 @@ describe('professional submission localization', () => {
     expect(copy.title.trim()).not.toBe('');
     expect(copy.privacyBody.trim()).not.toBe('');
     expect(copy.submit.trim()).not.toBe('');
+    expect(copy.artifactHint).not.toContain('http://');
     expect(copy.resubmit.trim()).not.toBe('');
 
     for (const status of statuses) {

@@ -3,11 +3,16 @@ import Image from 'next/image';
 
 import { founderPhotos } from '../lib/founder-photos';
 
-import { founderCourses, founderWebsite } from '../lib/founder';
+import {
+  founderCourses,
+  founderTeachingLanguageCopy,
+  founderWebsite,
+} from '../lib/founder';
 import styles from './founder-training.module.css';
 
 export function FounderTraining({ locale }: { locale: Locale }) {
   const copy = founderCourses[locale];
+  const teaching = founderTeachingLanguageCopy[locale];
 
   return (
     <section
@@ -16,6 +21,12 @@ export function FounderTraining({ locale }: { locale: Locale }) {
     >
       <div>
         <h2 id="founder-training-title">{copy.title}</h2>
+        <p data-founder-teaching-languages>
+          <strong>
+            {teaching.label}: {teaching.value}.
+          </strong>{' '}
+          {teaching.cohort}
+        </p>
         <ul className={styles.courses}>
           {copy.courses.map((course) => (
             <li key={course}>{course}</li>

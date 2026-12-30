@@ -3,7 +3,11 @@ import { localizeHref } from '@luminol/localization';
 import { redirect } from 'next/navigation';
 import { SiteFooter, SiteHeader } from '../../../components/site-shell';
 import { officialContacts } from '../../../lib/contact-channels';
-import { subscriptionFromToken } from '../../../lib/newsletter.server';
+import {
+  createNewsletterUnsubscribeReceipt,
+  subscriptionFromToken,
+  verifyNewsletterUnsubscribeReceipt,
+} from '../../../lib/newsletter.server';
 import { dataMailto, publicLegal } from '../../../lib/public-legal';
 import { getRequestLocale } from '../../../lib/request-locale';
 import styles from './page.module.css';
@@ -48,7 +52,7 @@ export async function generateMetadata() {
 export default async function UnsubscribePage({
   searchParams,
 }: {
-  searchParams: Promise<{ token?: string; done?: string }>;
+  searchParams: Promise<{ token?: string; receipt?: string }>;
 }) {
   const [locale, params] = await Promise.all([
     getRequestLocale(),
@@ -59,6 +63,9 @@ export default async function UnsubscribePage({
     typeof params.token === 'string' && subscriptionFromToken(params.token)
       ? params.token
       : null;
+  const confirmed =
+    typeof params.receipt === 'string' &&
+    verifyNewsletterUnsubscribeReceipt(params.receipt);
   async function unsubscribe() {
     'use server';
     const id = token && subscriptionFromToken(token);
@@ -67,17 +74,26 @@ export default async function UnsubscribePage({
       where: { id, source: 'newsletter' },
       select: { email: true },
     });
-    if (subscription) {
-      await db.enquiry.updateMany({
-        where: {
-          source: 'newsletter',
-          email: subscription.email,
-          consent: true,
-        },
-        data: { consent: false },
-      });
+    if (!subscription) {
+      redirect(localizeHref(locale, '/newsletter/unsubscribe'));
     }
-    redirect(localizeHref(locale, '/newsletter/unsubscribe?done=1'));
+    await db.enquiry.updateMany({
+      where: {
+        source: 'newsletter',
+        email: subscription.email,
+        consent: true,
+      },
+      data: { consent: false },
+    });
+    const receipt = createNewsletterUnsubscribeReceipt();
+    redirect(
+      localizeHref(
+        locale,
+        receipt
+          ? `/newsletter/unsubscribe?receipt=${encodeURIComponent(receipt)}`
+          : '/newsletter/unsubscribe',
+      ),
+    );
   }
 
   return (
@@ -104,7 +120,7 @@ export default async function UnsubscribePage({
             </svg>
           </span>
           <h1 id="unsubscribe-title">{text.title}</h1>
-          {params.done === '1' ? (
+          {confirmed ? (
             <p>{text.done}</p>
           ) : token ? (
             <form action={unsubscribe} className={styles.form}>
@@ -129,7 +145,7 @@ export default async function UnsubscribePage({
           )}
         </section>
       </main>
-      <SiteFooter />
+      <SiteFooter hideNewsletter />
     </>
   );
 }

@@ -2173,6 +2173,17 @@ export default async function Page() {
                       ))}
                     </select>
                   </label>
+                  <label className="enrollment-access-confirmation">
+                    <input
+                      type="checkbox"
+                      name="accessConfirmation"
+                      value="confirmed"
+                    />
+                    <span>{copy.dashboard.enrollmentAccessConfirmation}</span>
+                  </label>
+                  <p className="enrollment-confirmation-note">
+                    {copy.dashboard.enrollmentPendingNotice}
+                  </p>
                   <button type="submit">
                     {copy.dashboard.createEnrollment}
                   </button>
@@ -2236,6 +2247,18 @@ export default async function Page() {
                             )}
                           </select>
                         </label>
+                        {enrollment.status === 'PENDING' ? (
+                          <label className="enrollment-access-confirmation">
+                            <input
+                              type="checkbox"
+                              name="accessConfirmation"
+                              value="confirmed"
+                            />
+                            <span>
+                              {copy.dashboard.enrollmentAccessConfirmation}
+                            </span>
+                          </label>
+                        ) : null}
                         <button type="submit">{copy.dashboard.update}</button>
                       </form>
                     </article>

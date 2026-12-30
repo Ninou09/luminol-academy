@@ -1,0 +1,134 @@
+.shell {
+  width: min(1120px, calc(100% - 2 * var(--luminol-page-gutter)));
+  margin-inline: auto;
+  padding-block: 1.5rem 2.5rem;
+  overflow-wrap: anywhere;
+}
+.heading {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-block: 0.75rem 1rem;
+  padding-block-end: 1rem;
+  border-block-end: 1px solid var(--color-brand-line);
+}
+.heading h1 {
+  font: 500 clamp(1.9rem, 4vw, 3.2rem) / 1.13 var(--font-display);
+  margin-block: 0.35rem;
+}
+.shell p {
+  color: var(--color-brand-ink-soft);
+  line-height: 1.55;
+}
+.group {
+  margin-block: 1.25rem;
+}
+.groupHeader {
+  margin-block-end: 0.65rem;
+}
+.groupHeader h2,
+.empty h2 {
+  font: 550 1.35rem / 1.3 var(--font-display);
+  margin-block: 0.35rem;
+}
+.groupHeader small {
+  font: 650 0.78rem var(--font-sans);
+  color: var(--color-brand-ink-soft);
+}
+.groupHeader p {
+  font-size: 0.88rem;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.card,
+.empty {
+  border: 1px solid var(--color-brand-line);
+  border-inline-start: 3px solid var(--color-brand-gold-strong);
+  border-radius: 0.65rem;
+  background: var(--color-brand-surface);
+  min-inline-size: 0;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  align-items: flex-start;
+}
+.group[data-status='active'] .card {
+  border-inline-start-color: var(--color-school-psychology);
+}
+.group[data-status='completed'] .card {
+  border-inline-start-color: var(--color-school-training);
+}
+.group[data-status='unavailable'] .card {
+  border-inline-start-color: var(--color-brand-muted);
+}
+.card h3 {
+  font-weight: 650;
+  line-height: 1.35;
+  margin: 0;
+}
+.progress {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 1fr auto;
+  gap: 0.35rem;
+  font-size: 0.86rem;
+}
+.progress progress {
+  grid-column: 1/-1;
+  width: 100%;
+  height: 0.65rem;
+  accent-color: var(--color-school-psychology);
+}
+.primary,
+.secondary {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  border-radius: var(--radius-control);
+  padding: 0.5rem 0.85rem;
+  border: 1px solid var(--color-brand-gold-strong);
+  color: var(--color-brand-ink);
+  font-weight: 650;
+  text-decoration: none;
+  width: fit-content;
+}
+.primary {
+  background: color-mix(
+    in srgb,
+    var(--color-brand-gold) 18%,
+    var(--color-brand-surface)
+  );
+}
+.secondary {
+  border-color: var(--color-brand-line);
+  background: var(--color-brand-surface);
+}
+.card > a {
+  margin-block-start: auto;
+}
+.empty {
+  padding: clamp(1rem, 3vw, 2rem);
+  margin-block: 1rem;
+}
+.empty > span {
+  color: var(--color-brand-gold-strong);
+  font-size: 1.6rem;
+}
+.shell a:focus-visible {
+  outline: 2px solid var(--color-brand-gold-strong);
+  outline-offset: 3px;
+}
+@media (max-width: 680px) {
+  .shell {
+    width: calc(100% - 1.5rem);
+  }
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

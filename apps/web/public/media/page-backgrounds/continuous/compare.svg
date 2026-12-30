@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="941" height="3344" viewBox="0 0 941 3344">
+  <defs>
+    <linearGradient id="navy" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#081b2a"/><stop offset=".5" stop-color="#102c3b"/><stop offset="1" stop-color="#081b2a"/></linearGradient>
+    <linearGradient id="gold"><stop stop-color="#8e683a" stop-opacity=".08"/><stop offset=".5" stop-color="#c5a36d" stop-opacity=".42"/><stop offset="1" stop-color="#8e683a" stop-opacity=".08"/></linearGradient>
+    <pattern id="grid" width="94" height="94" patternUnits="userSpaceOnUse"><path d="M47 0 94 47 47 94 0 47Z M47 18 76 47 47 76 18 47Z" fill="none" stroke="#ad8c59" stroke-opacity=".065" stroke-width=".7"/></pattern>
+    <g id="half">
+      <rect width="941" height="1672" fill="url(#navy)"/><rect width="941" height="1672" fill="url(#grid)"/>
+      <g fill="none" stroke="url(#gold)" stroke-width="1.3">
+        <path d="M-65 182Q165 20 363 225T1005 210"/><path d="M-65 196Q165 34 363 239T1005 224"/>
+        <path d="M-55 1040Q202 829 436 1060T1005 1040"/><path d="M-55 1054Q202 843 436 1074T1005 1054"/>
+        <path d="M70 480 158 568 70 656-18 568Z M871 712 959 800 871 888 783 800Z"/>
+      </g>
+    </g>
+  </defs>
+  <use href="#half"/><use href="#half" transform="translate(0 3344) scale(1 -1)"/>
+</svg>

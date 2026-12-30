@@ -11,6 +11,7 @@ import {
   getProfessionalNotificationHref,
 } from '../../lib/professional-notification-localization';
 import { getPortalRequestLocale } from '../../lib/request-locale';
+import styles from './notification-controls.module.css';
 import {
   MarketingPreferenceForm,
   NotificationReadToggle,
@@ -49,7 +50,7 @@ export default async function NotificationsPage() {
           <p className="eyebrow">{copy.eyebrow}</p>
           <h1>{copy.title}</h1>
           {items.length ? (
-            <div className="certificate-list">
+            <div className={`certificate-list ${styles.list}`}>
               {items.map((item) => {
                 const professionalCopy = getProfessionalNotificationCopy(
                   locale,

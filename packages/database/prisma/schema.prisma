@@ -331,6 +331,7 @@ model User {
   records                     LearningRecord[]
   certificates                Certificate[]
   assignedEnquiries           Enquiry[]                    @relation("EnquiryOwner")
+  submittedEnquiries          StudentEnquiryRequest[]
   enquiryStatusEvents         EnquiryStatusEvent[]
   enquiryOwnershipEvents      EnquiryOwnershipEvent[]      @relation("EnquiryOwnershipActor")
   enquiryFollowUpEvents       EnquiryFollowUpEvent[]       @relation("EnquiryFollowUpActor")
@@ -391,6 +392,12 @@ model User {
   crmDealsOwned    CrmDeal[]      @relation("CrmDealOwner")
   crmDealsCreated  CrmDeal[]      @relation("CrmDealCreator")
   crmDealEvents    CrmDealEvent[] @relation("CrmDealEventActor")
+
+  luminolPointsAccount         LuminolPointsAccount?
+  luminolPointsEntries         LuminolPointsEntry[]  @relation("PointsLearner")
+  luminolPointsEntriesActed    LuminolPointsEntry[]  @relation("PointsActor")
+  luminolPointsPoliciesCreated LuminolPointsPolicy[] @relation("PointsPolicyCreator")
+  luminolPointsRewardsCreated  LuminolPointsReward[] @relation("PointsRewardCreator")
 
   @@index([email])
   @@index([deletedAt])
@@ -637,22 +644,23 @@ model InvoiceLineItem {
 }
 
 model PaymentIntent {
-  id                String                 @id @default(cuid())
-  invoiceId         String
-  customerId        String
-  amountMinor       Int
-  currency          String                 @db.Char(3)
-  status            PaymentIntentStatus    @default(REQUIRES_PAYMENT_METHOD)
-  provider          String
-  providerReference String?
-  idempotencyKey    String                 @unique
-  createdAt         DateTime               @default(now())
-  updatedAt         DateTime               @updatedAt
-  invoice           Invoice                @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
-  transactions      PaymentTransaction[]
-  refunds           Refund[]
-  receipts          Receipt[]
-  reconciliations   ReconciliationRecord[]
+  id                   String                 @id @default(cuid())
+  invoiceId            String
+  customerId           String
+  amountMinor          Int
+  currency             String                 @db.Char(3)
+  status               PaymentIntentStatus    @default(REQUIRES_PAYMENT_METHOD)
+  provider             String
+  providerReference    String?
+  idempotencyKey       String                 @unique
+  createdAt            DateTime               @default(now())
+  updatedAt            DateTime               @updatedAt
+  invoice              Invoice                @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  transactions         PaymentTransaction[]
+  refunds              Refund[]
+  receipts             Receipt[]
+  reconciliations      ReconciliationRecord[]
+  luminolPointsEntries LuminolPointsEntry[]
 
   @@unique([provider, providerReference])
   @@index([invoiceId, status])
@@ -1104,9 +1112,18 @@ model CohortSession {
   updatedAt  DateTime                  @updatedAt
   cohort     Cohort                    @relation(fields: [cohortId], references: [id], onDelete: Restrict)
   attendance CohortSessionAttendance[]
+  zoomLink   CohortSessionZoomLink?
 
   @@index([cohortId, status, startsAt])
   @@index([startsAt, status])
+}
+
+model CohortSessionZoomLink {
+  sessionId      String        @id
+  participantUrl String        @db.VarChar(2048)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  session        CohortSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
 }
 
 model CohortSessionAttendance {
@@ -1249,6 +1266,7 @@ model Enrollment {
   statusEvents             EnrollmentStatusEvent[]
   organizationSponsorships OrganizationEnrollmentSponsorship[]
   cohortEnrollments        CohortEnrollment[]
+  luminolPointsEntries     LuminolPointsEntry[]
 
   @@unique([userId, courseId])
   @@index([courseId, status])
@@ -1488,10 +1506,11 @@ model Enquiry {
   followUpEvents         EnquiryFollowUpEvent[]
   outcomeEvents          EnquiryOutcomeEvent[]
 
-  client      Client?
-  crmIntake   CrmIntakeOutbox?
-  activities  CrmActivity[]
-  deals      CrmDeal[]
+  client         Client?
+  crmIntake      CrmIntakeOutbox?
+  studentRequest StudentEnquiryRequest?
+  activities     CrmActivity[]
+  deals          CrmDeal[]
 
   @@index([createdAt])
   @@index([school, createdAt])
@@ -1503,6 +1522,19 @@ model Enquiry {
   @@index([email])
   @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "Enquiry_name_trgm_idx")
   @@index([email(ops: raw("gin_trgm_ops"))], type: Gin, map: "Enquiry_email_trgm_idx")
+}
+
+model StudentEnquiryRequest {
+  enquiryId      String         @id
+  userId         String
+  createdAt      DateTime       @default(now())
+  crmStatus      EnquiryStatus?
+  lastCrmCheckAt DateTime?
+  enquiry        Enquiry        @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([lastCrmCheckAt, enquiryId])
 }
 
 // The site retains an intake receipt; the standalone CRM owns operational work.
@@ -2027,4 +2059,132 @@ model CrmDealEvent {
 
   @@index([dealId, occurredAt])
   @@index([actorUserId, occurredAt])
+}
+
+enum LuminolPointsEntryKind {
+  EARN
+  REDEMPTION_RESERVED
+  REFUND_REVERSAL
+  REDEMPTION_RELEASED
+}
+
+enum LuminolPointsRewardKind {
+  DISCOUNT
+  FREE_MATERIAL
+}
+
+model LuminolPointsPolicy {
+  id                  String               @id
+  enabled             Boolean              @default(false)
+  currency            String               @db.Char(3)
+  earningBlockMinor   Int
+  pointsPerBlock      Int
+  maxPointsPerPayment Int
+  eligibleFrom        DateTime
+  refundMode          String
+  createdByUserId     String
+  createdAt           DateTime             @default(now())
+  createdBy           User                 @relation("PointsPolicyCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  entries             LuminolPointsEntry[]
+}
+
+model LuminolPointsReward {
+  id              String                  @id
+  kind            LuminolPointsRewardKind
+  title           String
+  pointsCost      Int
+  enabled         Boolean                 @default(false)
+  createdByUserId String
+  createdAt       DateTime                @default(now())
+  createdBy       User                    @relation("PointsRewardCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  entries         LuminolPointsEntry[]
+}
+
+model LuminolPointsAccount {
+  userId    String   @id
+  balance   Int      @default(0)
+  updatedAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+}
+
+model LuminolPointsEntry {
+  operationKey    String                 @id
+  userId          String
+  actorUserId     String
+  kind            LuminolPointsEntryKind
+  delta           Int
+  policyId        String?
+  paymentIntentId String?
+  enrollmentId    String?
+  rewardId        String?
+  reversesKey     String?                @unique
+  createdAt       DateTime               @default(now())
+  user            User                   @relation("PointsLearner", fields: [userId], references: [id], onDelete: Restrict)
+  actor           User                   @relation("PointsActor", fields: [actorUserId], references: [id], onDelete: Restrict)
+  policy          LuminolPointsPolicy?   @relation(fields: [policyId], references: [id], onDelete: Restrict)
+  paymentIntent   PaymentIntent?         @relation(fields: [paymentIntentId], references: [id], onDelete: Restrict)
+  enrollment      Enrollment?            @relation(fields: [enrollmentId], references: [id], onDelete: Restrict)
+  reward          LuminolPointsReward?   @relation(fields: [rewardId], references: [id], onDelete: Restrict)
+  reverses        LuminolPointsEntry?    @relation("PointsCompensation", fields: [reversesKey], references: [operationKey], onDelete: Restrict)
+  reversedBy      LuminolPointsEntry?    @relation("PointsCompensation")
+
+  @@index([userId, createdAt])
+  @@index([actorUserId])
+}
+
+enum PortalRegistrationEvent {
+  VERIFIED_STUDENT_REGISTERED
+  VERIFIED_STUDENT_DELETED
+}
+
+enum PortalRegistrationDeliveryStatus {
+  PENDING
+  PROCESSING
+  DELIVERED
+  NEEDS_REVIEW
+  SUPERSEDED
+}
+
+model PortalRegistrationOutbox {
+  id             String                           @id
+  learnerId      String
+  event          PortalRegistrationEvent
+  verifiedAt     DateTime
+  deliveryStatus PortalRegistrationDeliveryStatus @default(PENDING)
+  attempts       Int                              @default(0)
+  nextAttemptAt  DateTime                         @default(now())
+  lockedUntil    DateTime?
+  lockToken      String?
+  errorCode      String?
+  receiptStatus  String?
+  deliveredAt    DateTime?
+
+  @@index([verifiedAt, id])
+  @@index([deliveryStatus, nextAttemptAt])
+  @@index([deliveryStatus, lockedUntil])
+}
+
+/// Dedicated synthetic audit ledger only; no entitlement or student FK.
+enum SyntheticOwnerAccessDecision {
+  GRANT_PAID
+  GRANT_FREE
+  GRANT_LEGACY
+  REVOKE
+}
+
+model SyntheticOwnerAccessReceipt {
+  commandId        String                       @id
+  contractVersion  Int
+  scope            String
+  ownerDecisionRef String                       @unique
+  learnerId        String
+  enrollmentRef    String
+  courseRef        String
+  cohortRef        String
+  decision         SyntheticOwnerAccessDecision
+  version          BigInt
+  decidedAt        DateTime                     @db.Timestamptz(3)
+  evidenceRef      String?                      @unique
+
+  @@unique([enrollmentRef, version])
 }

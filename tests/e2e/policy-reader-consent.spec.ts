@@ -275,6 +275,8 @@ for (const [locale, width, height] of [
   ['fr', 1280, 720],
   ['ar', 1366, 650],
   ['fr', 1024, 600],
+  ['en', 1024, 600],
+  ['ar', 1024, 600],
 ] as const) {
   test(`${locale} privacy index stays vertically centered at ${width}×${height}`, async ({
     page,
@@ -308,6 +310,13 @@ for (const [locale, width, height] of [
     expect(
       await index.evaluate((el) => el.scrollHeight <= el.clientHeight + 1),
     ).toBe(true);
+    const targets = await index
+      .locator('a')
+      .evaluateAll((links) =>
+        links.map((link) => Math.round(link.getBoundingClientRect().height)),
+      );
+    expect(targets.length).toBe(11);
+    expect(Math.min(...targets)).toBeGreaterThanOrEqual(44);
     await index.locator('a[href="#cookies"]').click();
     await expect(page).toHaveURL(/#cookies$/);
   });

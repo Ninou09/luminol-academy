@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { isIP } from 'node:net';
 import { z } from 'zod';
 import { normalizeWaitlistPhone } from '@luminol/validation';
+import { readCrmIntakeReceipt } from './crm-intake-receipt';
 import type { Prisma, PrismaClient } from '../generated/prisma/client';
 
 export const crmIntakeEndpoint =
@@ -271,7 +272,10 @@ export async function sendCrmIntake(
     if (response.status === 429 || response.status >= 500)
       return { kind: 'retry', code: 'RECEIVER_UNAVAILABLE' };
     if (!response.ok) return { kind: 'review', code: 'RECEIVER_REJECTED' };
-    const receipt = receiptSchema.safeParse(await response.json());
+    const body = await readCrmIntakeReceipt(response);
+    if (body.kind === 'invalid')
+      return { kind: 'review', code: 'INVALID_RECEIPT' };
+    const receipt = receiptSchema.safeParse(body.value);
     if (!receipt.success || receipt.data.external_id !== payload.external_id)
       return { kind: 'review', code: 'INVALID_RECEIPT' };
     return {

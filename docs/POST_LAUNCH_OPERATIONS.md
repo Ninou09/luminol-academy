@@ -120,6 +120,8 @@ External learner email remains deferred. Real learner delivery requires:
 
 The worker now also bounds each provider HTTP request with an explicit validated timeout while preserving its idempotency, retry, lease, and dead-letter contracts. This hardening does not constitute sender-domain verification or activation of real learner email.
 
+Immediately before email delivery (including retries), the worker rechecks its active lease, recipient deletion status and current marketing consent. Missing or withdrawn consent cancels the queued marketing email; a deleted recipient cancels both categories. The worker preserves the attempt count and clears the lease without calling the provider. A later opt-in does not resurrect a cancelled delivery. This check cannot retract a message already handed to the provider or guarantee withdrawal during an in-flight provider request; keep live delivery off until the separate provider and consent acceptance gates are met.
+
 Using a provider onboarding/test sender is suitable only for restricted provider testing and not for general learner delivery.
 
 The production notification workflow runs a read-only queue check after the delivery step when the email provider is configured. The check fails for email scheduled more than one hour ago and still waiting, an email lease expired for more than 30 minutes, or an email moved to dead letter within the past 24 hours. Inspect the failed workflow step and the protected notification records. The check reports only which conditions were present. External alert delivery still depends on GitHub notification subscriptions and the escalation channel configured by the operator.
