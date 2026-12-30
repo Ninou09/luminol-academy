@@ -128,8 +128,14 @@ for (const width of [390, 768, 1440]) {
         .boundingBox();
       expect(creditBounds).not.toBeNull();
       expect(creditBounds!.height).toBeLessThan(80);
-      expect(creditBounds!.y + creditBounds!.height).toBeLessThan(
-        textBounds!.y,
+      const controlsBounds = await hero
+        .locator('[data-slide] [role=group]')
+        .boundingBox();
+      expect(creditBounds!.y).toBeGreaterThanOrEqual(
+        controlsBounds!.y + controlsBounds!.height + 3,
+      );
+      expect(creditBounds!.y + creditBounds!.height).toBeLessThanOrEqual(
+        heroBounds!.y + heroBounds!.height,
       );
     }
     await expect(hero.getByRole('link')).toHaveCount(2);

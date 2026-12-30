@@ -2948,7 +2948,12 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
 
   .hero .heroCopy {
     z-index: 3;
-    padding-block: clamp(7.5rem, 26vw, 11rem) 4.9rem;
+    padding-block: clamp(8.5rem, 27vw, 11rem) 5.5rem;
+  }
+
+  /* The wordmark is already in the header; the cover itself is a photograph. */
+  .hero .heroCopy > .eyebrow {
+    display: none;
   }
 
   .hero .heroCopy h1 {
@@ -2990,8 +2995,8 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
     background: linear-gradient(
       180deg,
       color-mix(in srgb, var(--hero-ink) 12%, transparent),
-      color-mix(in srgb, var(--hero-ink) 42%, transparent) 15%,
-      color-mix(in srgb, var(--hero-ink) 80%, transparent) 31%,
+      color-mix(in srgb, var(--hero-ink) 48%, transparent) 15%,
+      color-mix(in srgb, var(--hero-ink) 84%, transparent) 31%,
       var(--hero-ink) 62%,
       var(--hero-ink)
     );
@@ -3016,22 +3021,30 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
   }
 
   .hero .frames {
-    inset-inline-start: 4rem;
-    bottom: 1rem;
+    inset-inline: 0;
+    inline-size: max-content;
+    margin-inline: auto;
+    bottom: 1.75rem;
     gap: 0.3rem;
   }
 
   .hero > :global([data-motion-control]) {
-    bottom: 1rem;
+    bottom: 1.75rem;
   }
 
+  /* Keep the genuine archive credit in a quiet, readable footer line,
+     outside the visible photograph and separate from the controls. */
   .hero .heroPhoto .heroCaption {
-    inset-block-start: 0.65rem;
-    inset-block-end: auto;
-    inset-inline-end: var(--luminol-page-gutter);
-    max-inline-size: 75%;
-    padding: 0.28rem 0.6rem;
-    text-align: start;
+    inset-block-start: auto;
+    inset-block-end: 0.4rem;
+    inset-inline: var(--luminol-page-gutter);
+    max-inline-size: none;
+    max-width: none;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    text-align: center;
     line-height: 1.35;
     font-size: 0.72rem;
   }

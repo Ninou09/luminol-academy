@@ -246,7 +246,7 @@ for (const [locale, width, height] of [
 }
 
 // Mobile editorial hierarchy uses a full-width, one-column CTA stack in every locale.
-// The photographic credit has its own area, away from the bottom controls/dock.
+// The photographic credit has its own quiet line below the bottom controls.
 for (const locale of ['en', 'fr', 'ar'] as const) {
   for (const width of [320, 360, 390, 430]) {
     test(`${locale} mobile hero aligns actions and preserves archive credit at ${width}px`, async ({
@@ -286,8 +286,8 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
         slide.boundingBox(),
       ]);
       expect(captionBox!.y).toBeGreaterThanOrEqual(slideBox!.y);
-      expect(captionBox!.y + captionBox!.height + 8).toBeLessThan(
-        controlBox!.y,
+      expect(captionBox!.y).toBeGreaterThanOrEqual(
+        controlBox!.y + controlBox!.height + 3,
       );
       expect(captionBox!.x).toBeGreaterThanOrEqual(0);
       expect(captionBox!.x + captionBox!.width).toBeLessThanOrEqual(width);
@@ -303,7 +303,12 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
       expect(slideBox!.height).toBeGreaterThanOrEqual(heroBox!.height - 1);
       expect(imageBox!.y).toBeLessThanOrEqual(heroBox!.y + 1);
       expect(imageBox!.y + imageBox!.height).toBeGreaterThan(titleBox!.y);
-      expect(captionBox!.y + captionBox!.height + 8).toBeLessThan(titleBox!.y);
+      expect(captionBox!.y).toBeGreaterThanOrEqual(
+        titleBox!.y + titleBox!.height + 8,
+      );
+      expect(captionBox!.y + captionBox!.height).toBeLessThanOrEqual(
+        heroBox!.y + heroBox!.height,
+      );
       expect(controlBox!.y).toBeGreaterThan(second!.y + second!.height + 8);
       expect(second!.y + second!.height).toBeLessThanOrEqual(844);
       expect(

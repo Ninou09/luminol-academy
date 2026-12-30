@@ -3332,3 +3332,23 @@
   aspect-ratio: 2.4 / 1;
   object-fit: cover;
 }
+
+/* The primary enquiry remains prominent on a phone. Keep the two
+   discovery actions on one row, with wrapping and full touch targets. */
+@media (max-width: 620px) {
+  .page[data-programme-theme] .heroCopy .actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+  .page[data-programme-theme] .heroCopy .actions > :first-child {
+    grid-column: 1 / -1;
+  }
+  .page[data-programme-theme] .heroCopy .actions > :not(:first-child) {
+    min-inline-size: 0;
+    width: auto;
+    min-block-size: 44px;
+    padding-inline: 0.65rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}

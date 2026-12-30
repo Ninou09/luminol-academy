@@ -145,7 +145,7 @@ export default async function UnsubscribePage({
           )}
         </section>
       </main>
-      <SiteFooter />
+      <SiteFooter hideNewsletter />
     </>
   );
 }
