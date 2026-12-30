@@ -229,7 +229,21 @@ test('programme editorial photographs reveal once, respect reduced motion and Ca
   await photo.scrollIntoViewIfNeeded();
   await expect(photo).toHaveAttribute('data-photo-revealed', '');
   const visual = photo.locator('> img');
-  await expect(visual).toHaveCSS('animation-duration', '1.45s');
+  // The hero retains its original cinematic timing; editorial photos now
+  // receive one of four explicit entrance families rather than one duration.
+  const entrance = await photo.getAttribute('data-photo-entrance');
+  const timings = {
+    aperture: '0.95s',
+    lift: '0.85s',
+    depth: '1s',
+    glide: '0.85s',
+  } as const;
+  expect(Object.keys(timings)).toContain(entrance);
+  await expect(visual).toHaveCSS(
+    'animation-duration',
+    timings[entrance as keyof typeof timings],
+  );
+  await expect(visual).not.toHaveCSS('animation-name', 'none');
   await expect(visual).toHaveCSS('opacity', '1');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(hero).toHaveCSS('animation-name', 'none');
