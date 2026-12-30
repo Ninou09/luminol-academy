@@ -90,16 +90,23 @@ test('mobile atlas filters and the print view display the selected worksheet', a
   ).toBeVisible();
 });
 
-test('owner-supplied seminar photograph preserves its orientation in all languages', async ({
-  page,
-}) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (const width of [390, 768, 1440]) {
+for (const width of [390, 768, 1440]) {
+  test(`owner-supplied seminar photograph preserves Arabic orientation at ${width}px`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize({ width, height: 930 });
     await page.goto('/ar');
     const hero = page.locator('[data-home-hero]');
     await expect(hero.getByRole('heading')).toBeVisible();
-    await expect(hero.locator('img')).toHaveCSS('transform', 'none');
+    expect(
+      await hero.locator('img').evaluate((image) => {
+        const transform = getComputedStyle(image).transform;
+        return (
+          transform === 'none' || new DOMMatrixReadOnly(transform).isIdentity
+        );
+      }),
+    ).toBe(true);
     const photoBounds = await hero.locator('[data-home-orbit]').boundingBox();
     const textBounds = await hero.getByRole('heading').boundingBox();
     expect(photoBounds).not.toBeNull();
@@ -107,21 +114,45 @@ test('owner-supplied seminar photograph preserves its orientation in all languag
     if (width === 1440) {
       expect(photoBounds!.x).toBeLessThan(textBounds!.x);
     } else {
-      expect(photoBounds!.y).toBeGreaterThan(
+      const heroBounds = await hero.boundingBox();
+      expect(Math.abs(photoBounds!.y - heroBounds!.y)).toBeLessThanOrEqual(1);
+      expect(photoBounds!.height).toBeGreaterThanOrEqual(
+        heroBounds!.height - 1,
+      );
+      expect(photoBounds!.y).toBeLessThan(textBounds!.y);
+      expect(photoBounds!.y + photoBounds!.height).toBeGreaterThan(
         textBounds!.y + textBounds!.height,
+      );
+      const creditBounds = await hero
+        .locator('[data-hero-photo-credit]')
+        .boundingBox();
+      expect(creditBounds).not.toBeNull();
+      expect(creditBounds!.height).toBeLessThan(80);
+      expect(creditBounds!.y + creditBounds!.height).toBeLessThan(
+        textBounds!.y,
       );
     }
     await expect(hero.getByRole('link')).toHaveCount(2);
-  }
+  });
+}
 
-  for (const locale of ['en', 'fr']) {
+for (const locale of ['en', 'fr']) {
+  test(`owner-supplied seminar photograph preserves ${locale} orientation`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 1440, height: 930 });
     await page.goto(`/${locale}`);
-    await expect(page.locator('[data-home-hero] img')).toHaveCSS(
-      'transform',
-      'none',
-    );
-  }
-});
+    expect(
+      await page.locator('[data-home-hero] img').evaluate((image) => {
+        const transform = getComputedStyle(image).transform;
+        return (
+          transform === 'none' || new DOMMatrixReadOnly(transform).isIdentity
+        );
+      }),
+    ).toBe(true);
+  });
+}
 
 test('library final image is wide and programme link stays internal', async ({
   page,

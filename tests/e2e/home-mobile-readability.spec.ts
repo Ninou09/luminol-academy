@@ -291,6 +291,115 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
       );
       expect(captionBox!.x).toBeGreaterThanOrEqual(0);
       expect(captionBox!.x + captionBox!.width).toBeLessThanOrEqual(width);
+
+      // The mobile first screen is one full-bleed photographic composition,
+      // not a standalone copy panel followed by a separate image.
+      const [heroBox, imageBox, titleBox] = await Promise.all([
+        hero.boundingBox(),
+        photo.boundingBox(),
+        hero.getByRole('heading', { level: 1 }).boundingBox(),
+      ]);
+      expect(Math.abs(slideBox!.y - heroBox!.y)).toBeLessThanOrEqual(1);
+      expect(slideBox!.height).toBeGreaterThanOrEqual(heroBox!.height - 1);
+      expect(imageBox!.y).toBeLessThanOrEqual(heroBox!.y + 1);
+      expect(imageBox!.y + imageBox!.height).toBeGreaterThan(titleBox!.y);
+      expect(captionBox!.y + captionBox!.height + 8).toBeLessThan(titleBox!.y);
+      expect(controlBox!.y).toBeGreaterThan(second!.y + second!.height + 8);
+      expect(second!.y + second!.height).toBeLessThanOrEqual(844);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBeLessThanOrEqual(width);
+      if (width === 320) {
+        const proof = hero.locator('xpath=following-sibling::dl[1]');
+        const rows = await proof.locator('div').all();
+        expect(rows).toHaveLength(3);
+        const boxes = await Promise.all(rows.map((row) => row.boundingBox()));
+        expect(boxes[1]!.y).toBeGreaterThan(boxes[0]!.y);
+        expect(boxes[2]!.y).toBeGreaterThan(boxes[1]!.y);
+        await expect(proof.locator('dd').first()).toHaveCSS(
+          'overflow-wrap',
+          'normal',
+        );
+      }
     });
   }
+}
+
+for (const locale of ['en', 'fr', 'ar'] as const) {
+  test(`${locale} mobile cover switches scenes without moving the hero or actions`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.addInitScript(() =>
+      localStorage.setItem('luminol:analytics-choice:v1', 'declined'),
+    );
+    await page.goto(`/${locale}`);
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-motion-ready',
+      'true',
+      { timeout: 20_000 },
+    );
+    const hero = page.locator('[data-home-hero]');
+    const action = hero.locator('a[href*="/consultations"]');
+    const controls = hero.locator('[data-slide] [role="group"] button');
+    const slide = hero.locator('[data-slide]');
+    const pause = hero.locator('[data-motion-control]');
+    await expect(pause).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('data-motion', 'full');
+    await expect(slide.locator('img')).toHaveCSS(
+      'animation-name',
+      /mobile-cover-dissolve/,
+    );
+    await expect(hero.locator('[data-hero-jewels]')).toHaveCSS(
+      'animation-name',
+      'none',
+    );
+    await pause.click();
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-motion',
+      'reduced',
+    );
+    const initial = await action.boundingBox();
+    expect(initial).not.toBeNull();
+    for (const index of [1, 2, 0]) {
+      const control = controls.nth(index);
+      await expect(control).toBeVisible();
+      const box = await control.boundingBox();
+      expect(box!.width).toBeGreaterThanOrEqual(44);
+      expect(box!.height).toBeGreaterThanOrEqual(44);
+      await control.click();
+      await expect(slide).toHaveAttribute('data-slide', String(index));
+      await expect(control).toHaveAttribute('aria-pressed', 'true');
+      await expect(slide.locator('img')).toHaveCSS('animation-name', 'none');
+      expect(
+        await slide.locator('img').evaluate((image) => {
+          const style = getComputedStyle(image);
+          const transform = style.transform;
+          // The archive treatment may retain its fixed 4% cover crop; no
+          // flipping, growing parallax zoom or translation is allowed here.
+          return (
+            (transform === 'none' ||
+              new DOMMatrixReadOnly(transform).isIdentity) &&
+            (style.scale === 'none' ||
+              style.scale
+                .split(/\s+/)
+                .every(
+                  (value) => Number(value) >= 1 && Number(value) <= 1.05,
+                )) &&
+            (style.translate === 'none' ||
+              style.translate
+                .split(/\s+/)
+                .every((value) => Number.parseFloat(value) === 0))
+          );
+        }),
+      ).toBe(true);
+      const after = await action.boundingBox();
+      expect(Math.abs(after!.y - initial!.y)).toBeLessThanOrEqual(1);
+      expect(Math.abs(after!.height - initial!.height)).toBeLessThanOrEqual(1);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBe(390);
+    }
+  });
 }
