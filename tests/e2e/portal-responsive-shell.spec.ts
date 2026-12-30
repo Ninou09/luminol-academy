@@ -91,3 +91,71 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
     });
   }
 }
+
+const signOutErrors = {
+  en: 'Sign-out could not be confirmed. Retry before leaving a shared device.',
+  fr: 'La déconnexion n’a pas pu être confirmée. Réessayez avant de quitter un appareil partagé.',
+  ar: 'تعذّر تأكيد تسجيل الخروج. حاول مجددًا قبل مغادرة الجهاز المشترك.',
+} as const;
+
+for (const locale of ['en', 'fr', 'ar'] as const) {
+  for (const theme of ['light', 'dark'] as const) {
+    test(`sign-out retry and error remain visible at narrow widths (${locale}, ${theme})`, async ({
+      page,
+    }) => {
+      await page.setContent(
+        `<html lang="${locale}" dir="${locale === 'ar' ? 'rtl' : 'ltr'}" data-portal-theme="${theme}"><head><style>${css}</style></head><body><main><header class="portal-header"><a class="brand-link" href="#home">Luminol Academy</a><div class="portal-account"><nav class="portal-locale-switcher"><a href="#en">EN</a><a href="#fr">FR</a><a href="#ar">AR</a></nav><a class="student-points-badge" href="#points"><span>Unavailable</span></a><button class="portal-theme-icon">☀</button><div class="account-menu"><a href="#profile">S</a><button type="button" class="account-logout" aria-label="Sign out">↪</button></div></div></header><aside class="student-sidebar"><nav class="student-sidebar-links"><a href="#home">${labels[locale][0]}</a></nav></aside><div class="dashboard-shell"><h1>Student</h1></div></main></body></html>`,
+      );
+      await page.evaluate((message) => {
+        const menu = document.querySelector('.account-menu')!;
+        menu.querySelector('.account-logout')!.addEventListener('click', () => {
+          const existing = menu.querySelector('[role=alert]');
+          if (existing) {
+            existing.remove();
+            return;
+          }
+          const alert = document.createElement('p');
+          alert.className = 'account-message';
+          alert.setAttribute('role', 'alert');
+          alert.dataset.error = 'true';
+          alert.textContent = message;
+          menu.append(alert);
+        });
+      }, signOutErrors[locale]);
+      const retry = page.getByRole('button', { name: 'Sign out' });
+      const alert = page.getByRole('alert');
+      for (const width of [320, 390, 620, 768, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        await retry.click();
+        await expect(alert).toHaveText(signOutErrors[locale]);
+        const dimensions = await page.evaluate(() => {
+          const root = document.documentElement;
+          const bounds = (selector: string) => {
+            const rect = document
+              .querySelector(selector)!
+              .getBoundingClientRect();
+            return { left: rect.left, right: rect.right };
+          };
+          return {
+            viewport: root.clientWidth,
+            document: root.scrollWidth,
+            retry: bounds('.account-logout'),
+            alert: bounds('.account-menu [role=alert]'),
+          };
+        });
+        expect(
+          dimensions.document,
+          `${locale} ${theme} ${width}px error`,
+        ).toBeLessThanOrEqual(dimensions.viewport + 1);
+        for (const rect of [dimensions.retry, dimensions.alert]) {
+          expect(rect.left).toBeGreaterThanOrEqual(-1);
+          expect(rect.right).toBeLessThanOrEqual(dimensions.viewport + 1);
+        }
+        await retry.focus();
+        await expect(retry).toBeFocused();
+        await page.keyboard.press('Enter');
+        await expect(alert).toHaveCount(0);
+      }
+    });
+  }
+}
