@@ -1198,3 +1198,40 @@ main#main-content:is([data-documentary-home], [data-editorial-surface])
 .enquiry-confirmation {
   display: contents;
 }
+
+/* The approved Compass is a real CSS cursor with a precise hotspot and native
+   fallback; it never replaces text selection or device accessibility modes. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html[data-cursor='on']:not([data-motion='reduced']) body {
+    cursor:
+      url('/media/brand/compass-cursor.svg') 2 2,
+      auto;
+  }
+  html[data-cursor='on']:not([data-motion='reduced'])
+    :is(
+      a[href],
+      button:not(:disabled),
+      [role='button']:not([aria-disabled='true']),
+      summary,
+      label[for]
+    ):not([aria-disabled='true']) {
+    cursor:
+      url('/media/brand/compass-cursor.svg') 2 2,
+      pointer;
+  }
+  html[data-cursor='on']:not([data-motion='reduced'])
+    :is(
+      textarea,
+      input:not([type]),
+      input[type='text'],
+      input[type='email'],
+      input[type='search'],
+      input[type='tel'],
+      input[type='url'],
+      input[type='password'],
+      input[type='number'],
+      [contenteditable]:not([contenteditable='false'])
+    ) {
+    cursor: text;
+  }
+}

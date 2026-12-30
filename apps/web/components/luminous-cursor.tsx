@@ -1,122 +1,143 @@
 'use client';
 
 import { useMotionAllowed } from '../lib/calm-mode';
-
 import { useEffect, useRef } from 'react';
-
 import styles from './luminous-cursor.module.css';
 
-const interactive =
-  'a, button, [role="button"], input, textarea, select, label, [data-tilt]';
+const nativeControls =
+  'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [data-native-cursor]';
+const maxEffects = 8;
 
 /**
- * A soft luminous aura that trails the native pointer (which stays visible).
- * It swells over interactive elements and is skipped on touch and for
- * reduced motion.
+ * Compass is the approved browser-managed cursor (never cursor: none).
+ * Only a fine mouse gets the short gold motion/click accents. No frame loop
+ * or pointer-following element survives while the pointer is stationary.
  */
 export function LuminousCursor() {
-  const dotRef = useRef<HTMLDivElement>(null);
-  const ringRef = useRef<HTMLDivElement>(null);
-
+  const layerRef = useRef<HTMLDivElement>(null);
   const allowMotion = useMotionAllowed();
   useEffect(() => {
-    if (!allowMotion) return;
-    const dot = dotRef.current;
-    const ring = ringRef.current;
-    if (!dot || !ring) return;
+    const layer = layerRef.current;
+    if (!allowMotion || !layer) return;
+    const root = document.documentElement;
     const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
-    const target = { x: -100, y: -100 };
-    const ringPos = { x: -100, y: -100 };
-    let frame = 0;
-    let lastPaint = 0;
-    let visible = false;
+    const effects = new Map<HTMLElement, number>();
+    let lastTrail = -Infinity;
+    let lastX = -100;
+    let lastY = -100;
 
-    const paint = (now: number) => {
-      frame = 0;
-      if (!visible || !fine.matches) return;
-      const elapsed = Math.max(1, now - lastPaint);
-      lastPaint = now;
-      const follow = 1 - Math.pow(0.84, elapsed / (1000 / 60));
-      ringPos.x += (target.x - ringPos.x) * follow;
-      ringPos.y += (target.y - ringPos.y) * follow;
-      const settled =
-        Math.abs(target.x - ringPos.x) < 0.35 &&
-        Math.abs(target.y - ringPos.y) < 0.35;
-      if (settled) {
-        ringPos.x = target.x;
-        ringPos.y = target.y;
+    function remove(element: HTMLElement) {
+      const timer = effects.get(element);
+      if (timer !== undefined) window.clearTimeout(timer);
+      effects.delete(element);
+      element.remove();
+    }
+
+    function clearEffects() {
+      for (const element of effects.keys()) remove(element);
+      lastTrail = -Infinity;
+    }
+
+    function leave() {
+      clearEffects();
+      delete root.dataset.cursor;
+    }
+
+    function spawn(kind: 'trail' | 'spark', x: number, y: number) {
+      if (!layer) return;
+      if (effects.size >= maxEffects) {
+        const oldest = effects.keys().next().value;
+        if (oldest) remove(oldest);
       }
-      dot.style.transform = `translate3d(${target.x}px, ${target.y}px, 0)`;
-      ring.style.transform = `translate3d(${ringPos.x}px, ${ringPos.y}px, 0)`;
-      // Do not keep a frame loop running when the pointer is stationary.
-      if (!settled) frame = requestAnimationFrame(paint);
-    };
-    const schedule = () => {
-      if (!frame) {
-        lastPaint = performance.now();
-        frame = requestAnimationFrame(paint);
+      const element = document.createElement('span');
+      element.dataset.cursorEffect = kind;
+      const className = styles[kind];
+      if (!className) return;
+      element.className = className;
+      element.style.left = `${x}px`;
+      element.style.top = `${y}px`;
+      if (kind === 'spark') element.textContent = '✦';
+      element.addEventListener('animationend', () => remove(element), {
+        once: true,
+      });
+      layer.append(element);
+      // A fallback removes the effect even when the animation is interrupted.
+      effects.set(
+        element,
+        window.setTimeout(() => remove(element), 460),
+      );
+    }
+
+    function isMouse(event: PointerEvent) {
+      return fine.matches && event.pointerType === 'mouse';
+    }
+
+    function inNativeControl(event: PointerEvent) {
+      return (
+        event.target instanceof Element && event.target.closest(nativeControls)
+      );
+    }
+
+    function onMove(event: PointerEvent) {
+      if (!isMouse(event)) {
+        leave();
+        return;
       }
-    };
-    const onMove = (event: PointerEvent) => {
-      if (event.pointerType !== 'mouse' || !fine.matches) return;
-      target.x = event.clientX;
-      target.y = event.clientY;
-      if (!visible) {
-        visible = true;
-        ringPos.x = target.x;
-        ringPos.y = target.y;
-        document.documentElement.dataset.cursor = 'on';
+      if (root.dataset.cursor !== 'on') root.dataset.cursor = 'on';
+      if (inNativeControl(event)) {
+        clearEffects();
+        return;
       }
-      const hovered = (event.target as Element | null)?.closest(interactive);
-      ring.dataset.hover = hovered ? 'true' : 'false';
-      schedule();
-    };
-    const onLeave = () => {
-      visible = false;
-      cancelAnimationFrame(frame);
-      frame = 0;
-      lastPaint = 0;
-      ring.dataset.press = 'false';
-      delete document.documentElement.dataset.cursor;
-    };
-    const onDown = (event: PointerEvent) => {
-      if (visible && fine.matches && event.pointerType === 'mouse')
-        ring.dataset.press = 'true';
-    };
-    const onUp = () => (ring.dataset.press = 'false');
-    const onPointerChange = () => {
-      if (!fine.matches) onLeave();
-    };
+      const now = performance.now();
+      if (
+        now - lastTrail >= 85 &&
+        Math.hypot(event.clientX - lastX, event.clientY - lastY) > 20
+      ) {
+        spawn('trail', event.clientX + 8, event.clientY + 10);
+        lastTrail = now;
+        lastX = event.clientX;
+        lastY = event.clientY;
+      }
+    }
+
+    function onDown(event: PointerEvent) {
+      if (
+        !isMouse(event) ||
+        event.button !== 0 ||
+        root.dataset.cursor !== 'on' ||
+        inNativeControl(event)
+      )
+        return;
+      spawn('spark', event.clientX - 9, event.clientY - 9);
+    }
+
+    function onPointerChange() {
+      if (!fine.matches) leave();
+    }
 
     window.addEventListener('pointermove', onMove, { passive: true });
-    document.addEventListener('pointerleave', onLeave);
-    window.addEventListener('blur', onLeave);
-    window.addEventListener('pointerdown', onDown);
-    window.addEventListener('pointerup', onUp);
-    window.addEventListener('pointercancel', onUp);
+    window.addEventListener('pointerdown', onDown, { passive: true });
+    window.addEventListener('blur', leave);
+    window.addEventListener('pointercancel', leave);
+    document.addEventListener('pointerleave', leave);
     fine.addEventListener('change', onPointerChange);
-
     return () => {
-      onLeave();
+      leave();
       window.removeEventListener('pointermove', onMove);
-      document.removeEventListener('pointerleave', onLeave);
-      window.removeEventListener('blur', onLeave);
       window.removeEventListener('pointerdown', onDown);
-      window.removeEventListener('pointerup', onUp);
-      window.removeEventListener('pointercancel', onUp);
+      window.removeEventListener('blur', leave);
+      window.removeEventListener('pointercancel', leave);
+      document.removeEventListener('pointerleave', leave);
       fine.removeEventListener('change', onPointerChange);
     };
   }, [allowMotion]);
 
   return (
-    <>
-      <div
-        ref={ringRef}
-        className={styles.ring}
-        aria-hidden="true"
-        data-cursor-ring
-      />
-      <div ref={dotRef} className={styles.dot} aria-hidden="true" />
-    </>
+    <div
+      ref={layerRef}
+      className={styles.effectLayer}
+      data-cursor-effects
+      aria-hidden="true"
+    />
   );
 }

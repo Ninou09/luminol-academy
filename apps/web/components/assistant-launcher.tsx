@@ -56,7 +56,7 @@ export function AssistantLauncher({
       }}
     >
       <Image
-        src="/media/people/luminol-assistant-v3.webp"
+        src="/media/people/luminol-lumen-badge.webp"
         alt=""
         width={56}
         height={56}

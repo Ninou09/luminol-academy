@@ -1,68 +1,43 @@
-.dot,
-.ring {
+.effectLayer {
   position: fixed;
   z-index: 200;
-  top: 0;
-  left: 0;
-  border-radius: 50%;
+  inset: 0;
   pointer-events: none;
-  opacity: 0;
-  transition: opacity 300ms ease;
 }
-
-:global(html[data-cursor='on']) .dot,
-:global(html[data-cursor='on']) .ring {
-  opacity: 1;
+.trail,
+.spark {
+  position: absolute;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  animation: compass-fade 240ms ease-out both;
 }
-
-.dot {
-  width: 6px;
-  height: 6px;
-  margin: -3px 0 0 -3px;
-  background: var(--color-brand-cyan-light);
-  box-shadow: 0 0 12px var(--color-brand-cyan-light);
+.trail {
+  inline-size: 6px;
+  block-size: 6px;
+  border: 1px solid #42341e;
+  border-radius: 50%;
+  background: #e6bc76;
 }
-
-.ring {
-  width: 38px;
-  height: 38px;
-  margin: -19px 0 0 -19px;
-  border: 1px solid color-mix(in srgb, var(--color-brand-cyan) 70%, transparent);
-  background: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--color-brand-cyan-light) 16%, transparent),
-    transparent 70%
-  );
-  transition:
-    opacity 300ms ease,
-    width 350ms var(--luminol-ease-out),
-    height 350ms var(--luminol-ease-out),
-    margin 350ms var(--luminol-ease-out),
-    background 350ms ease,
-    border-color 350ms ease;
+.spark {
+  color: #ffdc91;
+  font-size: 22px;
+  line-height: 1;
+  text-shadow:
+    0 0 1px #122335,
+    0 0 6px #b67a31;
+  animation-duration: 340ms;
 }
-
-.ring[data-hover='true'] {
-  width: 70px;
-  height: 70px;
-  margin: -35px 0 0 -35px;
-  border-color: var(--color-brand-cyan-light);
-  background: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--color-brand-cyan-light) 30%, transparent),
-    transparent 70%
-  );
+@keyframes compass-fade {
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.6);
+  }
 }
-
-.ring[data-press='true'] {
-  width: 28px;
-  height: 28px;
-  margin: -14px 0 0 -14px;
-}
-
-@media (hover: none), (prefers-reduced-motion: reduce) {
-  .dot,
-  .ring {
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .effectLayer {
     display: none;
   }
+}
+:global(html[data-motion='reduced']) .effectLayer {
+  display: none;
 }

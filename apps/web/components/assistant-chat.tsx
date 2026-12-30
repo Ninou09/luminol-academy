@@ -394,7 +394,7 @@ export function AssistantChat({
     >
       <header className={styles.head}>
         <Image
-          src="/media/people/luminol-assistant-v3.webp"
+          src="/media/people/luminol-lumen-badge.webp"
           alt=""
           width={50}
           height={50}
