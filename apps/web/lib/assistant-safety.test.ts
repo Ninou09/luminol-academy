@@ -70,3 +70,39 @@ describe('assistant credential disclosure checks', () => {
     expect(looksLikeSensitiveDisclosure(message)).toBe(false);
   });
 });
+
+describe('assistant recognises unlabelled personal contact and payment patterns', () => {
+  it.each([
+    'fixture+course@example.test',
+    'Contactez-moi à fixture@example.test',
+    'أرسلوا التفاصيل إلى fixture@example.test',
+    '+1 202 555 0143',
+    '(202) 555-0143',
+    '٠٥٥٥ ١٢ ٣٤ ٥٦',
+    '٠٥٥٥\u200f ١٢ ٣٤ ٥٦',
+    '202‑555‑0143',
+    'مثال@مثال.اختبار',
+    '0555123456',
+    '0555 123 456',
+    '0000 0000 0000 0000',
+    '۴۰۰۰ ۰۰۰۰ ۰۰۰۰ ۰۰۰۰',
+  ])('stops private pattern %s', (message) => {
+    expect(looksLikeSensitiveDisclosure(message)).toBe(true);
+  });
+
+  it.each([
+    'What is your contact email?',
+    'Is luminolacademy09@gmail.com the official address?',
+    'Is +213 777 07 71 97 reception?',
+    'Is LUMINOLACADEMY09@GMAIL.COM the official address?',
+    'Is 0777 07 71 97 your number?',
+    'Est-ce le WhatsApp officiel +213 553 14 02 93 ?',
+    'هل رقم الاستقبال ٠٠٢١٣٧٧٧٠٧٧١٩٧؟',
+    'When is the course on 2026-12-30 at 10:00?',
+    'Le 05-02-2026, à 10 h, est-ce possible ?',
+    'Is a programme 10 000 DZD?',
+    'Compare modules 1, 2 and 3.',
+  ])('allows published contacts and normal academy questions %s', (message) => {
+    expect(looksLikeSensitiveDisclosure(message)).toBe(false);
+  });
+});

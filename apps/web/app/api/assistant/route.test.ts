@@ -353,6 +353,50 @@ describe('public assistant API', () => {
     },
   );
 
+  it.each([
+    ['fixture+course@example.test', 'en', 'personal contact details'],
+    ['Contactez-moi : +1 202 555 0143', 'fr', 'coordonnées personnelles'],
+    ['٠٥٥٥ ١٢ ٣٤ ٥٦', 'ar', 'معلومات الاتصال الشخصية'],
+    ['0000 0000 0000 0000', 'en', 'payment'],
+  ] as const)(
+    'never sends an unlabelled private contact or payment pattern to models: %s',
+    async (disclosure, locale, warning) => {
+      const response = await ask(disclosure, locale);
+      expect(response.status).toBe(200);
+      expect(response.headers.get('X-Luminol-Assistant-Mode')).toBe('local');
+      expect(response.headers.get('X-Luminol-Pages')).toBe('/contact');
+      const reply = await response.text();
+      expect(reply).toContain(warning);
+      expect(reply).not.toContain(disclosure);
+      expect(provider).not.toHaveBeenCalled();
+      expect(cms).not.toHaveBeenCalled();
+      expect(limit).not.toHaveBeenCalled();
+      await POST(
+        request(
+          [
+            { role: 'user', content: disclosure },
+            { role: 'assistant', content: 'Please use the contact page.' },
+            { role: 'user', content: 'Explain photosynthesis' },
+          ],
+          locale,
+        ),
+      );
+      expect(provider.mock.calls[0]?.[0].messages).toEqual([
+        { role: 'user', content: 'Explain photosynthesis' },
+      ]);
+    },
+  );
+
+  it('preserves ordinary history containing only an official public contact', async () => {
+    const messages = [
+      { role: 'user', content: 'Is +213 777 07 71 97 the reception?' },
+      { role: 'assistant', content: 'Reception is +213 777 07 71 97.' },
+      { role: 'user', content: 'Explain photosynthesis' },
+    ] as const;
+    await POST(request([...messages]));
+    expect(provider.mock.calls[0]?.[0].messages).toEqual(messages);
+  });
+
   it('rejects non-alternating or oversized conversations', async () => {
     const shuffled = await POST(
       request([

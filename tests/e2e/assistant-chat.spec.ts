@@ -289,3 +289,63 @@ for (const [locale, question, expectedLabel, expectedPaths] of [
     ).toBe(locale === 'ar' ? 320 : 390);
   });
 }
+
+for (const [locale, disclosure, consentWarning, replyWarning] of [
+  [
+    'en',
+    'fixture+course@example.test',
+    'personal email addresses or phone numbers',
+    'personal contact details',
+  ],
+  [
+    'fr',
+    '+1 202 555 0143',
+    'coordonnées personnelles',
+    'coordonnées personnelles',
+  ],
+  [
+    'ar',
+    '٠٥٥٥ ١٢ ٣٤ ٥٦',
+    'بريدك الإلكتروني أو رقم هاتفك الشخصي',
+    'معلومات الاتصال الشخصية',
+  ],
+] as const) {
+  test(`assistant protects unlabelled personal contact details (${locale})`, async ({
+    page,
+  }) => {
+    const scenario = scenarios.find((item) => item.locale === locale)!;
+    await page.setViewportSize({
+      width: locale === 'ar' ? 320 : 390,
+      height: 844,
+    });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(`/${locale}`);
+    const launcher = page.getByRole('button', { name: scenario.launcher });
+    await expect(launcher).toBeEnabled({ timeout: 20_000 });
+    await launcher.click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toContainText(consentWarning);
+    await dialog.getByRole('button', { name: scenario.consent }).click();
+    const input = dialog.getByRole('textbox');
+    await input.fill(disclosure);
+    const responsePromise = page.waitForResponse(
+      (response) =>
+        response.url().endsWith('/api/assistant') &&
+        response.request().method() === 'POST',
+    );
+    await input.press('Enter');
+    const response = await responsePromise;
+    expect(response.status()).toBe(200);
+    expect(response.headers()['x-luminol-assistant-mode']).toBe('local');
+    const answer = dialog.locator('[data-turn="assistant"]').last();
+    await expect(answer).toContainText(replyWarning);
+    await expect(answer).not.toContainText(disclosure);
+    await expect(answer.locator('a').first()).toHaveAttribute(
+      'href',
+      `/${locale}/contact`,
+    );
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(locale === 'ar' ? 320 : 390);
+  });
+}

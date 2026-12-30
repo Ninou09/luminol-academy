@@ -1,5 +1,6 @@
 import type { Locale } from '@luminol/localization';
 import { normaliseQuestion } from './assistant-text';
+import { officialContacts } from './contact-channels';
 
 /**
  * A fast, deterministic crisis check that runs before the model. When it
@@ -25,8 +26,52 @@ export const crisisReply: Record<Locale, string> = {
   ar: 'شكرًا لأنك أخبرتني، ما تشعر به مهم وتستحق الدعم الآن. إذا كنت في خطر، اتصل فورًا بخدمات الطوارئ المحلية أو توجّه إلى أقرب مستشفى. يمكنك أيضًا الاتصال باستقبال لومينول على ‎+213 777 07 71 97 أو مراسلتنا على واتساب ‎+213 553 14 02 93 ليتواصل معك شخص من الفريق. أنا مساعد آلي ولا أستطيع تقديم رعاية في حالات الأزمات.',
 };
 
+// These are published academy contact values, not visitor information. Compare
+// complete candidates, never a substring of another number or address.
+const officialPhoneNumbers = new Set(
+  [
+    officialContacts.phone,
+    officialContacts.whatsapp,
+    officialContacts.whatsappSecond,
+  ].flatMap((number) => {
+    const digits = number.replace(/\D/g, '');
+    return [digits, `00${digits}`, `0${digits.slice(3)}`];
+  }),
+);
+
+function containsUnlabelledPrivatePattern(text: string): boolean {
+  // NFKC plus Arabic-Indic digit folding supports copied mobile keyboard text
+  // without deleting separators or changing the original visitor message.
+  const folded = text
+    .normalize('NFKC')
+    .replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '')
+    .replace(/[\u2010-\u2015\u2212]/g, '-')
+    .replace(/[٠-٩۰-۹]/g, (digit) =>
+      String(digit.charCodeAt(0) - (digit >= '۰' ? 0x06f0 : 0x0660)),
+    );
+  const addresses = folded.matchAll(
+    /[\p{L}\p{N}._%+!-]+@(?:[\p{L}\p{N}-]+\.)+[\p{L}]{2,63}(?![\p{L}\p{N}-])/gu,
+  );
+  for (const [address] of addresses) {
+    if (address.toLowerCase() !== officialContacts.email.toLowerCase())
+      return true;
+  }
+  // Recognise conservative, common phone and payment-number shapes, rather
+  // than collecting all numbers in a sentence. Dates, fees and module numbers
+  // remain ordinary academy questions. This is a minimisation heuristic, not
+  // an identity detector or a promise to detect every confidential detail.
+  const candidates = folded.matchAll(
+    /(?<![\p{L}\p{N}])(?:\+\d(?:[ .()-]*\d){7,14}|00\d(?:[ .()-]*\d){7,14}|0[5-7]\d{2}(?:[ .-]\d{2}){3}|0[5-7]\d{2}(?:[ .-]\d{3}){2}|0[5-7](?:[ .-]\d{2}){4}|\(\d{3}\)[ .-]?\d{3}[ .-]\d{4}|\d{3}[ .-]\d{3}[ .-]\d{4}|\d{4}(?:[ -]\d{4}){3,4}|\d{10,19})(?![\p{L}\p{N}])/gu,
+  );
+  for (const [number] of candidates) {
+    if (!officialPhoneNumbers.has(number.replace(/\D/g, ''))) return true;
+  }
+  return false;
+}
+
 /** Stop obvious credential/payment/identity disclosures before provider use. */
 export function looksLikeSensitiveDisclosure(text: string): boolean {
+  if (containsUnlabelledPrivatePattern(text)) return true;
   if (
     /\b(?:my (?:email(?: address)?|phone(?: number)?)|mon (?:e[- ]?mail|courriel|t[eé]l[eé]phone)|ma (?:adresse e[- ]?mail))\s*(?:is|est|[:=])\s*(?:[+\d][\d\s().-]{5,}\d|[^\s@]+@[^\s@]+\.[^\s@]+)|(?:بريدي الإلكتروني|بريدي الالكتروني|رقم هاتفي)\s*(?:هو|[:=])\s*(?:[+\d][\d\s().-]{5,}\d|[^\s@]+@[^\s@]+\.[^\s@]+)/iu.test(
       text,
