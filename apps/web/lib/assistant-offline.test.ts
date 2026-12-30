@@ -4,6 +4,7 @@ import {
   answerFromSite,
   normaliseQuestion,
   assistantPages,
+  founderTeachingLanguageAnswer,
 } from './assistant-offline';
 
 describe('assistant answers from site facts', () => {
@@ -255,4 +256,53 @@ describe('specific public navigation and verified enquiry process', () => {
       expect(assistantPages(question)).toContain('/consultations');
     },
   );
+});
+
+describe('owner-confirmed founder teaching language skill', () => {
+  it.each([
+    [
+      'Does Kheddaoui Fettouma teach psychology in English?',
+      'en',
+      'French and Arabic, not English',
+    ],
+    [
+      'La fondatrice enseigne-t-elle en anglais ?',
+      'fr',
+      'français et en arabe, pas en anglais',
+    ],
+    [
+      'هل تدرس فطومة علم النفس باللغة الإنجليزية؟',
+      'ar',
+      'بالفرنسية والعربية، وليس بالإنجليزية',
+    ],
+    [
+      'Is the CBT course taught in English?',
+      'en',
+      'French and Arabic, not English',
+    ],
+  ] as const)(
+    'grounds %s without assuming the next cohort language',
+    (question, locale, expected) => {
+      expect(answerFromSite(question, locale)).toContain(expected);
+      expect(assistantPages(question)).toContain('/about/founder');
+    },
+  );
+  it.each([
+    'List the founder’s courses in English',
+    'Explain the CBT course in English',
+    'Présente les cours de la fondatrice en anglais',
+    'اشرح دورات فطومة باللغة الإنجليزية',
+    'What languages can I contact the founder in?',
+    'Are Linda Guesmi’s self-hypnosis courses taught in English?',
+  ])('does not infer teaching language from %s', (question) => {
+    expect(founderTeachingLanguageAnswer(question, 'en')).toBeNull();
+  });
+  it('does not confuse English biography or language-school courses with founder teaching', () => {
+    expect(
+      answerFromSite('Tell me about the founder in English', 'en'),
+    ).toContain('2019');
+    expect(
+      answerFromSite('English language courses at Luminol', 'en'),
+    ).not.toContain('not English');
+  });
 });

@@ -87,6 +87,46 @@ describe('public assistant API', () => {
     },
   );
 
+  it.each([
+    [
+      'Does the founder teach psychology in English?',
+      'en',
+      'French and Arabic, not English',
+    ],
+    [
+      'La fondatrice enseigne-t-elle en anglais ?',
+      'fr',
+      'français et en arabe, pas en anglais',
+    ],
+    [
+      'هل تدرس فطومة علم النفس باللغة الإنجليزية؟',
+      'ar',
+      'بالفرنسية والعربية، وليس بالإنجليزية',
+    ],
+  ] as const)(
+    'answers confirmed founder language directly: %s',
+    async (question, locale, fact) => {
+      const response = await ask(question, locale);
+      expect(await response.text()).toContain(fact);
+      expect(response.headers.get('X-Luminol-Assistant-Mode')).toBe('local');
+      expect(response.headers.get('X-Luminol-Pages')).toContain(
+        '/about/founder',
+      );
+      expect(provider).not.toHaveBeenCalled();
+      expect(cms).not.toHaveBeenCalled();
+    },
+  );
+
+  it('supplies the confirmed founder teaching language to provider facts', async () => {
+    await ask('Who founded Luminol Academy?');
+    expect(provider.mock.calls[0]?.[0].system[0].text).toContain(
+      'French and Arabic, not English',
+    );
+    expect(provider.mock.calls[0]?.[0].system[0].text).toContain(
+      'a translated page is not an English-taught course',
+    );
+  });
+
   it('closes the API with the UI kill switch before touching any dependency', async () => {
     vi.stubEnv('LUMINOL_ASSISTANT_DISABLED', '1');
     const response = await ask('Explain photosynthesis');

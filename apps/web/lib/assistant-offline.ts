@@ -11,7 +11,11 @@ import {
   reviewedProgrammePath,
 } from './reviewed-programme-outlines';
 import { getUpcomingEvents } from './events';
-import { founderCopy } from './founder';
+import {
+  founderCopy,
+  founderPath,
+  founderTeachingLanguageCopy,
+} from './founder';
 import { getUpcomingWorkshops } from './workshop-plan';
 import {
   isProgrammeWaitlist,
@@ -608,6 +612,52 @@ function matchingReviewedProgramme(question: string) {
   return matches.length === 1 ? matches[0] : null;
 }
 
+/** A narrow, owner-confirmed FAQ skill. A request to explain the founder's
+ * biography in English is not a question about her teaching language. */
+export function founderTeachingLanguageAnswer(
+  question: string,
+  locale: Locale,
+): string | null {
+  const text = normaliseQuestion(question);
+  const language =
+    /\b(languages?|langues?|english|anglais|french|francais|arabic|arabe)\b|اللغات|لغه|لغات|الانجليزيه|بالانجليزيه|الفرنسيه|بالفرنسيه|العربيه|بالعربيه/u.test(
+      text,
+    );
+  const teachingVerb =
+    /\b(teach\w*|taught|enseign\w*|dispens\w*|interven\w*)\b|تدريس|تدرس|يدرس|تدرسين|تعليم/u.test(
+      text,
+    );
+  const instruction =
+    teachingVerb ||
+    /\b(courses?|classes|training|formation\w*|cours)\b|تكوين|دوره|دورات|برنامج/u.test(
+      text,
+    );
+  // “Explain/list the courses in English” specifies an answer language,
+  // unless the visitor explicitly asks which languages are used to teach.
+  const presentationRequest =
+    /^(?:please )?(?:list|explain|describe|summari[sz]e|tell me about|show|present|presente|explique|decris|liste|resume)\b|^(?:اشرح|اذكر|اعرض|لخص|صف)(?:\s|$)/u.test(
+      text,
+    );
+  const languageQuestion =
+    /\b(?:which|what) languages?\b|\bquelles? langues?\b|ما هي لغات|ما لغه|باي لغه|اي لغه/u.test(
+      text,
+    );
+  if (presentationRequest && !teachingVerb && !languageQuestion) return null;
+  const founder =
+    /\b(founder|fondatrice|kheddaoui|fettouma|fatima|fatma)\b|خداوي|فطومه|فاطمه|المؤسسه/u.test(
+      text,
+    );
+  const reviewed = matchingReviewedProgramme(question);
+  if (
+    !language ||
+    !instruction ||
+    (!founder && reviewed?.instructorHref !== founderPath)
+  )
+    return null;
+  const copy = founderTeachingLanguageCopy[locale];
+  return `${copy.answer} ${copy.cohort}`;
+}
+
 function catalogueAnswer(
   locale: Locale,
   programmes: readonly PublicCmsProgramme[] | null,
@@ -872,6 +922,12 @@ const pages: Record<Intent, string> = {
 };
 
 export function assistantPages(question: string) {
+  if (founderTeachingLanguageAnswer(question, 'en')) {
+    const programme = matchingReviewedProgramme(question);
+    return programme
+      ? [reviewedProgrammePath(programme.slug), founderPath]
+      : [founderPath];
+  }
   if (isGeneralAcademicQuestion(question)) return [];
   const specific = matchingReviewedProgramme(question);
   const topics = questionTopics(question).slice(0, 2);
@@ -906,6 +962,8 @@ export function answerFromSite(
 ): string {
   const boundary = medicalBoundary(question, locale);
   if (boundary) return boundary;
+  const teachingLanguage = founderTeachingLanguageAnswer(question, locale);
+  if (teachingLanguage) return teachingLanguage;
   if (isGeneralAcademicQuestion(question))
     return generalOfflineAnswer(question, locale);
   const specific = matchingReviewedProgramme(question);

@@ -54,6 +54,7 @@ import {
   shortTermProgramme,
 } from '../../../lib/reviewed-programme-outlines';
 import { getOutlineVariants } from '../../../lib/catalogue-facts';
+import { founderPath, founderTeachingLanguageCopy } from '../../../lib/founder';
 import { SiteFooter, SiteHeader } from '../../../components/site-shell';
 import { buildProgrammeContactHref } from '../../../lib/programme-contact';
 import {
@@ -503,6 +504,12 @@ function ReviewedSyllabus({
             data-programme-detail-region="syllabus"
           >
             <h2 id="syllabus-modules-title">{text.modules}</h2>
+            {reviewed.instructorHref === founderPath ? (
+              <p data-founder-teaching-languages>
+                {founderTeachingLanguageCopy[locale].answer}{' '}
+                {founderTeachingLanguageCopy[locale].cohort}
+              </p>
+            ) : null}
             {reviewed.modules[locale].length > 0 ? (
               <ul>
                 {reviewed.modules[locale].map((module) => (

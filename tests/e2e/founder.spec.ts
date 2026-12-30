@@ -317,3 +317,33 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
     expect(audit.incomplete.flatMap((result) => result.nodes)).toEqual([]);
   });
 }
+
+for (const [locale, expected] of [
+  ['en', 'French and Arabic'],
+  ['fr', 'Français et arabe'],
+  ['ar', 'الفرنسية والعربية'],
+] as const) {
+  test(`${locale} founder profile and her published programme communicate teaching languages`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(`/${locale}/about/founder`);
+    await expect(
+      page.locator('[data-founder-teaching-languages]'),
+    ).toContainText(expected);
+    await page.goto(`/${locale}/programmes/cbt-techniques-course`);
+    const note = page.locator('[data-founder-teaching-languages]');
+    await expect(note).toBeVisible();
+    await expect(note).toContainText(
+      locale === 'fr'
+        ? 'français et en arabe'
+        : locale === 'ar'
+          ? 'الفرنسية والعربية'
+          : 'French and Arabic',
+    );
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(390);
+  });
+}

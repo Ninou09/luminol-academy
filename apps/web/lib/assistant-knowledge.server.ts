@@ -17,7 +17,7 @@ import {
 import type { PublicCmsProgramme } from './sanity';
 import { contactFaq, consultationFaq } from './faq';
 import { getSchools } from './schools';
-import { founderCopy } from './founder';
+import { founderCopy, founderTeachingLanguageCopy } from './founder';
 import {
   reviewedProgrammeOutlines,
   reviewedProgrammePath,
@@ -98,10 +98,11 @@ function siteFacts(programmes: readonly PublicCmsProgramme[] | null): string {
     .join('\n');
 
   return `## Luminol Academy facts (the only source for claims about Luminol)
-Luminol Academy is a founder-led academy in Blida, Algeria, with three schools: Psychology, Languages and Professional Training. It works in Arabic, French and English.
+Luminol Academy is a founder-led academy in Blida, Algeria, with three schools: Psychology, Languages and Professional Training. The website and its assistant are available in Arabic, French and English. Teaching languages depend on the instructor and programme; a translated page is not an English-taught course.
 
 ### Founder and founding
 ${founderCopy.en.intro}
+${founderTeachingLanguageCopy.en.answer} ${founderTeachingLanguageCopy.en.cohort}
 
 ### Schools
 ${schools}

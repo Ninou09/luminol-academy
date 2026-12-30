@@ -13,6 +13,7 @@ import { getPublicProgrammes } from '../../../lib/sanity';
 import {
   answerFromSite,
   assistantPages,
+  founderTeachingLanguageAnswer,
   medicalBoundary,
 } from '../../../lib/assistant-offline';
 import {
@@ -143,6 +144,10 @@ export async function POST(request: Request): Promise<Response> {
 
   const pages = assistantPages(question);
   if (pages.length) headers.set('X-Luminol-Pages', pages.join(','));
+  // The founder’s teaching languages are an exact published fact, so the
+  // answer never depends on model guessing or temporary CMS availability.
+  const teachingLanguage = founderTeachingLanguageAnswer(question, locale);
+  if (teachingLanguage) return replyWith('local', teachingLanguage);
   // An unavailable guard must not cause unmetered calls to either external
   // service. The static academy guide still works without the CMS or model.
   if (limit || request.signal.aborted) {
