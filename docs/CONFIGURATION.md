@@ -63,20 +63,6 @@ Set `NEXT_PUBLIC_SITE_URL` to the final HTTPS origin (without a path) in both we
 | `LUMINOL_AI_TIMEOUT_MS`                                                  | –                | Provider request timeout                                                    |
 | `CRON_SECRET`                                                            | –                | Bearer secret (32+ characters) for the scheduled social publishing endpoint |
 
-## Zoom participant links (portal and admin)
-
-`LUMINOL_ZOOM_PARTICIPANT_LINKS_ENABLED` (server-only, default `0`) must stay
-disabled until the additive Zoom participant-link database migration has been
-verified in an isolated staging database. Set it to `1` in both applications
-only after approving the session and provider attendance policy. The
-compatibility staff screen accepts direct HTTPS Zoom participant links only,
-never host/start links. See the [participant access contract](student-portal-entitlements-and-live-sessions.md).
-Turning the flag off disables join/assignment behavior without data removal.
-
-## Luminol Points (portal)
-
-`LUMINOL_POINTS_ENABLED` (server-only, default `0`) remains disabled until owner-approved policies and migration are verified; see [points foundation](luminol-points-foundation.md).
-
 ## Workers (`packages/worker`)
 
 These run from GitHub Actions on a schedule, so their values are Actions secrets.
