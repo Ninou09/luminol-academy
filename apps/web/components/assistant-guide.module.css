@@ -71,7 +71,7 @@
   padding: clamp(0.7rem, 3vw, 1rem);
   border: 1px solid var(--assistant-rule);
   border-radius: 0.85rem;
-  background: var(--assistant-surface);
+  background: color-mix(in srgb, var(--assistant-surface) 79%, transparent);
 }
 .guide :is(h2, h3, p) {
   margin: 0;
