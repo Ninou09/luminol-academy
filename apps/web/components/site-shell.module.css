@@ -1357,3 +1357,22 @@ header .contactLink:focus-visible,
     background-position: -100% 50%;
   }
 }
+
+/* Keep the one assistant launcher in the actual header on phones so the
+   floating dock can yield to photos and readable copy without hiding help. */
+.assistantHeader {
+  display: none;
+}
+@media (max-width: 640px) {
+  .assistantHeader {
+    display: grid;
+    place-items: center;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+  }
+  /* Contact remains in the mobile menu and footer. Reuse its compact slot. */
+  .header .actions:has(.assistantHeader) .contactLink {
+    display: none;
+  }
+}

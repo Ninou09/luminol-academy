@@ -2,8 +2,16 @@
 
 import type { Locale } from '@luminol/localization';
 import dynamic from 'next/dynamic';
+import { usePathname } from 'next/navigation';
 import Image from 'next/image';
-import { useCallback, useRef, useState, useSyncExternalStore } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
+import { createPortal } from 'react-dom';
 import styles from './assistant-chat.module.css';
 
 const ChatPanel = dynamic(
@@ -30,6 +38,20 @@ export function AssistantLauncher({
   whatsappHref: string | null;
 }) {
   const ready = useSyncExternalStore(subscribe, clientReady, serverReady);
+  const pathname = usePathname();
+  const [mobileAnchor, setMobileAnchor] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    const mobile = window.matchMedia('(max-width: 640px)');
+    const sync = () =>
+      setMobileAnchor(
+        mobile.matches
+          ? document.querySelector<HTMLElement>('[data-assistant-header]')
+          : null,
+      );
+    sync();
+    mobile.addEventListener('change', sync);
+    return () => mobile.removeEventListener('change', sync);
+  }, [pathname]);
   const button = useRef<HTMLButtonElement>(null);
   const [started, setStarted] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -38,32 +60,39 @@ export function AssistantLauncher({
     setExpanded(false);
     button.current?.focus();
   }, []);
+  const launcher = (
+    <button
+      ref={button}
+      type="button"
+      disabled={!ready}
+      className={styles.launcher}
+      aria-expanded={expanded}
+      aria-controls={expanded ? 'luminol-assistant' : undefined}
+      aria-label={expanded ? text.close : text.open}
+      onClick={() => {
+        if (expanded) close();
+        else {
+          setStarted(true);
+          setExpanded(true);
+        }
+      }}
+    >
+      <Image
+        src="/media/people/ai-assistant-avatar.webp"
+        alt=""
+        width={56}
+        height={56}
+      />
+      <span className={styles.pulse} aria-hidden="true" />
+    </button>
+  );
   return (
-    <div className={styles.root}>
-      <button
-        ref={button}
-        type="button"
-        disabled={!ready}
-        className={styles.launcher}
-        aria-expanded={expanded}
-        aria-controls={expanded ? 'luminol-assistant' : undefined}
-        aria-label={expanded ? text.close : text.open}
-        onClick={() => {
-          if (expanded) close();
-          else {
-            setStarted(true);
-            setExpanded(true);
-          }
-        }}
-      >
-        <Image
-          src="/media/people/ai-assistant-avatar.webp"
-          alt=""
-          width={56}
-          height={56}
-        />
-        <span className={styles.pulse} aria-hidden="true" />
-      </button>
+    <div
+      className={styles.root}
+      data-assistant-launcher-root
+      data-assistant-expanded={expanded || undefined}
+    >
+      {mobileAnchor ? createPortal(launcher, mobileAnchor) : launcher}
       {started && (
         <ChatPanel
           locale={locale}

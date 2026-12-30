@@ -95,7 +95,7 @@
   display: none;
 }
 @media (max-width: 640px) {
-  .dock[data-at-hero] > :is(a, [class*='assistant']) {
+  .dock[data-at-hero] > a {
     display: none;
   }
 }
@@ -111,5 +111,16 @@
 @media (max-width: 640px) {
   :global(html:has(#luminol-cookie-preferences)) .dock {
     inset-block-end: calc(var(--cookie-notice-height, 0px) + 1.65rem);
+  }
+}
+
+@media (max-width: 640px) {
+  .dock > [data-assistant-launcher-root]:empty {
+    display: none;
+  }
+  /* An open chat is an explicit user interaction, not a floating obstruction. */
+  .dock > [data-assistant-launcher-root][data-assistant-expanded] {
+    display: block;
+    visibility: visible;
   }
 }

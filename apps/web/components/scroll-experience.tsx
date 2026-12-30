@@ -1,6 +1,7 @@
 'use client';
 
 import { useMotionAllowed } from '../lib/calm-mode';
+import { photoEntrance } from '../lib/photo-entrance';
 
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -67,35 +68,47 @@ export function ScrollExperience() {
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       const rtl = document.documentElement.dir === 'rtl';
 
-      // Editorial images open like a window and settle into focus.
+      // Independent, varied one-shot entrances for ordinary editorial photos.
+      // Declared bands, tilt cards, explicit no-reveal media and diagrams retain
+      // their existing choreography. Only the image moves, not its caption,
+      // link, focus ring or frame. Keep the image readable during the entrance.
+      const ordinaryPhotos: HTMLElement[] = [];
+      const finePointer = window.matchMedia(
+        '(hover: hover) and (pointer: fine)',
+      ).matches;
       for (const figure of document.querySelectorAll<HTMLElement>(
-        'main figure:not([data-tilt]):not([data-no-reveal])',
+        'main figure:not([data-tilt]):not([data-no-reveal]):not([data-diagram])',
       )) {
-        // Hidden native dialogs contain repeated course artwork. They are outside
-        // the document scroll choreography; measuring their off-layout boxes
-        // can recursively refresh ScrollTrigger and crash the whole route.
-        if (figure.closest('#top, [data-flip-in], dialog')) continue;
-        const image = figure.querySelector('img');
-        const timeline = gsap.timeline({
+        if (figure.closest('#top, [data-flip-in], dialog, [data-band-reveal]'))
+          continue;
+        const image = figure.querySelector<HTMLElement>('img');
+        if (!image) continue;
+        const style = photoEntrance(ordinaryPhotos.length, pathname);
+        ordinaryPhotos.push(figure);
+        figure.dataset.photoEntrance = style;
+        const from = {
+          aperture: { clipPath: 'inset(5% 7% 5% 7% round 8px)', opacity: 0.9 },
+          lift: { y: 12, opacity: 0.86 },
+          depth: {
+            scale: 1.055,
+            rotateY: finePointer ? (rtl ? 5 : -5) : 0,
+            transformPerspective: 1000,
+            opacity: 0.9,
+          },
+          glide: { x: rtl ? 12 : -12, opacity: 0.88 },
+        }[style];
+        gsap.fromTo(image, from, {
+          x: 0,
+          y: 0,
+          rotateY: 0,
+          scale: 1,
+          clipPath: 'inset(0% 0% 0% 0%)',
+          opacity: 1,
+          duration: 0.85,
+          ease: 'power2.out',
+          clearProps: 'transform,clipPath,opacity',
           scrollTrigger: { trigger: figure, start: 'top 88%', once: true },
         });
-        timeline.fromTo(
-          figure,
-          { clipPath: 'inset(14% 10% 14% 10%)' },
-          {
-            clipPath: 'inset(0% 0% 0% 0%)',
-            duration: 1.4,
-            ease: 'expo.out',
-            clearProps: 'clipPath',
-          },
-        );
-        if (image)
-          timeline.fromTo(
-            image,
-            { scale: 1.25 },
-            { scale: 1, duration: 1.8, ease: 'expo.out', clearProps: 'scale' },
-            0,
-          );
       }
 
       // Portal bands open from a glowing circle; curtain bands part outward.
@@ -269,7 +282,12 @@ export function ScrollExperience() {
       const refresh = () => ScrollTrigger.refresh();
       void document.fonts?.ready.then(refresh);
       window.addEventListener('load', refresh, { once: true });
-      return () => window.removeEventListener('load', refresh);
+      return () => {
+        window.removeEventListener('load', refresh);
+        ordinaryPhotos.forEach((figure) =>
+          figure.removeAttribute('data-photo-entrance'),
+        );
+      };
     });
 
     return () => mm.revert();

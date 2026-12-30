@@ -146,6 +146,20 @@ for (const [locale, modeLabel, restartLabel, question] of [
     await page.goto(`/${locale}`);
     const launcher = page.getByRole('button', { name: scenario.launcher });
     await expect(launcher).toBeEnabled();
+    // The accessible launcher moves into the mobile header rather than
+    // vanishing whenever the floating dock protects a photo or text.
+    await expect(
+      page
+        .locator('[data-assistant-header]')
+        .getByRole('button', { name: scenario.launcher }),
+    ).toBeVisible();
+    const launcherBox = (await launcher.boundingBox())!;
+    expect(launcherBox.width).toBeGreaterThanOrEqual(44);
+    expect(launcherBox.x).toBeGreaterThanOrEqual(0);
+    expect(launcherBox.x + launcherBox.width).toBeLessThanOrEqual(320);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(320);
     await launcher.click();
     await expect(
       page.locator('button[aria-controls="luminol-assistant"]'),
@@ -419,3 +433,50 @@ for (const [
     ).toBe(locale === 'ar' ? 320 : 390);
   });
 }
+
+test('assistant uses local mode by default and can withdraw external permission', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/en');
+  const launcher = page.getByRole('button', { name: 'Ask Luminol Assistant' });
+  await page.evaluate(() =>
+    sessionStorage.setItem('luminol-assistant-consent', '1'),
+  );
+  const choices: boolean[] = [];
+  await page.route('**/api/assistant', async (route) => {
+    choices.push(route.request().postDataJSON().allowExternalProvider);
+    await route.fulfill({
+      status: 200,
+      contentType: 'text/plain',
+      body: 'Synthetic answer',
+      headers: { 'X-Luminol-Assistant-Mode': 'local' },
+    });
+  });
+  await launcher.click();
+  const dialog = page.getByRole('dialog');
+  // A legacy generic acceptance cannot constitute external permission.
+  await dialog.getByRole('button', { name: 'I understand — start' }).click();
+  await dialog.getByRole('button', { name: 'Where is the academy?' }).click();
+  await expect(dialog.getByText('Synthetic answer')).toBeVisible();
+  expect(choices).toEqual([false]);
+
+  await dialog.getByRole('button', { name: 'Privacy choices' }).click();
+  await expect(dialog.getByText('Synthetic answer')).toHaveCount(0);
+  await dialog.getByRole('button', { name: 'Allow external AI' }).click();
+  await dialog.getByRole('button', { name: 'Where is the academy?' }).click();
+  await expect(dialog.getByText('Synthetic answer')).toBeVisible();
+  expect(choices).toEqual([false, true]);
+
+  await dialog.getByRole('button', { name: 'Stop external AI' }).click();
+  await expect(dialog.getByText('Synthetic answer')).toHaveCount(0);
+  expect(
+    await page.evaluate(() =>
+      sessionStorage.getItem('luminol-assistant-choice-v2'),
+    ),
+  ).toBeNull();
+  await dialog.getByRole('button', { name: 'I understand — start' }).click();
+  await dialog.getByRole('button', { name: 'Where is the academy?' }).click();
+  await expect(dialog.getByText('Synthetic answer')).toBeVisible();
+  expect(choices).toEqual([false, true, false]);
+});

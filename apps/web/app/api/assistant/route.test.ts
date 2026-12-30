@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { provider, cms, limit } = vi.hoisted(() => ({
+const { provider, cms, limit, reserve } = vi.hoisted(() => ({
   provider: vi.fn(),
   cms: vi.fn(),
   limit: vi.fn(),
+  reserve: vi.fn(),
 }));
 
 vi.mock('@anthropic-ai/sdk', () => ({
@@ -15,6 +16,9 @@ vi.mock('@anthropic-ai/sdk', () => ({
 vi.mock('../../../lib/public-rate-limit.server', () => ({
   consumePublicRateLimit: limit,
 }));
+vi.mock('../../../lib/assistant-provider-quota.server', () => ({
+  reserveAssistantProviderCall: reserve,
+}));
 vi.mock('../../../lib/sanity', () => ({
   getPublicProgrammes: cms,
 }));
@@ -23,11 +27,20 @@ import { POST } from './route';
 
 type Turn = { role: 'user' | 'assistant'; content: string };
 
-function request(messages: Turn[], locale = 'en', signal?: AbortSignal) {
+function request(
+  messages: Turn[],
+  locale = 'en',
+  signal?: AbortSignal,
+  allowExternalProvider: boolean | 'legacy' = true,
+) {
   return new Request('https://luminol.example/api/assistant', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ locale, messages }),
+    body: JSON.stringify({
+      locale,
+      messages,
+      ...(allowExternalProvider === 'legacy' ? {} : { allowExternalProvider }),
+    }),
     ...(signal ? { signal } : {}),
   });
 }
@@ -40,6 +53,10 @@ describe('public assistant API', () => {
   beforeEach(() => {
     vi.stubEnv('ANTHROPIC_API_KEY', 'test-only-not-a-real-key');
     vi.stubEnv('LUMINOL_ASSISTANT_DISABLED', '');
+    vi.stubEnv('LUMINOL_ASSISTANT_PROVIDER_ENABLED', '1');
+    vi.stubEnv('LUMINOL_ASSISTANT_PROVIDER_DAILY_CALL_LIMIT', '10');
+    reserve.mockReset().mockResolvedValue({ allowed: true });
+    vi.spyOn(console, 'info').mockImplementation(() => undefined);
     provider.mockReset().mockResolvedValue({
       stop_reason: 'end_turn',
       content: [
@@ -625,6 +642,152 @@ describe('public assistant API', () => {
     const response = await ask('What are your opening hours?');
     expect(await response.text()).toContain('closed on Friday');
     expect(cms.mock.calls[0]?.[0]).toBeInstanceOf(AbortSignal);
+    expect(provider).not.toHaveBeenCalled();
+  });
+
+  it.each([false, 'legacy'] as const)(
+    'does not contact the external provider without a positive visitor choice: %s',
+    async (choice) => {
+      const response = await POST(
+        request(
+          [{ role: 'user', content: 'What is photosynthesis?' }],
+          'en',
+          undefined,
+          choice,
+        ),
+      );
+      expect(response.headers.get('X-Luminol-Assistant-Mode')).toBe('local');
+      expect(provider).not.toHaveBeenCalled();
+      expect(reserve).not.toHaveBeenCalled();
+    },
+  );
+
+  it('does not enable the provider with a key alone', async () => {
+    vi.stubEnv('LUMINOL_ASSISTANT_PROVIDER_ENABLED', '');
+    const response = await ask('What is photosynthesis?');
+    expect(response.headers.get('X-Luminol-Assistant-Mode')).toBe('local');
+    expect(provider).not.toHaveBeenCalled();
+    expect(reserve).not.toHaveBeenCalled();
+  });
+
+  it.each(['', '0', '1e3', '10001'])(
+    'does not invoke the provider when the configured daily limit is invalid: %s',
+    async (limitValue) => {
+      vi.stubEnv('LUMINOL_ASSISTANT_PROVIDER_DAILY_CALL_LIMIT', limitValue);
+      expect(
+        (await ask('What is photosynthesis?')).headers.get(
+          'X-Luminol-Assistant-Mode',
+        ),
+      ).toBe('local');
+      expect(provider).not.toHaveBeenCalled();
+      expect(reserve).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each(['exhausted', 'unavailable'] as const)(
+    'falls back without a provider call when shared reservation is %s',
+    async (reason) => {
+      reserve.mockResolvedValue({ allowed: false, reason });
+      expect(
+        (await ask('What is photosynthesis?')).headers.get(
+          'X-Luminol-Assistant-Mode',
+        ),
+      ).toBe('local');
+      expect(reserve).toHaveBeenCalledOnce();
+      expect(reserve.mock.calls[0]?.[0]).toBe(10);
+      expect(provider).not.toHaveBeenCalled();
+    },
+  );
+
+  it('reserves exactly once before each provider attempt including failure', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    provider.mockRejectedValue(new Error('private-error-detail'));
+    const response = await ask('What is photosynthesis?');
+    expect(response.headers.get('X-Luminol-Assistant-Mode')).toBe('local');
+    expect(reserve).toHaveBeenCalledOnce();
+    expect(provider).toHaveBeenCalledOnce();
+    expect(reserve.mock.invocationCallOrder[0]).toBeLessThan(
+      provider.mock.invocationCallOrder[0]!,
+    );
+  });
+
+  it('does not reserve provider calls for verified skills or sensitive requests', async () => {
+    await ask('Compare CBT and ACT courses');
+    await ask('I want to die');
+    await ask('My email is learner@example.invalid');
+    expect(reserve).not.toHaveBeenCalled();
+    expect(provider).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['What are the fees for Luminol?', 'en', 'does not publish fee amounts'],
+    ['Combien coûte la formation TCC ?', 'fr', 'ne publie pas les montants'],
+    [
+      'كم سعر دورة العلاج المعرفي السلوكي؟',
+      'ar',
+      'لا تنشر لومينول مبالغ الرسوم',
+    ],
+  ] as const)(
+    'answers academy pricing locally and routes to reception: %s',
+    async (question, locale, expected) => {
+      const response = await ask(question, locale);
+      expect(await response.text()).toContain(expected);
+      expect(response.headers.get('X-Luminol-Assistant-Mode')).toBe('local');
+      expect(response.headers.get('X-Luminol-Pages')).toBe('/contact');
+      expect(provider).not.toHaveBeenCalled();
+      expect(cms).not.toHaveBeenCalled();
+      expect(reserve).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each(['The fee is 3500 DZD', 'Prix : 3500 DA', '٣٥٠٠ دج'])(
+    'rejects provider output containing a monetary amount: %s',
+    async (reply) => {
+      provider.mockResolvedValue({
+        stop_reason: 'end_turn',
+        content: [{ type: 'text', text: reply }],
+      });
+      const response = await ask('What are your opening hours?');
+      expect(response.headers.get('X-Luminol-Assistant-Mode')).toBe('local');
+      expect(await response.text()).toContain('closed on Friday');
+      expect(reserve).toHaveBeenCalledOnce();
+      expect(console.info).not.toHaveBeenCalledWith(
+        expect.stringContaining(reply),
+      );
+    },
+  );
+
+  it('permits a provider response with dates, course hours and official contact', async () => {
+    const reply =
+      'The course has 30 hours, starts 2027-01-08; reception is +213 777 07 71 97.';
+    provider.mockResolvedValue({
+      stop_reason: 'end_turn',
+      content: [{ type: 'text', text: reply }],
+    });
+    const response = await ask('When do your courses start?');
+    expect(response.headers.get('X-Luminol-Assistant-Mode')).toBe('provider');
+    expect(await response.text()).toBe(reply);
+    expect(reserve).toHaveBeenCalledOnce();
+  });
+
+  it('does not reserve or transmit an excessively large CMS prompt', async () => {
+    cms.mockResolvedValue(
+      Array.from({ length: 450 }, (_, index) => ({
+        _id: `course-${index}`,
+        slug: { current: `fixture-course-${index}-${'a'.repeat(70)}` },
+        title: `Course ${index} ${'x'.repeat(100)}`,
+        summary: 'Synthetic public course for the input budget test',
+        school: 'languages',
+        languages: ['en'],
+        featured: false,
+        confirmedStartDate: null,
+        durationHours: 30,
+        delivery: 'ONLINE',
+      })),
+    );
+    const response = await ask('What is photosynthesis?');
+    expect(response.headers.get('X-Luminol-Assistant-Mode')).toBe('local');
+    expect(reserve).not.toHaveBeenCalled();
     expect(provider).not.toHaveBeenCalled();
   });
 

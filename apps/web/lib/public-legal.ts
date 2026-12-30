@@ -16,7 +16,7 @@ export const publicLegal: Record<Locale, LegalCopy> = {
       terms: {
         title: 'Terms of service',
         paragraphs: [
-          'Sending a request does not reserve a place or confirm an appointment. The academy confirms availability, format, eligibility and total price, including any mandatory charges, before you decide whether to book.',
+          'Requests sent through this site are enquiries only, without commitment or payment. Before any commitment, the academy provides availability, format, eligibility, the applicable total price including mandatory charges, and cancellation or refund terms; you may accept or decline.',
           'A parent or legal guardian should submit enquiries for children. Use the adult’s contact details and leave out the child’s full name, date of birth and medical records in the public form.',
           'Public psychology resources are educational. They do not provide diagnosis, treatment or emergency care. Certificates, where offered, are described in the programme details.',
         ],
@@ -47,7 +47,7 @@ export const publicLegal: Record<Locale, LegalCopy> = {
       terms: {
         title: 'Conditions d’utilisation',
         paragraphs: [
-          'Une demande ne réserve aucune place et ne confirme aucun rendez-vous. Avant toute réservation, l’académie confirme la disponibilité, la modalité, les conditions d’admission et le prix total, frais obligatoires compris.',
+          'Les demandes envoyées sur ce site sont des demandes de renseignements, sans engagement ni paiement. Avant tout engagement, l’académie communique la disponibilité, les modalités, les conditions d’admission, le tarif total applicable, frais obligatoires compris, ainsi que les conditions d’annulation ou de remboursement ; vous restez libre d’accepter ou de refuser.',
           'Pour un enfant, le parent ou représentant légal doit adresser la demande. Utilisez les coordonnées de l’adulte et omettez le nom complet, la date de naissance et le dossier médical de l’enfant dans le formulaire public.',
           'Les ressources de psychologie ont un but pédagogique. Elles ne constituent ni un diagnostic, ni un traitement, ni un service d’urgence. Les certificats éventuels sont décrits dans les fiches des formations.',
         ],
@@ -79,7 +79,7 @@ export const publicLegal: Record<Locale, LegalCopy> = {
       terms: {
         title: 'شروط الاستخدام',
         paragraphs: [
-          'إرسال الطلب لا يحجز مقعدًا ولا يؤكد موعدًا. تؤكد الأكاديمية التوفر والصيغة وشروط القبول والسعر الإجمالي بما فيه الرسوم الإلزامية قبل أن تقرر الحجز.',
+          'الطلبات المرسلة عبر هذا الموقع هي طلبات استعلام فقط، دون التزام أو دفع. قبل أي التزام، تُبلّغ الأكاديمية المعني بالتوفر والصيغة وشروط القبول والسعر الإجمالي المطبق، بما فيه الرسوم الإلزامية، وشروط الإلغاء أو الاسترداد، وله حرية القبول أو الرفض.',
           'يتولى الوالد أو الولي القانوني إرسال الطلب الخاص بالطفل. استخدم بيانات اتصال البالغ ولا تذكر اسم الطفل الكامل أو تاريخ ميلاده أو ملفه الطبي في النموذج العام.',
           'موارد علم النفس تعليمية ولا تقدم تشخيصًا أو علاجًا أو خدمة طوارئ. يُوضّح نوع الشهادة في تفاصيل البرنامج عند توفرها.',
         ],

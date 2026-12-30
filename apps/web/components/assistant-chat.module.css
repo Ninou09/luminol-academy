@@ -1,5 +1,8 @@
 .root {
   position: relative;
+}
+.root,
+.launcher {
   --assistant-gold: var(--color-editorial-brass-light);
   --assistant-cream: var(--color-editorial-cream);
   --assistant-night: var(--color-brand-night);
@@ -568,4 +571,18 @@
 }
 .launcher:disabled .pulse {
   animation: none;
+}
+
+@media (max-width: 640px) {
+  :global([data-assistant-header]) .launcher {
+    width: 44px;
+    height: 44px;
+  }
+  /* Avoid a transient duplicate while React is moving the real button. */
+  :global(body:has([data-assistant-header])) .root > .launcher:not(:disabled) {
+    display: none;
+  }
+  .root[data-assistant-expanded] .panel {
+    visibility: visible;
+  }
 }

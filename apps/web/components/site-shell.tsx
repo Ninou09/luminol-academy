@@ -231,6 +231,9 @@ export async function SiteHeader({
             />
           </nav>
           <div className={`${styles.actions} site-header-actions`}>
+            {process.env.LUMINOL_ASSISTANT_DISABLED !== '1' && (
+              <span className={styles.assistantHeader} data-assistant-header />
+            )}
             <LanguageSwitcher
               locale={locale}
               label={common.languageSelectorLabel}
