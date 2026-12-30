@@ -29,7 +29,14 @@ pg_restore --exit-on-error --no-owner --no-acl --dbname="$restore_db" "$work/fix
 verify_snapshot() {
   psql -X -A -t -v ON_ERROR_STOP=1 --dbname="$1" <<'SQL'
 SELECT 'tables|' || count(*) FROM pg_catalog.pg_tables WHERE schemaname = 'public';
-SELECT 'columns|' || count(*) || '|' || md5(coalesce(string_agg(md5(concat_ws('|',table_name,ordinal_position,column_name,data_type,udt_name,is_nullable,column_default)), '' ORDER BY table_name, ordinal_position),'')) FROM information_schema.columns WHERE table_schema='public';
+-- A logical dump omits dropped attributes. PostgreSQL retains physical
+-- ordinal gaps in the source (e.g. the migrated User.role), so compare the
+-- ordered, visible schema instead of those storage-level attribute numbers.
+WITH visible_columns AS (
+  SELECT *, row_number() OVER (PARTITION BY table_name ORDER BY ordinal_position) AS logical_position
+  FROM information_schema.columns WHERE table_schema='public'
+)
+SELECT 'columns|' || count(*) || '|' || md5(coalesce(string_agg(md5(concat_ws('|',table_name,logical_position,column_name,data_type,udt_name,is_nullable,column_default)), '' ORDER BY table_name, logical_position),'')) FROM visible_columns;
 SELECT 'indexes|' || count(*) || '|' || md5(coalesce(string_agg(md5(indexdef), '' ORDER BY tablename,indexname),'')) FROM pg_catalog.pg_indexes WHERE schemaname = 'public';
 SELECT 'constraints|' || count(*) || '|' || md5(coalesce(string_agg(md5(pg_get_constraintdef(c.oid)), '' ORDER BY c.conrelid::regclass::text,c.conname),'')) FROM pg_catalog.pg_constraint c JOIN pg_catalog.pg_namespace n ON n.oid=c.connamespace WHERE n.nspname='public';
 SELECT 'enum-values|' || count(*) || '|' || md5(coalesce(string_agg(md5(t.typname || '|' || e.enumlabel), '' ORDER BY t.typname,e.enumsortorder),'')) FROM pg_catalog.pg_enum e JOIN pg_catalog.pg_type t ON t.oid=e.enumtypid JOIN pg_catalog.pg_namespace n ON n.oid=t.typnamespace WHERE n.nspname='public';
@@ -58,6 +65,12 @@ grep -Eq '^users\|[1-9][0-9]*\|' "$work/source.counts"
 grep -Eq '^courses\|[1-9][0-9]*\|' "$work/source.counts"
 cmp -s "$work/source.counts" "$work/restore.counts" || {
   echo 'Ephemeral backup restore failed aggregate/schema comparison.' >&2
+  # Report fixed category names only, never raw values, counts or fingerprints.
+  # This is diagnostic information, not a way to suppress a real mismatch.
+  awk -F'|' 'NR == FNR { expected[$1] = $0; next }
+    { if ($0 != expected[$1] && $1 ~ /^[a-z-]+$/) print "Mismatch category: " $1; delete expected[$1] }
+    END { for (category in expected) if (category ~ /^[a-z-]+$/) print "Mismatch category: " category }
+  ' "$work/source.counts" "$work/restore.counts" >&2
   exit 1
 }
 echo 'Ephemeral PostgreSQL restore passed: migration, schema and critical row fingerprints match.'

@@ -23,7 +23,9 @@ case "$name" in
     cat >/dev/null
     printf '%s\n' 'tables|8' 'indexes|13' 'constraints|12' 'migrations|62' 'users|3|synthetic' 'courses|1|synthetic' 'cohorts|1' 'enrollments|1' 'enquiries|1' 'notifications|1'
     if [ "${MOCK_MISMATCH:-0}" = 1 ]; then
-      case "$*" in *luminol_restore_drill*) printf '%s\n' 'unexpected|1';; esac
+      case "$*" in *luminol_restore_drill*) printf '%s\n' 'columns|24|different-synthetic-fingerprint';; *) printf '%s\n' 'columns|24|source-synthetic-fingerprint';; esac
+    else
+      printf '%s\n' 'columns|24|source-synthetic-fingerprint'
     fi;;
   dropdb) :;;
   *) exit 44;;
@@ -45,6 +47,8 @@ grep -q '^dropdb --if-exists luminol_restore_drill$' "$WIRE_LOG"
 : > "$WIRE_LOG"
 if LUMINOL_CI_RESTORE=1 MOCK_MISMATCH=1 sh "$script" > "$work/mismatch.out" 2>&1; then echo 'restore mismatch accepted' >&2; exit 1; fi
 grep -q 'aggregate/schema comparison' "$work/mismatch.out"
+grep -q '^Mismatch category: columns$' "$work/mismatch.out"
+if grep -q 'synthetic-fingerprint' "$work/mismatch.out"; then echo 'mismatch leaked a fingerprint' >&2; exit 1; fi
 grep -q '^dropdb --if-exists luminol_restore_drill$' "$WIRE_LOG"
 : > "$WIRE_LOG"
 if LUMINOL_CI_RESTORE=1 MOCK_CREATE_FAIL=1 sh "$script" > "$work/existing.out" 2>&1; then echo 'create failure accepted' >&2; exit 1; fi
