@@ -109,6 +109,16 @@ jobs:
           pnpm --filter @luminol/database verify:m16-organization-links
         env:
           DATABASE_URL: postgresql://luminol:luminol@localhost:5432/luminol
+      - name: Verify backup and restore on ephemeral PostgreSQL
+        timeout-minutes: 5
+        shell: bash
+        env:
+          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          sh scripts/verify-ci-postgres-restore.test.sh
+          test -n "$POSTGRES_CONTAINER"
+          docker exec -i -e LUMINOL_CI_RESTORE=1 "$POSTGRES_CONTAINER" sh -s < scripts/verify-ci-postgres-restore.sh
       - run: pnpm build
         env:
           DATABASE_URL: postgresql://luminol:luminol@localhost:5432/luminol

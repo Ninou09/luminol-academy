@@ -1,0 +1,63 @@
+#!/bin/sh
+# Run only inside the fresh postgres:16 service container in GitHub CI.
+# Never accept a database URL/host from the caller or production secrets.
+set -eu
+[ "${LUMINOL_CI_RESTORE:-}" = 1 ] && [ "${POSTGRES_DB:-}" = luminol ] && [ "${POSTGRES_USER:-}" = luminol ] || {
+  echo 'Restore drill requires the isolated CI PostgreSQL service.' >&2
+  exit 1
+}
+export PGHOST=/var/run/postgresql PGUSER=luminol
+unset PGHOSTADDR PGDATABASE PGPASSWORD PGPORT PGSERVICE PGSERVICEFILE PGOPTIONS PGPASSFILE PGSSLMODE
+source_db=luminol
+restore_db=luminol_restore_drill
+work=$(mktemp -d)
+created=0
+cleanup() {
+  if [ "$created" = 1 ]; then dropdb --if-exists "$restore_db" >/dev/null; fi
+  rm -rf "$work"
+}
+trap cleanup EXIT
+trap 'exit 1' HUP INT TERM
+# Do not overwrite any pre-existing database. This job owns a new ephemeral DB.
+createdb "$restore_db"
+created=1
+pg_dump --format=custom --no-owner --no-acl --file="$work/fixture.dump" "$source_db"
+pg_restore --exit-on-error --no-owner --no-acl --dbname="$restore_db" "$work/fixture.dump"
+
+# Compare the restored schema and data using row-content fingerprints and schema aggregates. No seed records,
+# tokens, connection strings or backup archives leave the CI service container.
+verify_snapshot() {
+  psql -X -A -t -v ON_ERROR_STOP=1 --dbname="$1" <<'SQL'
+SELECT 'tables|' || count(*) FROM pg_catalog.pg_tables WHERE schemaname = 'public';
+SELECT 'columns|' || count(*) || '|' || md5(coalesce(string_agg(md5(concat_ws('|',table_name,ordinal_position,column_name,data_type,udt_name,is_nullable,column_default)), '' ORDER BY table_name, ordinal_position),'')) FROM information_schema.columns WHERE table_schema='public';
+SELECT 'indexes|' || count(*) || '|' || md5(coalesce(string_agg(md5(indexdef), '' ORDER BY tablename,indexname),'')) FROM pg_catalog.pg_indexes WHERE schemaname = 'public';
+SELECT 'constraints|' || count(*) || '|' || md5(coalesce(string_agg(md5(pg_get_constraintdef(c.oid)), '' ORDER BY c.conrelid::regclass::text,c.conname),'')) FROM pg_catalog.pg_constraint c JOIN pg_catalog.pg_namespace n ON n.oid=c.connamespace WHERE n.nspname='public';
+SELECT 'enum-values|' || count(*) || '|' || md5(coalesce(string_agg(md5(t.typname || '|' || e.enumlabel), '' ORDER BY t.typname,e.enumsortorder),'')) FROM pg_catalog.pg_enum e JOIN pg_catalog.pg_type t ON t.oid=e.enumtypid JOIN pg_catalog.pg_namespace n ON n.oid=t.typnamespace WHERE n.nspname='public';
+SELECT 'migrations|' || count(*) FROM public."_prisma_migrations";
+SELECT 'users|' || count(*) || '|' || md5(coalesce(string_agg(md5(to_jsonb(row_data)::text), '' ORDER BY md5(to_jsonb(row_data)::text)),'')) FROM public."User" row_data;
+SELECT 'courses|' || count(*) || '|' || md5(coalesce(string_agg(md5(to_jsonb(row_data)::text), '' ORDER BY md5(to_jsonb(row_data)::text)),'')) FROM public."Course" row_data;
+SELECT 'cohorts|' || count(*) || '|' || md5(coalesce(string_agg(md5(to_jsonb(row_data)::text), '' ORDER BY md5(to_jsonb(row_data)::text)),'')) FROM public."Cohort" row_data;
+SELECT 'enrollments|' || count(*) || '|' || md5(coalesce(string_agg(md5(to_jsonb(row_data)::text), '' ORDER BY md5(to_jsonb(row_data)::text)),'')) FROM public."CohortEnrollment" row_data;
+SELECT 'enquiries|' || count(*) || '|' || md5(coalesce(string_agg(md5(to_jsonb(row_data)::text), '' ORDER BY md5(to_jsonb(row_data)::text)),'')) FROM public."Enquiry" row_data;
+SELECT 'notifications|' || count(*) || '|' || md5(coalesce(string_agg(md5(to_jsonb(row_data)::text), '' ORDER BY md5(to_jsonb(row_data)::text)),'')) FROM public."Notification" row_data;
+SELECT 'course-enrollments|' || count(*) || '|' || md5(coalesce(string_agg(md5(to_jsonb(row_data)::text), '' ORDER BY md5(to_jsonb(row_data)::text)),'')) FROM public."Enrollment" row_data;
+SELECT 'organizations|' || count(*) || '|' || md5(coalesce(string_agg(md5(to_jsonb(row_data)::text), '' ORDER BY md5(to_jsonb(row_data)::text)),'')) FROM public."Organization" row_data;
+SELECT 'invoices|' || count(*) || '|' || md5(coalesce(string_agg(md5(to_jsonb(row_data)::text), '' ORDER BY md5(to_jsonb(row_data)::text)),'')) FROM public."Invoice" row_data;
+SELECT 'payment-intents|' || count(*) || '|' || md5(coalesce(string_agg(md5(to_jsonb(row_data)::text), '' ORDER BY md5(to_jsonb(row_data)::text)),'')) FROM public."PaymentIntent" row_data;
+SELECT 'payment-transactions|' || count(*) || '|' || md5(coalesce(string_agg(md5(to_jsonb(row_data)::text), '' ORDER BY md5(to_jsonb(row_data)::text)),'')) FROM public."PaymentTransaction" row_data;
+SELECT 'crm-outbox|' || count(*) || '|' || md5(coalesce(string_agg(md5(to_jsonb(row_data)::text), '' ORDER BY md5(to_jsonb(row_data)::text)),'')) FROM public."CrmIntakeOutbox" row_data;
+SELECT 'session-attendance|' || count(*) || '|' || md5(coalesce(string_agg(md5(to_jsonb(row_data)::text), '' ORDER BY md5(to_jsonb(row_data)::text)),'')) FROM public."CohortSessionAttendance" row_data;
+SQL
+}
+verify_snapshot "$source_db" > "$work/source.counts"
+verify_snapshot "$restore_db" > "$work/restore.counts"
+grep -Eq '^migrations\|[1-9][0-9]*$' "$work/source.counts"
+# The preceding integration suite deliberately leaves synthetic users/courses.
+# Prove this is a data restore, not only an empty schema exercise.
+grep -Eq '^users\|[1-9][0-9]*\|' "$work/source.counts"
+grep -Eq '^courses\|[1-9][0-9]*\|' "$work/source.counts"
+cmp -s "$work/source.counts" "$work/restore.counts" || {
+  echo 'Ephemeral backup restore failed aggregate/schema comparison.' >&2
+  exit 1
+}
+echo 'Ephemeral PostgreSQL restore passed: migration, schema and critical row fingerprints match.'
