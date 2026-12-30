@@ -64,3 +64,43 @@ for (const locale of ['en', 'fr', 'ar']) {
     }
   });
 }
+
+for (const locale of ['en', 'fr', 'ar'] as const) {
+  test(`${locale} editorial media retains real credit and provenance without generic badges`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(`/${locale}/about`);
+    const main = page.locator('main');
+    const generic =
+      /^\s*(?:AI illustration|Illustration par IA|صورة توضيحية بالذكاء الاصطناعي|Abstract 3D artwork · Luminol Academy|Illustrations 3D abstraites · Luminol Academy|أعمال فنية ثلاثية الأبعاد · أكاديمية لومينول)\s*$/i;
+    await expect(main.getByText(generic)).toHaveCount(0);
+    const archive = main
+      .locator('[data-media-source^="Luminol Academy /"]')
+      .first();
+    await expect(archive).toHaveAttribute(
+      'data-media-license',
+      /Supplied by Luminol Academy/,
+    );
+    await expect(archive.locator('img')).toHaveAttribute('alt', /.+/);
+    const illustrative = main
+      .locator('[data-media-source="luminol-illustrative-photo"]')
+      .first();
+    await expect(illustrative).toHaveAttribute(
+      'data-media-license',
+      /AI-assisted/,
+    );
+    await expect(illustrative.locator('img')).toHaveAttribute('alt', /.+/);
+    await page.goto(`/${locale}`);
+    const heroCredit = page.locator('[data-hero-photo-credit]');
+    await expect(heroCredit).toBeVisible();
+    await expect(heroCredit).toContainText(
+      {
+        en: 'Luminol Academy archive',
+        fr: 'Archives de Luminol Academy',
+        ar: 'أرشيف أكاديمية لومينول',
+      }[locale],
+    );
+  });
+}

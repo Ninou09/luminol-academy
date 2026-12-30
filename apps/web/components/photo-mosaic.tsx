@@ -9,6 +9,7 @@ import { GoldAccent } from './gold-accent';
 
 import {
   illustrativePhotoCredit,
+  photoCreditCaption,
   type PeoplePhoto,
 } from '../lib/people-photos';
 import { useMotionAllowed } from '../lib/calm-mode';
@@ -134,9 +135,9 @@ export function PhotoMosaic({
               <figcaption>
                 <strong>{chapters[index]}</strong>
                 <span>{photo.alt[locale]}</span>
-                {photo.credit && (
+                {photoCreditCaption(photo, locale) && (
                   <small className="scene-caption">
-                    {photo.credit.label[locale]}
+                    {photoCreditCaption(photo, locale)}
                   </small>
                 )}
               </figcaption>

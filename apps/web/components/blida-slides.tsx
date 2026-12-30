@@ -3,6 +3,7 @@ import { getImageProps } from 'next/image';
 import type { Locale } from '@luminol/localization';
 import { useEffect, useRef, useState } from 'react';
 import { homePhotos } from '../lib/home-photos';
+import { photoCreditCaption } from '../lib/people-photos';
 import { useMotionAllowed } from '../lib/calm-mode';
 import { PhotoBand } from './live-photo';
 import styles from '../app/home.module.css';
@@ -59,6 +60,7 @@ export function BlidaSlides({ locale }: { locale: Locale }) {
     };
   }, [slide, visible, motion, focused]);
   const photo = scenes[slide] ?? scenes[0];
+  const caption = photoCreditCaption(photo, locale);
   return (
     <div ref={ref} className={styles.slides} data-slide={slide}>
       <PhotoBand
@@ -117,9 +119,9 @@ export function BlidaSlides({ locale }: { locale: Locale }) {
           </button>
         ))}
       </div>
-      {photo.credit && (
+      {caption && (
         <span className={styles.heroCaption} data-hero-photo-credit>
-          {photo.credit.label[locale]}
+          {caption}
         </span>
       )}
     </div>
