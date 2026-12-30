@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 test('founder milestones work by keyboard and the violet theme follows the profile only', async ({
@@ -283,3 +284,36 @@ test('biography exposes native audio controls without JavaScript', async ({
     await context.close();
   }
 });
+
+for (const locale of ['en', 'fr', 'ar'] as const) {
+  test(`founder continuation links are labelled navigation (${locale})`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({
+      width: locale === 'fr' ? 360 : 390,
+      height: 844,
+    });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(`/${locale}/about/founder`);
+    const scope = page.locator(
+      'section[aria-labelledby="founder-editorial-title"]',
+    );
+    const label = {
+      en: 'Continue exploring',
+      fr: 'Poursuivre la découverte',
+      ar: 'واصل الاستكشاف',
+    }[locale];
+    const navigation = scope.getByRole('navigation', {
+      name: label,
+      exact: true,
+    });
+    await expect(navigation).toHaveCount(1);
+    await expect(navigation.getByRole('link')).toHaveCount(3);
+    const audit = await new AxeBuilder({ page })
+      .include('section[aria-labelledby="founder-editorial-title"]')
+      .withRules(['aria-prohibited-attr'])
+      .analyze();
+    expect(audit.violations).toEqual([]);
+    expect(audit.incomplete.flatMap((result) => result.nodes)).toEqual([]);
+  });
+}
