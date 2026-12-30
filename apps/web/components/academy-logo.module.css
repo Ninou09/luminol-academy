@@ -168,3 +168,21 @@
 :global(html[data-motion='reduced']) .headerLogo .name {
   animation: none;
 }
+
+/* The extra mobile assistant control must never compete with the wordmark.
+   On the smallest screens keep the complete official mark and label, while
+   sizing their shared footprint to the available header grid cell. */
+@media (max-width: 350px) {
+  .headerLogo {
+    --academy-logo-unit: 0.78rem;
+    min-block-size: 44px;
+    gap: 0.3rem;
+  }
+  .headerLogo .name {
+    font-size: 1rem;
+  }
+  .headerLogo .name > span {
+    font-size: 0.46rem;
+    letter-spacing: 0.12em;
+  }
+}
