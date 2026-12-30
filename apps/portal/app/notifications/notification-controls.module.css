@@ -1,0 +1,119 @@
+div.list > article {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.9rem;
+}
+
+div.list > article > div {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.readForm,
+.preferencesForm {
+  display: grid;
+  min-inline-size: 0;
+  gap: 0.7rem;
+}
+
+.readForm {
+  max-inline-size: 16rem;
+}
+
+.preferencesForm {
+  max-inline-size: 38rem;
+  margin-block-start: 1rem;
+  padding: clamp(0.85rem, 3vw, 1.25rem);
+  border: 1px solid var(--color-brand-line);
+  border-radius: var(--radius-card);
+  background: var(--color-brand-surface);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: start;
+  max-inline-size: 100%;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--color-brand-gold-strong);
+  border-radius: var(--radius-control);
+  background: var(--color-brand-surface);
+  color: var(--color-brand-ink);
+  text-align: center;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.button:focus-visible,
+.consent input:focus-visible,
+.timeZone input:focus-visible {
+  outline: 2px solid var(--color-brand-gold-strong);
+  outline-offset: 3px;
+}
+
+.button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.consent {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-block-size: 44px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.consent input {
+  flex: 0 0 auto;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  accent-color: var(--color-brand-gold-strong);
+}
+
+.timeZone {
+  display: grid;
+  gap: 0.4rem;
+  min-inline-size: 0;
+}
+
+.timeZone input {
+  width: 100%;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--color-brand-line);
+  border-radius: var(--radius-control);
+  background: var(--color-brand-canvas);
+  color: var(--color-brand-ink);
+  font: inherit;
+}
+
+.preferencesForm .status {
+  color: var(--color-brand-success);
+  margin: 0;
+  font-weight: 650;
+}
+
+.readForm .error,
+.preferencesForm .error {
+  color: var(--color-brand-danger);
+  margin: 0;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 520px) {
+  div.list > article {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .readForm {
+    max-inline-size: none;
+  }
+}
