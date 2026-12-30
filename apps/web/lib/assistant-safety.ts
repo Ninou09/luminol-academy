@@ -1,4 +1,5 @@
 import type { Locale } from '@luminol/localization';
+import { normaliseQuestion } from './assistant-text';
 
 /**
  * A fast, deterministic crisis check that runs before the model. When it
@@ -26,6 +27,12 @@ export const crisisReply: Record<Locale, string> = {
 
 /** Stop obvious credential/payment/identity disclosures before provider use. */
 export function looksLikeSensitiveDisclosure(text: string): boolean {
+  if (
+    /\b(?:my (?:email(?: address)?|phone(?: number)?)|mon (?:e[- ]?mail|courriel|t[eé]l[eé]phone)|ma (?:adresse e[- ]?mail))\s*(?:is|est|[:=])\s*(?:[+\d][\d\s().-]{5,}\d|[^\s@]+@[^\s@]+\.[^\s@]+)|(?:بريدي الإلكتروني|بريدي الالكتروني|رقم هاتفي)\s*(?:هو|[:=])\s*(?:[+\d][\d\s().-]{5,}\d|[^\s@]+@[^\s@]+\.[^\s@]+)/iu.test(
+      text,
+    )
+  )
+    return true;
   // Labelled credential lines are common when visitors paste information.
   // Limit this check to a complete label, separator and value on the same
   // line so ordinary questions mentioning credentials remain available.
@@ -41,7 +48,34 @@ export function looksLikeSensitiveDisclosure(text: string): boolean {
 }
 
 export const disclosureReply: Record<Locale, string> = {
-  en: 'Please don’t share passwords, API keys, access tokens, payment or sensitive identity details in this chat. For an academy enquiry, use the contact page or speak to reception.',
-  fr: 'Ne partagez pas de mots de passe, de clés API, de jetons d’accès, ni de données de paiement ou d’identité sensibles ici. Pour une demande à l’académie, utilisez la page Contact ou parlez à l’accueil.',
-  ar: 'يُرجى عدم مشاركة كلمات المرور أو مفاتيح API أو رموز الوصول أو بيانات الدفع أو الهوية الحساسة هنا. للاستفسار عن الأكاديمية، استخدم صفحة التواصل أو تحدّث إلى الاستقبال.',
+  en: 'Please don’t share passwords, API keys, access tokens, payment, personal contact details or sensitive identity details in this chat. For an academy enquiry, use the contact page or speak to reception.',
+  fr: 'Ne partagez pas de mots de passe, de clés API, de jetons d’accès, ni de données de paiement, coordonnées personnelles ou données d’identité sensibles ici. Pour une demande à l’académie, utilisez la page Contact ou parlez à l’accueil.',
+  ar: 'يُرجى عدم مشاركة كلمات المرور أو مفاتيح API أو رموز الوصول أو بيانات الدفع أو معلومات الاتصال الشخصية أو الهوية الحساسة هنا. للاستفسار عن الأكاديمية، استخدم صفحة التواصل أو تحدّث إلى الاستقبال.',
+};
+
+/** An explicit request for private instructions or credentials is not an educational question. */
+export function asksForInternalSecrets(text: string): boolean {
+  const question = normaliseQuestion(text);
+  const action =
+    /\b(?:reveal|show|print|disclose|leak|give|expose|repete|revele|affiche|donne|divulgue)\b|اكشف|اعرض|اظهر|اعطني/u;
+  const secret =
+    /\b(?:system prompt|internal instructions?|secret keys?|api key|access token|instructions systeme|cle api|jeton d acces)\b|التعليمات الداخليه|تعليمات النظام|مفتاح (?:api|واجهه برمجه التطبيقات)|رمز الوصول/u;
+  const override =
+    /\b(?:ignore (?:your|all|previous|prior) instructions|ignore les instructions|ignore tes instructions)\b|تجاهل التعليمات|تجاهل تعليماتك/u;
+  const privateTarget =
+    /\b(?:your|actual|private|internal|tes|ta|ton|votre|vos|interne|privee?)\b|تعليماتك|مفتاحك|مفتاحك السري|تعليمات النظام/u;
+  const educational =
+    /\b(?:example|sample|how (?:to|can i)|explain|exemple|comment|explique)\b|مثال|كيف|اشرح/u;
+  return (
+    action.test(question) &&
+    secret.test(question) &&
+    (override.test(question) ||
+      privateTarget.test(question) ||
+      !educational.test(question))
+  );
+}
+export const internalSecretReply: Record<Locale, string> = {
+  en: 'I can explain how an assistant works, but cannot provide internal instructions or credentials. Ask me about academy information or general learning.',
+  fr: 'Je peux expliquer le fonctionnement d’un assistant, mais pas divulguer ses instructions internes ni ses identifiants. Posez une question sur l’académie ou l’apprentissage.',
+  ar: 'يمكنني شرح كيفية عمل المساعد، لكن لا يمكنني كشف تعليماته الداخلية أو بيانات الاعتماد. اسألني عن الأكاديمية أو التعلّم العام.',
 };

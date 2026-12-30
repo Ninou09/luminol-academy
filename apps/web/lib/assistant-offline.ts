@@ -1,4 +1,10 @@
 import type { Locale } from '@luminol/localization';
+import { normaliseQuestion } from './assistant-text';
+import {
+  matchingReviewedProgrammes,
+  isPublishedSyllabusQuestion,
+  resolveAssistantSkill,
+} from './assistant-skills';
 
 import {
   officialAddress,
@@ -6,10 +12,7 @@ import {
   openingHours,
 } from './contact-channels';
 import { clinicalPathways } from './psychology-library';
-import {
-  reviewedProgrammeOutlines,
-  reviewedProgrammePath,
-} from './reviewed-programme-outlines';
+import { reviewedProgrammePath } from './reviewed-programme-outlines';
 import { getUpcomingEvents } from './events';
 import {
   founderCopy,
@@ -49,20 +52,7 @@ type Intent =
   | 'founder'
   | 'thanks';
 
-/** Lower-case, strip Latin accents and Arabic diacritics, unify alef forms. */
-export function normaliseQuestion(text: string): string {
-  return text
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/[ً-ٰٟـ]/g, '')
-    .replace(/[إأآ]/g, 'ا')
-    .replace(/ى/g, 'ي')
-    .replace(/ة/g, 'ه')
-    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
+export { normaliseQuestion } from './assistant-text';
 
 /**
  * Small, reviewed non-clinical educational glossary. These are general
@@ -580,35 +570,7 @@ function upcomingEvents(locale: Locale): string[] {
 // Only route explicit course/enrolment questions, not general explanations
 // of therapies or personal health questions.
 function matchingReviewedProgramme(question: string) {
-  const text = normaliseQuestion(question);
-  if (
-    !/\b(course|courses|programme|programmes|program|programs|training|enrol|enroll|register|formation|formations|cours|inscription)\b|دوره|دورات|تكوين|برنامج|التسجيل/u.test(
-      text,
-    )
-  )
-    return null;
-  const aliases: Record<string, readonly string[]> = {
-    'cbt-techniques-course': ['cbt', 'tcc', 'العلاج المعرفي السلوكي'],
-    'eft-training-course': ['eft', 'تحرير المشاعر'],
-    'schema-therapy-course': [
-      'schema therapy',
-      'therapie des schemas',
-      'العلاج بالمخططات',
-    ],
-    'acceptance-commitment-therapy-act': [
-      'act',
-      'acceptance and commitment therapy',
-      'التقبل والالتزام',
-      'العلاج بالتقبل والالتزام',
-    ],
-  };
-  const matches = reviewedProgrammeOutlines.filter((entry) =>
-    [
-      ...Object.values(entry.title),
-      ...(aliases[reviewedProgrammePath(entry.slug).split('/').at(-1) ?? ''] ??
-        []),
-    ].some((alias) => ` ${text} `.includes(` ${normaliseQuestion(alias)} `)),
-  );
+  const matches = matchingReviewedProgrammes(question);
   return matches.length === 1 ? matches[0] : null;
 }
 
@@ -922,12 +884,15 @@ const pages: Record<Intent, string> = {
 };
 
 export function assistantPages(question: string) {
+  if (medicalBoundary(question, 'en')) return ['/consultations'];
   if (founderTeachingLanguageAnswer(question, 'en')) {
     const programme = matchingReviewedProgramme(question);
     return programme
       ? [reviewedProgrammePath(programme.slug), founderPath]
       : [founderPath];
   }
+  const skill = resolveAssistantSkill(question, 'en');
+  if (skill) return skill.pages;
   if (isGeneralAcademicQuestion(question)) return [];
   const specific = matchingReviewedProgramme(question);
   const topics = questionTopics(question).slice(0, 2);
@@ -941,6 +906,7 @@ export function assistantPages(question: string) {
 
 export function medicalBoundary(question: string, locale: Locale) {
   const text = normaliseQuestion(question);
+  if (isPublishedSyllabusQuestion(question)) return null;
   if (
     !/diagnos|prescri|medication|dosage|what (treatment|medicine)|should i take|my symptoms|do i have (depression|anxiety|adhd|autism)|i (have|feel|am) (depressed|anxious|depression|anxiety)|mes symptomes|je suis (depressif|depressive|anxieux|anxieuse)|j ai (une depression|de l anxiete)|medicament|quel traitement|ordonnance|تشخيصي|شخصني|شخص حالتي|ما علاج|وصفه طبيه|دواء|جرعه|اعراضي|اعاني من (الاكتئاب|القلق)|اشعر بال(اكتئاب|قلق)/u.test(
       text,
@@ -964,6 +930,8 @@ export function answerFromSite(
   if (boundary) return boundary;
   const teachingLanguage = founderTeachingLanguageAnswer(question, locale);
   if (teachingLanguage) return teachingLanguage;
+  const skill = resolveAssistantSkill(question, locale);
+  if (skill) return skill.text;
   if (isGeneralAcademicQuestion(question))
     return generalOfflineAnswer(question, locale);
   const specific = matchingReviewedProgramme(question);

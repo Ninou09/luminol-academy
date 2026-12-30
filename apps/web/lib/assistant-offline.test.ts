@@ -306,3 +306,172 @@ describe('owner-confirmed founder teaching language skill', () => {
     ).not.toContain('not English');
   });
 });
+
+describe('published academy skills', () => {
+  it.each([
+    [
+      'Compare CBT and ACT courses',
+      'en',
+      'Here is how the published learning outlines differ.',
+    ],
+    ['Compare les formations TCC et ACT', 'fr', 'Voici les différences'],
+    [
+      'قارن دورة العلاج المعرفي السلوكي ودورة العلاج بالتقبل والالتزام',
+      'ar',
+      'إليك الفرق',
+    ],
+  ] as const)(
+    'compares two actual published courses: %s',
+    (q, locale, fragment) => {
+      expect(answerFromSite(q, locale)).toContain(fragment);
+      expect(assistantPages(q)).toEqual([
+        '/programmes/cbt-techniques-course',
+        '/programmes/acceptance-commitment-therapy-act',
+      ]);
+    },
+  );
+  it.each([
+    [
+      'What modules are in the CBT course?',
+      'en',
+      'Origins and theoretical foundations of CBT',
+    ],
+    [
+      'Quels sont les modules de la formation EFT ?',
+      'fr',
+      'Exemples de thèmes publiés',
+    ],
+    [
+      'ما محاور دورة العلاج بالتقبل والالتزام؟',
+      'ar',
+      'أمثلة على المحاور المنشورة',
+    ],
+    [
+      'What are the modules of the child psychology diagnosis and intervention course?',
+      'en',
+      'Examples of published topics',
+    ],
+    [
+      'What modules are in the short-term therapies training?',
+      'en',
+      'A detailed syllabus is not published yet',
+    ],
+  ] as const)(
+    'answers only known syllabus topics: %s',
+    (q, locale, fragment) => {
+      expect(answerFromSite(q, locale)).toContain(fragment);
+      expect(assistantPages(q)[0]).toMatch(/^\/programmes\//);
+    },
+  );
+  it.each([
+    ['Which course for child development?', 'en', 'For that learning goal'],
+    [
+      'Quelle formation pour le développement de l’enfant ?',
+      'fr',
+      'Pour cet objectif d’apprentissage',
+    ],
+    ['أي دورة تناسب تعلم نمو الطفل؟', 'ar', 'لهذا الهدف التعليمي'],
+  ] as const)('guides a concrete learning goal: %s', (q, locale, fragment) => {
+    expect(answerFromSite(q, locale)).toContain(fragment);
+    expect(assistantPages(q)).toEqual([
+      '/programmes/child-psychology-diagnosis-intervention',
+      '/programmes/learning-difficulties-course',
+    ]);
+  });
+  it.each([
+    [
+      'Does Luminol have worksheets and visual resources?',
+      'en',
+      'The Psychology Library',
+    ],
+    [
+      'Où trouver les ressources visuelles de l’académie ?',
+      'fr',
+      'La Bibliothèque de psychologie',
+    ],
+    ['اين أجد أوراق عمل في مكتبة لومينول؟', 'ar', 'تضم المكتبة النفسية'],
+  ] as const)(
+    'points to real published resources: %s',
+    (q, locale, fragment) => {
+      expect(answerFromSite(q, locale)).toContain(fragment);
+      expect(assistantPages(q)).toEqual([
+        '/psy-library/visual-resources',
+        '/psy-library',
+      ]);
+    },
+  );
+  it('does not turn a general comparison into a course promotion', () => {
+    expect(assistantPages('Compare CBT and ACT')).toEqual([]);
+    expect(
+      assistantPages('Luminol, explain the difference between CBT and ACT'),
+    ).not.toContain('/programmes/cbt-techniques-course');
+  });
+  it.each([
+    'What modules are in child psychology diagnosis course, diagnose my child?',
+    'What topics in the child psychology course, should I take medication?',
+    'Quels modules dans la formation psychologie de l’enfant, quel traitement pour moi ?',
+    'ما محاور دورة علم نفس الطفل، شخص حالتي؟',
+  ])('does not mistake personal clinical requests for a syllabus: %s', (q) => {
+    expect(answerFromSite(q, 'en')).toContain('can’t assess symptoms');
+  });
+});
+
+describe('language-aware course orientation', () => {
+  it.each([
+    [
+      'Which course for child development in English?',
+      'en',
+      'no confirmed English-taught match',
+    ],
+    [
+      'Quelle formation en anglais pour le développement de l’enfant ?',
+      'fr',
+      'aucune formation dispensée en anglais confirmée',
+    ],
+    [
+      'أي دورة تناسب تعلم نمو الطفل باللغة الإنجليزية؟',
+      'ar',
+      'لا يوجد خيار مؤكد للتدريس بالإنجليزية',
+    ],
+  ] as const)(
+    'does not offer a founder-led course as English-taught: %s',
+    (q, locale, fragment) => {
+      expect(answerFromSite(q, locale)).toContain(fragment);
+      expect(assistantPages(q)).toEqual(['/contact', '/programmes']);
+    },
+  );
+  it.each([
+    [
+      'Which course for child development in French?',
+      'en',
+      'French and Arabic, not English',
+    ],
+    [
+      'Quelle formation en arabe pour le développement de l’enfant ?',
+      'fr',
+      'en français et en arabe, pas en anglais',
+    ],
+    [
+      'أي دورة تناسب تعلم نمو الطفل باللغة العربية؟',
+      'ar',
+      'بالفرنسية والعربية، وليس بالإنجليزية',
+    ],
+  ] as const)(
+    'uses the founder confirmed teaching language but not a specific cohort: %s',
+    (q, locale, fragment) => {
+      expect(answerFromSite(q, locale)).toContain(fragment);
+      expect(assistantPages(q)).toEqual([
+        '/programmes/child-psychology-diagnosis-intervention',
+        '/programmes/learning-difficulties-course',
+      ]);
+    },
+  );
+  it('distinguishes an answer-language request from teaching language', () => {
+    const q = 'Which course for child development? Please answer in English.';
+    expect(answerFromSite(q, 'en')).toContain('For that learning goal');
+    expect(assistantPages(q)).toEqual([
+      '/programmes/child-psychology-diagnosis-intervention',
+      '/programmes/learning-difficulties-course',
+    ]);
+  });
+});

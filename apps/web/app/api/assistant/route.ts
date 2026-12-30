@@ -9,6 +9,7 @@ import {
 } from '../../../lib/public-request.server';
 import { consumePublicRateLimit } from '../../../lib/public-rate-limit.server';
 import { buildAssistantSystemPrompt } from '../../../lib/assistant-knowledge.server';
+import { resolveAssistantSkill } from '../../../lib/assistant-skills';
 import { getPublicProgrammes } from '../../../lib/sanity';
 import {
   answerFromSite,
@@ -21,6 +22,8 @@ import {
   disclosureReply,
   looksLikeCrisis,
   looksLikeSensitiveDisclosure,
+  asksForInternalSecrets,
+  internalSecretReply,
 } from '../../../lib/assistant-safety';
 
 /**
@@ -71,6 +74,7 @@ function safeHistory({
         ({ content }) =>
           looksLikeCrisis(content) ||
           looksLikeSensitiveDisclosure(content) ||
+          asksForInternalSecrets(content) ||
           medicalBoundary(content, locale),
       )
     ) {
@@ -123,6 +127,8 @@ export async function POST(request: Request): Promise<Response> {
     headers.set('X-Luminol-Pages', '/contact');
     return replyWith('local', disclosureReply[locale]);
   }
+  if (asksForInternalSecrets(question))
+    return replyWith('local', internalSecretReply[locale]);
   const boundary = medicalBoundary(question, locale);
   if (boundary) {
     headers.set('X-Luminol-Pages', '/consultations');
@@ -147,7 +153,16 @@ export async function POST(request: Request): Promise<Response> {
   // The founder’s teaching languages are an exact published fact, so the
   // answer never depends on model guessing or temporary CMS availability.
   const teachingLanguage = founderTeachingLanguageAnswer(question, locale);
-  if (teachingLanguage) return replyWith('local', teachingLanguage);
+  if (teachingLanguage) {
+    headers.set('X-Luminol-Assistant-Skill', 'founder-teaching-language');
+    return replyWith('local', teachingLanguage);
+  }
+  const skill = resolveAssistantSkill(question, locale);
+  if (skill) {
+    headers.set('X-Luminol-Assistant-Skill', skill.id);
+    headers.set('X-Luminol-Pages', skill.pages.join(','));
+    return replyWith('local', skill.text);
+  }
   // An unavailable guard must not cause unmetered calls to either external
   // service. The static academy guide still works without the CMS or model.
   if (limit || request.signal.aborted) {

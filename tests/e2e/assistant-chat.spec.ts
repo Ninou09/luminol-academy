@@ -212,3 +212,80 @@ test('assistant links to a specific reviewed course rather than an external cata
   await expect(page).toHaveURL('/en/programmes/cbt-techniques-course');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 });
+
+for (const [locale, question, expectedLabel, expectedPaths] of [
+  [
+    'en',
+    'Compare CBT and ACT courses',
+    'Published academy information',
+    [
+      '/programmes/cbt-techniques-course',
+      '/programmes/acceptance-commitment-therapy-act',
+    ],
+  ],
+  [
+    'fr',
+    'Où trouver les ressources visuelles de l’académie ?',
+    'Informations publiées par l’académie',
+    ['/psy-library/visual-resources', '/psy-library'],
+  ],
+  [
+    'ar',
+    'هل تدرس فطومة علم النفس باللغة الإنجليزية؟',
+    'معلومات منشورة من الأكاديمية',
+    ['/about/founder'],
+  ],
+  [
+    'en',
+    'Which course for child development in English?',
+    'Published academy information',
+    ['/contact', '/programmes'],
+  ],
+  [
+    'fr',
+    'Quels sont les modules de la formation EFT ?',
+    'Informations publiées par l’académie',
+    ['/programmes/eft-training-course'],
+  ],
+  [
+    'ar',
+    'أي دورة تناسب تعلم نمو الطفل باللغة العربية؟',
+    'معلومات منشورة من الأكاديمية',
+    [
+      '/programmes/child-psychology-diagnosis-intervention',
+      '/programmes/learning-difficulties-course',
+    ],
+  ],
+] as const) {
+  test(`assistant shows verified skills and internal links (${locale}): ${question}`, async ({
+    page,
+  }) => {
+    const scenario = scenarios.find((item) => item.locale === locale)!;
+    await page.setViewportSize({
+      width: locale === 'ar' ? 320 : 390,
+      height: 844,
+    });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(`/${locale}`);
+    const launcher = page.getByRole('button', { name: scenario.launcher });
+    await expect(launcher).toBeEnabled({ timeout: 20000 });
+    await launcher.click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('button', { name: scenario.consent }).click();
+    const input = dialog.getByRole('textbox');
+    await input.fill(question);
+    await input.press('Enter');
+    const answer = dialog.locator('[data-turn="assistant"]').last();
+    await expect(answer.getByText(expectedLabel)).toBeVisible({
+      timeout: 20000,
+    });
+    expect(
+      await answer
+        .locator('a')
+        .evaluateAll((nodes) => nodes.map((a) => a.getAttribute('href'))),
+    ).toEqual(expectedPaths.map((path) => `/${locale}${path}`));
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(locale === 'ar' ? 320 : 390);
+  });
+}

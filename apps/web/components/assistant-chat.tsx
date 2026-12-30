@@ -7,6 +7,7 @@ import { publicSearch } from '../lib/public-seo';
 import {
   reviewedProgrammeOutlines,
   reviewedProgrammePath,
+  shortTermProgramme,
 } from '../lib/reviewed-programme-outlines';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 
@@ -30,7 +31,15 @@ const assistantPageTitles = new Map<string, Record<Locale, { title: string }>>([
     path,
     publicSearch[path],
   ]),
-  ...reviewedProgrammeOutlines.map(
+  [
+    '/psy-library/visual-resources',
+    {
+      en: { title: 'Visual resources' },
+      fr: { title: 'Ressources visuelles' },
+      ar: { title: 'موارد بصرية' },
+    },
+  ],
+  ...[...reviewedProgrammeOutlines, shortTermProgramme].map(
     (entry): [string, Record<Locale, { title: string }>] => [
       reviewedProgrammePath(entry.slug),
       {
@@ -45,11 +54,20 @@ const pageSchema = z
   .array(z.string().refine((path) => assistantPageTitles.has(path)))
   .max(3);
 
+const skillSchema = z.enum([
+  'founder-teaching-language',
+  'compare-programmes',
+  'syllabus-guide',
+  'course-orientation',
+  'learning-resources',
+]);
+
 type Message = {
   role: 'user' | 'assistant';
   content: string;
   pages?: z.infer<typeof pageSchema> | undefined;
   mode?: 'local' | 'provider' | undefined;
+  skill?: z.infer<typeof skillSchema> | undefined;
 };
 
 const copy: Record<
@@ -73,6 +91,7 @@ const copy: Record<
     error: string;
     rateLimited: string;
     localMode: string;
+    skillMode: string;
     newConversation: string;
   }
 > = {
@@ -102,6 +121,7 @@ const copy: Record<
     error: 'Your message could not be sent. Try again or contact reception.',
     rateLimited: 'Too many messages. Wait a few minutes before trying again.',
     localMode: 'Website guide · fallback answer',
+    skillMode: 'Published academy information',
     newConversation: 'New conversation',
   },
   fr: {
@@ -133,6 +153,7 @@ const copy: Record<
     rateLimited:
       'Trop de messages. Attendez quelques minutes avant de réessayer.',
     localMode: 'Guide du site · réponse de secours',
+    skillMode: 'Informations publiées par l’académie',
     newConversation: 'Nouvelle conversation',
   },
   ar: {
@@ -161,6 +182,7 @@ const copy: Record<
     error: 'تعذّر إرسال رسالتك. حاول مجددًا أو اتصل بالاستقبال.',
     rateLimited: 'أُرسلت رسائل كثيرة. انتظر بضع دقائق ثم حاول مجددًا.',
     localMode: 'دليل الموقع · إجابة بديلة',
+    skillMode: 'معلومات منشورة من الأكاديمية',
     newConversation: 'محادثة جديدة',
   },
 };
@@ -256,6 +278,9 @@ export function AssistantChat({
         response.headers.get('X-Luminol-Pages')?.split(','),
       );
       const mode = response.headers.get('X-Luminol-Assistant-Mode');
+      const skill = skillSchema.safeParse(
+        response.headers.get('X-Luminol-Assistant-Skill'),
+      );
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
       let reply = '';
@@ -273,6 +298,7 @@ export function AssistantChat({
           content: reply,
           pages: pages.data,
           mode: mode === 'local' || mode === 'provider' ? mode : undefined,
+          skill: mode === 'local' ? skill.data : undefined,
         },
       ]);
     } catch {
@@ -386,7 +412,9 @@ export function AssistantChat({
                   )}
                 </p>
                 {message.mode === 'local' ? (
-                  <small className={styles.mode}>{text.localMode}</small>
+                  <small className={styles.mode}>
+                    {message.skill ? text.skillMode : text.localMode}
+                  </small>
                 ) : null}
                 {message.pages?.map((path) => (
                   <a key={path} href={localizeHref(locale, path)}>
