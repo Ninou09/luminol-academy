@@ -43,13 +43,31 @@ export function VisitMap({
         map = leaflet
           .map(element, { scrollWheelZoom: false })
           .setView([latitude, longitude], 16);
-        leaflet
-          .tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        const tiles = leaflet.tileLayer(
+          'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+          {
             maxZoom: 19,
             attribution:
               '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-          })
-          .addTo(map);
+          },
+        );
+        let loaded = 0;
+        let errors = 0;
+        tiles.on('loading', () => {
+          loaded = 0;
+          errors = 0;
+        });
+        tiles.on('tileload', () => {
+          loaded += 1;
+          if (!disposed) setFailed(false);
+        });
+        tiles.on('tileerror', () => {
+          errors += 1;
+        });
+        tiles.on('load', () => {
+          if (!disposed && loaded + errors > 0) setFailed(loaded === 0);
+        });
+        tiles.addTo(map);
         leaflet
           .circleMarker([latitude, longitude], {
             radius: 8,
@@ -109,7 +127,11 @@ export function VisitMap({
       aria-label={title}
       data-visit-map
     >
-      {failed && <p role="status">{unavailable}</p>}
+      {failed && (
+        <p className={styles.mapStatus} role="status" dir="auto">
+          {unavailable}
+        </p>
+      )}
     </div>
   );
 }
