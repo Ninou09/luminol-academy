@@ -82,6 +82,11 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
             width + 1,
           );
         }
+        const language = page.locator('.portal-locale-switcher a').first();
+        await language.focus();
+        await expect(language).toBeFocused();
+        await expect(language).toHaveCSS('outline-style', 'solid');
+        await expect(language).toHaveCSS('outline-width', '2px');
         await navigation.getByRole('link').last().focus();
         await expect(navigation.getByRole('link').last()).toBeFocused();
         await expect(navigation.getByRole('link').last()).toHaveCSS(
@@ -175,5 +180,45 @@ for (const theme of ['light', 'dark'] as const) {
     expect(
       result.violations.map((v) => v.nodes.map((n) => n.failureSummary)),
     ).toEqual([]);
+  });
+}
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`course count has readable contrast (${theme})`, async ({ page }) => {
+    const enrollmentCss = readFileSync(
+      'apps/portal/components/student-enrollments.module.css',
+      'utf8',
+    );
+    await page.setContent(
+      `<html lang="en" data-portal-theme="${theme}"><head><style>${css}\n${enrollmentCss}</style></head><body><main><h1>Student</h1><div class="groupHeader" style="background:var(--color-brand-canvas)"><h2>Studying now <small>1</small></h2></div></main></body></html>`,
+    );
+    const contrast = await page
+      .locator('.groupHeader small')
+      .evaluate((count) => {
+        const foreground = getComputedStyle(count).color;
+        const background = getComputedStyle(
+          count.closest('.groupHeader')!,
+        ).backgroundColor;
+        const luminance = (rgb: string) => {
+          const channels = rgb
+            .match(/\d+(?:\.\d+)?/g)!
+            .slice(0, 3)
+            .map((value) => {
+              const channel = Number(value) / 255;
+              return channel <= 0.04045
+                ? channel / 12.92
+                : ((channel + 0.055) / 1.055) ** 2.4;
+            });
+          return (
+            channels[0]! * 0.2126 +
+            channels[1]! * 0.7152 +
+            channels[2]! * 0.0722
+          );
+        };
+        const a = luminance(foreground);
+        const b = luminance(background);
+        return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+      });
+    expect(contrast).toBeGreaterThanOrEqual(4.5);
   });
 }

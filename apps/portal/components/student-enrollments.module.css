@@ -35,7 +35,7 @@
 }
 .groupHeader small {
   font: 650 0.78rem var(--font-sans);
-  color: var(--color-brand-muted);
+  color: var(--color-brand-ink-soft);
 }
 .groupHeader p {
   font-size: 0.88rem;
