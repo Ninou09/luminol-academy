@@ -3123,8 +3123,12 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
     pointer-events: none;
     position: absolute;
     z-index: -1;
-    inset-inline: calc(-1 * var(--luminol-page-gutter));
+    /* A shadow extends the scrim visually without creating a scrollable
+       pseudo-element outside the heading's actual inline bounds. */
+    inset-inline: 0;
     inset-block: -1.6rem -3rem;
+    box-shadow: 0 0 1.15rem 0.8rem
+      color-mix(in srgb, var(--hero-ink) 70%, transparent);
     background: linear-gradient(
       180deg,
       var(--hero-ink),

@@ -35,6 +35,9 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
       const t = (await title.boundingBox())!;
       const l = (await lead.boundingBox())!;
       expect(t.y - h.y).toBeLessThanOrEqual(42);
+      expect(
+        await title.evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+      ).toBe(true);
       expect(l.y - (t.y + t.height)).toBeGreaterThanOrEqual(
         height <= 640 ? 36 : 88,
       );
