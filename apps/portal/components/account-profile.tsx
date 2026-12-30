@@ -120,19 +120,21 @@ export function AccountMenu({ locale }: { locale: Locale }) {
   const { user } = useUser();
   const { signOut } = useClerk();
   const t = copy[locale];
+  const avatarName = user?.fullName ?? user?.firstName ?? '';
+  const avatarUrl = user?.hasImage ? user.imageUrl : undefined;
+  const visibleInitials = avatarUrl ? '' : profileInitials(avatarName);
   const [busy, setBusy] = useState(false);
   const [signOutFailed, setSignOutFailed] = useState(false);
   return (
     <div className="account-menu">
       <Link
         href={localizeHref(locale, '/account')}
-        aria-label={t.profile}
+        aria-label={
+          visibleInitials ? `${t.profile}: ${visibleInitials}` : t.profile
+        }
         title={t.profile}
       >
-        <Avatar
-          name={user?.fullName ?? user?.firstName ?? ''}
-          url={user?.hasImage ? user.imageUrl : undefined}
-        />
+        <Avatar name={avatarName} url={avatarUrl} />
       </Link>
       <button
         type="button"

@@ -381,8 +381,11 @@ html[data-portal-theme='dark']
 .account-primary-action {
   background: var(--color-brand-gold-strong);
   border: 1px solid var(--color-brand-gold-strong);
-  color: #182330;
+  color: var(--color-brand-surface);
   justify-self: start;
+}
+html[data-portal-theme='dark'] .account-primary-action {
+  color: var(--color-brand-canvas);
 }
 .account-secondary-action {
   position: relative;

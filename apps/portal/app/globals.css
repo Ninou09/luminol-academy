@@ -1715,6 +1715,11 @@ main:has(> .student-sidebar) > :not(.portal-header, .student-sidebar, footer) {
   font-variant-numeric: tabular-nums;
 }
 .month-calendar {
+  --calendar-readable-muted: color-mix(
+    in srgb,
+    var(--color-brand-muted) 80%,
+    var(--color-brand-ink)
+  );
   width: 100%;
   max-width: 680px;
   background: var(--color-brand-surface);
@@ -1776,12 +1781,10 @@ main:has(> .student-sidebar) > :not(.portal-header, .student-sidebar, footer) {
   color: var(--color-brand-surface);
 }
 .month-calendar-grid button.month-other {
-  color: var(--color-brand-muted);
-  opacity: 0.65;
+  color: var(--calendar-readable-muted);
 }
 .month-calendar-grid button.month-other[aria-pressed='true'] {
-  opacity: 1;
-  color: white;
+  color: var(--color-brand-surface);
 }
 .month-calendar-grid button.month-has-event i {
   position: absolute;
@@ -1794,7 +1797,7 @@ main:has(> .student-sidebar) > :not(.portal-header, .student-sidebar, footer) {
 .month-weekday {
   text-align: center;
   font-size: 0.63rem;
-  color: var(--color-brand-muted);
+  color: var(--calendar-readable-muted);
   padding: 0.25rem 0;
   overflow: hidden;
 }
@@ -1812,7 +1815,7 @@ main:has(> .student-sidebar) > :not(.portal-header, .student-sidebar, footer) {
 }
 .month-calendar-footer small {
   font-size: 0.66rem;
-  color: var(--color-brand-muted);
+  color: var(--calendar-readable-muted);
 }
 .month-selected {
   border-block-start: 1px solid var(--color-brand-line);
@@ -1836,7 +1839,7 @@ main:has(> .student-sidebar) > :not(.portal-header, .student-sidebar, footer) {
 }
 .month-selected p {
   font-size: 0.85rem;
-  color: var(--color-brand-muted);
+  color: var(--calendar-readable-muted);
   margin: 0;
 }
 .month-calendar-compact .month-calendar-grid button {

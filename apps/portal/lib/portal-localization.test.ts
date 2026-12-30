@@ -37,6 +37,7 @@ describe('learner portal localization', () => {
       expect(copy.metadata.title.length).toBeGreaterThan(0);
       expect(copy.metadata.description.length).toBeGreaterThan(0);
       expect(copy.shell.portal.length).toBeGreaterThan(0);
+      expect(copy.shell.homeAria).toContain('Luminol Academy');
       expect(copy.shell.search.length).toBeGreaterThan(0);
       expect(copy.dashboard.myProgrammes.length).toBeGreaterThan(0);
       expect(copy.search.title.length).toBeGreaterThan(0);

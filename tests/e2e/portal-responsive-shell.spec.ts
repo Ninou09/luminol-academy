@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 // Exercise the actual portal stylesheet with synthetic navigation labels only.
@@ -158,4 +159,21 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
       }
     });
   }
+}
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`calendar and profile control text meets AA contrast (${theme})`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.setContent(
+      `<html lang="en" data-portal-theme="${theme}"><head><title>Fixture</title><style>${css}</style></head><body><main><h1>Student</h1><section class="month-calendar"><div class="month-calendar-grid"><span class="month-weekday">Mon</span><button class="month-other" aria-label="Previous month, 31" aria-pressed="false"><span>31</span></button><button aria-pressed="true"><span>1</span></button></div><div class="month-calendar-footer"><small>Algeria time</small></div><div class="month-selected"><p>No sessions on this date.</p></div></section><section class="account-card"><button class="account-primary-action">Save changes</button></section></main></body></html>`,
+    );
+    const result = await new AxeBuilder({ page })
+      .withRules(['color-contrast'])
+      .analyze();
+    expect(
+      result.violations.map((v) => v.nodes.map((n) => n.failureSummary)),
+    ).toEqual([]);
+  });
 }

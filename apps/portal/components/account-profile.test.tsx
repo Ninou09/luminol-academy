@@ -32,6 +32,17 @@ afterEach(async () => {
   await act(() => root.unmount());
   container.remove();
 });
+describe('profile link accessible name', () => {
+  it.each(['en', 'fr', 'ar'] as const)(
+    'includes visible initials (%s)',
+    async (locale) => {
+      await act(() => root.render(<AccountMenu locale={locale} />));
+      const link = container.querySelector('a')!;
+      expect(link.getAttribute('aria-label')).toContain(link.textContent!);
+    },
+  );
+});
+
 describe('profile sign-out feedback', () => {
   it.each([
     ['en', 'Sign-out could not be confirmed'],
