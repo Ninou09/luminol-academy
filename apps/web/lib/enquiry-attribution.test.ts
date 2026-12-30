@@ -70,13 +70,68 @@ describe('public enquiry campaign attribution', () => {
     });
   });
 
-  it('bounds campaign values before submission', () => {
+  it.each([
+    '/en/certificates/SYNTHETIC-only-verification-id',
+    '/fr/requests/synthetic-private-request',
+    '/ar/newsletter/unsubscribe',
+    '/en/sign-in',
+    '/en/unknown/synthetic-opaque-id',
+    '/en/programmes/hidden%2Fopaque-id',
+    '/en/about/synthetic-private-detail',
+  ])('does not forward non-marketing referrer path %s', (privatePath) => {
+    const origin = 'https://academy.example.test';
+    expect(
+      getSameOriginReferrerPath(origin + privatePath, origin),
+    ).toBeUndefined();
+    expect(
+      getCurrentEnquiryAttribution({
+        pathname: '/fr/contact',
+        search: '',
+        referrerPathname: privatePath,
+      }).landingPath,
+    ).toBe('/fr/contact');
+  });
+
+  it('drops unsafe or ambiguous marketing values without dropping valid multilingual labels', () => {
+    const data = getCurrentEnquiryAttribution({
+      pathname: '/ar/contact',
+      search:
+        '?utm_source=first&utm_source=second&utm_medium=paid_social&utm_campaign=%D8%B4%D8%AA%D8%A7%D8%A1%202026&utm_content=fixture%40example.test',
+    });
+    expect(data).toMatchObject({
+      landingPath: '/ar/contact',
+      utmSource: undefined,
+      utmMedium: 'paid_social',
+      utmCampaign: 'شتاء 2026',
+      utmContent: undefined,
+    });
+    expect(
+      getCurrentEnquiryAttribution({
+        pathname: '/en/contact',
+        search:
+          '?utm_campaign=https%3A%2F%2Fexample.test%2Fprivate%3Ftoken%3Dfixture',
+      }).utmCampaign,
+    ).toBeUndefined();
+    expect(
+      getCurrentEnquiryAttribution({
+        pathname: '/en/contact',
+        search: '?utm_source=Archive&utm_content=120260634590040059',
+        referrerPathname: '/en/programmes/cbt-techniques-course',
+      }),
+    ).toMatchObject({
+      landingPath: '/en/programmes/cbt-techniques-course',
+      utmSource: 'Archive',
+      utmContent: '120260634590040059',
+    });
+  });
+
+  it('rejects unknown oversized paths and bounds valid campaign labels before submission', () => {
     const attribution = getCurrentEnquiryAttribution({
       pathname: `/pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp`,
       search: `?utm_campaign=cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc`,
     });
 
-    expect(attribution.landingPath).toHaveLength(240);
+    expect(attribution.landingPath).toBeUndefined();
     expect(attribution.utmCampaign).toHaveLength(160);
   });
 });

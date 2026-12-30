@@ -7,6 +7,7 @@ import {
   getLearnerProfessionalProjects,
   isLearnerSubmissionEditable,
 } from '../../lib/professional-submissions.server';
+import { getSafeProjectArtifactHref } from '../../lib/project-artifact-url';
 import { getPortalRequestLocale } from '../../lib/request-locale';
 import {
   createProfessionalSubmissionDraft,
@@ -14,19 +15,6 @@ import {
   submitProfessionalSubmission,
 } from './actions';
 import styles from './page.module.css';
-
-function getSafeHttpHref(value: string | null) {
-  if (!value || /\s/.test(value)) return null;
-
-  try {
-    const url = new URL(value);
-    return url.protocol === 'https:' || url.protocol === 'http:'
-      ? url.toString()
-      : null;
-  } catch {
-    return null;
-  }
-}
 
 export default async function LearnerProjectsPage() {
   const locale = await getPortalRequestLocale();
@@ -68,8 +56,13 @@ export default async function LearnerProjectsPage() {
           {projects.length > 0 ? (
             <div className="course-grid">
               {projects.map((project) => {
-                const editable = isLearnerSubmissionEditable(project.status);
-                const safeArtifactHref = getSafeHttpHref(project.artifactUrl);
+                const editable =
+                  project.submissionId &&
+                  project.canEdit &&
+                  isLearnerSubmissionEditable(project.status);
+                const safeArtifactHref = getSafeProjectArtifactHref(
+                  project.artifactUrl,
+                );
 
                 return (
                   <article className="course-card" key={project.projectId}>
@@ -109,7 +102,7 @@ export default async function LearnerProjectsPage() {
                         </div>
                       ) : null}
 
-                      {!project.submissionId ? (
+                      {!project.submissionId && project.canEdit ? (
                         <form action={createProfessionalSubmissionDraft}>
                           <input
                             type="hidden"
@@ -128,14 +121,14 @@ export default async function LearnerProjectsPage() {
                           <input
                             type="hidden"
                             name="submissionId"
-                            value={project.submissionId}
+                            value={project.submissionId ?? ''}
                           />
                           <label>
                             <span>{copy.artifactUrl}</span>
                             <input
                               type="url"
                               name="artifactUrl"
-                              defaultValue={project.artifactUrl ?? ''}
+                              defaultValue={safeArtifactHref ?? ''}
                               maxLength={2048}
                               inputMode="url"
                               autoComplete="off"

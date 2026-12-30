@@ -1327,3 +1327,33 @@ header .contactLink:focus-visible,
 :global(html[data-motion='reduced']) .megaMark::after {
   animation: none;
 }
+
+/* Home only: an edge-to-edge satin gold rule, without changing navigation. */
+.header[data-home-accents]::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: 2px;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    90deg,
+    #a27b44 0%,
+    #c6a36a 14%,
+    #fff1d2 25%,
+    #d8b67b 36%,
+    #a27b44 50%
+  );
+  background-size: 200% 100%;
+  box-shadow: 0 1px 5px rgb(215 175 111 / 0.25);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global(html[data-motion='full']) .header[data-home-accents]::after {
+    animation: home-header-gold-flow 9s linear infinite;
+  }
+}
+@keyframes home-header-gold-flow {
+  to {
+    background-position: -100% 50%;
+  }
+}

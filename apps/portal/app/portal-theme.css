@@ -1,0 +1,522 @@
+/* Portal-only preferences. Sign-in/sign-up keep their public brand theme. */
+html[data-portal-theme='dark']:not(:has(.auth-page)) {
+  color-scheme: dark;
+  --color-brand-ink: #edf4ff;
+  --color-brand-ink-soft: #c0d0e0;
+  --color-brand-muted: #a4b8cb;
+  --color-brand-gold: #e4ba65;
+  --color-brand-gold-strong: #efd18b;
+  --color-brand-gold-dark: #f0d18a;
+  --color-brand-canvas: #101e2b;
+  --color-brand-surface: #182b3d;
+  --color-brand-line: #3a526a;
+  --color-brand-success: #93dfb8;
+  --color-brand-danger: #ffa6a1;
+  --color-school-psychology: #90d1c5;
+  --color-school-psychology-soft: #203d3d;
+  --color-school-languages: #a2c6ec;
+  --color-school-languages-soft: #253e57;
+  --color-school-training: #e3b895;
+  --color-school-training-soft: #422f2f;
+}
+html[data-portal-theme='dark']
+  :is(
+    .portal-header,
+    .student-sidebar,
+    .course-card,
+    .summary-grid,
+    .course-progress-card,
+    .empty-state,
+    .module,
+    .curriculum-empty
+  ) {
+  background: var(--color-brand-surface);
+  border-color: var(--color-brand-line);
+  box-shadow: none;
+}
+html[data-portal-theme='dark']
+  :is(
+    .summary-grid article,
+    .certificate-list,
+    .certificate-list article,
+    .certificate-empty,
+    .lesson,
+    .module-heading,
+    .today
+  ) {
+  border-color: var(--color-brand-line);
+}
+html[data-portal-theme='dark']
+  :is(
+    .student-points-badge,
+    .student-sidebar-links a:is(:hover, :focus-visible, [aria-current='page'])
+  ) {
+  background: color-mix(
+    in srgb,
+    var(--color-brand-gold) 12%,
+    var(--color-brand-surface)
+  );
+  border-color: var(--color-brand-gold-strong);
+  color: var(--color-brand-ink);
+}
+html[data-portal-theme='dark'] .course-symbol {
+  background: #203b52;
+}
+html[data-portal-theme='dark'] .course-symbol-1 {
+  background: #294a4e;
+}
+html[data-portal-theme='dark'] .course-symbol-2 {
+  background: #6e5a46;
+}
+html[data-portal-theme='dark'] :is(.student-points-card, .empty-mark) {
+  background: #24394b;
+  color: var(--color-brand-ink);
+}
+html[data-portal-theme='dark']
+  .student-points-card
+  :is(p, .student-calendar-link) {
+  color: var(--color-brand-ink);
+}
+html[data-portal-theme='dark'] .student-points-card .student-kicker {
+  color: var(--color-brand-gold);
+}
+html[data-portal-theme='dark']
+  :is(.certificate-verification span, .complete-state, .status-active) {
+  color: var(--color-brand-success);
+}
+html[data-portal-theme='dark'] :is(.certificate-seal, .student-gold-action) {
+  background: var(--color-brand-gold);
+  color: var(--color-brand-canvas);
+}
+html[data-portal-theme='dark']
+  .month-calendar-grid
+  button.month-other[aria-pressed='true'] {
+  color: var(--color-brand-canvas);
+}
+html[data-portal-theme='dark']
+  :is(input:not([type='checkbox'], [type='radio']), textarea, select) {
+  background: var(--color-brand-canvas);
+  color: var(--color-brand-ink);
+  border-color: var(--color-brand-line);
+}
+.portal-theme-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 40px;
+  block-size: 40px;
+  border: 1px solid var(--color-brand-line);
+  border-radius: 0.6rem;
+  color: var(--color-brand-ink);
+  background: var(--color-brand-surface);
+  cursor: pointer;
+}
+.portal-theme-icon svg {
+  width: 20px;
+  height: 20px;
+}
+.portal-theme-icon:is(:hover, :focus-visible),
+.portal-theme-icon[aria-pressed='true'] {
+  border-color: var(--color-brand-gold-strong);
+}
+.portal-theme-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  min-inline-size: 0;
+  border: 0;
+  padding: 0;
+}
+.portal-theme-options legend {
+  margin-block-end: 0.6rem;
+  font-weight: 650;
+}
+.portal-theme-options label {
+  display: inline-flex;
+  gap: 0.6rem;
+  align-items: center;
+  border: 1px solid var(--color-brand-line);
+  padding: 0.6rem 0.8rem;
+  min-height: 44px;
+  border-radius: 0.6rem;
+  cursor: pointer;
+}
+.portal-theme-options label[data-selected='true'] {
+  border-color: var(--color-brand-gold-strong);
+  background: color-mix(
+    in srgb,
+    var(--color-brand-gold) 12%,
+    var(--color-brand-surface)
+  );
+}
+.portal-theme-options input {
+  accent-color: var(--color-brand-gold-strong);
+}
+.account-settings {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin-block: 1.5rem;
+}
+.account-preferences,
+.account-profile-panel {
+  min-inline-size: 0;
+  padding: clamp(1rem, 3vw, 2rem);
+  display: grid;
+  gap: 0.9rem;
+  border: 1px solid var(--color-brand-line);
+  border-block-start: 2px solid var(--color-brand-gold-strong);
+  border-radius: 0.7rem;
+  background: var(--color-brand-surface);
+}
+.account-preferences h2,
+.account-profile-panel h2 {
+  font-size: clamp(1.05rem, 2vw, 1.35rem);
+  font-weight: 650;
+}
+.account-preferences > p,
+.account-profile-panel > p {
+  line-height: 1.6;
+  color: var(--color-brand-ink-soft);
+}
+.account-preferences > a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  width: fit-content;
+}
+.account-profile-panel {
+  scroll-margin-block-start: 1rem;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 620px) {
+  .portal-theme-icon {
+    inline-size: 36px;
+    block-size: 36px;
+  }
+  .portal-account {
+    gap: 0.35rem;
+  }
+  .account-profile-panel {
+    padding: 0.65rem;
+  }
+}
+@media (max-width: 620px) {
+  .portal-header {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  }
+  .portal-account {
+    min-inline-size: 0;
+    justify-content: flex-end;
+  }
+}
+
+html[data-portal-theme='dark'] .student-next .student-gold-action {
+  color: #102030;
+  background: var(--color-brand-gold);
+}
+html[data-portal-theme='dark']
+  .month-calendar-grid
+  button[aria-pressed='true'] {
+  color: var(--color-brand-canvas);
+}
+
+/* Straightforward personal profile, independent of the provider's general-purpose UI. */
+.account-shell {
+  width: min(100% - 2rem, 1020px);
+  margin-inline: auto;
+  padding-block: clamp(1.25rem, 3vw, 2.5rem) 2rem;
+  display: grid;
+  gap: 1rem;
+}
+.account-heading {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--color-brand-line);
+  border-radius: 0.85rem;
+  background: linear-gradient(
+    115deg,
+    color-mix(in srgb, var(--color-brand-gold) 13%, var(--color-brand-surface)),
+    var(--color-brand-surface) 70%
+  );
+}
+.account-heading h1 {
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
+  line-height: 1.2;
+  margin: 0;
+}
+.account-heading p {
+  color: var(--color-brand-ink-soft);
+  margin: 0.3rem 0 0;
+}
+.account-heading > span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.6rem;
+  height: 2.6rem;
+  border: 1px solid var(--color-brand-gold-strong);
+  border-radius: 50%;
+  color: var(--color-brand-gold-dark);
+}
+.account-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+.account-card {
+  display: grid;
+  gap: 0.9rem;
+  min-width: 0;
+  padding: clamp(1rem, 2.5vw, 1.5rem);
+  border: 1px solid var(--color-brand-line);
+  border-block-start: 2px solid var(--color-brand-gold-strong);
+  border-radius: 0.85rem;
+  background: var(--color-brand-surface);
+}
+.account-card h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 650;
+}
+.account-card p,
+.account-card small {
+  margin: 0;
+  color: var(--color-brand-ink-soft);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.account-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 1px solid var(--color-brand-gold-strong);
+  background: color-mix(
+    in srgb,
+    var(--color-brand-gold) 18%,
+    var(--color-brand-surface)
+  );
+  color: var(--color-brand-ink);
+  border-radius: 50%;
+  overflow: hidden;
+  font-weight: 700;
+}
+.account-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.account-avatar.large {
+  width: 4.5rem;
+  height: 4.5rem;
+  font-size: 1.5rem;
+}
+.account-person {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  min-width: 0;
+  padding-block-end: 0.8rem;
+  border-block-end: 1px solid var(--color-brand-line);
+}
+.account-person > div {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.account-photo-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.account-form {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.account-form label {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+.account-form input {
+  min-height: 44px;
+  width: 100%;
+  min-width: 0;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--color-brand-line);
+  border-radius: 0.45rem;
+  background: var(--color-brand-canvas);
+  color: var(--color-brand-ink);
+  font: inherit;
+}
+.account-name-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+.account-primary-action,
+.account-secondary-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  border-radius: 0.45rem;
+  padding: 0.5rem 0.85rem;
+  font-size: 0.85rem;
+  font-weight: 650;
+  cursor: pointer;
+  text-decoration: none;
+}
+.account-primary-action {
+  background: var(--color-brand-gold-strong);
+  border: 1px solid var(--color-brand-gold-strong);
+  color: var(--color-brand-surface);
+  justify-self: start;
+}
+html[data-portal-theme='dark'] .account-primary-action {
+  color: var(--color-brand-canvas);
+}
+.account-secondary-action {
+  position: relative;
+  background: var(--color-brand-surface);
+  border: 1px solid var(--color-brand-line);
+  color: var(--color-brand-ink);
+}
+.account-secondary-action input[type='file'] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+.account-secondary-action:focus-within,
+.account-primary-action:focus-visible,
+.account-menu a:focus-visible,
+.account-logout:focus-visible {
+  outline: 2px solid var(--color-brand-gold-strong);
+  outline-offset: 3px;
+}
+.account-primary-action:disabled,
+.account-secondary-action:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.account-card .account-message {
+  color: var(--color-brand-success);
+  font-weight: 650;
+}
+.account-card .account-message[data-error='true'] {
+  color: var(--color-brand-danger);
+}
+.account-menu {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex: none;
+}
+/* A sign-out error may be long in any locale. Keep it on its own row so
+   the still-usable retry can never be pushed outside the header. */
+.portal-account:has(.account-menu > .account-message) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.account-menu:has(> .account-message) {
+  flex: 1 1 100%;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.account-menu > .account-message {
+  flex: 1 1 100%;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  margin: 0;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--color-brand-line);
+  border-radius: 0.45rem;
+  background: var(--color-brand-surface);
+  color: var(--color-brand-danger);
+  font-size: 0.8rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.account-menu a,
+.account-logout {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 0.5rem;
+  color: var(--color-brand-ink);
+  background: transparent;
+}
+.account-logout {
+  border: 1px solid var(--color-brand-line);
+  cursor: pointer;
+}
+.account-logout svg {
+  width: 20px;
+  height: 20px;
+}
+@media (max-width: 820px) {
+  .account-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 620px) {
+  .account-menu a,
+  .account-logout {
+    width: 34px;
+    height: 36px;
+  }
+  .account-menu .account-avatar {
+    width: 32px;
+    height: 32px;
+  }
+  .account-shell {
+    width: 100%;
+  }
+  .account-name-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 390px) {
+  .portal-account {
+    gap: 0.2rem;
+  }
+  .account-menu {
+    gap: 0.15rem;
+  }
+}
+
+.student-dashboard-course-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  justify-content: space-between;
+  padding: 1rem;
+  border: 1px solid var(--color-brand-line);
+  border-radius: 0.65rem;
+  background: var(--color-brand-surface);
+}
+.student-dashboard-course-summary p {
+  color: var(--color-brand-ink-soft);
+}
+.student-dashboard-course-summary .course-link {
+  margin: 0;
+}

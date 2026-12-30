@@ -143,19 +143,9 @@ export function ReadingHistory({
       );
       if (match) remember(match.id);
     }
-    function followOutline(e: MouseEvent) {
-      const link = e.target instanceof Element ? e.target.closest('a') : null;
-      if (!link || link.origin !== 'https://luminolacademy.nl') return;
-      const match = outlines.find(
-        (item) => link.pathname === '/' + item.id.slice(2),
-      );
-      if (match) remember(match.id);
-    }
     followHash();
-    document.addEventListener('click', followOutline, true);
     window.addEventListener('hashchange', followHash);
     return () => {
-      document.removeEventListener('click', followOutline, true);
       window.removeEventListener('hashchange', followHash);
     };
   }, [entries, enabled]);

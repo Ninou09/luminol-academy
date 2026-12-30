@@ -7,9 +7,14 @@ import { publicSearch } from '../lib/public-seo';
 import {
   reviewedProgrammeOutlines,
   reviewedProgrammePath,
+  shortTermProgramme,
 } from '../lib/reviewed-programme-outlines';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 
+import { AssistantGuide, AssistantGuideSkillTrigger } from './assistant-guide';
+import { assistantGuideCopy } from '../lib/assistant-guide-copy';
+import type { GuideSeed } from '../lib/assistant-guide';
+import guideStyles from './assistant-guide.module.css';
 import styles from './assistant-chat.module.css';
 
 const assistantPageTitles = new Map<string, Record<Locale, { title: string }>>([
@@ -30,7 +35,15 @@ const assistantPageTitles = new Map<string, Record<Locale, { title: string }>>([
     path,
     publicSearch[path],
   ]),
-  ...reviewedProgrammeOutlines.map(
+  [
+    '/psy-library/visual-resources',
+    {
+      en: { title: 'Visual resources' },
+      fr: { title: 'Ressources visuelles' },
+      ar: { title: 'موارد بصرية' },
+    },
+  ],
+  ...[...reviewedProgrammeOutlines, shortTermProgramme].map(
     (entry): [string, Record<Locale, { title: string }>] => [
       reviewedProgrammePath(entry.slug),
       {
@@ -45,11 +58,20 @@ const pageSchema = z
   .array(z.string().refine((path) => assistantPageTitles.has(path)))
   .max(3);
 
+const skillSchema = z.enum([
+  'founder-teaching-language',
+  'compare-programmes',
+  'syllabus-guide',
+  'course-orientation',
+  'learning-resources',
+]);
+
 type Message = {
   role: 'user' | 'assistant';
   content: string;
   pages?: z.infer<typeof pageSchema> | undefined;
   mode?: 'local' | 'provider' | undefined;
+  skill?: z.infer<typeof skillSchema> | undefined;
 };
 
 const copy: Record<
@@ -64,6 +86,9 @@ const copy: Record<
     consentTitle: string;
     consentBody: string;
     start: string;
+    externalStart: string;
+    privacyChoices: string;
+    stopExternal: string;
     placeholder: string;
     send: string;
     human: string;
@@ -73,6 +98,7 @@ const copy: Record<
     error: string;
     rateLimited: string;
     localMode: string;
+    skillMode: string;
     newConversation: string;
   }
 > = {
@@ -85,8 +111,11 @@ const copy: Record<
     you: 'You',
     consentTitle: 'Before we start',
     consentBody:
-      'I am an AI helper, not a therapist or a crisis service. I answer questions about Luminol from the website, offer general educational guidance and connect you with the team. Please don’t share sensitive medical, financial, identity or credential details. The site processes your message and recent exchanges. It may send them to Anthropic to generate a reply. In an emergency, contact local emergency services.',
+      'I am an AI helper, not a therapist or a crisis service. I answer questions about Luminol from the website, offer general educational guidance and connect you with the team. Please don’t share personal email addresses or phone numbers, sensitive medical, financial or identity details, or credentials. The local guide processes your message on this site without sending it to the external AI provider. Only if you choose external AI, and it is available, may relevant messages and recent exchanges go to Anthropic to generate a reply. Changing your choice clears this chat but cannot undo messages already sent. In an emergency, contact local emergency services.',
     start: 'I understand — start',
+    externalStart: 'Allow external AI',
+    privacyChoices: 'Privacy choices',
+    stopExternal: 'Stop external AI',
     placeholder: 'Ask about Luminol or learning…',
     send: 'Send',
     human: 'Talk to a person',
@@ -102,6 +131,7 @@ const copy: Record<
     error: 'Your message could not be sent. Try again or contact reception.',
     rateLimited: 'Too many messages. Wait a few minutes before trying again.',
     localMode: 'Website guide · fallback answer',
+    skillMode: 'Published academy information',
     newConversation: 'New conversation',
   },
   fr: {
@@ -113,8 +143,11 @@ const copy: Record<
     you: 'Vous',
     consentTitle: 'Avant de commencer',
     consentBody:
-      'Je suis un assistant IA, pas un thérapeute ni un service d’urgence. Je réponds aux questions sur Luminol à partir du site, je propose une aide générale à l’apprentissage et je vous mets en contact avec l’équipe. Ne partagez pas d’informations médicales, financières ou d’identité sensibles, ni de mots de passe. Le site traite votre message et les échanges récents. Il peut les transmettre à Anthropic pour générer une réponse. En cas d’urgence, contactez les services d’urgence locaux.',
+      'Je suis un assistant IA, pas un thérapeute ni un service d’urgence. Je réponds aux questions sur Luminol à partir du site, je propose une aide générale à l’apprentissage et je vous mets en contact avec l’équipe. Ne partagez pas vos coordonnées personnelles (e-mail, téléphone), d’informations médicales, financières ou d’identité sensibles, ni de mots de passe. Le guide local traite votre message sur ce site sans le transmettre au fournisseur d’IA externe. Uniquement si vous choisissez l’IA externe et qu’elle est disponible, les messages utiles et les échanges récents peuvent être transmis à Anthropic pour générer une réponse. Modifier votre choix efface ce fil local mais ne peut pas annuler les messages déjà transmis. En cas d’urgence, contactez les services d’urgence locaux.',
     start: 'J’ai compris — commencer',
+    externalStart: 'Autoriser l’IA externe',
+    privacyChoices: 'Choix de confidentialité',
+    stopExternal: 'Arrêter l’IA externe',
     placeholder: 'Votre question…',
     send: 'Envoyer',
     human: 'Parler à une personne',
@@ -133,6 +166,7 @@ const copy: Record<
     rateLimited:
       'Trop de messages. Attendez quelques minutes avant de réessayer.',
     localMode: 'Guide du site · réponse de secours',
+    skillMode: 'Informations publiées par l’académie',
     newConversation: 'Nouvelle conversation',
   },
   ar: {
@@ -144,8 +178,11 @@ const copy: Record<
     you: 'أنت',
     consentTitle: 'قبل أن نبدأ',
     consentBody:
-      'أنا مساعد ذكاء اصطناعي، ولست معالجًا ولا خدمة طوارئ. أجيب عن أسئلة لومينول من محتوى الموقع وأقدّم إرشادات تعليمية عامة وأوصلك بالفريق. يُرجى عدم مشاركة معلومات طبية أو مالية أو تعريفية حساسة أو كلمات المرور. يعالج الموقع رسالتك والمحادثات الأخيرة وقد يرسلها إلى Anthropic لإنشاء الرد. في حالة الطوارئ اتصل بخدمات الطوارئ المحلية.',
+      'أنا مساعد ذكاء اصطناعي، ولست معالجًا ولا خدمة طوارئ. أجيب عن أسئلة لومينول من محتوى الموقع وأقدّم إرشادات تعليمية عامة وأوصلك بالفريق. يُرجى عدم مشاركة بريدك الإلكتروني أو رقم هاتفك الشخصي أو معلومات طبية أو مالية أو تعريفية حساسة أو كلمات المرور. يعالج الدليل المحلي رسالتك على هذا الموقع دون إرسالها إلى مزود الذكاء الاصطناعي الخارجي. فقط إذا اخترت الذكاء الاصطناعي الخارجي وكان متاحًا، قد تُرسل الرسائل ذات الصلة والمحادثات الأخيرة إلى Anthropic لإنشاء رد. يؤدي تغيير اختيارك إلى مسح المحادثة هنا، ولكنه لا يلغي الرسائل التي أُرسلت سابقًا. في حالة الطوارئ اتصل بخدمات الطوارئ المحلية.',
     start: 'فهمت، لنبدأ',
+    externalStart: 'السماح بالذكاء الاصطناعي الخارجي',
+    privacyChoices: 'خيارات الخصوصية',
+    stopExternal: 'إيقاف الذكاء الاصطناعي الخارجي',
     placeholder: 'اكتب سؤالك هنا…',
     send: 'إرسال',
     human: 'تحدّث مع شخص',
@@ -161,11 +198,13 @@ const copy: Record<
     error: 'تعذّر إرسال رسالتك. حاول مجددًا أو اتصل بالاستقبال.',
     rateLimited: 'أُرسلت رسائل كثيرة. انتظر بضع دقائق ثم حاول مجددًا.',
     localMode: 'دليل الموقع · إجابة بديلة',
+    skillMode: 'معلومات منشورة من الأكاديمية',
     newConversation: 'محادثة جديدة',
   },
 };
 
-const CONSENT_KEY = 'luminol-assistant-consent';
+const CONSENT_KEY = 'luminol-assistant-choice-v2';
+type AssistantChoice = 'local' | 'external';
 
 /** Floating Luminol Assistant: consent first, bounded history, human handoff. */
 export function AssistantChat({
@@ -180,11 +219,17 @@ export function AssistantChat({
   onClose: () => void;
 }) {
   const text = copy[locale];
-  const [consented, setConsented] = useState(false);
+  const [choice, setChoice] = useState<AssistantChoice | null>(null);
+  const consented = choice !== null;
   const [messages, setMessages] = useState<Message[]>([]);
+  const [guide, setGuide] = useState<{
+    seed: GuideSeed | undefined;
+    generation: number;
+  } | null>(null);
+  const guideOrigin = useRef<HTMLButtonElement | null>(null);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
-  const inFlight = useRef(false);
+  const inFlight = useRef<AbortController | null>(null);
   const [sendError, setSendError] = useState<'error' | 'rateLimited' | null>(
     null,
   );
@@ -194,7 +239,9 @@ export function AssistantChat({
 
   useEffect(() => {
     try {
-      setConsented(window.sessionStorage.getItem(CONSENT_KEY) === '1');
+      window.sessionStorage.removeItem('luminol-assistant-consent');
+      const stored = window.sessionStorage.getItem(CONSENT_KEY);
+      setChoice(stored === 'local' || stored === 'external' ? stored : null);
     } catch {
       // Storage unavailable: ask again.
     }
@@ -215,10 +262,42 @@ export function AssistantChat({
     return () => document.removeEventListener('keydown', onKey);
   }, [open, consented, onClose]);
 
-  function accept() {
-    setConsented(true);
+  function accept(selected: AssistantChoice) {
+    setChoice(selected);
     try {
-      window.sessionStorage.setItem(CONSENT_KEY, '1');
+      window.sessionStorage.setItem(CONSENT_KEY, selected);
+    } catch {
+      // Ignore.
+    }
+  }
+
+  function openGuide(origin: HTMLButtonElement, seed?: GuideSeed) {
+    guideOrigin.current = origin;
+    setGuide((current) => ({
+      seed,
+      generation: (current?.generation ?? 0) + 1,
+    }));
+  }
+
+  function closeGuide() {
+    setGuide(null);
+    guideOrigin.current?.focus();
+    guideOrigin.current = null;
+  }
+
+  function changePrivacyChoice() {
+    const active = inFlight.current;
+    inFlight.current = null;
+    active?.abort();
+    setBusy(false);
+    setMessages([]);
+    setInput('');
+    setSendError(null);
+    setGuide(null);
+    guideOrigin.current = null;
+    setChoice(null);
+    try {
+      window.sessionStorage.removeItem(CONSENT_KEY);
     } catch {
       // Ignore.
     }
@@ -226,8 +305,9 @@ export function AssistantChat({
 
   async function ask(question: string) {
     const content = question.trim();
-    if (!content || inFlight.current) return;
-    inFlight.current = true;
+    if (!content || !choice || inFlight.current) return;
+    const controller = new AbortController();
+    inFlight.current = controller;
     const history: Message[] = [...messages, { role: 'user', content }];
     setMessages([...history, { role: 'assistant', content: '' }]);
     setInput('');
@@ -242,12 +322,16 @@ export function AssistantChat({
         // on a visitor turn. Only truncate context sent to the server.
         body: JSON.stringify({
           locale,
+          allowExternalProvider: choice === 'external',
           messages: history.slice(-11).map(({ role, content }) => ({
             role,
             content: content.slice(0, 1_200),
           })),
         }),
-        signal: AbortSignal.timeout(25_000),
+        signal: AbortSignal.any([
+          controller.signal,
+          AbortSignal.timeout(25_000),
+        ]),
       });
       if (response.status === 429) failure = 'rateLimited';
       if (!response.ok || !response.body)
@@ -256,6 +340,9 @@ export function AssistantChat({
         response.headers.get('X-Luminol-Pages')?.split(','),
       );
       const mode = response.headers.get('X-Luminol-Assistant-Mode');
+      const skill = skillSchema.safeParse(
+        response.headers.get('X-Luminol-Assistant-Skill'),
+      );
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
       let reply = '';
@@ -266,6 +353,8 @@ export function AssistantChat({
       }
       reply += decoder.decode();
       if (!reply.trim()) throw new Error('Assistant reply was empty');
+      // A privacy change may have cleared/aborted this conversation.
+      if (inFlight.current !== controller) return;
       setMessages([
         ...history,
         {
@@ -273,15 +362,20 @@ export function AssistantChat({
           content: reply,
           pages: pages.data,
           mode: mode === 'local' || mode === 'provider' ? mode : undefined,
+          skill: mode === 'local' ? skill.data : undefined,
         },
       ]);
     } catch {
-      setMessages(messages);
-      setInput((draft) => draft || content);
-      setSendError(failure);
+      if (inFlight.current === controller) {
+        setMessages(messages);
+        setInput((draft) => draft || content);
+        setSendError(failure);
+      }
     } finally {
-      inFlight.current = false;
-      setBusy(false);
+      if (inFlight.current === controller) {
+        inFlight.current = null;
+        setBusy(false);
+      }
     }
   }
 
@@ -300,7 +394,7 @@ export function AssistantChat({
     >
       <header className={styles.head}>
         <Image
-          src="/media/people/ai-assistant-avatar.webp"
+          src="/media/people/luminol-assistant-v3.webp"
           alt=""
           width={50}
           height={50}
@@ -346,9 +440,16 @@ export function AssistantChat({
             ref={consentRef}
             type="button"
             className={styles.primary}
-            onClick={accept}
+            onClick={() => accept('local')}
           >
             {text.start}
+          </button>
+          <button
+            type="button"
+            className={styles.restart}
+            onClick={() => accept('external')}
+          >
+            {text.externalStart}
           </button>
         </div>
       ) : (
@@ -386,7 +487,9 @@ export function AssistantChat({
                   )}
                 </p>
                 {message.mode === 'local' ? (
-                  <small className={styles.mode}>{text.localMode}</small>
+                  <small className={styles.mode}>
+                    {message.skill ? text.skillMode : text.localMode}
+                  </small>
                 ) : null}
                 {message.pages?.map((path) => (
                   <a key={path} href={localizeHref(locale, path)}>
@@ -396,6 +499,15 @@ export function AssistantChat({
                     </span>
                   </a>
                 ))}
+                {message.role === 'assistant' ? (
+                  <AssistantGuideSkillTrigger
+                    locale={locale}
+                    mode={message.mode}
+                    skill={message.skill}
+                    pages={message.pages}
+                    onOpen={openGuide}
+                  />
+                ) : null}
               </div>
             ))}
             {sendError ? (
@@ -403,7 +515,28 @@ export function AssistantChat({
                 {text[sendError]}
               </p>
             ) : null}
-            {messages.length === 0 ? (
+            <button
+              type="button"
+              className={guideStyles.trigger}
+              data-assistant-guide-launcher
+              aria-expanded={guide !== null}
+              onClick={(event) => {
+                if (guide) closeGuide();
+                else openGuide(event.currentTarget);
+              }}
+            >
+              {assistantGuideCopy[locale].open}
+              <span aria-hidden="true">{guide ? '−' : '+'}</span>
+            </button>
+            {guide ? (
+              <AssistantGuide
+                key={guide.generation}
+                locale={locale}
+                seed={guide.seed}
+                onClose={closeGuide}
+              />
+            ) : null}
+            {messages.length === 0 && !guide ? (
               <div className={styles.suggestions}>
                 <p className={styles.suggestionsTitle}>{text.suggestedTitle}</p>
                 {text.suggestions.map((suggestion) => (
@@ -466,6 +599,13 @@ export function AssistantChat({
             </button>
           </form>
           <div className={styles.handoff}>
+            <button
+              type="button"
+              className={styles.restart}
+              onClick={changePrivacyChoice}
+            >
+              {choice === 'external' ? text.stopExternal : text.privacyChoices}
+            </button>
             {messages.length > 0 && !busy ? (
               <button
                 type="button"
@@ -474,6 +614,8 @@ export function AssistantChat({
                   setMessages([]);
                   setInput('');
                   setSendError(null);
+                  setGuide(null);
+                  guideOrigin.current = null;
                   inputRef.current?.focus();
                 }}
               >

@@ -1,0 +1,50 @@
+.panel {
+  display: grid;
+  gap: 0.45rem;
+  inline-size: 100%;
+  min-inline-size: 0;
+  padding: clamp(0.7rem, 2vw, 1rem);
+  border: 1px solid var(--gilt-rule);
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--color-editorial-brass) 9%, transparent);
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+.panel strong {
+  font-size: 1rem;
+}
+.panel p {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 44px;
+  max-inline-size: 100%;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid var(--color-editorial-brass);
+  border-radius: 0.55rem;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  font-weight: 700;
+  text-align: center;
+}
+.action:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--color-editorial-brass) 18%, transparent);
+}
+.action:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.actions .action {
+  flex: 1 1 8rem;
+}

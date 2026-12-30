@@ -3,6 +3,7 @@ import Image from 'next/image';
 
 import {
   illustrativePhotoCredit,
+  photoCreditCaption,
   type PeoplePhoto,
 } from '../lib/people-photos';
 import bandStyles from './psychology-art.module.css';
@@ -88,6 +89,12 @@ export function PhotoCard({
   caption?: boolean | string;
 }) {
   const credit = photo.credit ?? illustrativePhotoCredit;
+  const visibleCaption =
+    typeof caption === 'string'
+      ? caption
+      : caption
+        ? photoCreditCaption(photo, locale)
+        : null;
   return (
     <figure
       className={classes(
@@ -110,13 +117,13 @@ export function PhotoCard({
         priority={priority}
         quality={90}
       />
-      {caption && (typeof caption === 'string' || photo.credit) && (
+      {visibleCaption && (
         <figcaption
           className={
             typeof caption === 'string' ? styles.frameCaption : 'scene-caption'
           }
         >
-          {typeof caption === 'string' ? caption : credit.label[locale]}
+          {visibleCaption}
         </figcaption>
       )}
       {children}

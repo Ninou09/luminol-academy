@@ -56,6 +56,11 @@ export const publicWebsiteSecurityHeaders = securityHeaders.map((header) => {
   return header;
 });
 
+// Covers HTML, downloads, redirects and non-HTML responses alike.
+export const privateDiscoveryHeaders = [
+  { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+];
+
 export const privateCacheHeaders = [
   { key: 'Cache-Control', value: 'private, no-store, max-age=0' },
 ];

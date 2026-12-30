@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { contactSchema, localeSchema, normalizeEnquiryPhone } from './index';
+import {
+  contactSchema,
+  enquiryNameSchema,
+  localeSchema,
+  normalizeEnquiryPhone,
+} from './index';
 
 const validEnquiry = {
   name: 'Luminol Learner',
@@ -19,6 +24,21 @@ const validEnquiry = {
 describe('contactSchema', () => {
   it('accepts a complete public enquiry', () => {
     expect(contactSchema.safeParse(validEnquiry).success).toBe(true);
+  });
+
+  it('shares trimmed name validation with the public form', () => {
+    for (const name of ['', '   ', ' A ']) {
+      expect(enquiryNameSchema.safeParse(name).success).toBe(false);
+      expect(contactSchema.safeParse({ ...validEnquiry, name }).success).toBe(
+        false,
+      );
+    }
+    for (const name of ['  Synthetic Learner  ', '  طالب تجريبي  ']) {
+      expect(enquiryNameSchema.parse(name)).toBe(name.trim());
+      expect(contactSchema.parse({ ...validEnquiry, name }).name).toBe(
+        name.trim(),
+      );
+    }
   });
 
   it('requires privacy consent', () => {

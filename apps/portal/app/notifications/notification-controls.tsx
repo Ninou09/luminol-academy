@@ -1,8 +1,14 @@
 'use client';
 
-import { useActionState, useOptimistic, useState } from 'react';
+import {
+  startTransition,
+  useActionState,
+  useOptimistic,
+  useState,
+} from 'react';
 import type { getPortalCopy } from '../../lib/portal-localization';
 import { setNotificationRead, updateMarketingPreference } from './actions';
+import styles from './notification-controls.module.css';
 
 type Copy = ReturnType<typeof getPortalCopy>['notifications'];
 
@@ -33,13 +39,22 @@ export function NotificationReadToggle({
   );
 
   return (
-    <form action={submit}>
+    <form action={submit} className={styles.readForm}>
       <input type="hidden" name="notificationId" value={id} />
       <input type="hidden" name="read" value={shownRead ? 'false' : 'true'} />
-      <button type="submit" disabled={pending} aria-busy={pending}>
+      <button
+        className={styles.button}
+        type="submit"
+        disabled={pending}
+        aria-busy={pending}
+      >
         {shownRead ? copy.markUnread : copy.markRead}
       </button>
-      {failed && !pending && <p role="alert">{copy.saveError}</p>}
+      {failed && !pending && (
+        <p className={styles.error} role="alert">
+          {copy.saveError}
+        </p>
+      )}
     </form>
   );
 }
@@ -61,7 +76,12 @@ export function MarketingPreferenceForm({
   >(async (_, data) => {
     try {
       await updateMarketingPreference(data);
-      setSaved(draft);
+      const committed = {
+        enabled: data.get('enabled') === 'on',
+        timeZone: String(data.get('timeZone') ?? ''),
+      };
+      setSaved(committed);
+      setDraft(committed);
       return 'saved';
     } catch {
       setDraft(saved);
@@ -70,8 +90,18 @@ export function MarketingPreferenceForm({
   }, 'idle');
 
   return (
-    <form action={submit}>
-      <label>
+    <form
+      action={submit}
+      className={styles.preferencesForm}
+      onSubmit={(event) => {
+        // Submit the controlled draft without React's automatic form reset.
+        // On failure the action explicitly restores the last saved consent.
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        startTransition(() => submit(data));
+      }}
+    >
+      <label className={styles.consent}>
         <input
           type="checkbox"
           name="enabled"
@@ -80,11 +110,11 @@ export function MarketingPreferenceForm({
             setDraft({ ...draft, enabled: event.target.checked })
           }
           disabled={pending}
-        />{' '}
-        {copy.marketing}
+        />
+        <span>{copy.marketing}</span>
       </label>
-      <label>
-        {copy.timeZone}{' '}
+      <label className={styles.timeZone}>
+        <span>{copy.timeZone}</span>
         <input
           name="timeZone"
           dir="ltr"
@@ -96,17 +126,21 @@ export function MarketingPreferenceForm({
           required
         />
       </label>
-      <button type="submit" disabled={pending}>
+      <button className={styles.button} type="submit" disabled={pending}>
         {copy.save}
       </button>
-      <p role="status">
+      <p className={styles.status} role="status">
         {pending
           ? copy.saving
           : state === 'saved' && draft === saved
             ? copy.saved
             : ''}
       </p>
-      {state === 'failed' && !pending && <p role="alert">{copy.saveError}</p>}
+      {state === 'failed' && !pending && (
+        <p className={styles.error} role="alert">
+          {copy.saveError}
+        </p>
+      )}
     </form>
   );
 }

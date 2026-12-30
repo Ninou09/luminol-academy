@@ -209,6 +209,8 @@ pnpm --filter @luminol/validation run typecheck  # tsc --noEmit
 pnpm --filter @luminol/worker run build  # tsc --noEmit
 pnpm --filter @luminol/worker run lint  # eslint .
 pnpm --filter @luminol/worker run run:crm:once  # tsx --conditions=react-server src/crm-intake-main.ts --once
+pnpm --filter @luminol/worker run run:crm:registrations  # tsx --conditions=react-server src/portal-registration-main.ts
+pnpm --filter @luminol/worker run run:crm:student-status  # tsx --conditions=react-server src/student-crm-status-main.ts
 pnpm --filter @luminol/worker run run:once  # tsx --conditions=react-server src/main.ts --once
 pnpm --filter @luminol/worker run run:social:once  # tsx --conditions=react-server src/social-main.ts --once
 pnpm --filter @luminol/worker run start  # tsx --conditions=react-server src/main.ts

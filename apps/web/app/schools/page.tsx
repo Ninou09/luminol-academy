@@ -23,7 +23,10 @@ import Link from 'next/link';
 
 import { SchoolQuiz } from '../../components/school-quiz';
 import { SiteFooter, SiteHeader } from '../../components/site-shell';
-import { illustrativePhotoCredit } from '../../lib/people-photos';
+import {
+  illustrativePhotoCredit,
+  photoCreditCaption,
+} from '../../lib/people-photos';
 import { getPublicCopy } from '../../lib/public-localization';
 import { getRequestLocale } from '../../lib/request-locale';
 import { schoolQuiz } from '../../lib/school-quiz';
@@ -110,9 +113,9 @@ export default async function SchoolsPage() {
                   quality={90}
                 />
               </span>
-              {photos[school.slug].credit && (
+              {photoCreditCaption(photos[school.slug], locale) && (
                 <span className="scene-caption">
-                  {photos[school.slug].credit?.label[locale]}
+                  {photoCreditCaption(photos[school.slug], locale)}
                 </span>
               )}
               <div className={styles.cardBody}>

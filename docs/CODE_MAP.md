@@ -68,12 +68,15 @@ This index follows tracked App Router entry points at 40f0779. Brackets indicate
 | `/team`                   | [page.tsx](../apps/admin/app/team/page.tsx)                           |
 | `/today`                  | [page.tsx](../apps/admin/app/today/page.tsx)                          |
 
-## Portal · 24 page templates
+## Portal · 26 page templates
 
 | Path                                              | Entry point                                                                                    |
 | ------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
 | `/account`                                        | [page.tsx](../apps/portal/app/account/page.tsx)                                                |
+| `/catalogue`                                      | [page.tsx](../apps/portal/app/catalogue/page.tsx)                                              |
+| `/requests`                                       | [page.tsx](../apps/portal/app/requests/page.tsx)                                               |
 | `/certificates/[certificateId]`                   | [page.tsx](../apps/portal/app/certificates/%5BcertificateId%5D/page.tsx)                       |
+| `/courses`                                        | [page.tsx](../apps/portal/app/courses/page.tsx)                                                |
 | `/courses/[slug]/lessons/[lessonSlug]`            | [page.tsx](../apps/portal/app/courses/%5Bslug%5D/lessons/%5BlessonSlug%5D/page.tsx)            |
 | `/courses/[slug]`                                 | [page.tsx](../apps/portal/app/courses/%5Bslug%5D/page.tsx)                                     |
 | `/finance`                                        | [page.tsx](../apps/portal/app/finance/page.tsx)                                                |
@@ -96,22 +99,24 @@ This index follows tracked App Router entry points at 40f0779. Brackets indicate
 | `/search`                                         | [page.tsx](../apps/portal/app/search/page.tsx)                                                 |
 | `/sign-in/[[...sign-in]]`                         | [page.tsx](../apps/portal/app/sign-in/%5B%5B...sign-in%5D%5D/page.tsx)                         |
 | `/sign-up/[[...sign-up]]`                         | [page.tsx](../apps/portal/app/sign-up/%5B%5B...sign-up%5D%5D/page.tsx)                         |
+| `/support`                                        | [page.tsx](../apps/portal/app/support/page.tsx)                                                |
 
 ## Request handlers
 
-| App   | Path                                                                                                             | Methods |
-| ----- | ---------------------------------------------------------------------------------------------------------------- | ------- |
-| admin | [`/api/internal/social-publishing/dispatch`](../apps/admin/app/api/internal/social-publishing/dispatch/route.ts) | GET     |
-| admin | [`/api/webhooks/clerk`](../apps/admin/app/api/webhooks/clerk/route.ts)                                           | POST    |
-| web   | [`/api/assistant`](../apps/web/app/api/assistant/route.ts)                                                       | POST    |
-| web   | [`/api/enquiries`](../apps/web/app/api/enquiries/route.ts)                                                       | POST    |
-| web   | [`/api/events/[id]/calendar`](../apps/web/app/api/events/%5Bid%5D/calendar/route.ts)                             | GET     |
-| web   | [`/api/health`](../apps/web/app/api/health/route.ts)                                                             | GET     |
-| web   | [`/api/newsletter`](../apps/web/app/api/newsletter/route.ts)                                                     | POST    |
-| web   | [`/api/social-preview`](../apps/web/app/api/social-preview/route.tsx)                                            | GET     |
-| web   | [`/api/webhooks/clerk`](../apps/web/app/api/webhooks/clerk/route.ts)                                             | POST    |
-| web   | [`/api/webhooks/sanity`](../apps/web/app/api/webhooks/sanity/route.ts)                                           | POST    |
-| web   | [`/workshops/family-after-trauma/calendar`](../apps/web/app/workshops/family-after-trauma/calendar/route.ts)     | GET     |
+| App    | Path                                                                                                             | Methods |
+| ------ | ---------------------------------------------------------------------------------------------------------------- | ------- |
+| admin  | [`/api/internal/social-publishing/dispatch`](../apps/admin/app/api/internal/social-publishing/dispatch/route.ts) | GET     |
+| admin  | [`/api/webhooks/clerk`](../apps/admin/app/api/webhooks/clerk/route.ts)                                           | POST    |
+| portal | [`/schedule/[sessionId]/join`](../apps/portal/app/schedule/%5BsessionId%5D/join/route.ts)                        | POST    |
+| web    | [`/api/assistant`](../apps/web/app/api/assistant/route.ts)                                                       | POST    |
+| web    | [`/api/enquiries`](../apps/web/app/api/enquiries/route.ts)                                                       | POST    |
+| web    | [`/api/events/[id]/calendar`](../apps/web/app/api/events/%5Bid%5D/calendar/route.ts)                             | GET     |
+| web    | [`/api/health`](../apps/web/app/api/health/route.ts)                                                             | GET     |
+| web    | [`/api/newsletter`](../apps/web/app/api/newsletter/route.ts)                                                     | POST    |
+| web    | [`/api/social-preview`](../apps/web/app/api/social-preview/route.tsx)                                            | GET     |
+| web    | [`/api/webhooks/clerk`](../apps/web/app/api/webhooks/clerk/route.ts)                                             | POST    |
+| web    | [`/api/webhooks/sanity`](../apps/web/app/api/webhooks/sanity/route.ts)                                           | POST    |
+| web    | [`/workshops/family-after-trauma/calendar`](../apps/web/app/workshops/family-after-trauma/calendar/route.ts)     | GET     |
 
 ## Studio and shared packages
 

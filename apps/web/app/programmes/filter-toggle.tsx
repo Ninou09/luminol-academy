@@ -14,14 +14,15 @@ export function FilterToggle({
     () => false,
   );
   const [expanded, setExpanded] = useState(false);
-  return ready ? (
+  return (
     <button
       type="button"
       data-filter-toggle=""
       aria-expanded={expanded}
+      disabled={!ready}
       onClick={() => setExpanded(!expanded)}
     >
       {label} ({count}) {expanded ? '−' : '+'}
     </button>
-  ) : null;
+  );
 }

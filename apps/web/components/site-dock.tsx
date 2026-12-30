@@ -64,8 +64,12 @@ export function SiteDock({
         dock.removeAttribute('data-obscures-control');
         return;
       }
+      // The dock must also avoid readable copy, credibility metrics and
+      // editorial photography, not just controls. Check the actual underlying
+      // hit regions while scrolling; the existing focus-within rule keeps an
+      // active keyboard interaction visible.
       const controls =
-        'main :is(a[href], button, input, select, textarea, summary, h2, h3, [data-enrolment], .consent-field, .form-status)';
+        'main :is(a[href], button, input, select, textarea, summary, h1, h2, h3, p, dt, dd, figcaption, figure img, [data-enrolment], .consent-field, .form-status)';
       const obstructs = Array.from(dock.children).some((item) => {
         const { left, right, top, bottom, width, height } =
           item.getBoundingClientRect();

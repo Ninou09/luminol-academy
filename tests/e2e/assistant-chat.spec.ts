@@ -146,6 +146,22 @@ for (const [locale, modeLabel, restartLabel, question] of [
     await page.goto(`/${locale}`);
     const launcher = page.getByRole('button', { name: scenario.launcher });
     await expect(launcher).toBeEnabled();
+    // One stable floating launcher on mobile; secondary controls may yield.
+    await expect(
+      page
+        .locator('[data-site-dock]')
+        .getByRole('button', { name: scenario.launcher }),
+    ).toBeVisible();
+    await expect(
+      page.locator('header').getByRole('button', { name: scenario.launcher }),
+    ).toHaveCount(0);
+    const launcherBox = (await launcher.boundingBox())!;
+    expect(launcherBox.width).toBeGreaterThanOrEqual(44);
+    expect(launcherBox.x).toBeGreaterThanOrEqual(0);
+    expect(launcherBox.x + launcherBox.width).toBeLessThanOrEqual(320);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(320);
     await launcher.click();
     await expect(
       page.locator('button[aria-controls="luminol-assistant"]'),
@@ -211,4 +227,258 @@ test('assistant links to a specific reviewed course rather than an external cata
   await link.click();
   await expect(page).toHaveURL('/en/programmes/cbt-techniques-course');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+});
+
+for (const [locale, question, expectedLabel, expectedPaths] of [
+  [
+    'en',
+    'Compare CBT and ACT courses',
+    'Published academy information',
+    [
+      '/programmes/cbt-techniques-course',
+      '/programmes/acceptance-commitment-therapy-act',
+    ],
+  ],
+  [
+    'fr',
+    'Où trouver les ressources visuelles de l’académie ?',
+    'Informations publiées par l’académie',
+    ['/psy-library/visual-resources', '/psy-library'],
+  ],
+  [
+    'ar',
+    'هل تدرس فطومة علم النفس باللغة الإنجليزية؟',
+    'معلومات منشورة من الأكاديمية',
+    ['/about/founder'],
+  ],
+  [
+    'en',
+    'Which course for child development in English?',
+    'Published academy information',
+    ['/contact', '/programmes'],
+  ],
+  [
+    'fr',
+    'Quels sont les modules de la formation EFT ?',
+    'Informations publiées par l’académie',
+    ['/programmes/eft-training-course'],
+  ],
+  [
+    'ar',
+    'أي دورة تناسب تعلم نمو الطفل باللغة العربية؟',
+    'معلومات منشورة من الأكاديمية',
+    [
+      '/programmes/child-psychology-diagnosis-intervention',
+      '/programmes/learning-difficulties-course',
+    ],
+  ],
+] as const) {
+  test(`assistant shows verified skills and internal links (${locale}): ${question}`, async ({
+    page,
+  }) => {
+    const scenario = scenarios.find((item) => item.locale === locale)!;
+    await page.setViewportSize({
+      width: locale === 'ar' ? 320 : 390,
+      height: 844,
+    });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(`/${locale}`);
+    const launcher = page.getByRole('button', { name: scenario.launcher });
+    await expect(launcher).toBeEnabled({ timeout: 20000 });
+    await launcher.click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('button', { name: scenario.consent }).click();
+    const input = dialog.getByRole('textbox');
+    await input.fill(question);
+    await input.press('Enter');
+    const answer = dialog.locator('[data-turn="assistant"]').last();
+    await expect(answer.getByText(expectedLabel)).toBeVisible({
+      timeout: 20000,
+    });
+    expect(
+      await answer
+        .locator('a')
+        .evaluateAll((nodes) => nodes.map((a) => a.getAttribute('href'))),
+    ).toEqual(expectedPaths.map((path) => `/${locale}${path}`));
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(locale === 'ar' ? 320 : 390);
+  });
+}
+
+for (const [locale, disclosure, consentWarning, replyWarning] of [
+  [
+    'en',
+    'fixture+course@example.test',
+    'personal email addresses or phone numbers',
+    'personal contact details',
+  ],
+  [
+    'fr',
+    '+1 202 555 0143',
+    'coordonnées personnelles',
+    'coordonnées personnelles',
+  ],
+  [
+    'ar',
+    '٠٥٥٥ ١٢ ٣٤ ٥٦',
+    'بريدك الإلكتروني أو رقم هاتفك الشخصي',
+    'معلومات الاتصال الشخصية',
+  ],
+] as const) {
+  test(`assistant protects unlabelled personal contact details (${locale})`, async ({
+    page,
+  }) => {
+    const scenario = scenarios.find((item) => item.locale === locale)!;
+    await page.setViewportSize({
+      width: locale === 'ar' ? 320 : 390,
+      height: 844,
+    });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(`/${locale}`);
+    const launcher = page.getByRole('button', { name: scenario.launcher });
+    await expect(launcher).toBeEnabled({ timeout: 20_000 });
+    await launcher.click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toContainText(consentWarning);
+    await dialog.getByRole('button', { name: scenario.consent }).click();
+    const input = dialog.getByRole('textbox');
+    await input.fill(disclosure);
+    const responsePromise = page.waitForResponse(
+      (response) =>
+        response.url().endsWith('/api/assistant') &&
+        response.request().method() === 'POST',
+    );
+    await input.press('Enter');
+    const response = await responsePromise;
+    expect(response.status()).toBe(200);
+    expect(response.headers()['x-luminol-assistant-mode']).toBe('local');
+    const answer = dialog.locator('[data-turn="assistant"]').last();
+    await expect(answer).toContainText(replyWarning);
+    await expect(answer).not.toContainText(disclosure);
+    await expect(answer.locator('a').first()).toHaveAttribute(
+      'href',
+      `/${locale}/contact`,
+    );
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(locale === 'ar' ? 320 : 390);
+  });
+}
+
+for (const [
+  locale,
+  languageQuestion,
+  expectedLanguage,
+  followupQuestion,
+  expectedSyllabus,
+] of [
+  [
+    'en',
+    'Is the child psychology diagnosis and intervention course taught in English?',
+    'French and Arabic, not English',
+    'What are its modules?',
+    'Examples of published topics',
+  ],
+  [
+    'fr',
+    'La formation psychologie de l’enfant : diagnostic et intervention est-elle dispensée en anglais ?',
+    'français et en arabe, pas en anglais',
+    'Quels sont ses modules ?',
+    'Exemples de thèmes publiés',
+  ],
+  [
+    'ar',
+    'هل يتم تدريس دورة علم نفس الطفل: التشخيص وبرامج التكفّل باللغة الإنجليزية؟',
+    'بالفرنسية والعربية، وليس بالإنجليزية',
+    'ما محاورها؟',
+    'أمثلة على المحاور المنشورة',
+  ],
+] as const) {
+  test(`assistant retains the named course for a safe syllabus follow-up (${locale})`, async ({
+    page,
+  }) => {
+    const scenario = scenarios.find((item) => item.locale === locale)!;
+    await page.setViewportSize({
+      width: locale === 'ar' ? 320 : 390,
+      height: 844,
+    });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(`/${locale}`);
+    const launcher = page.getByRole('button', { name: scenario.launcher });
+    await expect(launcher).toBeEnabled({ timeout: 20_000 });
+    await launcher.click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('button', { name: scenario.consent }).click();
+    const input = dialog.getByRole('textbox');
+    const courseHref = `/${locale}/programmes/child-psychology-diagnosis-intervention`;
+    const send = async (question: string, skill: string, text: string) => {
+      await input.fill(question);
+      const responsePromise = page.waitForResponse(
+        (response) =>
+          response.url().endsWith('/api/assistant') &&
+          response.request().method() === 'POST',
+      );
+      await input.press('Enter');
+      const response = await responsePromise;
+      expect(response.status()).toBe(200);
+      expect(response.headers()['x-luminol-assistant-mode']).toBe('local');
+      expect(response.headers()['x-luminol-assistant-skill']).toBe(skill);
+      const answer = dialog.locator('[data-turn="assistant"]').last();
+      await expect(answer).toContainText(text, { timeout: 20_000 });
+      await expect(answer.locator(`a[href="${courseHref}"]`)).toBeVisible();
+    };
+    await send(languageQuestion, 'founder-teaching-language', expectedLanguage);
+    await send(followupQuestion, 'syllabus-guide', expectedSyllabus);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(locale === 'ar' ? 320 : 390);
+  });
+}
+
+test('assistant uses local mode by default and can withdraw external permission', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/en');
+  const launcher = page.getByRole('button', { name: 'Ask Luminol Assistant' });
+  await page.evaluate(() =>
+    sessionStorage.setItem('luminol-assistant-consent', '1'),
+  );
+  const choices: boolean[] = [];
+  await page.route('**/api/assistant', async (route) => {
+    choices.push(route.request().postDataJSON().allowExternalProvider);
+    await route.fulfill({
+      status: 200,
+      contentType: 'text/plain',
+      body: 'Synthetic answer',
+      headers: { 'X-Luminol-Assistant-Mode': 'local' },
+    });
+  });
+  await launcher.click();
+  const dialog = page.getByRole('dialog');
+  // A legacy generic acceptance cannot constitute external permission.
+  await dialog.getByRole('button', { name: 'I understand — start' }).click();
+  await dialog.getByRole('button', { name: 'Where is the academy?' }).click();
+  await expect(dialog.getByText('Synthetic answer')).toBeVisible();
+  expect(choices).toEqual([false]);
+
+  await dialog.getByRole('button', { name: 'Privacy choices' }).click();
+  await expect(dialog.getByText('Synthetic answer')).toHaveCount(0);
+  await dialog.getByRole('button', { name: 'Allow external AI' }).click();
+  await dialog.getByRole('button', { name: 'Where is the academy?' }).click();
+  await expect(dialog.getByText('Synthetic answer')).toBeVisible();
+  expect(choices).toEqual([false, true]);
+
+  await dialog.getByRole('button', { name: 'Stop external AI' }).click();
+  await expect(dialog.getByText('Synthetic answer')).toHaveCount(0);
+  expect(
+    await page.evaluate(() =>
+      sessionStorage.getItem('luminol-assistant-choice-v2'),
+    ),
+  ).toBeNull();
+  await dialog.getByRole('button', { name: 'I understand — start' }).click();
+  await dialog.getByRole('button', { name: 'Where is the academy?' }).click();
+  await expect(dialog.getByText('Synthetic answer')).toBeVisible();
+  expect(choices).toEqual([false, true, false]);
 });

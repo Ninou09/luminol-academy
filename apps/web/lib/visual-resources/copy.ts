@@ -18,6 +18,8 @@ export const visualResourcesCopy = {
     allTopics: 'All topics',
     favourite: 'Favourite',
     favourites: 'Favourites only',
+    favouritesStorage: 'Favourites stay in this browser, not in your account.',
+    clearFavourites: 'Clear favourites',
     reset: 'Reset filters',
     results: 'Resources shown',
     empty: 'No matching resources. Try another word or change the filters.',
@@ -62,6 +64,9 @@ export const visualResourcesCopy = {
     allTopics: 'Tous les thèmes',
     favourite: 'Favori',
     favourites: 'Favoris uniquement',
+    favouritesStorage:
+      'Vos favoris restent dans ce navigateur, pas dans votre compte.',
+    clearFavourites: 'Effacer les favoris',
     reset: 'Réinitialiser les filtres',
     results: 'Ressources affichées',
     empty:
@@ -113,6 +118,8 @@ export const visualResourcesCopy = {
     allTopics: 'كل المواضيع',
     favourite: 'المفضلة',
     favourites: 'المفضلة فقط',
+    favouritesStorage: 'تبقى المفضلة في هذا المتصفح، وليس في حسابك.',
+    clearFavourites: 'مسح المفضلة',
     reset: 'إعادة ضبط الفلاتر',
     results: 'الموارد المعروضة',
     empty: 'لا توجد نتائج مطابقة. جرّب كلمة أخرى أو عدّل عوامل التصفية.',

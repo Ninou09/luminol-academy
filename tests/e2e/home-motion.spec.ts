@@ -411,3 +411,92 @@ test('home retains its original decorative thread without a duplicate progress l
   await expect(page.locator('[data-home-thread]')).toHaveCount(3);
   await expect(page.locator('[data-school-trace]')).toBeVisible();
 });
+
+test('home pearl halo and continuous gold accents respect calm mode and narrow RTL screens', async ({
+  page,
+}, testInfo) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/en');
+  const header = page.locator('header[data-home-accents]');
+  const logo = header.locator('[data-academy-logo]');
+  const jewels = page.locator('[data-hero-jewels]');
+  const wave = page.locator('[data-school-trace-lustre]');
+  const visual = page.locator('[data-brain-visual]');
+  await expect(page.locator('html')).toHaveAttribute('data-motion', 'full');
+  await expect(logo.locator('svg')).toBeVisible();
+  expect(
+    await logo.evaluate(
+      (el) => getComputedStyle(el, '::before').backgroundImage,
+    ),
+  ).toContain('rgb(255, 254, 250)');
+  await expect
+    .poll(() =>
+      header.evaluate(
+        (el) => getComputedStyle(el, '::after').animationIterationCount,
+      ),
+    )
+    .toBe('infinite');
+  expect(
+    await header.evaluate((el) =>
+      parseFloat(getComputedStyle(el, '::after').width),
+    ),
+  ).toBeCloseTo(1440, 0);
+  await expect(jewels).toHaveCSS('animation-iteration-count', 'infinite');
+  await expect(wave).toHaveCSS('animation-iteration-count', 'infinite');
+  await page.screenshot({
+    path: testInfo.outputPath('home-pearl-header-desktop.png'),
+    animations: 'disabled',
+  });
+  await visual.scrollIntoViewIfNeeded();
+  expect(
+    await visual.evaluate(
+      (el) => getComputedStyle(el, '::before').backgroundImage,
+    ),
+  ).toContain('radial-gradient');
+  await expect(visual.locator('[data-tree-frame]')).toBeVisible();
+  await page.screenshot({
+    path: testInfo.outputPath('home-pearl-mind-desktop.png'),
+    animations: 'disabled',
+  });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced');
+  expect(
+    await header.evaluate(
+      (el) => getComputedStyle(el, '::after').animationName,
+    ),
+  ).toBe('none');
+  await expect(jewels).toHaveCSS('animation-name', 'none');
+  await expect(wave).toHaveCSS('animation-name', 'none');
+  expect(
+    await visual.evaluate(
+      (el) => getComputedStyle(el, '::before').animationName,
+    ),
+  ).toBe('none');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/ar');
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await expect(header).toBeVisible();
+  expect(
+    await header.evaluate((el) =>
+      parseFloat(getComputedStyle(el, '::after').width),
+    ),
+  ).toBeCloseTo(390, 0);
+  await expect(page.locator('[data-school-card]')).toHaveCount(3);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(391);
+  await page.screenshot({
+    path: testInfo.outputPath('home-pearl-header-rtl.png'),
+    animations: 'disabled',
+  });
+  await visual.scrollIntoViewIfNeeded();
+  await expect(visual.locator('[data-tree-poster]')).toBeVisible();
+  await page.screenshot({
+    path: testInfo.outputPath('home-pearl-mind-rtl.png'),
+    animations: 'disabled',
+  });
+  await page.goto('/en/about');
+  await expect(page.locator('header[data-home-accents]')).toHaveCount(0);
+  await expect(page.locator('header [data-academy-logo] svg')).toBeVisible();
+});

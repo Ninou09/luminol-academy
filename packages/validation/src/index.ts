@@ -63,9 +63,11 @@ const enquiryEmailSchema = z.preprocess(
   z.union([z.literal(''), z.email().max(254)]),
 );
 
+export const enquiryNameSchema = z.string().trim().min(2).max(100);
+
 export const contactSchema = z
   .object({
-    name: z.string().trim().min(2).max(100),
+    name: enquiryNameSchema,
     email: enquiryEmailSchema.default(''),
     phone: z.union([z.string().trim().max(0), enquiryPhoneSchema]).optional(),
     city: z.string().trim().max(120).optional(),

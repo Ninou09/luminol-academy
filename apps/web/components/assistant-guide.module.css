@@ -1,0 +1,218 @@
+.trigger,
+.action,
+.primary,
+.smallButton,
+.remove {
+  min-block-size: 44px;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--assistant-rule);
+  border-radius: 0.65rem;
+  background: transparent;
+  color: var(--assistant-cream);
+  font: inherit;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  text-decoration: none;
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  color: var(--assistant-gold);
+  background: var(--gilt-wash);
+  font-weight: 750;
+}
+.trigger span {
+  flex: none;
+}
+.action,
+.primary {
+  display: flex;
+  align-items: center;
+}
+.action:is(:hover, :focus-visible),
+.trigger:is(:hover, :focus-visible),
+.smallButton:is(:hover, :focus-visible),
+.remove:is(:hover, :focus-visible) {
+  background: var(--gilt-wash);
+  border-color: var(--assistant-gold);
+}
+.action[aria-pressed='true'] {
+  color: var(--assistant-gold);
+  border-color: var(--assistant-gold);
+  background: var(--gilt-wash);
+}
+.action:disabled {
+  opacity: 0.58;
+  cursor: default;
+}
+.primary {
+  justify-content: center;
+  color: var(--assistant-night);
+  border-color: var(--assistant-gold);
+  background: var(--luminol-editorial-button);
+  text-align: center;
+  font-weight: 750;
+}
+.primary:is(:hover, :focus-visible) {
+  filter: brightness(1.08);
+}
+.guide {
+  display: grid;
+  gap: 0.65rem;
+  min-inline-size: 0;
+  padding: clamp(0.7rem, 3vw, 1rem);
+  border: 1px solid var(--assistant-rule);
+  border-radius: 0.85rem;
+  background: var(--assistant-surface);
+}
+.guide :is(h2, h3, p) {
+  margin: 0;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.guide h2 {
+  color: var(--assistant-cream);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.15rem, 4vw, 1.45rem);
+  line-height: 1.3;
+}
+.guide:dir(rtl) h2 {
+  font-family: var(--font-arabic);
+}
+.guide h3 {
+  color: var(--assistant-cream);
+  font-size: 0.96rem;
+  line-height: 1.5;
+}
+.guide p {
+  color: var(--assistant-muted);
+  font-size: 0.83rem;
+  line-height: 1.6;
+}
+.guideTop,
+.guideFooter,
+.shortlistTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+}
+.guideTop small,
+.shortlistTitle {
+  color: var(--assistant-gold);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.smallButton {
+  color: var(--assistant-gold);
+  padding-inline: 0.55rem;
+  font-size: 0.76rem;
+}
+.choices,
+.cards,
+.card,
+.cardActions,
+.enquiry,
+.shortlist {
+  display: grid;
+  min-inline-size: 0;
+  gap: 0.45rem;
+}
+.card,
+.shortlist {
+  padding: 0.7rem;
+  border: 1px solid var(--assistant-rule);
+  border-radius: 0.65rem;
+  background: var(--assistant-night);
+}
+.cardActions {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+}
+.shortlist ul {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.shortlist li {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--assistant-cream);
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+.shortlist li span {
+  flex: 1;
+  min-inline-size: 0;
+}
+.remove {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 44px;
+  padding: 0;
+  font-size: 1.2rem;
+  text-align: center;
+}
+.enquiry label {
+  color: var(--assistant-cream);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.enquiry :is(select, textarea) {
+  min-block-size: 44px;
+  width: 100%;
+  min-inline-size: 0;
+  box-sizing: border-box;
+  padding: 0.55rem 0.7rem;
+  color: var(--assistant-cream);
+  background: var(--assistant-night);
+  border: 1px solid var(--assistant-rule);
+  border-radius: 0.6rem;
+  font: inherit;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.enquiry textarea {
+  resize: vertical;
+}
+.enquiry :is(select, textarea):focus-visible {
+  outline: 2px solid var(--assistant-cream);
+  outline-offset: 3px;
+}
+.notice {
+  border-inline-start: 2px solid var(--assistant-gold);
+  padding-inline-start: 0.6rem;
+}
+
+.navigation {
+  min-inline-size: 0;
+  padding: 0.1rem 0.55rem 0.55rem;
+  border: 1px solid var(--assistant-rule);
+  border-radius: 0.65rem;
+}
+.navigation summary {
+  min-block-size: 44px;
+  padding-block: 0.68rem;
+  color: var(--assistant-gold);
+  font-size: 0.84rem;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.navigation summary:focus-visible {
+  outline: 2px solid var(--assistant-cream);
+  outline-offset: 3px;
+}

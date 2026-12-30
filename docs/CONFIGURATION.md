@@ -30,20 +30,22 @@ This guide groups settings by service and explains how changes reach production.
 
 ## Public website (`apps/web`)
 
-| Variable                                                  | Required            | Purpose                                                                                                                                     |
-| --------------------------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SITE_URL`                                    | Recommended         | Canonical site origin for metadata, sitemap and Open Graph URLs                                                                             |
-| `NEXT_PUBLIC_PORTAL_URL`                                  | Optional            | Learner portal origin for the **My account** link. Defaults to the production portal                                                        |
-| `ANTHROPIC_API_KEY`                                       | For the assistant   | Enables AI answers about the academy and general education. Without it, the assistant uses published site facts and limited study guidance. |
-| `LUMINOL_ASSISTANT_MODEL`                                 | Optional            | Claude model for the assistant. Default `claude-haiku-5-5`                                                                                  |
-| `LUMINOL_ASSISTANT_DISABLED`                              | Optional            | Set to `1` to hide the UI and close its API before accessing any dependency                                                                 |
-| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY` | Optional, as a pair | Cloudflare Turnstile spam protection on enquiry forms. Without it, a honeypot field and per-address rate limiting protect the forms         |
-| `PUBLIC_API_RATE_LIMIT_SECRET`                            | Recommended         | Dedicated random server-only HMAC key for the public API rate limiter. Set the same value on all web instances in one environment.          |
-| `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID`                 | Optional, as a pair | Instant Telegram alert to staff for each new enquiry                                                                                        |
-| `NEXT_PUBLIC_WHATSAPP_NUMBER`                             | Optional            | WhatsApp number in international digits. Defaults to the academy's official number                                                          |
-| `NEXT_PUBLIC_BOOKING_URL`                                 | Optional            | HTTPS scheduling link (for example Cal.com) shown next to the consultation form                                                             |
-| `NEXT_PUBLIC_ENABLE_VERCEL_ANALYTICS`                     | Optional            | Set to `1` after enabling Vercel Web Analytics on the project                                                                               |
-| `RESEND_API_KEY` / `NOTIFICATION_FROM_EMAIL`              | Optional, as a pair | Sends an acknowledgement email for email-first enquiries                                                                                    |
+| Variable                                                  | Required              | Purpose                                                                                                                                                                                       |
+| --------------------------------------------------------- | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SITE_URL`                                    | Recommended           | Canonical site origin for metadata, sitemap and Open Graph URLs                                                                                                                               |
+| `NEXT_PUBLIC_PORTAL_URL`                                  | Optional              | Learner portal origin for the **My account** link. Defaults to the production portal                                                                                                          |
+| `ANTHROPIC_API_KEY`                                       | Optional, server only | Required for the external provider; a key alone cannot activate it.                                                                                                                           |
+| `LUMINOL_ASSISTANT_PROVIDER_ENABLED`                      | Default `0`           | Set to exactly `1` only after external processing and an operator-approved quota are authorised. The local guide works while off.                                                             |
+| `LUMINOL_ASSISTANT_PROVIDER_DAILY_CALL_LIMIT`             | Required if enabled   | Positive decimal integer 1–10,000, shared across every web instance in the environment per UTC day. Empty/invalid configuration denies external calls. A call ceiling, not a monetary budget. |
+| `LUMINOL_ASSISTANT_MODEL`                                 | Optional              | Claude model for the assistant. Default `claude-haiku-5-5`                                                                                                                                    |
+| `LUMINOL_ASSISTANT_DISABLED`                              | Optional              | Set to `1` to hide the UI and close its API before accessing any dependency                                                                                                                   |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY` | Optional, as a pair   | Cloudflare Turnstile spam protection on enquiry forms. Without it, a honeypot field and per-address rate limiting protect the forms                                                           |
+| `PUBLIC_API_RATE_LIMIT_SECRET`                            | Recommended           | Dedicated random server-only HMAC key for the public API rate limiter. Set the same value on all web instances in one environment.                                                            |
+| `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID`                 | Optional, as a pair   | Instant Telegram alert to staff for each new enquiry                                                                                                                                          |
+| `NEXT_PUBLIC_WHATSAPP_NUMBER`                             | Optional              | WhatsApp number in international digits. Defaults to the academy's official number                                                                                                            |
+| `NEXT_PUBLIC_BOOKING_URL`                                 | Optional              | HTTPS scheduling link (for example Cal.com) shown next to the consultation form                                                                                                               |
+| `NEXT_PUBLIC_ENABLE_VERCEL_ANALYTICS`                     | Optional              | Set to `1` after enabling Vercel Web Analytics on the project                                                                                                                                 |
+| `RESEND_API_KEY` / `NOTIFICATION_FROM_EMAIL`              | Optional, as a pair   | Sends an acknowledgement email for email-first enquiries                                                                                                                                      |
 
 For public, non-production staging, set `LUMINOL_PUBLIC_NOINDEX=1` before building. This also applies automatically on Vercel Preview deployments. The website sends an X-Robots-Tag noindex header and omits the sitemap; crawling is allowed so crawlers can see the tag. Confidential previews still require authentication. Do not set this flag on production.
 
@@ -60,6 +62,20 @@ Set `NEXT_PUBLIC_SITE_URL` to the final HTTPS origin (without a path) in both we
 | `LUMINOL_AI_INPUT_USD_PER_MILLION` / `LUMINOL_AI_OUTPUT_USD_PER_MILLION` | –                | Token prices used for budget accounting                                     |
 | `LUMINOL_AI_TIMEOUT_MS`                                                  | –                | Provider request timeout                                                    |
 | `CRON_SECRET`                                                            | –                | Bearer secret (32+ characters) for the scheduled social publishing endpoint |
+
+## Zoom participant links (portal and admin)
+
+`LUMINOL_ZOOM_PARTICIPANT_LINKS_ENABLED` (server-only, default `0`) must stay
+disabled until the additive Zoom participant-link database migration has been
+verified in an isolated staging database. Set it to `1` in both applications
+only after approving the session and provider attendance policy. The
+compatibility staff screen accepts direct HTTPS Zoom participant links only,
+never host/start links. See the [participant access contract](student-portal-entitlements-and-live-sessions.md).
+Turning the flag off disables join/assignment behavior without data removal.
+
+## Luminol Points (portal)
+
+`LUMINOL_POINTS_ENABLED` (server-only, default `0`) remains disabled until owner-approved policies and migration are verified; see [points foundation](luminol-points-foundation.md).
 
 ## Workers (`packages/worker`)
 
@@ -116,7 +132,7 @@ Database migrations reach production through the dedicated **production migratio
 - [ ] Clerk **Production** instance created, and its `pk_live_…` and `sk_live_…` keys set on portal and admin
 - [ ] `DATABASE_URL` points to the production database, and migrations are applied
 - [ ] `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_APP_URL` and `NEXT_PUBLIC_PORTAL_URL` set to the final domains
-- [ ] `ANTHROPIC_API_KEY` set on the web project, if AI-generated educational answers are desired (the local academy fallback works without it)
+- [ ] External assistant remains off until the independent provider, workspace spend/rate limits, data safeguards, and daily call limit are approved; visitor choice is also required. See [AI operations](ASSISTANT_OPERATIONS.ru.md).
 - [ ] Turnstile, Telegram and Resend pairs set, if those features are wanted
 - [ ] Each project redeployed after its variables changed
 

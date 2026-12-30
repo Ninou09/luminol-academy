@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./owner-portal-commands": "./src/owner-portal-commands.ts"
   },
   "scripts": {
     "build": "tsc --noEmit",

@@ -143,7 +143,7 @@ export default async function Page() {
 
   return (
     <>
-      <SiteHeader />
+      <SiteHeader homeAccents />
       <DeferredDocumentaryScroll />
       <OrganizationJsonLd description={publicSearch['/'][locale].description} />
       <main
@@ -163,12 +163,14 @@ export default async function Page() {
           >
             <div className={styles.heroCopy}>
               <p className={styles.eyebrow}>Luminol Academy</p>
-              <h1 id="hero-title" data-editorial-heading="hero" data-no-split>
-                <HeadingText
-                  text={publicSearch['/'][locale].heading}
-                  accent={text.heroAccent}
-                />
-              </h1>
+              <div className={styles.heroTitleFrame} data-home-hero-title>
+                <h1 id="hero-title" data-editorial-heading="hero" data-no-split>
+                  <HeadingText
+                    text={publicSearch['/'][locale].heading}
+                    accent={text.heroAccent}
+                  />
+                </h1>
+              </div>
               <p className={styles.lede}>{copy.heroLede}</p>
               <div className={styles.heroActions}>
                 <ButtonLink
@@ -191,6 +193,7 @@ export default async function Page() {
             <div className={styles.heroPhoto} data-home-orbit>
               <span className={styles.heroOrbit} aria-hidden="true">
                 <span className={styles.orbitPoints} />
+                <span className={styles.orbitJewels} data-hero-jewels />
               </span>
               <BlidaSlides locale={locale} />
               <GoldWeave form="river" wide />
@@ -247,6 +250,12 @@ export default async function Page() {
               <path
                 className={styles.schoolTraceSpark}
                 data-school-trace-spark
+                pathLength="1"
+                d={schoolTrace}
+              />
+              <path
+                className={styles.schoolTraceLustre}
+                data-school-trace-lustre
                 pathLength="1"
                 d={schoolTrace}
               />

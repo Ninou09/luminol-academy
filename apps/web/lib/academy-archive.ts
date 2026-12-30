@@ -88,7 +88,7 @@ export const academyArchive = {
     1012,
     'full-frame',
     {
-      en: 'An illustration of an adult and child at a small activity table',
+      en: 'A drawing of an adult and child at a small activity table',
       fr: 'Dessin d’une adulte et d’une enfant autour d’une petite table d’activités',
       ar: 'رسم لامرأة وطفلة حول طاولة أنشطة صغيرة',
     },

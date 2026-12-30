@@ -11,6 +11,7 @@ export type LearnerProfessionalProject = {
   courseId: string;
   courseTitle: string;
   enrollmentId: string | null;
+  canEdit: boolean;
   submissionId: string | null;
   status: ProfessionalSubmissionStatus | null;
   artifactUrl: string | null;
@@ -40,6 +41,9 @@ export async function getLearnerProfessionalProjects() {
       course."id" AS "courseId",
       course."title" AS "courseTitle",
       enrollment."id" AS "enrollmentId",
+      (project."active" = true AND enrollment."id" IS NOT NULL AND
+        (submission."id" IS NULL OR submission."enrollmentId" = enrollment."id")
+      ) AS "canEdit",
       submission."id" AS "submissionId",
       submission."status" AS "status",
       submission."artifactUrl" AS "artifactUrl",
@@ -60,6 +64,8 @@ export async function getLearnerProfessionalProjects() {
       WHERE candidate."userId" = ${user.id}
         AND candidate."courseId" = project."courseId"
         AND candidate."status" = 'ACTIVE'::"EnrollmentStatus"
+        AND course."published" = true
+        AND (candidate."expiresAt" IS NULL OR candidate."expiresAt" > CURRENT_TIMESTAMP)
       ORDER BY candidate."enrolledAt" DESC, candidate."id" DESC
       LIMIT 1
     ) AS enrollment ON TRUE

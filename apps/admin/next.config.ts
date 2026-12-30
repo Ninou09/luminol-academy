@@ -2,6 +2,7 @@ import type { NextConfig } from 'next';
 import {
   adminProtectedResponseSource,
   privateCacheHeaders,
+  privateDiscoveryHeaders,
   securityHeaders,
 } from '@luminol/config/security-headers';
 
@@ -12,7 +13,10 @@ const nextConfig: NextConfig = {
   productionBrowserSourceMaps: false,
   async headers() {
     return [
-      { source: '/(.*)', headers: securityHeaders },
+      {
+        source: '/(.*)',
+        headers: [...securityHeaders, ...privateDiscoveryHeaders],
+      },
       {
         source: adminProtectedResponseSource,
         headers: privateCacheHeaders,

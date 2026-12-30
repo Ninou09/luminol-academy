@@ -22,7 +22,7 @@ export default async function CertificatePage({
   const portalCopy = getPortalCopy(locale);
   const copy = portalCopy.certificate;
   const { certificateId } = z
-    .object({ certificateId: z.string().min(1) })
+    .object({ certificateId: z.string().min(1).max(128) })
     .parse(await params);
   const certificate = await db.certificate.findFirst({
     where: { id: certificateId, userId: user.id },
@@ -34,9 +34,21 @@ export default async function CertificatePage({
       issuerNameSnapshot: true,
       issuedAt: true,
       status: true,
+      revokedAt: true,
     },
   });
   if (!certificate) throw new AuthorizationError();
+  const valid =
+    certificate.status === 'ACTIVE' && certificate.revokedAt === null;
+  const effectiveStatus =
+    certificate.status === 'ACTIVE' && certificate.revokedAt !== null
+      ? 'REVOKED'
+      : certificate.status;
+  const inactive = {
+    en: 'This certificate is no longer valid. This record is retained for your information only.',
+    fr: 'Ce certificat n’est plus valide. Cet enregistrement est conservé uniquement à titre informatif.',
+    ar: 'هذه الشهادة لم تعد صالحة. يُحتفظ بهذا السجل للاطلاع فقط.',
+  }[locale];
 
   return (
     <main>
@@ -53,11 +65,17 @@ export default async function CertificatePage({
             {certificate.issuerNameSnapshot}
           </p>
           <h1 id="certificate-title">{copy.title}</h1>
-          <p>{copy.certifies}</p>
+          {valid ? (
+            <p>{copy.certifies}</p>
+          ) : (
+            <p role="status" className="certificate-status-notice">
+              {inactive}
+            </p>
+          )}
           <h2 dir="auto">
             {certificate.recipientNameSnapshot ?? certificate.recipientName}
           </h2>
-          <p>{copy.completed}</p>
+          {valid && <p>{copy.completed}</p>}
           <h2 dir="auto">{certificate.courseTitleSnapshot}</h2>
           <dl>
             <dt>{copy.issued}</dt>
@@ -73,10 +91,10 @@ export default async function CertificatePage({
               <code dir="ltr">{certificate.serialNumber}</code>
             </dd>
             <dt>{copy.status}</dt>
-            <dd>{getPortalStatusLabel(locale, certificate.status)}</dd>
+            <dd>{getPortalStatusLabel(locale, effectiveStatus)}</dd>
           </dl>
           <p>{copy.scopeNotice}</p>
-          <p>{copy.printHint}</p>
+          {valid && <p>{copy.printHint}</p>}
         </section>
       </div>
     </main>

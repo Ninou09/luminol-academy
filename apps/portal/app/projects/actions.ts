@@ -11,22 +11,11 @@ import {
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 
+import { getSafeProjectArtifactHref } from '../../lib/project-artifact-url';
 import { createProfessionalTransitionNotification } from '../../lib/professional-notifications.server';
 
 const projectIdSchema = z.string().trim().min(1).max(160);
 const submissionIdSchema = z.string().trim().min(1).max(128);
-
-function isHttpUrl(value: string) {
-  if (!value) return true;
-  if (/\s/.test(value)) return false;
-
-  try {
-    const url = new URL(value);
-    return url.protocol === 'https:' || url.protocol === 'http:';
-  } catch {
-    return false;
-  }
-}
 
 const editableContentSchema = z.object({
   submissionId: submissionIdSchema,
@@ -34,7 +23,10 @@ const editableContentSchema = z.object({
     .string()
     .trim()
     .max(2048)
-    .refine(isHttpUrl, 'Project link must use HTTP(S).'),
+    .refine(
+      (value) => !value || getSafeProjectArtifactHref(value) !== null,
+      'Project link must use HTTPS without embedded credentials.',
+    ),
   reflection: z.string().trim().max(5000),
 });
 
@@ -44,7 +36,10 @@ const submittedContentSchema = editableContentSchema.extend({
     .trim()
     .min(1)
     .max(2048)
-    .refine(isHttpUrl, 'Project link must use HTTP(S).'),
+    .refine(
+      (value) => !value || getSafeProjectArtifactHref(value) !== null,
+      'Project link must use HTTPS without embedded credentials.',
+    ),
   reflection: z.string().trim().min(20).max(5000),
 });
 
@@ -62,11 +57,20 @@ async function getLockedLearnerSubmission(
   learnerUserId: string,
 ) {
   const rows = await transaction.$queryRaw<LockedSubmission[]>`
-    SELECT "id", "status", "reviewerUserId"
-    FROM "ProfessionalProjectSubmission"
-    WHERE "id" = ${submissionId}
-      AND "learnerUserId" = ${learnerUserId}
-    FOR UPDATE
+    SELECT submission."id", submission."status", submission."reviewerUserId"
+    FROM "ProfessionalProjectSubmission" AS submission
+    JOIN "ProfessionalProject" AS project ON project."id" = submission."projectId"
+      AND project."courseId" = submission."courseId"
+    JOIN "Course" AS course ON course."id" = project."courseId"
+    JOIN "Enrollment" AS enrollment ON enrollment."id" = submission."enrollmentId"
+      AND enrollment."courseId" = submission."courseId"
+    WHERE submission."id" = ${submissionId}
+      AND submission."learnerUserId" = ${learnerUserId}
+      AND enrollment."userId" = ${learnerUserId}
+      AND enrollment."status" = 'ACTIVE'::"EnrollmentStatus"
+      AND (enrollment."expiresAt" IS NULL OR enrollment."expiresAt" > CURRENT_TIMESTAMP)
+      AND project."active" = true AND course."published" = true
+    FOR UPDATE OF submission, enrollment, project, course
   `;
 
   return rows[0] ?? null;
@@ -91,14 +95,18 @@ export async function createProfessionalSubmissionDraft(formData: FormData) {
         project."courseId" AS "courseId",
         enrollment."id" AS "enrollmentId"
       FROM "ProfessionalProject" AS project
+      JOIN "Course" AS course ON course."id" = project."courseId"
       JOIN "Enrollment" AS enrollment
         ON enrollment."courseId" = project."courseId"
       WHERE project."id" = ${projectId}
         AND project."active" = true
         AND enrollment."userId" = ${user.id}
         AND enrollment."status" = 'ACTIVE'::"EnrollmentStatus"
+        AND (enrollment."expiresAt" IS NULL OR enrollment."expiresAt" > CURRENT_TIMESTAMP)
+        AND course."published" = true
       ORDER BY enrollment."enrolledAt" DESC, enrollment."id" DESC
       LIMIT 1
+      FOR UPDATE OF enrollment, project, course
     `;
 
     const scope = eligible[0];

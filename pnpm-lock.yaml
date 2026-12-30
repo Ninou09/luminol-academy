@@ -426,6 +426,9 @@ importers:
 
   packages/database:
     dependencies:
+      '@luminol/professional':
+        specifier: workspace:*
+        version: link:../professional
       '@luminol/validation':
         specifier: workspace:*
         version: link:../validation

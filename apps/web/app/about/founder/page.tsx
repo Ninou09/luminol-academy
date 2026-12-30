@@ -332,7 +332,7 @@ export default async function FounderPage() {
               {editorial.action}{' '}
               <span aria-hidden="true">{locale === 'ar' ? '←' : '→'}</span>
             </Link>
-            <div className={styles.exploreLinks} aria-label={editorial.explore}>
+            <nav className={styles.exploreLinks} aria-label={editorial.explore}>
               <p>{editorial.explore}</p>
               <ul>
                 {(
@@ -352,7 +352,7 @@ export default async function FounderPage() {
                   </li>
                 ))}
               </ul>
-            </div>
+            </nav>
           </div>
           <figure
             className={styles.editorialPhoto}

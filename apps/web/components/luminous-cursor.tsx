@@ -25,23 +25,40 @@ export function LuminousCursor() {
     const ring = ringRef.current;
     if (!dot || !ring) return;
     const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
-    if (!fine.matches) return;
-
     const target = { x: -100, y: -100 };
     const ringPos = { x: -100, y: -100 };
     let frame = 0;
+    let lastPaint = 0;
     let visible = false;
 
-    const paint = () => {
-      ringPos.x += (target.x - ringPos.x) * 0.16;
-      ringPos.y += (target.y - ringPos.y) * 0.16;
+    const paint = (now: number) => {
+      frame = 0;
+      if (!visible || !fine.matches) return;
+      const elapsed = Math.max(1, now - lastPaint);
+      lastPaint = now;
+      const follow = 1 - Math.pow(0.84, elapsed / (1000 / 60));
+      ringPos.x += (target.x - ringPos.x) * follow;
+      ringPos.y += (target.y - ringPos.y) * follow;
+      const settled =
+        Math.abs(target.x - ringPos.x) < 0.35 &&
+        Math.abs(target.y - ringPos.y) < 0.35;
+      if (settled) {
+        ringPos.x = target.x;
+        ringPos.y = target.y;
+      }
       dot.style.transform = `translate3d(${target.x}px, ${target.y}px, 0)`;
       ring.style.transform = `translate3d(${ringPos.x}px, ${ringPos.y}px, 0)`;
-      frame = requestAnimationFrame(paint);
+      // Do not keep a frame loop running when the pointer is stationary.
+      if (!settled) frame = requestAnimationFrame(paint);
     };
-
+    const schedule = () => {
+      if (!frame) {
+        lastPaint = performance.now();
+        frame = requestAnimationFrame(paint);
+      }
+    };
     const onMove = (event: PointerEvent) => {
-      if (event.pointerType !== 'mouse') return;
+      if (event.pointerType !== 'mouse' || !fine.matches) return;
       target.x = event.clientX;
       target.y = event.clientY;
       if (!visible) {
@@ -52,33 +69,53 @@ export function LuminousCursor() {
       }
       const hovered = (event.target as Element | null)?.closest(interactive);
       ring.dataset.hover = hovered ? 'true' : 'false';
+      schedule();
     };
     const onLeave = () => {
       visible = false;
+      cancelAnimationFrame(frame);
+      frame = 0;
+      lastPaint = 0;
+      ring.dataset.press = 'false';
       delete document.documentElement.dataset.cursor;
     };
-    const onDown = () => (ring.dataset.press = 'true');
+    const onDown = (event: PointerEvent) => {
+      if (visible && fine.matches && event.pointerType === 'mouse')
+        ring.dataset.press = 'true';
+    };
     const onUp = () => (ring.dataset.press = 'false');
+    const onPointerChange = () => {
+      if (!fine.matches) onLeave();
+    };
 
     window.addEventListener('pointermove', onMove, { passive: true });
     document.addEventListener('pointerleave', onLeave);
+    window.addEventListener('blur', onLeave);
     window.addEventListener('pointerdown', onDown);
     window.addEventListener('pointerup', onUp);
-    frame = requestAnimationFrame(paint);
+    window.addEventListener('pointercancel', onUp);
+    fine.addEventListener('change', onPointerChange);
 
     return () => {
-      cancelAnimationFrame(frame);
+      onLeave();
       window.removeEventListener('pointermove', onMove);
       document.removeEventListener('pointerleave', onLeave);
+      window.removeEventListener('blur', onLeave);
       window.removeEventListener('pointerdown', onDown);
       window.removeEventListener('pointerup', onUp);
-      delete document.documentElement.dataset.cursor;
+      window.removeEventListener('pointercancel', onUp);
+      fine.removeEventListener('change', onPointerChange);
     };
   }, [allowMotion]);
 
   return (
     <>
-      <div ref={ringRef} className={styles.ring} aria-hidden="true" />
+      <div
+        ref={ringRef}
+        className={styles.ring}
+        aria-hidden="true"
+        data-cursor-ring
+      />
       <div ref={dotRef} className={styles.dot} aria-hidden="true" />
     </>
   );

@@ -12,6 +12,10 @@ describe('administration localization', () => {
       expect(copy.metadata.title.length).toBeGreaterThan(0);
       expect(copy.shell.administration.length).toBeGreaterThan(0);
       expect(copy.dashboard.title.length).toBeGreaterThan(0);
+      expect(
+        copy.dashboard.enrollmentAccessConfirmation.length,
+      ).toBeGreaterThan(0);
+      expect(copy.dashboard.enrollmentPendingNotice.length).toBeGreaterThan(0);
       expect(copy.search.title.length).toBeGreaterThan(0);
       expect(copy.finance.title.length).toBeGreaterThan(0);
       expect(copy.certificates.title.length).toBeGreaterThan(0);

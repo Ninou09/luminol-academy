@@ -191,7 +191,7 @@ const PORTAL_COPY = {
         'Secure learning, progress, certificates and account services for Luminol Academy learners.',
     },
     shell: {
-      homeAria: 'Luminol learner home',
+      homeAria: 'Luminol Academy – learner home',
       portal: 'Learner portal',
       dashboard: 'Dashboard',
       search: 'Search',
@@ -393,7 +393,7 @@ const PORTAL_COPY = {
         'Espace sécurisé pour les apprentissages, la progression, les certificats et le compte des apprenants Luminol Academy.',
     },
     shell: {
-      homeAria: 'Accueil apprenant Luminol',
+      homeAria: 'Luminol Academy – accueil apprenant',
       portal: 'Espace apprenant',
       dashboard: 'Tableau de bord',
       search: 'Recherche',
@@ -595,7 +595,7 @@ const PORTAL_COPY = {
         'فضاء آمن للتعلّم ومتابعة التقدّم والشهادات وخدمات الحساب لمتعلّمي أكاديمية لومينول.',
     },
     shell: {
-      homeAria: 'الصفحة الرئيسية لفضاء المتعلّم',
+      homeAria: 'Luminol Academy – الصفحة الرئيسية لفضاء المتعلّم',
       portal: 'فضاء المتعلّم',
       dashboard: 'لوحة التعلّم',
       search: 'بحث',

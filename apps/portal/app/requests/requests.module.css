@@ -1,0 +1,94 @@
+.shell {
+  width: min(920px, calc(100% - 2 * var(--luminol-page-gutter)));
+  margin-inline: auto;
+  padding-block: 1.5rem 2.5rem;
+  overflow-wrap: anywhere;
+  display: grid;
+  gap: 1rem;
+}
+.heading h1 {
+  font: 500 clamp(1.9rem, 4vw, 3rem)/1.15 var(--font-display);
+}
+.shell p {
+  color: var(--color-brand-ink-soft);
+  line-height: 1.6;
+}
+.card,
+.notice {
+  display: grid;
+  gap: 0.65rem;
+  background: var(--color-brand-surface);
+  border: 1px solid var(--color-brand-line);
+  border-inline-start: 3px solid var(--color-brand-gold-strong);
+  border-radius: 0.65rem;
+  padding: 1rem;
+}
+.card h2 {
+  font: 600 1.3rem var(--font-display);
+}
+.card h3 {
+  font-weight: 650;
+}
+.list,
+.form {
+  display: grid;
+  gap: 0.75rem;
+}
+.form label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  line-height: 1.5;
+}
+.form label input {
+  margin-block-start: 0.25rem;
+  flex: none;
+  accent-color: var(--color-brand-gold-strong);
+}
+.action,
+.nav a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  width: fit-content;
+  padding: 0.5rem 0.85rem;
+  color: var(--color-brand-ink);
+  background: var(--color-brand-surface);
+  border: 1px solid var(--color-brand-line);
+  border-radius: var(--radius-control);
+  text-decoration: none;
+  font-weight: 650;
+  cursor: pointer;
+}
+.action {
+  background: color-mix(
+    in srgb,
+    var(--color-brand-gold) 18%,
+    var(--color-brand-surface)
+  );
+  border-color: var(--color-brand-gold-strong);
+}
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.shell :is(a, button, input):focus-visible {
+  outline: 2px solid var(--color-brand-gold-strong);
+  outline-offset: 3px;
+}
+.form select {
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  padding: 0.6rem 0.85rem;
+  color: var(--color-brand-ink);
+  background: var(--color-brand-surface);
+  border: 1px solid var(--color-brand-line);
+  border-radius: var(--radius-control);
+}
+.form select:focus-visible {
+  outline: 2px solid var(--color-brand-gold-strong);
+  outline-offset: 3px;
+}

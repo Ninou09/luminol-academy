@@ -1,0 +1,21 @@
+.billing-list article {
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+  gap: clamp(0.75rem, 2vw, 1.5rem);
+}
+.billing-list article > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.billing-list article > :last-child {
+  text-align: end;
+}
+@media (max-width: 540px) {
+  .billing-list article {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.55rem;
+    padding-block: 1rem;
+  }
+  .billing-list article > :last-child {
+    text-align: start;
+  }
+}

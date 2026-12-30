@@ -234,3 +234,27 @@
 .photoBand {
   margin-block: clamp(1.5rem, 4vw, 3rem);
 }
+
+/* A missing or unverified certificate is a concise recovery state, not an
+   empty display canvas. Keep the successful certificate layout intact. */
+@media (max-width: 48rem) {
+  .page:has([data-unverified]) {
+    min-block-size: 0;
+    padding-block: 2rem;
+  }
+  .intro[data-unverified] {
+    margin-block-end: 0;
+  }
+  .intro[data-unverified] h1 {
+    margin-block: 0 1rem;
+    font-size: clamp(2.15rem, 8vw, 3.35rem);
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  .intro[data-unverified] a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    margin-block-start: 0.75rem;
+  }
+}

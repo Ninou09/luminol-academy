@@ -474,3 +474,180 @@ a.libraryItem:hover {
     gap: 0;
   }
 }
+
+/* Comparison has its own restrained ink-and-brass identity. */
+.main:global(#main-content) {
+  --chapter-copy-shadow: none;
+  --compare-rule: color-mix(
+    in srgb,
+    var(--color-editorial-brass) 66%,
+    transparent
+  );
+}
+.main:global(#main-content) :is(.hero, .picker, .cards article, .libraryItem) {
+  box-shadow: none;
+}
+.main:global(#main-content) :is(h1, h2, h3, p, label, dt, dd, [data-kicker]) {
+  text-shadow: none;
+}
+.main .hero {
+  border-radius: 2rem 0.65rem;
+  padding: clamp(1.05rem, 3vw, 2.4rem);
+  background: color-mix(in srgb, var(--compare-night) 89%, transparent);
+}
+.hero .photo {
+  border-radius: 0.65rem 2rem;
+}
+.hero .photo::after {
+  content: '';
+  position: absolute;
+  inset: 0.5rem;
+  border: 1px solid
+    color-mix(in srgb, var(--color-editorial-brass-light) 60%, transparent);
+  border-radius: inherit;
+  pointer-events: none;
+}
+.pickerHeading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+.pickerHeading h2 {
+  margin-block-end: 0.8rem;
+}
+.selectionCount {
+  display: inline-flex;
+  color: var(--compare-night);
+  background: color-mix(
+    in srgb,
+    var(--color-editorial-brass) 24%,
+    var(--compare-paper)
+  );
+  border: 1px solid var(--color-editorial-brass);
+  padding: 0.35rem 0.7rem;
+  border-radius: 2rem;
+  font-size: 0.85rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.main .picker {
+  border-radius: 1.15rem 0.45rem;
+}
+.main .form select {
+  min-block-size: 3.2rem;
+}
+.main .actions button,
+.main .cards article > a {
+  display: inline-flex;
+  min-block-size: 48px;
+  background: linear-gradient(105deg, #e7cca0, #bc925a);
+  color: #112839;
+  border: 1px solid #9c743d;
+  border-radius: 0.6rem;
+  justify-content: space-between;
+  gap: 1rem;
+  box-shadow: none;
+  text-shadow: none;
+}
+.main .actions button:hover,
+.main .cards article > a:hover {
+  background: #e9d3ae;
+}
+.main .actions a {
+  padding-inline: 0.8rem;
+  border: 1px solid var(--color-editorial-brass);
+  border-radius: 0.6rem;
+}
+.main .hint {
+  margin-block: 0.85rem 0;
+  font-size: 0.9rem;
+}
+.cards article {
+  --compare-school: #607c84;
+  border-block-start: 4px solid var(--compare-school);
+  border-radius: 1.15rem 0.45rem;
+}
+.cards article[data-school-tone='psychology'] {
+  --compare-school: #467b78;
+}
+.cards article[data-school-tone='languages'] {
+  --compare-school: #9c745a;
+}
+.cards article[data-school-tone='training'] {
+  --compare-school: #65769b;
+}
+.cards .label {
+  color: var(--compare-night);
+}
+.cards article > a {
+  justify-self: stretch;
+}
+.cards[data-count='1'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.cards[data-count='1'] article {
+  max-inline-size: 100%;
+}
+.cards[data-count='1'] article dl {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: none;
+  grid-row: auto;
+  gap: 0 1rem;
+}
+.cards[data-count='1'] article {
+  grid-row: auto;
+  grid-template-rows: auto auto auto;
+}
+.tools label,
+.tools a {
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--compare-rule);
+  border-radius: 0.55rem;
+  background: var(--compare-night);
+  color: var(--compare-paper);
+}
+.libraryItem {
+  background: color-mix(in srgb, var(--compare-night) 91%, transparent);
+}
+.libraryItem[aria-disabled='true'] {
+  opacity: 0.64;
+  cursor: default;
+}
+.libraryItem:has(small) {
+  border-color: var(--color-editorial-brass-light);
+  background: var(--compare-night);
+}
+@media (width <= 720px) {
+  .cards[data-count='1'] article dl {
+    grid-template-columns: 1fr;
+  }
+  .main .actions button {
+    flex: 1 1 100%;
+  }
+  .main .actions a {
+    flex: 1 1 auto;
+  }
+  .main .tools {
+    gap: 0.45rem;
+  }
+  .main .tools :is(label, a) {
+    flex: 1 1 auto;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global(html[data-motion='full'])
+    .main
+    :is(.actions button, .libraryItem, .cards article > a) {
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      translate 0.2s ease;
+  }
+  :global(html[data-motion='full'])
+    .main
+    :is(.actions button, a.libraryItem, .cards article > a):hover {
+    translate: 0 -2px;
+  }
+}

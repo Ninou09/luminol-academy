@@ -10,9 +10,10 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
   }) => {
     await page.goto('/' + locale + path);
     const catalogue = page.locator(
-      '[data-resource-card="m06"] [data-format="map"] i,[data-resource-card="w01"] [class*="miniSheet"],main p[class*="review"]',
+      '[data-resource-card="m06"] [data-photographic-cover="true"],[data-resource-card="w01"] [data-photographic-cover="true"],main p[class*="review"]',
     );
-    await expect(catalogue).toHaveCount(6);
+    await expect(catalogue).toHaveCount(3);
+    await expect(catalogue.locator('img')).toHaveCount(2);
     expect(
       await catalogue.evaluateAll((elements) =>
         elements.every((element) => {

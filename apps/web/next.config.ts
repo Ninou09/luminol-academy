@@ -1,5 +1,9 @@
 import type { NextConfig } from 'next';
-import { publicWebsiteSecurityHeaders } from '@luminol/config/security-headers';
+import {
+  privateCacheHeaders,
+  privateDiscoveryHeaders,
+  publicWebsiteSecurityHeaders,
+} from '@luminol/config/security-headers';
 
 const sanityProjectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID?.trim();
 const sanityDataset =
@@ -43,6 +47,18 @@ const nextConfig: NextConfig = {
             : []),
         ],
       },
+      // Public certificate verification is individually opted in. Never
+      // index or cache identifying records, including after withdrawal.
+      ...['/certificates/:path*', '/:locale(en|fr|ar)/certificates/:path*'].map(
+        (source) => ({
+          source,
+          headers: [
+            ...privateCacheHeaders,
+            ...privateDiscoveryHeaders,
+            { key: 'Referrer-Policy', value: 'no-referrer' },
+          ],
+        }),
+      ),
     ];
   },
 };

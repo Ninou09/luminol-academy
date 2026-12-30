@@ -10,6 +10,9 @@ import {
 export async function issueCertificate(actorUserId: string, input: unknown) {
   const parsed = issueCertificateSchema.parse(input);
   return db.$transaction(async (tx: Prisma.TransactionClient) => {
+    // Serialize issue attempts for the same completion before checking the
+    // unique completion record; concurrent retries return the existing row.
+    await tx.$queryRaw`SELECT "id" FROM "Enrollment" WHERE "id" = ${parsed.completionId} FOR UPDATE`;
     const existing = await tx.certificate.findUnique({
       where: { completionId: parsed.completionId },
     });
@@ -67,11 +70,11 @@ export async function replaceCertificate(actorUserId: string, input: unknown) {
       await tx.$queryRaw`SELECT "id" FROM "Certificate" WHERE "id" = ${parsed.certificateId} FOR UPDATE`;
       const previous = await tx.certificate.findUnique({
         where: { id: parsed.certificateId },
-        include: { replacement: true },
+        include: { replacementFor: true },
       });
       if (!previous) throw new Error('Certificate not found');
-      if (previous.replacement) return previous.replacement;
-      if (previous.status !== 'ACTIVE')
+      if (previous.replacementFor) return previous.replacementFor;
+      if (previous.status !== 'ACTIVE' || previous.revokedAt !== null)
         throw new Error('Only an active certificate can be replaced');
       const verificationId = randomBytes(24).toString('base64url');
       const replacement = await tx.certificate.create({
@@ -135,11 +138,15 @@ export async function replaceCertificate(actorUserId: string, input: unknown) {
 export async function revokeCertificate(actorUserId: string, input: unknown) {
   const parsed = revokeCertificateSchema.parse(input);
   return db.$transaction(async (tx: Prisma.TransactionClient) => {
+    await tx.$queryRaw`SELECT "id" FROM "Certificate" WHERE "id" = ${parsed.certificateId} FOR UPDATE`;
     const certificate = await tx.certificate.findUnique({
       where: { id: parsed.certificateId },
     });
     if (!certificate) throw new Error('Certificate not found');
-    if (certificate.status === 'REVOKED') return certificate;
+    if (certificate.status === 'REVOKED' || certificate.status === 'SUPERSEDED')
+      return certificate;
+    if (certificate.revokedAt !== null)
+      throw new Error('Inconsistent certificate revocation state');
     const revokedAt = new Date();
     const updated = await tx.certificate.update({
       where: { id: certificate.id },

@@ -6,6 +6,7 @@ const limits = {
   enquiries: { max: 5, seconds: 900 },
   newsletter: { max: 3, seconds: 900 },
   assistant: { max: 30, seconds: 600 },
+  certificate: { max: 20, seconds: 60 },
 } as const;
 
 export async function consumePublicRateLimit(
@@ -14,6 +15,7 @@ export async function consumePublicRateLimit(
   requestId: string | null,
 ): Promise<{ retryAfter: number } | { unavailable: true } | null> {
   if (
+    route !== 'certificate' &&
     process.env.NODE_ENV !== 'production' &&
     process.env.VERCEL !== '1' &&
     !process.env.LUMINOL_TRUSTED_PROXY_SECRET

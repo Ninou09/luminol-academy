@@ -3,6 +3,10 @@
 import { requirePlatformPermission } from '@luminol/auth';
 import { db } from '@luminol/database';
 import type { Prisma } from '@luminol/database';
+import {
+  isZoomParticipantLinksEnabled,
+  normalizeZoomParticipantUrl,
+} from '@luminol/professional';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 
@@ -34,6 +38,7 @@ type MutableCohort = {
 type ScheduledSession = {
   id: string;
   status: 'SCHEDULED';
+  endsAt: Date;
 };
 
 function normalizeTitle(value: string) {
@@ -67,7 +72,7 @@ async function requireScheduledSession(
   sessionId: string,
 ): Promise<ScheduledSession> {
   const sessions = await transaction.$queryRaw<ScheduledSession[]>`
-    SELECT "id", "status"
+    SELECT "id", "status", "endsAt"
     FROM "CohortSession"
     WHERE "id" = ${sessionId}
       AND "cohortId" = ${cohortId}
@@ -222,4 +227,93 @@ export async function cancelCohortSession(formData: FormData) {
   });
 
   revalidateSessionSurfaces(input.cohortId);
+}
+
+/** Compatibility staff workflow. A new participant-only URL is never echoed. */
+export async function setCohortSessionZoomLink(formData: FormData) {
+  if (!isZoomParticipantLinksEnabled(process.env))
+    throw new Error('Zoom links are disabled');
+  const administrator = await requirePlatformPermission('academy:manage');
+  const input = sessionMutationSchema.parse({
+    cohortId: formData.get('cohortId'),
+    sessionId: formData.get('sessionId'),
+  });
+  const participantUrl = normalizeZoomParticipantUrl(
+    formData.get('participantUrl'),
+  );
+  if (!participantUrl) {
+    throw new Error('Enter a supported HTTPS Zoom participant meeting link');
+  }
+
+  try {
+    await db.$transaction(async (transaction: Transaction) => {
+      const cohort = await requireMutableCohort(transaction, input.cohortId);
+      const session = await requireScheduledSession(
+        transaction,
+        cohort.id,
+        input.sessionId,
+      );
+      if (session.endsAt <= new Date()) throw new Error('Session has ended');
+      await transaction.cohortSessionZoomLink.upsert({
+        where: { sessionId: session.id },
+        create: { sessionId: session.id, participantUrl },
+        update: { participantUrl },
+        select: { sessionId: true },
+      });
+      await auditCohortDelivery(
+        transaction,
+        administrator.id,
+        cohort.id,
+        'cohort_session.zoom_participant_link_set',
+        'cohortSession',
+        session.id,
+      );
+    });
+  } catch {
+    // Prisma errors may contain input values. Never expose a participant URL.
+    throw new Error(
+      'Could not save participant link for this scheduled session',
+    );
+  }
+  revalidateSessionSurfaces(input.cohortId);
+  revalidatePath('/cohorts/sessions');
+}
+
+export async function removeCohortSessionZoomLink(formData: FormData) {
+  if (!isZoomParticipantLinksEnabled(process.env))
+    throw new Error('Zoom links are disabled');
+  const administrator = await requirePlatformPermission('academy:manage');
+  const input = sessionMutationSchema.parse({
+    cohortId: formData.get('cohortId'),
+    sessionId: formData.get('sessionId'),
+  });
+  try {
+    await db.$transaction(async (transaction: Transaction) => {
+      const cohort = await requireMutableCohort(transaction, input.cohortId);
+      const session = await requireScheduledSession(
+        transaction,
+        cohort.id,
+        input.sessionId,
+      );
+      const removed = await transaction.cohortSessionZoomLink.deleteMany({
+        where: { sessionId: session.id },
+      });
+      if (removed.count === 1) {
+        await auditCohortDelivery(
+          transaction,
+          administrator.id,
+          cohort.id,
+          'cohort_session.zoom_participant_link_removed',
+          'cohortSession',
+          session.id,
+        );
+      }
+    });
+  } catch {
+    throw new Error(
+      'Could not remove participant link for this scheduled session',
+    );
+  }
+  revalidateSessionSurfaces(input.cohortId);
+  revalidatePath('/cohorts/sessions');
 }

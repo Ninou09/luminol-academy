@@ -6,6 +6,7 @@ import {
   SUPPORTED_LOCALES,
   type Locale,
 } from '@luminol/localization';
+import Image from 'next/image';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { z } from 'zod';
@@ -22,6 +23,40 @@ import {
 import { HistoryPreference } from '../../../components/reading-history';
 import { ResourceDocument } from './resource-document';
 import styles from './atlas.module.css';
+
+// All current resources have an approved cover; unknown future IDs retain the generated layout.
+const photographicCovers = new Set([
+  'c01',
+  'c02',
+  'c03',
+  'c04',
+  'm01',
+  'm02',
+  'm03',
+  'm04',
+  'm05',
+  'm06',
+  'm07',
+  'm08',
+  'm09',
+  'm10',
+  'm11',
+  'm12',
+  'm13',
+  'm14',
+  'm15',
+  'm16',
+  'm17',
+  'm18',
+  'm19',
+  'm20',
+  'm21',
+  'm22',
+  'w01',
+  'w02',
+  'w03',
+  'w04',
+]);
 
 const favouriteKey = 'luminol-psy-favs';
 const favouriteEvent = 'luminol:psy-favourites';
@@ -242,17 +277,23 @@ export function Atlas({
     if (resource) open(resource.id);
   }
 
-  function toggleFavourite(id: string) {
-    if (favourites.has(id)) favourites.delete(id);
-    else favourites.add(id);
-    const value = JSON.stringify([...favourites]);
+  function saveFavourites(next: Set<string>) {
+    const value = JSON.stringify([...next]);
     try {
-      localStorage.setItem(favouriteKey, value);
+      if (next.size === 0) localStorage.removeItem(favouriteKey);
+      else localStorage.setItem(favouriteKey, value);
       sessionFavourites = undefined;
     } catch {
       sessionFavourites = value;
     }
     window.dispatchEvent(new Event(favouriteEvent));
+  }
+
+  function toggleFavourite(id: string) {
+    const next = parseFavourites(getFavourites());
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    saveFavourites(next);
   }
 
   function reset() {
@@ -297,7 +338,7 @@ export function Atlas({
             aria-pressed={onlyFavourites}
             onClick={() => showFavourites(!onlyFavourites)}
           >
-            <span aria-hidden="true">{onlyFavourites ? '★' : '☆'}</span>{' '}
+            <span aria-hidden="true">{onlyFavourites ? '♥' : '♡'}</span>{' '}
             {copy.favourites}{' '}
             <b aria-hidden="true">
               {' '}
@@ -345,10 +386,20 @@ export function Atlas({
           </summary>
           <div>
             {trails.map((t, i) => (
-              <button
-                type="button"
+              <a
                 key={t.en}
-                onClick={() => open(t.ids[0]!, true, t.ids[0])}
+                href={resourceHref(locale, t.ids[0]!) + '&trail=' + t.ids[0]}
+                onClick={(event) => {
+                  if (
+                    event.metaKey ||
+                    event.ctrlKey ||
+                    event.shiftKey ||
+                    event.altKey
+                  )
+                    return;
+                  event.preventDefault();
+                  open(t.ids[0]!, true, t.ids[0]);
+                }}
               >
                 <span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
                 <strong>{t[locale]}</strong>
@@ -362,7 +413,7 @@ export function Atlas({
                     ),
                   ].join(' · ')}
                 </small>
-              </button>
+              </a>
             ))}
           </div>
         </details>
@@ -382,17 +433,30 @@ export function Atlas({
               key={resource.id}
               className={styles.card}
               data-resource-card={resource.id}
+              data-resource-format={resource.format}
               aria-labelledby={`atlas-card-${resource.id}`}
             >
               <div
                 className={styles.illustration}
                 aria-hidden="true"
                 data-format={resource.format}
+                data-photographic-cover={
+                  photographicCovers.has(resource.id) || undefined
+                }
               >
+                <span className={styles.coverBrand}>Luminol Academy</span>
                 <bdi className={styles.cardEdition} dir="ltr">
                   {resource.id.toUpperCase()}
                 </bdi>
-                {'nodes' in resource ? (
+                {photographicCovers.has(resource.id) ? (
+                  <Image
+                    src={`/images/psy-library/covers/${resource.id}.webp`}
+                    alt=""
+                    fill
+                    sizes="(max-width: 42rem) 95vw, (max-width: 68rem) 45vw, 30vw"
+                    className={styles.photographicCover}
+                  />
+                ) : 'nodes' in resource ? (
                   <div className={styles.miniMap}>
                     <span>{resource.center}</span>
                     {resource.nodes.slice(0, 4).map(({ label }) => (
@@ -450,13 +514,23 @@ export function Atlas({
                     onClick={() => toggleFavourite(resource.id)}
                   >
                     <span aria-hidden="true">
-                      {favourites.has(resource.id) ? '★' : '☆'}
+                      {favourites.has(resource.id) ? '♥' : '♡'}
                     </span>
                   </button>
                 </div>
               </div>
             </article>
           ))}
+        </div>
+        <div className={styles.favouritePreference}>
+          <p>{copy.favouritesStorage}</p>
+          <button
+            type="button"
+            disabled={favourites.size === 0}
+            onClick={() => saveFavourites(new Set())}
+          >
+            {copy.clearFavourites}
+          </button>
         </div>
         <HistoryPreference locale={locale} />
         <p className={styles.notice}>{copy.notice}</p>
@@ -501,6 +575,26 @@ export function Atlas({
                     }
                     hrefLang={target}
                     lang={target}
+                    onClick={(event) => {
+                      // History changes the URL before React may render the
+                      // new resource. Resolve the actual current reading
+                      // position for immediate language switches.
+                      const location = new URL(window.location.href);
+                      const selected = location.searchParams.get('resource');
+                      if (
+                        !selected ||
+                        !resources.some((r) => r.id === selected)
+                      )
+                        return;
+                      const trail = trails.find(
+                        (item) =>
+                          item.ids[0] === location.searchParams.get('trail') &&
+                          item.ids.includes(selected),
+                      );
+                      event.currentTarget.href =
+                        resourceHref(target, selected) +
+                        (trail ? '&trail=' + trail.ids[0] : '');
+                    }}
                     aria-label={LOCALE_DEFINITIONS[target].nativeLabel}
                     aria-current={target === locale ? 'page' : undefined}
                   >
@@ -571,7 +665,7 @@ export function Atlas({
                       onClick={() => toggleFavourite(current.id)}
                     >
                       <span aria-hidden="true">
-                        {favourites.has(current.id) ? '★' : '☆'}
+                        {favourites.has(current.id) ? '♥' : '♡'}
                       </span>{' '}
                       {copy.favourite}
                     </button>

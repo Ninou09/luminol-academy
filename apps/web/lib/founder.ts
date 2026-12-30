@@ -2,6 +2,37 @@ import type { Locale } from '@luminol/localization';
 
 export const founderPath = '/about/founder';
 export const founderExperience = '31+';
+
+/** Owner-confirmed teaching languages, distinct from the site's UI languages
+ * and from the language of an individual future cohort. */
+export const founderTeachingLanguageCopy = {
+  en: {
+    label: 'Teaching languages',
+    value: 'French and Arabic only',
+    answer:
+      'Kheddaoui Fettouma teaches psychology in French and Arabic, not English.',
+    cohort: 'Please confirm the language of the next cohort with the academy.',
+  },
+  fr: {
+    label: 'Langues d’enseignement',
+    value: 'Français et arabe uniquement',
+    answer:
+      'Kheddaoui Fettouma enseigne la psychologie en français et en arabe, pas en anglais.',
+    cohort:
+      'Merci de confirmer la langue de la prochaine session auprès de l’académie.',
+  },
+  ar: {
+    label: 'لغات التدريس',
+    value: 'الفرنسية والعربية فقط',
+    answer:
+      'تُدرّس خداوي فطومة علم النفس بالفرنسية والعربية، وليس بالإنجليزية.',
+    cohort: 'يُرجى تأكيد لغة الفوج القادم مع الأكاديمية.',
+  },
+} as const satisfies Record<
+  Locale,
+  { label: string; value: string; answer: string; cohort: string }
+>;
+
 export const founderWebsite = 'https://luminolacademy.nl/';
 export const founderPortrait = {
   src: '/media/founder-office-portrait.webp',

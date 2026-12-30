@@ -95,15 +95,47 @@
   display: none;
 }
 @media (max-width: 640px) {
-  .dock[data-at-hero] > :is(a, [class*='assistant']) {
+  .dock[data-at-hero] > a {
     display: none;
   }
 }
 
 @media (max-width: 640px) {
-  .dock[data-at-form],
-  .dock[data-obscures-control]:not(:focus-within) {
+  /* Keep the same single assistant in the bottom logical corner. Secondary
+     controls yield to content; never hide access to the assistant. */
+  .dock {
+    inset-block-end: max(
+      0.85rem,
+      calc(env(safe-area-inset-bottom, 0px) + 0.35rem)
+    );
+    inset-inline-end: max(
+      0.75rem,
+      calc(env(safe-area-inset-right, 0px) + 0.35rem)
+    );
+  }
+  .dock:dir(rtl) {
+    inset-inline-end: max(
+      0.75rem,
+      calc(env(safe-area-inset-left, 0px) + 0.35rem)
+    );
+  }
+  .dock > [data-assistant-launcher-root] {
+    order: 1;
+    visibility: visible;
+  }
+  .dock[data-at-form] > [data-assistant-launcher-root] {
+    display: block;
+  }
+  .dock[data-at-form] > :not([data-assistant-launcher-root]),
+  .dock[data-obscures-control]
+    > :not([data-assistant-launcher-root]):not(:focus-within) {
     visibility: hidden;
+  }
+  :global(html:has([data-assistant-launcher-root])) {
+    scroll-padding-block-end: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+  }
+  :global(body:has([data-assistant-launcher-root])) {
+    padding-block-end: calc(4rem + env(safe-area-inset-bottom, 0px));
   }
 }
 
@@ -111,5 +143,16 @@
 @media (max-width: 640px) {
   :global(html:has(#luminol-cookie-preferences)) .dock {
     inset-block-end: calc(var(--cookie-notice-height, 0px) + 1.65rem);
+  }
+}
+
+@media (max-width: 640px) {
+  .dock > [data-assistant-launcher-root]:empty {
+    display: none;
+  }
+  /* An open chat is an explicit user interaction, not a floating obstruction. */
+  .dock > [data-assistant-launcher-root][data-assistant-expanded] {
+    display: block;
+    visibility: visible;
   }
 }

@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { PortalHeader } from '../../../components/portal-header';
 import { getProfessionalReviewerCopy } from '../../../lib/professional-reviewer-localization';
 import { getAssignedProfessionalSubmissionDetail } from '../../../lib/professional-reviewer.server';
+import { getSafeProjectArtifactHref } from '../../../lib/project-artifact-url';
 import { getPortalRequestLocale } from '../../../lib/request-locale';
 import {
   decideProfessionalSubmissionReview,
@@ -15,19 +16,6 @@ import styles from '../page.module.css';
 type ReviewerSubmissionPageProps = {
   params: Promise<{ submission: string }>;
 };
-
-function getSafeArtifactHref(value: string | null) {
-  if (!value || /\s/.test(value)) return null;
-
-  try {
-    const url = new URL(value);
-    return url.protocol === 'https:' || url.protocol === 'http:'
-      ? url.toString()
-      : null;
-  } catch {
-    return null;
-  }
-}
 
 export default async function ReviewerSubmissionPage({
   params,
@@ -41,7 +29,7 @@ export default async function ReviewerSubmissionPage({
   if (!submission) notFound();
 
   const copy = getProfessionalReviewerCopy(locale);
-  const artifactHref = getSafeArtifactHref(submission.artifactUrl);
+  const artifactHref = getSafeProjectArtifactHref(submission.artifactUrl);
   const date = (value: Date) =>
     formatLocalizedDate(value, locale, {
       day: 'numeric',

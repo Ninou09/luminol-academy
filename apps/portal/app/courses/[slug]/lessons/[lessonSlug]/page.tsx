@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 
 import { PortalHeader } from '../../../../../components/portal-header';
 import { getLearnerLesson } from '../../../../../lib/course.server';
+import { getSafeResourceUrl } from '../../../../../lib/lesson-resource-url';
 import {
   getLessonTypeLabel,
   getPortalCopy,
@@ -12,19 +13,6 @@ import {
 import { getPortalRequestLocale } from '../../../../../lib/request-locale';
 import { completeLesson } from '../../actions';
 import styles from './lesson.module.css';
-
-function getSafeResourceUrl(value: string | null) {
-  if (!value) return null;
-
-  try {
-    const url = new URL(value);
-    return url.protocol === 'https:' || url.protocol === 'http:'
-      ? url.toString()
-      : null;
-  } catch {
-    return null;
-  }
-}
 
 export default async function LessonPage({
   params,

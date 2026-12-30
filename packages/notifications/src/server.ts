@@ -141,18 +141,23 @@ export async function deliverEmail(
   provider: EmailProvider,
   existingLockToken?: string,
 ) {
-  const item = await db.notification.findUnique({
+  const initial = await db.notification.findUnique({
     where: { id: notificationId },
-    include: { recipient: { select: { email: true } } },
+    select: { id: true, channel: true, status: true, lockToken: true },
   });
-  if (!item || item.channel !== 'EMAIL')
+  if (!initial || initial.channel !== 'EMAIL')
     throw new Error('Email notification not found');
-  if (item.status === 'DELIVERED' || item.status === 'DEAD_LETTER') return item;
+  if (
+    initial.status === 'DELIVERED' ||
+    initial.status === 'DEAD_LETTER' ||
+    initial.status === 'CANCELLED'
+  )
+    return initial;
   const lockToken = existingLockToken ?? randomUUID();
   if (!existingLockToken) {
     const claimed = await db.notification.updateMany({
       where: {
-        id: item.id,
+        id: initial.id,
         status: { in: ['PENDING', 'RETRY_SCHEDULED'] },
         scheduledAt: { lte: new Date() },
       },
@@ -163,9 +168,67 @@ export async function deliverEmail(
       },
     });
     if (claimed.count !== 1)
-      return db.notification.findUniqueOrThrow({ where: { id: item.id } });
-  } else if (item.status !== 'PROCESSING' || item.lockToken !== lockToken) {
+      return db.notification.findUniqueOrThrow({ where: { id: initial.id } });
+  } else if (
+    initial.status !== 'PROCESSING' ||
+    initial.lockToken !== lockToken
+  ) {
+    return initial;
+  }
+  // Queue-time consent is not permanent permission. Re-read the lease and
+  // recipient preferences immediately before contacting the provider.
+  const item = await db.notification.findUnique({
+    where: { id: notificationId },
+    include: {
+      event: { select: { category: true } },
+      recipient: {
+        select: {
+          email: true,
+          deletedAt: true,
+          notificationPreferences: {
+            where: { channel: 'EMAIL', category: 'MARKETING' },
+            select: { organizationId: true, enabled: true, consentedAt: true },
+          },
+        },
+      },
+    },
+  });
+  if (
+    !item ||
+    item.status !== 'PROCESSING' ||
+    item.lockToken !== lockToken ||
+    !item.lockedUntil ||
+    item.lockedUntil <= new Date()
+  )
     return item;
+
+  const preferences = item.recipient.notificationPreferences;
+  const scoped = item.organizationId
+    ? preferences.find(
+        (preference) => preference.organizationId === item.organizationId,
+      )
+    : undefined;
+  const global = preferences.find(
+    (preference) => preference.organizationId === null,
+  );
+  const effective = scoped ?? global;
+  const blocked = item.recipient.deletedAt
+    ? 'RECIPIENT_DELETED'
+    : item.event.category === 'MARKETING' &&
+        (!effective?.enabled || !effective.consentedAt)
+      ? 'MARKETING_CONSENT_MISSING'
+      : null;
+  if (blocked) {
+    await db.notification.updateMany({
+      where: { id: item.id, status: 'PROCESSING', lockToken },
+      data: {
+        status: 'CANCELLED',
+        lastErrorCode: blocked,
+        lockToken: null,
+        lockedUntil: null,
+      },
+    });
+    return db.notification.findUniqueOrThrow({ where: { id: item.id } });
   }
   const attempt = item.attemptCount + 1;
   try {
@@ -224,29 +287,34 @@ export async function deliverEmail(
   }
 }
 
-export async function claimDueEmailDeliveries(batchSize: number) {
+export async function claimDueEmailDeliveries(
+  batchSize: number,
+  client: Pick<Prisma.TransactionClient, '$queryRaw'> = db,
+) {
   const limit = Math.max(1, Math.min(100, Math.trunc(batchSize)));
-  const lockToken = randomUUID();
-  const lockedUntil = new Date(Date.now() + 5 * 60_000);
-  const rows = await db.$queryRaw<Array<{ id: string }>>`
+  // Notification leases are unique per row, including within a single batch.
+  const batchToken = randomUUID();
+  // These timestamp columns store UTC wall time, not the database session timezone.
+  const rows = await client.$queryRaw<Array<{ id: string; lockToken: string }>>`
     WITH candidates AS (
       SELECT "id" FROM "Notification"
       WHERE "channel" = 'EMAIL'
-        AND "scheduledAt" <= NOW()
+        AND "scheduledAt" <= (statement_timestamp() AT TIME ZONE 'UTC')
         AND (
           "status" IN ('PENDING', 'RETRY_SCHEDULED')
-          OR ("status" = 'PROCESSING' AND "lockedUntil" < NOW())
+          OR ("status" = 'PROCESSING' AND "lockedUntil" < (statement_timestamp() AT TIME ZONE 'UTC'))
         )
       ORDER BY "scheduledAt", "id"
       LIMIT ${limit}
       FOR UPDATE SKIP LOCKED
     )
     UPDATE "Notification" AS n
-    SET "status" = 'PROCESSING', "lockToken" = ${lockToken},
-        "lockedUntil" = ${lockedUntil}, "updatedAt" = NOW()
+    SET "status" = 'PROCESSING', "lockToken" = ${batchToken}::text || ':' || n."id",
+        "lockedUntil" = (statement_timestamp() AT TIME ZONE 'UTC') + INTERVAL '5 minutes',
+        "updatedAt" = statement_timestamp() AT TIME ZONE 'UTC'
     FROM candidates
     WHERE n."id" = candidates."id"
-    RETURNING n."id"
+    RETURNING n."id", n."lockToken"
   `;
-  return { ids: rows.map(({ id }) => id), lockToken };
+  return rows;
 }

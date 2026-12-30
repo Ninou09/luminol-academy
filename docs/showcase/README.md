@@ -2,6 +2,19 @@
 
 [Visit in English](https://luminol-academy-web.vercel.app/en) · [Français](https://luminol-academy-web.vercel.app/fr) · [العربية](https://luminol-academy-web.vercel.app/ar) · [Documentation](../README.md)
 
+## Fresh browser evidence · 29 December 2026 (Moscow)
+
+These eight captures are from the actual public development build at [`86400a99`](https://github.com/Ninou09/luminol-academy/commit/86400a990ef4d764d7376c3cb8a554362ff25037), [successful CI 52390106612](https://github.com/Ninou09/luminol-academy/actions/runs/52390106612), with public fixtures only. The desktop originals are 1440 × 900 and mobile originals 390 × 844; the WebP previews below are compressed for documentation. [Original PNG artifact](https://github.com/Ninou09/luminol-academy/actions/runs/52390106612/artifacts/18091025981). They are not captures of a newly deployed site or authenticated student sessions.
+
+| Desktop                                                                                                            | Mobile                                                                                                         |
+| ------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| [![Home, English](december-29/en-home-desktop.webp)](december-29/en-home-desktop.webp)                             | [![Schools, English](december-29/en-schools-mobile.webp)](december-29/en-schools-mobile.webp)                  |
+| [![Founder, French](december-29/fr-founder-desktop.webp)](december-29/fr-founder-desktop.webp)                     | [![Founder, Arabic RTL](december-29/ar-founder-mobile.webp)](december-29/ar-founder-mobile.webp)               |
+| [![Programme catalogue, Arabic RTL](december-29/ar-catalogue-desktop.webp)](december-29/ar-catalogue-desktop.webp) | [![Programme detail, French](december-29/fr-programme-mobile.webp)](december-29/fr-programme-mobile.webp)      |
+| [![Events, English](december-29/en-events-desktop.webp)](december-29/en-events-desktop.webp)                       | [![Consultations, French](december-29/fr-consultations-mobile.webp)](december-29/fr-consultations-mobile.webp) |
+
+## Earlier visual references
+
 ![A seminar in Blida fills the homepage banner. The two actions lead to consultations and programmes.](banner.jpg)
 
 [Earlier banner](before-blida.jpg) · [Arabic phone layout](phone.jpg) · [Editing instructions](../BLIDA.md)
