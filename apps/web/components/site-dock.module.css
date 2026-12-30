@@ -101,9 +101,41 @@
 }
 
 @media (max-width: 640px) {
-  .dock[data-at-form],
-  .dock[data-obscures-control]:not(:focus-within) {
+  /* Keep the same single assistant in the bottom logical corner. Secondary
+     controls yield to content; never hide access to the assistant. */
+  .dock {
+    inset-block-end: max(
+      0.85rem,
+      calc(env(safe-area-inset-bottom, 0px) + 0.35rem)
+    );
+    inset-inline-end: max(
+      0.75rem,
+      calc(env(safe-area-inset-right, 0px) + 0.35rem)
+    );
+  }
+  .dock:dir(rtl) {
+    inset-inline-end: max(
+      0.75rem,
+      calc(env(safe-area-inset-left, 0px) + 0.35rem)
+    );
+  }
+  .dock > [data-assistant-launcher-root] {
+    order: 1;
+    visibility: visible;
+  }
+  .dock[data-at-form] > [data-assistant-launcher-root] {
+    display: block;
+  }
+  .dock[data-at-form] > :not([data-assistant-launcher-root]),
+  .dock[data-obscures-control]
+    > :not([data-assistant-launcher-root]):not(:focus-within) {
     visibility: hidden;
+  }
+  :global(html:has([data-assistant-launcher-root])) {
+    scroll-padding-block-end: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+  }
+  :global(body:has([data-assistant-launcher-root])) {
+    padding-block-end: calc(4rem + env(safe-area-inset-bottom, 0px));
   }
 }
 

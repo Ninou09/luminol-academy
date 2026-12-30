@@ -11,6 +11,10 @@ import {
 } from '../lib/reviewed-programme-outlines';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 
+import { AssistantGuide, AssistantGuideSkillTrigger } from './assistant-guide';
+import { assistantGuideCopy } from '../lib/assistant-guide-copy';
+import type { GuideSeed } from '../lib/assistant-guide';
+import guideStyles from './assistant-guide.module.css';
 import styles from './assistant-chat.module.css';
 
 const assistantPageTitles = new Map<string, Record<Locale, { title: string }>>([
@@ -218,6 +222,11 @@ export function AssistantChat({
   const [choice, setChoice] = useState<AssistantChoice | null>(null);
   const consented = choice !== null;
   const [messages, setMessages] = useState<Message[]>([]);
+  const [guide, setGuide] = useState<{
+    seed: GuideSeed | undefined;
+    generation: number;
+  } | null>(null);
+  const guideOrigin = useRef<HTMLButtonElement | null>(null);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const inFlight = useRef<AbortController | null>(null);
@@ -262,6 +271,20 @@ export function AssistantChat({
     }
   }
 
+  function openGuide(origin: HTMLButtonElement, seed?: GuideSeed) {
+    guideOrigin.current = origin;
+    setGuide((current) => ({
+      seed,
+      generation: (current?.generation ?? 0) + 1,
+    }));
+  }
+
+  function closeGuide() {
+    setGuide(null);
+    guideOrigin.current?.focus();
+    guideOrigin.current = null;
+  }
+
   function changePrivacyChoice() {
     const active = inFlight.current;
     inFlight.current = null;
@@ -270,6 +293,8 @@ export function AssistantChat({
     setMessages([]);
     setInput('');
     setSendError(null);
+    setGuide(null);
+    guideOrigin.current = null;
     setChoice(null);
     try {
       window.sessionStorage.removeItem(CONSENT_KEY);
@@ -369,7 +394,7 @@ export function AssistantChat({
     >
       <header className={styles.head}>
         <Image
-          src="/media/people/ai-assistant-avatar.webp"
+          src="/media/people/luminol-assistant-v3.webp"
           alt=""
           width={50}
           height={50}
@@ -474,6 +499,15 @@ export function AssistantChat({
                     </span>
                   </a>
                 ))}
+                {message.role === 'assistant' ? (
+                  <AssistantGuideSkillTrigger
+                    locale={locale}
+                    mode={message.mode}
+                    skill={message.skill}
+                    pages={message.pages}
+                    onOpen={openGuide}
+                  />
+                ) : null}
               </div>
             ))}
             {sendError ? (
@@ -481,7 +515,28 @@ export function AssistantChat({
                 {text[sendError]}
               </p>
             ) : null}
-            {messages.length === 0 ? (
+            <button
+              type="button"
+              className={guideStyles.trigger}
+              data-assistant-guide-launcher
+              aria-expanded={guide !== null}
+              onClick={(event) => {
+                if (guide) closeGuide();
+                else openGuide(event.currentTarget);
+              }}
+            >
+              {assistantGuideCopy[locale].open}
+              <span aria-hidden="true">{guide ? '−' : '+'}</span>
+            </button>
+            {guide ? (
+              <AssistantGuide
+                key={guide.generation}
+                locale={locale}
+                seed={guide.seed}
+                onClose={closeGuide}
+              />
+            ) : null}
+            {messages.length === 0 && !guide ? (
               <div className={styles.suggestions}>
                 <p className={styles.suggestionsTitle}>{text.suggestedTitle}</p>
                 {text.suggestions.map((suggestion) => (
@@ -559,6 +614,8 @@ export function AssistantChat({
                   setMessages([]);
                   setInput('');
                   setSendError(null);
+                  setGuide(null);
+                  guideOrigin.current = null;
                   inputRef.current?.focus();
                 }}
               >

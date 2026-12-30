@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('phone dock gives the course cover and nearby content priority', async ({
+test('phone secondary dock controls yield to course cover while assistant stays reachable', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -24,6 +24,10 @@ test('phone dock gives the course cover and nearby content priority', async ({
   await expect(dock).toHaveAttribute('data-obscures-control', '', {
     timeout: 10_000,
   });
-  await expect(dock).toHaveCSS('visibility', 'hidden');
+  await expect(dock).toHaveCSS('visibility', 'visible');
+  await expect(dock.locator(':scope > a')).toBeHidden();
+  await expect(
+    dock.locator(':scope > [data-assistant-launcher-root] > button'),
+  ).toBeVisible();
   await expect(cover).toBeVisible();
 });

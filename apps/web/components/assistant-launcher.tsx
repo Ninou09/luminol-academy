@@ -2,16 +2,8 @@
 
 import type { Locale } from '@luminol/localization';
 import dynamic from 'next/dynamic';
-import { usePathname } from 'next/navigation';
 import Image from 'next/image';
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from 'react';
-import { createPortal } from 'react-dom';
+import { useCallback, useRef, useState, useSyncExternalStore } from 'react';
 import styles from './assistant-chat.module.css';
 
 const ChatPanel = dynamic(
@@ -38,20 +30,6 @@ export function AssistantLauncher({
   whatsappHref: string | null;
 }) {
   const ready = useSyncExternalStore(subscribe, clientReady, serverReady);
-  const pathname = usePathname();
-  const [mobileAnchor, setMobileAnchor] = useState<HTMLElement | null>(null);
-  useEffect(() => {
-    const mobile = window.matchMedia('(max-width: 640px)');
-    const sync = () =>
-      setMobileAnchor(
-        mobile.matches
-          ? document.querySelector<HTMLElement>('[data-assistant-header]')
-          : null,
-      );
-    sync();
-    mobile.addEventListener('change', sync);
-    return () => mobile.removeEventListener('change', sync);
-  }, [pathname]);
   const button = useRef<HTMLButtonElement>(null);
   const [started, setStarted] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -78,7 +56,7 @@ export function AssistantLauncher({
       }}
     >
       <Image
-        src="/media/people/ai-assistant-avatar.webp"
+        src="/media/people/luminol-assistant-v3.webp"
         alt=""
         width={56}
         height={56}
@@ -92,7 +70,7 @@ export function AssistantLauncher({
       data-assistant-launcher-root
       data-assistant-expanded={expanded || undefined}
     >
-      {mobileAnchor ? createPortal(launcher, mobileAnchor) : launcher}
+      {launcher}
       {started && (
         <ChatPanel
           locale={locale}

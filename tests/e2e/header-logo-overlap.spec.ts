@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 for (const locale of ['en', 'fr', 'ar'] as const) {
-  test(`${locale} smallest header preserves its full brand and assistant controls`, async ({
+  test(`${locale} smallest header preserves its full brand and floating assistant`, async ({
     page,
   }) => {
     await page.setViewportSize({ width: 320, height: 740 });
@@ -10,13 +10,19 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
       localStorage.setItem('luminol:analytics-choice:v1', 'declined'),
     );
     await page.goto('/' + locale);
-    for (const width of [320, 360, 390]) {
+    for (const width of [320, 360, 390, 430]) {
       await page.setViewportSize({ width, height: 740 });
       await expect
         .poll(() => page.evaluate(() => document.documentElement.clientWidth))
         .toBe(width);
       const logo = page.locator('header [data-academy-logo]');
-      const assistant = page.locator('[data-assistant-header] button');
+      const assistant = page.locator(
+        '[data-site-dock] [data-assistant-launcher-root] > button',
+      );
+      await expect(page.locator('header [data-assistant-header]')).toHaveCount(
+        0,
+      );
+      await expect(assistant).toHaveCount(1);
       await expect(logo).toBeVisible();
       await expect(assistant).toBeVisible();
       const boxes = await page.locator('header').evaluate((header) => {
@@ -60,6 +66,11 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
       const a = (await assistant.boundingBox())!;
       expect(a.width).toBeGreaterThanOrEqual(44);
       expect(a.height).toBeGreaterThanOrEqual(44);
+      expect(a.y + a.height).toBeGreaterThanOrEqual(740 - 40);
+      expect(a.y + a.height).toBeLessThanOrEqual(741);
+      expect(
+        locale === 'ar' ? a.x : width - (a.x + a.width),
+      ).toBeLessThanOrEqual(28);
     }
   });
 }

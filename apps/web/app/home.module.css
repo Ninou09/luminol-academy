@@ -3106,3 +3106,67 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
     overflow-wrap: normal;
   }
 }
+
+/* Phone editorial cover: the actual heading leads, the photograph has an
+   unobstructed middle, and the supporting copy/actions sit on the lower scrim. */
+@media (max-width: 640px) {
+  .hero .heroCopy {
+    padding-block-start: clamp(0.9rem, 3.8vw, 1.5rem);
+  }
+  .hero .heroCopy h1 {
+    position: relative;
+    isolation: isolate;
+    inline-size: 100%;
+  }
+  .hero .heroCopy h1::after {
+    content: '';
+    pointer-events: none;
+    position: absolute;
+    z-index: -1;
+    inset-inline: calc(-1 * var(--luminol-page-gutter));
+    inset-block: -1.6rem -3rem;
+    background: linear-gradient(
+      180deg,
+      var(--hero-ink),
+      color-mix(in srgb, var(--hero-ink) 88%, transparent) calc(100% - 3rem),
+      transparent
+    );
+  }
+  .hero .heroCopy .lede {
+    margin-block-start: clamp(7.5rem, 25vw, 10rem);
+  }
+  .hero .heroPhoto .heroBand::after {
+    background: linear-gradient(
+      180deg,
+      transparent 0 24%,
+      color-mix(in srgb, var(--hero-ink) 18%, transparent) 35%,
+      color-mix(in srgb, var(--hero-ink) 80%, transparent) 46%,
+      var(--hero-ink) 60%,
+      var(--hero-ink)
+    );
+  }
+}
+@media (max-width: 640px) and (max-height: 640px) {
+  .hero .heroCopy .lede {
+    margin-block-start: clamp(2.5rem, 8svh, 4rem);
+  }
+}
+
+/* The English headline wraps more than FR/AR at 320px. Fit both full-width
+   actions above the fixed assistant on short phones without shrinking targets. */
+@media (max-width: 350px) and (max-height: 640px) {
+  .hero .heroCopy h1:lang(en) {
+    font-size: 2rem;
+  }
+  .hero .heroCopy:lang(en) .lede {
+    margin-block-start: 2.4rem;
+  }
+}
+
+/* On the narrow proof grid, keep the textual metric clear of the floating
+   assistant's logical-end corner without reducing its 44px touch target. */
+@media (max-width: 359px) {
+  .proof > div {
+    padding-inline-end: 3rem;
+  }
+}

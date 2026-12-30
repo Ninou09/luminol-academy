@@ -146,13 +146,15 @@ for (const [locale, modeLabel, restartLabel, question] of [
     await page.goto(`/${locale}`);
     const launcher = page.getByRole('button', { name: scenario.launcher });
     await expect(launcher).toBeEnabled();
-    // The accessible launcher moves into the mobile header rather than
-    // vanishing whenever the floating dock protects a photo or text.
+    // One stable floating launcher on mobile; secondary controls may yield.
     await expect(
       page
-        .locator('[data-assistant-header]')
+        .locator('[data-site-dock]')
         .getByRole('button', { name: scenario.launcher }),
     ).toBeVisible();
+    await expect(
+      page.locator('header').getByRole('button', { name: scenario.launcher }),
+    ).toHaveCount(0);
     const launcherBox = (await launcher.boundingBox())!;
     expect(launcherBox.width).toBeGreaterThanOrEqual(44);
     expect(launcherBox.x).toBeGreaterThanOrEqual(0);
