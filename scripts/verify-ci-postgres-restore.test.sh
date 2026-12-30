@@ -20,8 +20,13 @@ case "$name" in
     for arg in "$@"; do case "$arg" in --file=*) printf 'synthetic fixture' > "${arg#--file=}";; esac; done;;
   pg_restore) for arg in "$@"; do case "$arg" in *.dump) test -s "$arg";; esac; done;;
   psql)
-    cat >/dev/null
-    printf '%s\n' 'tables|8' 'indexes|13' 'constraints|12' 'migrations|62' 'users|3|synthetic' 'courses|1|synthetic' 'cohorts|1' 'enrollments|1' 'enquiries|1' 'notifications|1'
+    sql=$(cat)
+    if printf '%s' "$sql" | grep -q restore-diagnostic-schema-constraints; then
+      case "$*" in *luminol_restore_drill*) printf 'Fixture/check_positive\tCHECK (value > 1)\n';; *) printf 'Fixture/check_positive\tCHECK (value > 0)\n';; esac
+      exit 0
+    fi
+    case "${MOCK_CONSTRAINT_MISMATCH:-0}:$*" in 1:*luminol_restore_drill*) printf '%s\n' 'constraints|13';; *) printf '%s\n' 'constraints|12';; esac
+    printf '%s\n' 'tables|8' 'indexes|13' 'migrations|62' 'users|3|synthetic' 'courses|1|synthetic' 'cohorts|1' 'enrollments|1' 'enquiries|1' 'notifications|1'
     if [ "${MOCK_MISMATCH:-0}" = 1 ]; then
       case "$*" in *luminol_restore_drill*) printf '%s\n' 'columns|24|different-synthetic-fingerprint';; *) printf '%s\n' 'columns|24|source-synthetic-fingerprint';; esac
     else
@@ -51,6 +56,12 @@ grep -q '^Mismatch category: columns$' "$work/mismatch.out"
 if grep -q 'synthetic-fingerprint' "$work/mismatch.out"; then echo 'mismatch leaked a fingerprint' >&2; exit 1; fi
 grep -q '^dropdb --if-exists luminol_restore_drill$' "$WIRE_LOG"
 : > "$WIRE_LOG"
+if LUMINOL_CI_RESTORE=1 MOCK_CONSTRAINT_MISMATCH=1 sh "$script" > "$work/constraint.out" 2>&1; then echo 'constraint mismatch accepted' >&2; exit 1; fi
+grep -q '^Mismatch category: constraints$' "$work/constraint.out"
+grep -q '^Constraint schema mismatch: Fixture/check_positive$' "$work/constraint.out"
+grep -q '^Source DDL: CHECK (value > 0)$' "$work/constraint.out"
+grep -q '^Restored DDL: CHECK (value > 1)$' "$work/constraint.out"
+: > "$WIRE_LOG"
 if LUMINOL_CI_RESTORE=1 MOCK_CREATE_FAIL=1 sh "$script" > "$work/existing.out" 2>&1; then echo 'create failure accepted' >&2; exit 1; fi
 if grep -q '^dropdb' "$WIRE_LOG"; then echo 'attempted to delete pre-existing database' >&2; exit 1; fi
-printf 'PASS: non-CI, wrong database, round-trip orchestration, mismatch and pre-existing DB guards (mock only).\n'
+printf 'PASS: non-CI, wrong database, round-trip orchestration, mismatch, schema diagnostic and pre-existing DB guards (mock only).\n'

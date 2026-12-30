@@ -56,6 +56,20 @@ SELECT 'crm-outbox|' || count(*) || '|' || md5(coalesce(string_agg(md5(to_jsonb(
 SELECT 'session-attendance|' || count(*) || '|' || md5(coalesce(string_agg(md5(to_jsonb(row_data)::text), '' ORDER BY md5(to_jsonb(row_data)::text)),'')) FROM public."CohortSessionAttendance" row_data;
 SQL
 }
+# Schema metadata only: show the exact differing constraint definitions, not
+# row values, fingerprints or connection data. This only runs after a failed
+# comparison in the ephemeral CI database, and keeps the CI failure intact.
+describe_constraints() {
+  psql -X -A -t -F "$(printf '\t')" -v ON_ERROR_STOP=1 --dbname="$1" <<'SQL'
+-- restore-diagnostic-schema-constraints
+SELECT c.conrelid::regclass::text || '/' || c.conname,
+       replace(replace(pg_get_constraintdef(c.oid), chr(10), ' '), chr(13), ' ')
+FROM pg_catalog.pg_constraint c JOIN pg_catalog.pg_namespace n ON n.oid=c.connamespace
+WHERE n.nspname='public'
+ORDER BY c.conrelid::regclass::text,c.conname;
+SQL
+}
+
 verify_snapshot "$source_db" > "$work/source.counts"
 verify_snapshot "$restore_db" > "$work/restore.counts"
 grep -Eq '^migrations\|[1-9][0-9]*$' "$work/source.counts"
@@ -70,7 +84,17 @@ cmp -s "$work/source.counts" "$work/restore.counts" || {
   awk -F'|' 'NR == FNR { expected[$1] = $0; next }
     { if ($0 != expected[$1] && $1 ~ /^[a-z-]+$/) print "Mismatch category: " $1; delete expected[$1] }
     END { for (category in expected) if (category ~ /^[a-z-]+$/) print "Mismatch category: " category }
-  ' "$work/source.counts" "$work/restore.counts" >&2
+  ' "$work/source.counts" "$work/restore.counts" > "$work/mismatches"
+  cat "$work/mismatches" >&2
+  if grep -qx 'Mismatch category: constraints' "$work/mismatches"; then
+    describe_constraints "$source_db" > "$work/source.constraints"
+    describe_constraints "$restore_db" > "$work/restore.constraints"
+    # This is checked-in database schema only; print at most ten differences.
+    awk -F '\t' 'NR == FNR { expected[$1] = $2; next }
+      { if ($2 != expected[$1] && ++shown <= 10) { print "Constraint schema mismatch: " $1; print "Source DDL: " expected[$1]; print "Restored DDL: " $2 }; delete expected[$1] }
+      END { for (name in expected) if (++shown <= 10) print "Constraint missing from restore: " name }
+    ' "$work/source.constraints" "$work/restore.constraints" >&2
+  fi
   exit 1
 }
 echo 'Ephemeral PostgreSQL restore passed: migration, schema and critical row fingerprints match.'
