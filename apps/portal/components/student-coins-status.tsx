@@ -1,5 +1,6 @@
 import { formatLocalizedNumber, type Locale } from '@luminol/localization';
 import type { LuminolPointsBalance } from '@luminol/database';
+import { StudentCoinIcon } from './student-coin-icon';
 const copy = {
   en: {
     title: 'Luminol Coins',
@@ -45,7 +46,10 @@ export function StudentCoinsStatus({
   const t = copy[locale];
   return (
     <section className="account-card" aria-labelledby="points-title">
-      <h2 id="points-title">{t.title}</h2>
+      <h2 id="points-title" className="student-coins-title">
+        <StudentCoinIcon size={56} />
+        <span>{t.title}</span>
+      </h2>
       {points === null ? (
         <>
           <strong>{t.unavailable}</strong>

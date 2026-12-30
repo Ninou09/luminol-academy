@@ -4,6 +4,7 @@ import {
   type Locale,
 } from '@luminol/localization';
 import type { LuminolPointsBalance } from '@luminol/database';
+import { StudentCoinIcon } from './student-coin-icon';
 const copy = {
   en: { label: 'Luminol Coins', soon: 'Unavailable', review: 'Review' },
   fr: { label: 'Luminol Coins', soon: 'Indisponible', review: 'Vérification' },
@@ -28,39 +29,7 @@ export function StudentPointsBadge({
       href={localizeHref(locale, '/account#points-title')}
       aria-label={`${t.label}: ${amount}`}
     >
-      <svg
-        className="student-coin"
-        aria-hidden="true"
-        viewBox="0 0 32 32"
-        fill="none"
-      >
-        <circle
-          cx="16"
-          cy="16"
-          r="14.6"
-          fill="#d5a74c"
-          stroke="#8d6427"
-          strokeWidth="1.3"
-        />
-        <circle
-          cx="16"
-          cy="16"
-          r="11.5"
-          fill="#f4db9b"
-          stroke="#ac7b2e"
-          strokeWidth=".9"
-        />
-        <path
-          d="M16 7.5 18.1 13.9 24.5 16 18.1 18.1 16 24.5 13.9 18.1 7.5 16 13.9 13.9Z"
-          fill="#9d742f"
-        />
-        <path
-          d="M8.2 7.9C11 4.8 15 3.9 18.5 4.7"
-          stroke="#fff4ce"
-          strokeWidth="1.3"
-          strokeLinecap="round"
-        />
-      </svg>
+      <StudentCoinIcon />
       <span>
         <small>{t.label}</small>
         <strong>{amount}</strong>

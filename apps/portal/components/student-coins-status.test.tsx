@@ -27,6 +27,8 @@ describe('coins honest status', () => {
       expect(html).toContain(unavailable);
       expect(html).not.toContain(available + ':');
       expect(html).toContain('id="points-title"');
+      expect(html).toContain('/media/luminol-coin-v2.webp');
+      expect(html).toContain('alt=""');
       const underReview = renderToStaticMarkup(
         <StudentCoinsStatus
           locale={locale}
@@ -43,11 +45,13 @@ describe('coins honest status', () => {
       );
       expect(confirmed).toContain(available);
       expect(confirmed).not.toContain(unavailable);
-      expect(
-        renderToStaticMarkup(
-          <StudentPointsBadge locale={locale} points={null} />,
-        ),
-      ).toContain('/' + locale + '/account#points-title');
+      const badge = renderToStaticMarkup(
+        <StudentPointsBadge locale={locale} points={null} />,
+      );
+      expect(badge).toContain('/' + locale + '/account#points-title');
+      expect(badge).toContain('/media/luminol-coin-v2.webp');
+      expect(badge).toContain('alt=""');
+      expect(badge).not.toContain('availablePoints');
     },
   );
 });

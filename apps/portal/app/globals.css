@@ -1700,6 +1700,23 @@ main:has(> .student-sidebar) > :not(.portal-header, .student-sidebar, footer) {
   min-height: 40px;
   line-height: 1.15;
 }
+.student-coin {
+  display: block;
+  object-fit: contain;
+  flex: none;
+  clip-path: circle(47% at 50% 50%);
+}
+.student-coins-title {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-inline-size: 0;
+}
+.student-coins-title .student-coin {
+  width: clamp(2.7rem, 11vw, 3.5rem);
+  height: auto;
+  aspect-ratio: 1;
+}
 .student-points-badge .student-coin {
   width: 27px;
   height: 27px;
