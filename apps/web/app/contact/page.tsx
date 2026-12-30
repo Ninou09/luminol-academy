@@ -410,7 +410,7 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
                   className={`${styles.pathCard} ${path.tone}`}
                   href={path.href}
                   key={path.school.slug}
-                  aria-labelledby={`contact-path-${path.school.slug}-title`}
+                  aria-labelledby={`contact-path-${path.school.slug}-title contact-path-${path.school.slug}-description`}
                   data-reveal
                   data-contact-path={path.school.slug}
                 >
@@ -425,8 +425,10 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
                   <span className={styles.pathBody}>
                     <h3 id={`contact-path-${path.school.slug}-title`}>
                       {path.school.name}
-                    </h3>
-                    <p>{path.description}</p>
+                    </h3>{' '}
+                    <p id={`contact-path-${path.school.slug}-description`}>
+                      {path.description}
+                    </p>
                     <b aria-hidden="true">{locale === 'ar' ? '←' : '→'}</b>
                   </span>
                 </Link>

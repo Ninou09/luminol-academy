@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 test('premium About storytelling preserves public landmarks and school pathways', async ({
@@ -123,13 +124,13 @@ test('premium Contact page preserves the enquiry form contract', async ({
 
   for (let index = 0; index < (await contactPaths.count()); index += 1) {
     const path = contactPaths.nth(index);
-    const labelId = await path.getAttribute('aria-labelledby');
-    expect(labelId).toBeTruthy();
-    const heading = page.locator(`#${labelId}`);
-    await expect(heading).toHaveJSProperty('tagName', 'H3');
+    const heading = path.locator('h3');
+    const description = path.locator('p');
     const pathName = ((await heading.textContent()) ?? '').trim();
+    const pathDescription = ((await description.textContent()) ?? '').trim();
     expect(pathName).not.toBe('');
-    await expect(path).toHaveAccessibleName(pathName);
+    expect(pathDescription).not.toBe('');
+    await expect(path).toHaveAccessibleName(`${pathName} ${pathDescription}`);
   }
 
   const form = page.locator('[data-contact-form] form.enquiry-form');
@@ -271,3 +272,28 @@ test('contact draws driving directions on the academy map', async ({
   ).toHaveCount(1);
   await expect(page).toHaveURL(/\/en\/contact$/);
 });
+
+for (const locale of ['en', 'fr', 'ar'] as const) {
+  test(`mobile Contact school pathways expose the full visible label (${locale})`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({
+      width: locale === 'fr' ? 360 : 390,
+      height: 844,
+    });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(`/${locale}/contact`);
+    const paths = page.locator('[data-contact-path]');
+    await expect(paths).toHaveCount(3);
+    for (const path of await paths.all()) {
+      const title = (await path.locator('h3').innerText()).trim();
+      const description = (await path.locator('p').innerText()).trim();
+      await expect(path).toHaveAccessibleName(`${title} ${description}`);
+    }
+    const result = await new AxeBuilder({ page })
+      .include('[data-contact-path]')
+      .withRules(['label-content-name-mismatch'])
+      .analyze();
+    expect(result.violations).toEqual([]);
+  });
+}
