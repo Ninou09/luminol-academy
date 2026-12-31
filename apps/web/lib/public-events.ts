@@ -59,7 +59,11 @@ async function getPublishedEvents(
   url.searchParams.set('query', query);
   try {
     const response = await fetch(url, {
-      next: { revalidate: 60, tags: [SANITY_PUBLIC_CONTENT_TAG] },
+      // The assistant answers a current schedule question; a cached public
+      // page snapshot may be older than a cancellation. Keep site caching.
+      ...(strict
+        ? { cache: 'no-store' as const }
+        : { next: { revalidate: 60, tags: [SANITY_PUBLIC_CONTENT_TAG] } }),
       ...(signal ? { signal } : {}),
     });
     if (!response.ok) return null;
@@ -99,7 +103,9 @@ async function getPublishedEvents(
     });
     // The assistant must not certify current availability if a malformed
     // published record could change the result (including a cancellation).
-    return strict && events.length !== payload.data.result.length
+    return strict &&
+      (events.length !== payload.data.result.length ||
+        new Set(events.map(({ id }) => id)).size !== events.length)
       ? null
       : events;
   } catch {

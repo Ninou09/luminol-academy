@@ -91,6 +91,71 @@ describe('verified schedule for assistant', () => {
       expect(Array.isArray(await getPublicEvents())).toBe(true);
     },
   );
+  it('does not reuse the public page cache to verify a live event schedule', async () => {
+    const fetch = vi.fn(async (_url: URL, init: RequestInit) => {
+      // The public cache still contains a scheduled event, but a fresh CMS
+      // read has an authoritative cancellation. No live CMS requests.
+      const current =
+        init.cache === 'no-store'
+          ? { ...event, scheduleStatus: 'cancelled' }
+          : event;
+      return Response.json({ result: [current] });
+    });
+    vi.stubGlobal('fetch', fetch);
+    const signal = new AbortController().signal;
+    const schedule = await getVerifiedEventSchedule(now, signal);
+    const options = fetch.mock.calls[0]?.[1];
+    expect(options).toMatchObject({ cache: 'no-store', signal });
+    expect(options).not.toHaveProperty('next');
+    expect(schedule?.confirmed).toHaveLength(0);
+    expect(schedule?.updates.map(({ id }) => id)).toContain(event.id);
+    expect(eventScheduleAnswer(schedule, 'en')).not.toContain(title.en);
+  });
+  it('refuses to certify two records with the same public event slug', async () => {
+    const fetch = vi.fn(async () =>
+      Response.json({
+        result: [
+          event,
+          {
+            ...event,
+            date: '2027-01-04',
+            startsAt: '2027-01-04T10:30:00+01:00',
+            endsAt: '2027-01-04T12:30:00+01:00',
+          },
+        ],
+      }),
+    );
+    vi.stubGlobal('fetch', fetch);
+    const schedule = await getVerifiedEventSchedule(
+      now,
+      new AbortController().signal,
+    );
+    expect(schedule).toBeNull();
+    expect(eventScheduleAnswer(schedule, 'fr')).not.toContain(title.fr);
+  });
+  it('distinguishes an empty verified schedule from a CMS failure', async () => {
+    const fetch = vi.fn<(url: URL, init: RequestInit) => Promise<Response>>(
+      async () => Response.json({ result: [] }),
+    );
+    vi.stubGlobal('fetch', fetch);
+    const schedule = await getVerifiedEventSchedule(
+      now,
+      new AbortController().signal,
+    );
+    expect(schedule).not.toBeNull();
+    expect(schedule?.confirmed).toHaveLength(0);
+    for (const [locale, text] of [
+      ['en', 'No confirmed upcoming event'],
+      ['fr', 'Aucun événement à venir confirmé'],
+      ['ar', 'لا توجد فعاليات قادمة مؤكدة'],
+    ] as const) {
+      expect(eventScheduleAnswer(schedule, locale)).toContain(text);
+    }
+    await getPublicEvents();
+    expect(fetch.mock.calls[1]?.[1]).toMatchObject({
+      next: { revalidate: 60 },
+    });
+  });
   it('does not call CMS after request cancellation', async () => {
     const fetch = vi.fn();
     vi.stubGlobal('fetch', fetch);
