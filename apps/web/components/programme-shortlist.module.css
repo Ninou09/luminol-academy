@@ -19,6 +19,11 @@
   cursor: pointer;
 }
 
+.toggle button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
 .toggle button:hover,
 .toggle button[aria-pressed='true'] {
   background: color-mix(in srgb, currentColor 12%, transparent);

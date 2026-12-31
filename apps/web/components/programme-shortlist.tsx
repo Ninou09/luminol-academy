@@ -13,6 +13,7 @@ import styles from './programme-shortlist.module.css';
 const storageKey = 'luminol-programme-shortlist';
 const eventName = 'luminol:programme-shortlist';
 const serverSnapshot = () => '[]';
+const subscribeReady = () => () => {};
 let memorySelection: string | null = null;
 
 function snapshot() {
@@ -75,6 +76,13 @@ export function ShortlistButton({
   locale: Locale;
 }) {
   const slugs = read(useSyncExternalStore(subscribe, snapshot, serverSnapshot));
+  // Local selection cannot be read or changed until hydration. Do not present
+  // an enabled button that would silently lose the visitor's first tap.
+  const ready = useSyncExternalStore(
+    subscribeReady,
+    () => true,
+    () => false,
+  );
   const [limit, setLimit] = useState(false);
   const text = shortlistCopy[locale];
   const selected = slugs.includes(slug);
@@ -84,6 +92,8 @@ export function ShortlistButton({
         type="button"
         aria-pressed={selected}
         aria-label={`${text.add} · ${title}`}
+        disabled={!ready}
+        aria-busy={!ready || undefined}
         onClick={() => {
           const current = read(snapshot());
           if (current.includes(slug)) {
