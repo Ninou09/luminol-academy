@@ -153,28 +153,46 @@ html[data-motion='reduced'] {
    No image is hidden before JS, and captions/links keep their layout. */
 @media screen and (prefers-reduced-motion: no-preference) {
   html[data-motion='full'] img[data-editorial-photo-arrived] {
-    animation: editorial-photo-aperture 850ms var(--luminol-ease-out) backwards;
+    animation: editorial-photo-aperture 2s cubic-bezier(0.35, 0.12, 0.22, 1)
+      backwards;
   }
   html[data-motion='full']
     img[data-editorial-photo-arrived][data-editorial-photo='lift'] {
     animation-name: editorial-photo-lift;
-    animation-delay: 60ms;
+    animation-duration: 1.85s;
+    animation-delay: 120ms;
   }
   html[data-motion='full']
     img[data-editorial-photo-arrived][data-editorial-photo='depth'] {
     animation-name: editorial-photo-depth;
-    animation-duration: 950ms;
-    animation-delay: 120ms;
+    animation-duration: 2.2s;
+    animation-delay: 220ms;
   }
   html[data-motion='full']
     img[data-editorial-photo-arrived][data-editorial-photo='glide'] {
-    --editorial-glide: -1.5rem;
+    --editorial-glide: -2rem;
     animation-name: editorial-photo-glide;
-    animation-delay: 160ms;
+    animation-duration: 2.05s;
+    animation-delay: 300ms;
   }
   html[dir='rtl'][data-motion='full']
     img[data-editorial-photo-arrived][data-editorial-photo='glide'] {
-    --editorial-glide: 1.5rem;
+    --editorial-glide: 2rem;
+  }
+  html[data-motion='full']
+    img[data-editorial-photo-arrived][data-editorial-photo='portal'] {
+    animation-name: editorial-photo-portal;
+    animation-duration: 2.4s;
+  }
+  html[data-motion='full']
+    img[data-editorial-photo-arrived][data-editorial-photo='curtain'] {
+    animation-name: editorial-photo-curtain;
+    animation-duration: 2.25s;
+  }
+  html[data-motion='full']
+    img[data-editorial-photo-arrived][data-editorial-photo='zoom'] {
+    animation-name: editorial-photo-depth;
+    animation-duration: 2.3s;
   }
   @media (hover: hover) and (pointer: fine) {
     html[data-motion='full']
@@ -185,7 +203,7 @@ html[data-motion='reduced'] {
 }
 @keyframes editorial-photo-aperture {
   from {
-    clip-path: inset(14% 17% round 1rem);
+    clip-path: inset(18% 20% round 1rem);
     opacity: 0.55;
   }
   to {
@@ -195,7 +213,7 @@ html[data-motion='reduced'] {
 }
 @keyframes editorial-photo-lift {
   from {
-    transform: translateY(1.1rem) scale(0.94);
+    transform: translateY(1.65rem) scale(0.91);
     opacity: 0.58;
   }
   to {
@@ -215,7 +233,7 @@ html[data-motion='reduced'] {
 }
 @keyframes editorial-photo-depth-3d {
   from {
-    transform: perspective(1000px) rotateY(-12deg) scale(0.88);
+    transform: perspective(1000px) rotateY(-16deg) scale(0.88);
     opacity: 0.68;
   }
   to {
@@ -231,6 +249,29 @@ html[data-motion='reduced'] {
   }
   to {
     transform: none;
+    clip-path: inset(0);
+    opacity: 1;
+  }
+}
+
+@keyframes editorial-photo-portal {
+  from {
+    clip-path: circle(12% at 50% 50%);
+    opacity: 0.5;
+    transform: scale(1.05);
+  }
+  to {
+    clip-path: circle(75% at 50% 50%);
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes editorial-photo-curtain {
+  from {
+    clip-path: inset(0 46%);
+    opacity: 0.55;
+  }
+  to {
     clip-path: inset(0);
     opacity: 1;
   }

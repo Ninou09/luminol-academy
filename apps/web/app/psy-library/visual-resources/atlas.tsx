@@ -451,6 +451,7 @@ export function Atlas({
                 {photographicCovers.has(resource.id) ? (
                   <Image
                     src={`/images/psy-library/covers/${resource.id}.webp`}
+                    data-photo-presentation=""
                     alt=""
                     fill
                     sizes="(max-width: 42rem) 95vw, (max-width: 68rem) 45vw, 30vw"

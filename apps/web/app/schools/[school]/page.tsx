@@ -364,7 +364,7 @@ export default async function SchoolPage({ params }: SchoolPageProps) {
             sizes="(max-width: 600px) 145vw, 100vw"
             quality={90}
             aria-hidden="true"
-            data-zoom
+            data-photo-presentation="zoom"
           />
           <p id="school-promise-title">{copy.promiseLabel}</p>
           <blockquote>{school.promise}</blockquote>

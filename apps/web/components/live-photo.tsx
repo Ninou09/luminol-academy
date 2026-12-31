@@ -40,17 +40,16 @@ export function PhotoBand({
         className,
       )}
       data-band-reveal={reveal}
+      data-band-timed={reveal !== 'editorial' || undefined}
       data-no-reveal
       data-media-source={credit.source}
       data-media-license={credit.license}
       data-media-crop={photo.credit?.crop ?? 'center-center'}
     >
-      <div
-        className={bandStyles.bandInner}
-        data-zoom={reveal !== 'editorial' || undefined}
-      >
+      <div className={bandStyles.bandInner}>
         <Image
           className={bandStyles.bandImage}
+          data-photo-presentation={reveal === 'editorial' ? undefined : reveal}
           src={photo.src}
           alt={photo.alt[locale]}
           width={photo.width}

@@ -69,6 +69,7 @@ export function EditorialMedia({
           <Image
             className={styles.image}
             src={`/media/brand/programme-${school}.webp`}
+            data-photo-presentation=""
             alt=""
             width={1600}
             height={900}

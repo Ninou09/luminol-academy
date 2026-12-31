@@ -3353,34 +3353,41 @@
     [data-photo-revealed][data-photo-entrance='aperture']
     > img {
     animation-name: programme-photo-arrival;
-    animation-duration: 0.95s;
+    animation-duration: 2s;
+    animation-timing-function: cubic-bezier(0.35, 0.12, 0.22, 1);
   }
   :global(html[data-motion='full'])
     .page[data-programme-theme]
     [data-photo-revealed][data-photo-entrance='lift']
     > img {
     animation-name: course-photo-lift;
-    animation-duration: 0.85s;
+    animation-duration: 1.85s;
+    animation-delay: 120ms;
+    animation-timing-function: cubic-bezier(0.35, 0.12, 0.22, 1);
   }
   :global(html[data-motion='full'])
     .page[data-programme-theme]
     [data-photo-revealed][data-photo-entrance='depth']
     > img {
     animation-name: course-photo-depth;
-    animation-duration: 1s;
+    animation-duration: 2.2s;
+    animation-delay: 220ms;
+    animation-timing-function: cubic-bezier(0.35, 0.12, 0.22, 1);
   }
   :global(html[data-motion='full'])
     .page[data-programme-theme]
     [data-photo-revealed][data-photo-entrance='glide']
     > img {
     animation-name: course-photo-glide;
-    animation-duration: 0.85s;
+    animation-duration: 2.05s;
+    animation-delay: 300ms;
+    animation-timing-function: cubic-bezier(0.35, 0.12, 0.22, 1);
   }
 }
 @keyframes course-photo-lift {
   from {
     opacity: 0.58;
-    transform: translateY(18px) scale(0.95);
+    transform: translateY(26px) scale(0.91);
   }
   to {
     opacity: 1;

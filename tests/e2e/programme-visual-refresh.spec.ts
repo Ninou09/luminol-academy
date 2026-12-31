@@ -233,10 +233,10 @@ test('programme editorial photographs reveal once, respect reduced motion and Ca
   // receive one of four explicit entrance families rather than one duration.
   const entrance = await photo.getAttribute('data-photo-entrance');
   const timings = {
-    aperture: '0.95s',
-    lift: '0.85s',
-    depth: '1s',
-    glide: '0.85s',
+    aperture: '2s',
+    lift: '1.85s',
+    depth: '2.2s',
+    glide: '2.05s',
   } as const;
   expect(Object.keys(timings)).toContain(entrance);
   await expect(visual).toHaveCSS(
