@@ -1,7 +1,6 @@
 'use client';
 
 import { useMotionAllowed } from '../lib/calm-mode';
-import { photoEntrance } from '../lib/photo-entrance';
 
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -67,49 +66,6 @@ export function ScrollExperience() {
 
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       const rtl = document.documentElement.dir === 'rtl';
-
-      // Independent, varied one-shot entrances for ordinary editorial photos.
-      // Declared bands, tilt cards, explicit no-reveal media and diagrams retain
-      // their existing choreography. Only the image moves, not its caption,
-      // link, focus ring or frame. Keep the image readable during the entrance.
-      const ordinaryPhotos: HTMLElement[] = [];
-      const finePointer = window.matchMedia(
-        '(hover: hover) and (pointer: fine)',
-      ).matches;
-      for (const figure of document.querySelectorAll<HTMLElement>(
-        'main figure:not([data-tilt]):not([data-no-reveal]):not([data-diagram])',
-      )) {
-        if (figure.closest('#top, [data-flip-in], dialog, [data-band-reveal]'))
-          continue;
-        const image = figure.querySelector<HTMLElement>('img');
-        if (!image) continue;
-        const style = photoEntrance(ordinaryPhotos.length, pathname);
-        ordinaryPhotos.push(figure);
-        figure.dataset.photoEntrance = style;
-        const from = {
-          aperture: { clipPath: 'inset(5% 7% 5% 7% round 8px)', opacity: 0.9 },
-          lift: { y: 12, opacity: 0.86 },
-          depth: {
-            scale: 1.055,
-            rotateY: finePointer ? (rtl ? 5 : -5) : 0,
-            transformPerspective: 1000,
-            opacity: 0.9,
-          },
-          glide: { x: rtl ? 12 : -12, opacity: 0.88 },
-        }[style];
-        gsap.fromTo(image, from, {
-          x: 0,
-          y: 0,
-          rotateY: 0,
-          scale: 1,
-          clipPath: 'inset(0% 0% 0% 0%)',
-          opacity: 1,
-          duration: 0.85,
-          ease: 'power2.out',
-          clearProps: 'transform,clipPath,opacity',
-          scrollTrigger: { trigger: figure, start: 'top 88%', once: true },
-        });
-      }
 
       // Portal bands open from a glowing circle; curtain bands part outward.
       for (const band of document.querySelectorAll<HTMLElement>(
@@ -284,9 +240,6 @@ export function ScrollExperience() {
       window.addEventListener('load', refresh, { once: true });
       return () => {
         window.removeEventListener('load', refresh);
-        ordinaryPhotos.forEach((figure) =>
-          figure.removeAttribute('data-photo-entrance'),
-        );
       };
     });
 

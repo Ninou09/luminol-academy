@@ -148,3 +148,90 @@ html[data-motion='reduced'] {
     }
   }
 }
+
+/* Editorial photographs: one-shot, progressively enhanced presentation.
+   No image is hidden before JS, and captions/links keep their layout. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  html[data-motion='full'] img[data-editorial-photo-arrived] {
+    animation: editorial-photo-aperture 850ms var(--luminol-ease-out) backwards;
+  }
+  html[data-motion='full']
+    img[data-editorial-photo-arrived][data-editorial-photo='lift'] {
+    animation-name: editorial-photo-lift;
+    animation-delay: 60ms;
+  }
+  html[data-motion='full']
+    img[data-editorial-photo-arrived][data-editorial-photo='depth'] {
+    animation-name: editorial-photo-depth;
+    animation-duration: 950ms;
+    animation-delay: 120ms;
+  }
+  html[data-motion='full']
+    img[data-editorial-photo-arrived][data-editorial-photo='glide'] {
+    --editorial-glide: -1.5rem;
+    animation-name: editorial-photo-glide;
+    animation-delay: 160ms;
+  }
+  html[dir='rtl'][data-motion='full']
+    img[data-editorial-photo-arrived][data-editorial-photo='glide'] {
+    --editorial-glide: 1.5rem;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    html[data-motion='full']
+      img[data-editorial-photo-arrived][data-editorial-photo='depth'] {
+      animation-name: editorial-photo-depth-3d;
+    }
+  }
+}
+@keyframes editorial-photo-aperture {
+  from {
+    clip-path: inset(14% 17% round 1rem);
+    opacity: 0.55;
+  }
+  to {
+    clip-path: inset(0);
+    opacity: 1;
+  }
+}
+@keyframes editorial-photo-lift {
+  from {
+    transform: translateY(1.1rem) scale(0.94);
+    opacity: 0.58;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes editorial-photo-depth {
+  from {
+    transform: scale(0.88);
+    opacity: 0.68;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes editorial-photo-depth-3d {
+  from {
+    transform: perspective(1000px) rotateY(-12deg) scale(0.88);
+    opacity: 0.68;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes editorial-photo-glide {
+  from {
+    transform: translateX(var(--editorial-glide)) scale(0.93);
+    clip-path: inset(0 5%);
+    opacity: 0.62;
+  }
+  to {
+    transform: none;
+    clip-path: inset(0);
+    opacity: 1;
+  }
+}

@@ -139,11 +139,14 @@ for (const [route, width] of [
     const heading = main.getByRole('heading', { level: 1 });
     await expect(heading).toBeVisible();
     await expect(heading).not.toHaveCSS('text-shadow', 'none');
-    await expect(heading).toHaveCSS('text-shadow', /9px/);
+    // The wider, lower-opacity 4px + 10px pair preserves contrast without
+    // the previous concentrated dark halo around the glyphs.
+    const softShadow = /\/ 0\.7\) 0px 1px 4px, .*\/ 0\.35\) 0px 2px 10px/;
+    await expect(heading).toHaveCSS('text-shadow', softShadow);
     await expect(main).toHaveCSS('--academy-art-veil', '30%');
     const intro = heading.locator('xpath=following-sibling::p[1]');
     if (await intro.count()) {
-      await expect(intro).toHaveCSS('text-shadow', /9px/);
+      await expect(intro).toHaveCSS('text-shadow', softShadow);
     }
     await page.emulateMedia({ media: 'print' });
     await expect(main).toHaveCSS('background-image', 'none');

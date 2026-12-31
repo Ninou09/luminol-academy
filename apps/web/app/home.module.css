@@ -2629,14 +2629,30 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
   }
 }
 
-/* The archive keeps its open layout; the heading gets its own soft contrast
-   and a gold engraved rule without a rectangular backing. */
-.journal [data-editorial-gallery] > :is(h2, p) {
+/* One broad softly feathered contrast field for the archive chapter.
+   It replaces the separate text-sized shadows that visibly cut off at the edges. */
+.journal [data-editorial-gallery] {
   position: relative;
   isolation: isolate;
-  text-shadow:
-    0 2px 5px var(--color-brand-night),
-    0 0 1.3rem var(--color-brand-night);
+}
+.journal [data-editorial-gallery]::before {
+  content: '';
+  position: absolute;
+  inset-block: -3rem auto;
+  inset-inline: calc(-1 * var(--luminol-page-gutter));
+  block-size: clamp(14rem, 27vw, 23rem);
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 50% 50% at 50% 50%,
+    color-mix(in srgb, var(--color-brand-night) 62%, transparent) 0%,
+    color-mix(in srgb, var(--color-brand-night) 32%, transparent) 40%,
+    transparent 100%
+  );
+}
+.journal [data-editorial-gallery] > :is(h2, p) {
+  text-shadow: 0 1px 5px
+    color-mix(in srgb, var(--color-brand-night) 65%, transparent);
 }
 .journal [data-editorial-gallery] > h2 {
   font-size: clamp(2.2rem, 4.8vw, 4.65rem);
@@ -2665,22 +2681,6 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
 .journal [data-editorial-gallery] > h2:dir(rtl)::after {
   transform: scaleX(-1);
 }
-.journal [data-editorial-gallery] > :is(h2, p)::before {
-  position: absolute;
-  content: '';
-  inset: -0.65rem 0;
-  z-index: -1;
-  background: radial-gradient(
-    ellipse at 20% 50%,
-    color-mix(in srgb, var(--color-brand-night) 78%, transparent),
-    transparent 78%
-  );
-  pointer-events: none;
-}
-.journal [data-editorial-gallery] > :is(h2, p):dir(rtl)::before {
-  transform: scaleX(-1);
-}
-
 /* Three streams, one academy: a delicate threshold and a travelling golden
    signal on each connector. The real photographs and responsive grid stay. */
 .schools .schoolTrace {
