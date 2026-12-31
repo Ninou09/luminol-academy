@@ -33,14 +33,16 @@
   padding-block: clamp(4rem, 8vw, 8rem);
 }
 
-.hero::before {
+.heroCopy::before {
   content: '';
   position: absolute;
-  inset: -10% -12%;
+  z-index: -1;
+  inset-block: calc(-1 * clamp(3rem, 8vw, 8rem));
+  inset-inline: calc(-1 * clamp(3rem, 10vw, 10rem));
   background: radial-gradient(
-    ellipse closest-side at 30% 42%,
-    color-mix(in srgb, var(--color-brand-night) 48%, transparent),
-    color-mix(in srgb, var(--color-brand-night) 24%, transparent) 60%,
+    ellipse closest-side,
+    color-mix(in srgb, var(--color-brand-night) 56%, transparent),
+    color-mix(in srgb, var(--color-brand-night) 32%, transparent) 50%,
     transparent 100%
   );
   pointer-events: none;
@@ -48,6 +50,7 @@
 
 .heroCopy {
   position: relative;
+  isolation: isolate;
   z-index: 2;
   max-width: 52rem;
 }
@@ -698,7 +701,9 @@
 }
 .promiseBand blockquote {
   color: #ffffff;
-  text-shadow: 0 0.25rem 2rem rgb(0 0 0 / 0.6);
+  text-shadow:
+    0 1px 5px rgb(0 0 0 / 0.6),
+    0 2px 12px rgb(0 0 0 / 0.3);
 }
 /* Journey steps: a glass icon beside each step. */
 .method li {
@@ -1189,10 +1194,6 @@
     color-mix(in srgb, var(--color-brand-night) 55%, transparent) 63%,
     transparent
   );
-}
-
-.hero:dir(rtl)::before {
-  transform: scaleX(-1);
 }
 
 /* School editorial refinement: retain approved photographs and theme-specific

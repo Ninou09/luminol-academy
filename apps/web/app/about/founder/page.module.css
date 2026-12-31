@@ -128,7 +128,9 @@
   line-height: 1.06;
   text-wrap: balance;
   overflow-wrap: anywhere;
-  text-shadow: 0 2px 18px var(--portrait-night);
+  text-shadow:
+    0 1px 5px color-mix(in srgb, var(--portrait-night) 70%, transparent),
+    0 2px 12px color-mix(in srgb, var(--portrait-night) 35%, transparent);
 }
 .page:dir(rtl) .intro h1 {
   font-family: var(--font-arabic);

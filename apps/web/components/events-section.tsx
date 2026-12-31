@@ -142,6 +142,7 @@ export async function HomeEvents({ locale }: { locale: Locale }) {
             >
               <Image
                 src={nextPhoto.src}
+                data-photo-presentation=""
                 alt=""
                 fill
                 sizes="(max-width: 560px) 90vw, 520px"

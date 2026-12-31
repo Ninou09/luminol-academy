@@ -10,14 +10,13 @@ const dedicated = [
   '#top',
   '[data-programme-detail-region="hero"]',
   '[data-act-cover]',
-  '[data-band-reveal]:not([data-band-reveal="editorial"])',
+  '[data-band-reveal]:not([data-band-reveal="editorial"]):not([data-band-timed])',
   '[data-zoom]',
   '[data-founder-photo-reveal]',
   '[data-academy-reviews]',
   '[data-documentary-home] [data-gallery-staggered]',
   '[data-flip-in]',
   'dialog',
-  '[aria-hidden="true"]',
 ].join(', ');
 
 // Restore the original Learning presentation on the whole framed photo:
@@ -77,32 +76,57 @@ export function observeEditorialPhotos(pathname: string) {
   const stopArchive = home ? observeArchivePresentation(main) : undefined;
   const course = main.hasAttribute('data-programme-theme');
   const marked = new Map<HTMLImageElement, HTMLElement>();
+  const inView = new Set<HTMLImageElement>();
+  const arrive = (image: HTMLImageElement) => {
+    if (!inView.has(image) || !image.complete || !image.naturalWidth) return;
+    image.dataset.editorialPhotoArrived = '';
+    observer.unobserve(image);
+    inView.delete(image);
+  };
   let index = 0;
   let scanFrame = 0;
   const observer = new IntersectionObserver(
     (entries) => {
       for (const { target, isIntersecting } of entries) {
-        if (!isIntersecting) continue;
         const image = target as HTMLImageElement;
-        image.dataset.editorialPhotoArrived = '';
-        observer.unobserve(image);
+        if (isIntersecting) {
+          inView.add(image);
+          arrive(image);
+        } else {
+          inView.delete(image);
+        }
       }
     },
-    { threshold: 0.12 },
+    { threshold: 0.06 },
   );
+
+  // A lazy photo should reveal after its pixels load, not finish an unseen
+  // animation while the browser is still decoding it.
+  const onLoad = (event: Event) => {
+    const image = event.target;
+    if (image instanceof HTMLImageElement && marked.has(image)) arrive(image);
+  };
+  main.addEventListener('load', onLoad, true);
 
   const scan = () => {
     scanFrame = 0;
     for (const [image, frame] of marked) {
       if (main.contains(image)) continue;
       observer.unobserve(image);
+      inView.delete(image);
       delete image.dataset.editorialPhoto;
       delete image.dataset.editorialPhotoArrived;
       if (home) delete frame.dataset.homePhotoEntrance;
       marked.delete(image);
     }
     for (const image of main.querySelectorAll<HTMLImageElement>('img')) {
-      if (marked.has(image) || !image.alt.trim() || image.closest(dedicated))
+      const presentation = image.getAttribute('data-photo-presentation');
+      if (
+        marked.has(image) ||
+        image.closest(dedicated) ||
+        (presentation === null &&
+          (!image.alt.trim() || image.closest('[aria-hidden="true"]')))
+      )
         continue;
       if (
         course &&
@@ -117,7 +141,7 @@ export function observeEditorialPhotos(pathname: string) {
         ) ?? image;
       // Brand icons and small avatars are not presentation photographs.
       if (frame === image && image.width > 0 && image.width < 100) continue;
-      const style = photoEntrance(index++, pathname);
+      const style = presentation || photoEntrance(index++, pathname);
       image.dataset.editorialPhoto = style;
       if (home) frame.dataset.homePhotoEntrance = style;
       marked.set(image, frame);
@@ -133,6 +157,8 @@ export function observeEditorialPhotos(pathname: string) {
   changes.observe(main, { childList: true, subtree: true });
   return () => {
     changes.disconnect();
+    main.removeEventListener('load', onLoad, true);
+    inView.clear();
     stopArchive?.();
     observer.disconnect();
     cancelAnimationFrame(scanFrame);

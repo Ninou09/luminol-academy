@@ -69,7 +69,7 @@ export function ScrollExperience() {
 
       // Portal bands open from a glowing circle; curtain bands part outward.
       for (const band of document.querySelectorAll<HTMLElement>(
-        '[data-band-reveal="portal"]',
+        '[data-band-reveal="portal"]:not([data-band-timed])',
       )) {
         gsap.fromTo(
           band,
@@ -87,7 +87,7 @@ export function ScrollExperience() {
         );
       }
       for (const band of document.querySelectorAll<HTMLElement>(
-        '[data-band-reveal="curtain"]',
+        '[data-band-reveal="curtain"]:not([data-band-timed])',
       )) {
         gsap.fromTo(
           band,

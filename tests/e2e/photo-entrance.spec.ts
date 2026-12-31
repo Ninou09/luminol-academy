@@ -161,3 +161,119 @@ test('catalogue cards use editorial motion for covers and reduced motion remains
   await expect(page.locator('img[data-editorial-photo]')).toHaveCount(0);
   await expect(page.locator(`${card} img`).first()).toBeVisible();
 });
+
+test('decorative About photos wait for real pixels and reveal at a readable pace', async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => (release = resolve));
+  let requested = false;
+  await page.route('**/*', async (route) => {
+    const url = new URL(route.request().url());
+    const asset = url.searchParams.get('url') ?? url.pathname;
+    if (asset.includes('about-mission.webp')) {
+      requested = true;
+      await gate;
+    }
+    await route.continue();
+  });
+  try {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/en/about', { waitUntil: 'domcontentloaded' });
+    const mission = page.locator('img[data-photo-presentation="lift"]');
+    await expect(mission).toHaveAttribute('data-editorial-photo', 'lift');
+    await mission.scrollIntoViewIfNeeded();
+    await expect.poll(() => requested).toBe(true);
+    await expect(mission).not.toHaveAttribute(
+      'data-editorial-photo-arrived',
+      '',
+    );
+    release();
+    await expect(mission).toHaveAttribute('data-editorial-photo-arrived', '');
+    await expect(mission).toHaveCSS('animation-name', 'editorial-photo-lift');
+    await expect(mission).toHaveCSS('animation-duration', '1.85s');
+    await expect(mission).toHaveCSS('animation-delay', '0.12s');
+    await expect(mission).toHaveCSS('opacity', '1', { timeout: 8000 });
+    await expect(mission).toHaveAttribute('alt', '');
+    await expect(mission).toHaveAttribute('aria-hidden', 'true');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(mission).toHaveCSS('animation-name', 'none');
+    await expect(mission).toBeVisible();
+  } finally {
+    release();
+  }
+});
+
+test('photo book covers use varied longer presentations without changing decorative alt text', async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  await page.goto('/fr/psy-library/visual-resources');
+  const covers = page.locator(
+    '[data-photographic-cover] img[data-editorial-photo]',
+  );
+  await expect(covers.first()).toBeAttached({ timeout: 20_000 });
+  const sequence = await covers.evaluateAll((items) =>
+    items.map((item) => item.getAttribute('data-editorial-photo')),
+  );
+  expect(sequence.length).toBeGreaterThan(10);
+  expect(new Set(sequence).size).toBe(4);
+  const first = covers.first();
+  await first.scrollIntoViewIfNeeded();
+  await expect(first).toHaveAttribute('data-editorial-photo-arrived', '');
+  expect(
+    await first.evaluate((item) =>
+      parseFloat(getComputedStyle(item).animationDuration),
+    ),
+  ).toBeGreaterThanOrEqual(1.85);
+  await expect(first).toHaveAttribute('alt', '');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    390,
+  );
+});
+
+for (const locale of ['en', 'ar']) {
+  test(`school ${locale} uses a continuous soft shadow and timed promise photo`, async ({
+    page,
+  }) => {
+    test.setTimeout(90_000);
+    const width = locale === 'ar' ? 320 : 1440;
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(`/${locale}/schools/psychology`);
+    const heading = page.getByRole('main').getByRole('heading', { level: 1 });
+    const gradient = await heading.evaluate(
+      (el) => getComputedStyle(el.parentElement!, '::before').backgroundImage,
+    );
+    expect(gradient).toContain('radial-gradient');
+    expect(gradient).toContain('rgba(0, 0, 0, 0) 100%');
+    const promise = page.locator('img[data-photo-presentation="zoom"]');
+    await promise.scrollIntoViewIfNeeded();
+    await expect(promise).toHaveAttribute('data-editorial-photo-arrived', '');
+    await expect(promise).toHaveCSS('animation-duration', '2.3s');
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(width);
+  });
+}
+
+test('wide workshop photo bands unfold with fixed duration rather than wheel speed', async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  await page.goto('/ar/workshops/family-after-trauma');
+  const portal = page
+    .locator('[data-band-timed][data-band-reveal="portal"] img')
+    .first();
+  await portal.scrollIntoViewIfNeeded();
+  await expect(portal).toHaveAttribute('data-editorial-photo-arrived', '');
+  await expect(portal).toHaveCSS('animation-name', 'editorial-photo-portal');
+  await expect(portal).toHaveCSS('animation-duration', '2.4s');
+  const curtain = page
+    .locator('[data-band-timed][data-band-reveal="curtain"] img')
+    .first();
+  await curtain.scrollIntoViewIfNeeded();
+  await expect(curtain).toHaveAttribute('data-editorial-photo-arrived', '');
+  await expect(curtain).toHaveCSS('animation-name', 'editorial-photo-curtain');
+  await expect(curtain).toHaveCSS('animation-duration', '2.25s');
+});

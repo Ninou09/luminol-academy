@@ -335,6 +335,7 @@ export default async function AboutPage() {
               <Image
                 className={styles.missionPhoto}
                 src={brandSeries.mission.src}
+                data-photo-presentation="lift"
                 alt=""
                 fill
                 sizes="(max-width: 900px) 100vw, 50vw"
@@ -352,6 +353,7 @@ export default async function AboutPage() {
               <Image
                 className={styles.missionPhoto}
                 src={brandSeries.vision.src}
+                data-photo-presentation="depth"
                 alt=""
                 fill
                 sizes="(max-width: 900px) 100vw, 50vw"
