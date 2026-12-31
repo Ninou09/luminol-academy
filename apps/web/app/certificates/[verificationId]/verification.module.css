@@ -80,6 +80,12 @@
   gap: 2rem;
 }
 
+.heading > span,
+.heading p {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .heading p {
   margin: 0;
   padding: 0.45rem 0.7rem;
@@ -113,6 +119,7 @@
 
 .statement h2 {
   margin: 0.7rem 0 1.5rem;
+  overflow-wrap: anywhere;
   font-family: var(--font-display);
   font-size: clamp(3rem, 6vw, 5.5rem);
   font-weight: 500;
@@ -121,6 +128,7 @@
 
 .statement h3 {
   margin: 0.75rem auto 0;
+  overflow-wrap: anywhere;
   color: var(--color-brand-ink-soft);
   font-family: var(--font-display);
   font-size: clamp(1.8rem, 3.5vw, 3rem);
