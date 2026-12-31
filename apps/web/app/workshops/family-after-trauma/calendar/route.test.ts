@@ -13,5 +13,14 @@ describe('workshop calendar download', () => {
     expect(calendar).toContain('DTSTART;TZID=Africa/Algiers:20260925T200000');
     expect(calendar).toContain('DTEND;TZID=Africa/Algiers:20260925T220000');
     expect(calendar).not.toMatch(/volgograd|telegram|t\.me\//i);
+    const physicalLines = calendar.split('\r\n');
+    expect(
+      Math.max(
+        ...physicalLines.map((line) => new TextEncoder().encode(line).length),
+      ),
+    ).toBeLessThanOrEqual(75);
+    expect(calendar.replace(/\r\n[ \t]/g, '')).toContain(
+      'SUMMARY:الأسرة بعد الصدمة النفسية: كيف نفهم ونساند؟\r\n',
+    );
   });
 });

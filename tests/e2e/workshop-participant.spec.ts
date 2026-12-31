@@ -157,4 +157,14 @@ test('calendar download is an Algeria-time event with no joining link', async ({
   expect(calendar).toContain('TZID:Africa/Algiers');
   expect(calendar).toContain('DTSTART;TZID=Africa/Algiers:20260925T200000');
   expect(calendar).not.toMatch(/volgograd|telegram|t\.me\//i);
+  expect(
+    Math.max(
+      ...calendar
+        .split('\r\n')
+        .map((line) => new TextEncoder().encode(line).length),
+    ),
+  ).toBeLessThanOrEqual(75);
+  expect(calendar.replace(/\r\n[ \t]/g, '')).toContain(
+    'SUMMARY:الأسرة بعد الصدمة النفسية: كيف نفهم ونساند؟\r\n',
+  );
 });
