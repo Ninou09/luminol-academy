@@ -336,10 +336,26 @@ export function AssistantChat({
       if (response.status === 429) failure = 'rateLimited';
       if (!response.ok || !response.body)
         throw new Error('Assistant request failed');
+      // A successful HTTP gateway page is not an assistant reply. Accept only
+      // the documented text contract, with a mode allowed by the current choice.
+      const contentType = response.headers
+        .get('Content-Type')
+        ?.split(';')[0]
+        ?.trim()
+        .toLowerCase();
+      const mode = response.headers.get('X-Luminol-Assistant-Mode');
+      if (
+        response.redirected ||
+        contentType !== 'text/plain' ||
+        (mode !== 'local' && mode !== 'provider') ||
+        (mode === 'provider' && choice !== 'external')
+      ) {
+        void response.body.cancel().catch(() => undefined);
+        throw new Error('Assistant response contract failed');
+      }
       const pages = pageSchema.safeParse(
         response.headers.get('X-Luminol-Pages')?.split(','),
       );
-      const mode = response.headers.get('X-Luminol-Assistant-Mode');
       const skill = skillSchema.safeParse(
         response.headers.get('X-Luminol-Assistant-Skill'),
       );
@@ -361,7 +377,7 @@ export function AssistantChat({
           role: 'assistant',
           content: reply,
           pages: pages.data,
-          mode: mode === 'local' || mode === 'provider' ? mode : undefined,
+          mode,
           skill: mode === 'local' ? skill.data : undefined,
         },
       ]);
