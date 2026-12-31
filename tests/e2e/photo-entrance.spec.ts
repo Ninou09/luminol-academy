@@ -98,12 +98,20 @@ for (const [locale, width] of [
     const start = from.evaluate(
       (frame) =>
         new Promise<string>((resolve) => {
-          frame.addEventListener(
-            'animationstart',
-            (event) => resolve((event as AnimationEvent).animationName),
-            { once: true },
-          );
-          window.setTimeout(() => resolve('missing'), 5000);
+          const onStart = (event: Event) => {
+            const animation = event as AnimationEvent;
+            // Ignore the pre-existing scroll-driven photo sheen pseudo-element.
+            if (event.target !== frame || animation.pseudoElement) return;
+            if (animation.animationName !== 'archive-frame-presentation')
+              return;
+            frame.removeEventListener('animationstart', onStart);
+            resolve(animation.animationName);
+          };
+          frame.addEventListener('animationstart', onStart);
+          window.setTimeout(() => {
+            frame.removeEventListener('animationstart', onStart);
+            resolve('missing');
+          }, 8000);
         }),
     );
     await from.evaluate((el) =>
