@@ -41,12 +41,10 @@ beforeEach(() => {
   vi.stubEnv('LUMINOL_ASSISTANT_PROVIDER_ENABLED', '1');
   vi.stubEnv('LUMINOL_ASSISTANT_PROVIDER_DAILY_CALL_LIMIT', '10');
   vi.spyOn(console, 'info').mockImplementation(() => undefined);
-  provider
-    .mockReset()
-    .mockResolvedValue({
-      stop_reason: 'end_turn',
-      content: [{ type: 'text', text: 'Synthetic provider guidance' }],
-    });
+  provider.mockReset().mockResolvedValue({
+    stop_reason: 'end_turn',
+    content: [{ type: 'text', text: 'Synthetic provider guidance' }],
+  });
   cms.mockReset().mockResolvedValue(null);
   limit.mockReset().mockResolvedValue(null);
   reserve.mockReset().mockResolvedValue({ allowed: true });
