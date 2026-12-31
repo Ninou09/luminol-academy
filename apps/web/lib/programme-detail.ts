@@ -1,8 +1,12 @@
 import { z } from 'zod';
 
-import { getSanityConfig, SANITY_PUBLIC_CONTENT_TAG } from './sanity';
+import {
+  buildPublicSanityQueryUrl,
+  getSanityConfig,
+  isPublishedSanityDocumentId,
+  SANITY_PUBLIC_CONTENT_TAG,
+} from './sanity';
 
-const SANITY_API_VERSION = '2024-01-01';
 const programmeLanguageSchema = z.enum(['ar', 'fr', 'en']);
 const schoolSlugSchema = z.enum(['psychology', 'languages', 'training']);
 const fractionSchema = z.number().finite().min(0).max(1);
@@ -71,7 +75,7 @@ const publicProgrammeDetailSchema = z.object({
     .object({ ar: guide, fr: guide, en: guide })
     .nullish()
     .catch(null),
-  _id: z.string().min(1),
+  _id: z.string().min(1).refine(isPublishedSanityDocumentId),
   title: z.string().trim().min(1).max(120),
   summary: z.string().trim().min(1).max(320),
   localizedCopy: localizedProgrammeCopiesSchema,
@@ -124,6 +128,7 @@ export async function getPublicProgrammeBySlug(
     active == true &&
     (!defined(publicUntil) || dateTime(publicUntil) > dateTime(now())) &&
     !(_id in path("drafts.**")) &&
+    !(_id in path("versions.**")) &&
     slug.current == $slug
   ][0] {
     _id,
@@ -169,10 +174,7 @@ export async function getPublicProgrammeBySlug(
     )
   }`;
 
-  const endpoint = new URL(
-    `https://${config.projectId}.api.sanity.io/v${SANITY_API_VERSION}/data/query/${config.dataset}`,
-  );
-  endpoint.searchParams.set('query', query);
+  const endpoint = buildPublicSanityQueryUrl(config, query);
   endpoint.searchParams.set('$slug', JSON.stringify(normalizedSlug));
 
   try {
