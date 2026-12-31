@@ -64,6 +64,7 @@ const skillSchema = z.enum([
   'syllabus-guide',
   'course-orientation',
   'learning-resources',
+  'event-schedule',
 ]);
 
 type Message = {

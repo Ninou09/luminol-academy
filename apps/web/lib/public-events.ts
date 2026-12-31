@@ -44,9 +44,13 @@ export type PublishedEvent = Pick<
   audience?: LuminolEvent['audience'];
 };
 
-async function getPublishedEvents(): Promise<PublishedEvent[]> {
+async function getPublishedEvents(
+  signal?: AbortSignal,
+  strict = false,
+): Promise<PublishedEvent[] | null> {
+  if (signal?.aborted) return null;
   const config = getSanityConfig();
-  if (!config) return [];
+  if (!config) return null;
   const query =
     '*[_type == "academyEvent" && active == true && !(_id in path("drafts.**"))] | order(date asc) { "id": slug.current, title, date, venue, startsAt, endsAt, scheduleStatus, registerHref, billing }';
   const url = new URL(
@@ -56,13 +60,14 @@ async function getPublishedEvents(): Promise<PublishedEvent[]> {
   try {
     const response = await fetch(url, {
       next: { revalidate: 60, tags: [SANITY_PUBLIC_CONTENT_TAG] },
+      ...(signal ? { signal } : {}),
     });
-    if (!response.ok) return [];
+    if (!response.ok) return null;
     const payload = z
       .object({ result: z.array(z.unknown()) })
       .safeParse(await response.json());
-    if (!payload.success) return [];
-    return payload.data.result.flatMap((entry) => {
+    if (!payload.success) return null;
+    const events = payload.data.result.flatMap((entry) => {
       const event = eventSchema.safeParse(entry);
       if (!event.success) return [];
       const {
@@ -92,8 +97,13 @@ async function getPublishedEvents(): Promise<PublishedEvent[]> {
         },
       ];
     });
+    // The assistant must not certify current availability if a malformed
+    // published record could change the result (including a cancellation).
+    return strict && events.length !== payload.data.result.length
+      ? null
+      : events;
   } catch {
-    return [];
+    return null;
   }
 }
 
@@ -104,7 +114,10 @@ function endTime(event: PublishedEvent) {
 }
 
 export async function getPublicEvents() {
-  const published = await getPublishedEvents();
+  return mergePublishedEvents((await getPublishedEvents()) ?? []);
+}
+
+function mergePublishedEvents(published: readonly PublishedEvent[]) {
   const events = new Map<string, PublishedEvent>(
     luminolEvents.map((event) => [event.id, event]),
   );
@@ -126,6 +139,14 @@ export async function getPublicEvents() {
 
 export async function getEventSchedule(now = new Date()) {
   return selectEventSchedule(await getPublicEvents(), now);
+}
+
+// Unlike the public site's static fallback, the assistant can distinguish an
+// unavailable CMS from an empty verified schedule and avoids stale claims.
+export async function getVerifiedEventSchedule(now: Date, signal: AbortSignal) {
+  const published = await getPublishedEvents(signal, true);
+  if (published === null || signal.aborted) return null;
+  return selectEventSchedule(mergePublishedEvents(published), now);
 }
 
 export function isEventScheduled(event: PublishedEvent) {
