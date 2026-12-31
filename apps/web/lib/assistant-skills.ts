@@ -1,5 +1,6 @@
 import type { Locale } from '@luminol/localization';
 import { normaliseQuestion } from './assistant-text';
+import { resolveSupportNavigation } from './assistant-support-navigation';
 import { founderPath, founderTeachingLanguageCopy } from './founder';
 import {
   reviewedProgrammeOutlines,
@@ -16,7 +17,8 @@ export type AssistantSkill = {
     | 'compare-programmes'
     | 'syllabus-guide'
     | 'course-orientation'
-    | 'learning-resources';
+    | 'learning-resources'
+    | 'support-navigation';
   text: string;
   pages: string[];
 };
@@ -234,6 +236,8 @@ export function resolveAssistantSkill(
   question: string,
   locale: Locale,
 ): AssistantSkill | null {
+  const support = resolveSupportNavigation(question, locale);
+  if (support) return support;
   const text = normaliseQuestion(question);
   // Merely requesting general knowledge about a therapy is not a course enquiry.
   const matches = matchingReviewedProgrammes(question);

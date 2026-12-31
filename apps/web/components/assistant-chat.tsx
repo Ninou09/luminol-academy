@@ -21,6 +21,7 @@ const assistantPageTitles = new Map<string, Record<Locale, { title: string }>>([
   ...(
     [
       '/contact',
+      '/privacy',
       '/consultations',
       '/programmes',
       '/psy-library',
@@ -64,6 +65,7 @@ const skillSchema = z.enum([
   'syllabus-guide',
   'course-orientation',
   'learning-resources',
+  'support-navigation',
 ]);
 
 type Message = {
