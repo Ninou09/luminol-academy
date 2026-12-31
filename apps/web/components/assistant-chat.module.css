@@ -486,6 +486,17 @@
 .handoff .human {
   color: var(--color-brand-surface);
 }
+.stopNotice {
+  margin: 0.25rem 0;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--assistant-rule);
+  border-radius: 0.65rem;
+  background: var(--assistant-surface);
+  color: var(--assistant-cream);
+  font-size: 0.86rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
 .panel:dir(rtl) :is(.head strong, .consent h2) {
   font-family: var(--font-arabic);
 }

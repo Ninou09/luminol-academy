@@ -91,6 +91,8 @@ const copy: Record<
     stopExternal: string;
     placeholder: string;
     send: string;
+    stopReply: string;
+    stoppedReply: string;
     human: string;
     greeting: string;
     suggestions: readonly string[];
@@ -118,6 +120,8 @@ const copy: Record<
     stopExternal: 'Stop external AI',
     placeholder: 'Ask about Luminol or learning…',
     send: 'Send',
+    stopReply: 'Stop reply',
+    stoppedReply: 'Request stopped. You can edit your message and try again.',
     human: 'Talk to a person',
     greeting: 'Hello! Ask me about Luminol or a general learning question.',
     suggestions: [
@@ -150,6 +154,9 @@ const copy: Record<
     stopExternal: 'Arrêter l’IA externe',
     placeholder: 'Votre question…',
     send: 'Envoyer',
+    stopReply: 'Arrêter la réponse',
+    stoppedReply:
+      'Demande arrêtée. Vous pouvez modifier votre message et réessayer.',
     human: 'Parler à une personne',
     greeting:
       'Bonjour ! Posez-moi une question sur Luminol ou sur l’apprentissage.',
@@ -185,6 +192,8 @@ const copy: Record<
     stopExternal: 'إيقاف الذكاء الاصطناعي الخارجي',
     placeholder: 'اكتب سؤالك هنا…',
     send: 'إرسال',
+    stopReply: 'إيقاف الرد',
+    stoppedReply: 'تم إيقاف الطلب. يمكنك تعديل رسالتك والمحاولة مرة أخرى.',
     human: 'تحدّث مع شخص',
     greeting: 'مرحبًا! اسألني عن لومينول أو اطرح سؤالًا تعليميًا عامًا.',
     suggestions: [
@@ -230,6 +239,12 @@ export function AssistantChat({
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const inFlight = useRef<AbortController | null>(null);
+  const pendingTurn = useRef<{
+    controller: AbortController;
+    previous: Message[];
+    content: string;
+  } | null>(null);
+  const [stopNotice, setStopNotice] = useState(false);
   const [sendError, setSendError] = useState<'error' | 'rateLimited' | null>(
     null,
   );
@@ -249,7 +264,7 @@ export function AssistantChat({
 
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
-  }, [messages, sendError]);
+  }, [messages, sendError, stopNotice]);
 
   useEffect(() => {
     if (!open) return;
@@ -288,7 +303,9 @@ export function AssistantChat({
   function changePrivacyChoice() {
     const active = inFlight.current;
     inFlight.current = null;
+    pendingTurn.current = null;
     active?.abort();
+    setStopNotice(false);
     setBusy(false);
     setMessages([]);
     setInput('');
@@ -303,16 +320,35 @@ export function AssistantChat({
     }
   }
 
+  function stopReply() {
+    const active = inFlight.current;
+    const pending = pendingTurn.current;
+    if (!active || !pending || pending.controller !== active) return;
+    // Invalidate the request before aborting: a response already queued by
+    // the browser must not overwrite the restored history or a subsequent turn.
+    inFlight.current = null;
+    pendingTurn.current = null;
+    active.abort();
+    setMessages(pending.previous);
+    setInput((draft) => draft || pending.content);
+    setBusy(false);
+    setSendError(null);
+    setStopNotice(true);
+    inputRef.current?.focus();
+  }
+
   async function ask(question: string) {
     const content = question.trim();
     if (!content || !choice || inFlight.current) return;
     const controller = new AbortController();
     inFlight.current = controller;
+    pendingTurn.current = { controller, previous: messages, content };
     const history: Message[] = [...messages, { role: 'user', content }];
     setMessages([...history, { role: 'assistant', content: '' }]);
     setInput('');
     setBusy(true);
     setSendError(null);
+    setStopNotice(false);
     let failure: 'error' | 'rateLimited' = 'error';
     try {
       const response = await fetch('/api/assistant', {
@@ -374,6 +410,7 @@ export function AssistantChat({
     } finally {
       if (inFlight.current === controller) {
         inFlight.current = null;
+        pendingTurn.current = null;
         setBusy(false);
       }
     }
@@ -515,6 +552,11 @@ export function AssistantChat({
                 {text[sendError]}
               </p>
             ) : null}
+            {stopNotice ? (
+              <p className={styles.stopNotice} role="status">
+                {text.stoppedReply}
+              </p>
+            ) : null}
             <button
               type="button"
               className={guideStyles.trigger}
@@ -579,23 +621,44 @@ export function AssistantChat({
               dir="auto"
             />
             <button
-              type="submit"
-              disabled={busy || !input.trim()}
+              type={busy ? 'button' : 'submit'}
+              disabled={!busy && !input.trim()}
+              onClick={
+                busy
+                  ? (event) => {
+                      // The same element may become a submit button during this
+                      // event's React commit. Cancel its default submission first.
+                      event.preventDefault();
+                      stopReply();
+                    }
+                  : undefined
+              }
               className={styles.primary}
             >
-              {text.send}
-              <svg
-                className={styles.arrow}
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M3 11.5 21 3l-8.5 18-2.6-7.4L3 11.5Z M10 13.5 21 3" />
-              </svg>
+              {busy ? text.stopReply : text.send}
+              {busy ? (
+                <svg
+                  className={styles.arrow}
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                >
+                  <rect x="6" y="6" width="12" height="12" rx="2" />
+                </svg>
+              ) : (
+                <svg
+                  className={styles.arrow}
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M3 11.5 21 3l-8.5 18-2.6-7.4L3 11.5Z M10 13.5 21 3" />
+                </svg>
+              )}
             </button>
           </form>
           <div className={styles.handoff}>
@@ -614,6 +677,7 @@ export function AssistantChat({
                   setMessages([]);
                   setInput('');
                   setSendError(null);
+                  setStopNotice(false);
                   setGuide(null);
                   guideOrigin.current = null;
                   inputRef.current?.focus();
