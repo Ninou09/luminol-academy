@@ -14,6 +14,11 @@ import {
   resolveAssistantFollowUp,
 } from '../../../lib/assistant-skills';
 import { getPublicProgrammes } from '../../../lib/sanity';
+import { getVerifiedEventSchedule } from '../../../lib/public-events';
+import {
+  eventScheduleAnswer,
+  isEventScheduleQuestion,
+} from '../../../lib/assistant-event-schedule';
 import {
   assistantPriceReply,
   assistantProviderDailyLimit,
@@ -168,6 +173,23 @@ export async function POST(request: Request): Promise<Response> {
   if (teachingLanguage) {
     headers.set('X-Luminol-Assistant-Skill', 'founder-teaching-language');
     return replyWith('local', teachingLanguage);
+  }
+  if (isEventScheduleQuestion(question)) {
+    headers.set('X-Luminol-Pages', '/events,/contact');
+    // No external call without a working shared rate limit. Only the public
+    // event CMS is queried, never the paid model or a private student record.
+    const snapshot =
+      limit || request.signal.aborted
+        ? null
+        : await getVerifiedEventSchedule(
+            new Date(),
+            AbortSignal.any([
+              request.signal,
+              AbortSignal.timeout(CMS_TIMEOUT_MS),
+            ]),
+          ).catch(() => null);
+    if (snapshot) headers.set('X-Luminol-Assistant-Skill', 'event-schedule');
+    return replyWith('local', eventScheduleAnswer(snapshot, locale));
   }
   const directSkill = resolveAssistantSkill(question, locale);
   // The immediate previous visitor turn is the only context eligible for a
