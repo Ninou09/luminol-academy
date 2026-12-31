@@ -8,6 +8,7 @@ import { useSubmissionRetry } from '../lib/use-submission-retry';
 import {
   PUBLIC_SUBMISSION_TIMEOUT_MS,
   publicSubmissionUnconfirmed,
+  readPublicSubmissionReceipt,
 } from '../lib/public-submission-feedback';
 import type { Locale } from '@luminol/localization';
 import { useRef, useState, type FormEvent } from 'react';
@@ -93,7 +94,6 @@ export function NewsletterSignup({
     const form = event.currentTarget;
     const data = new FormData(form);
     setState('sending');
-    let timeout: AbortSignal | undefined;
     try {
       const token = data.get('cf-turnstile-response');
       const body = JSON.stringify({
@@ -103,7 +103,7 @@ export function NewsletterSignup({
         website: data.get('website') ?? '',
       });
       const key = retry.keyFor(body);
-      timeout = AbortSignal.timeout(PUBLIC_SUBMISSION_TIMEOUT_MS);
+      const timeout = AbortSignal.timeout(PUBLIC_SUBMISSION_TIMEOUT_MS);
       const response = await fetch('/api/newsletter', {
         method: 'POST',
         headers: {
@@ -116,12 +116,16 @@ export function NewsletterSignup({
         body,
         signal: timeout,
       });
-      if (!response.ok) throw new Error('failed');
+      const receipt = await readPublicSubmissionReceipt(response, 'subscribed');
+      if (!receipt.confirmed) {
+        setState(response.ok ? 'unconfirmed' : 'error');
+        return;
+      }
       retry.complete();
       form.reset();
       setState('success');
     } catch {
-      setState(timeout?.aborted ? 'unconfirmed' : 'error');
+      setState('unconfirmed');
     } finally {
       submissionLock.current = false;
       setChallenge((value) => value + 1);

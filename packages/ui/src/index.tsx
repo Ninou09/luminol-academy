@@ -172,3 +172,52 @@ export function Wordmark({ className }: { className?: string }) {
     </span>
   );
 }
+
+export function RecoveryScreen({
+  title,
+  body,
+  homeHref,
+  homeLabel,
+  retry,
+}: {
+  title: string;
+  body: string;
+  homeHref: string;
+  homeLabel: string;
+  retry?: { label: string; action: () => void };
+}) {
+  return (
+    <main className="grid min-h-dvh place-items-center px-4 py-8 text-start">
+      <section
+        aria-labelledby="recovery-title"
+        className="rounded-card border-brand-line bg-brand-surface shadow-elevated w-full max-w-xl border p-5 sm:p-8"
+      >
+        <p className="text-brand-gold-dark mb-3 text-sm font-semibold">
+          Luminol Academy
+        </p>
+        <h1
+          id="recovery-title"
+          className="text-2xl leading-tight font-semibold break-words sm:text-3xl"
+        >
+          {title}
+        </h1>
+        <p
+          className="text-brand-ink-soft mt-4 leading-relaxed"
+          role={retry ? 'alert' : undefined}
+        >
+          {body}
+        </p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          {retry && (
+            <Button type="button" onClick={retry.action}>
+              {retry.label}
+            </Button>
+          )}
+          <ButtonLink href={homeHref} variant={retry ? 'secondary' : 'primary'}>
+            {homeLabel}
+          </ButtonLink>
+        </div>
+      </section>
+    </main>
+  );
+}

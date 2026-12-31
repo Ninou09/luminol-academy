@@ -8,6 +8,7 @@ import { useSubmissionRetry } from '../lib/use-submission-retry';
 import {
   PUBLIC_SUBMISSION_TIMEOUT_MS,
   publicSubmissionUnconfirmed,
+  readPublicSubmissionReceipt,
 } from '../lib/public-submission-feedback';
 import { TurnstileField } from './turnstile-field';
 import { localizeHref, type Locale } from '@luminol/localization';
@@ -232,7 +233,6 @@ export function EnquiryForm({
     setSubmission({ status: 'submitting', message: copy.sending });
     const turnstileToken = formData.get('cf-turnstile-response');
 
-    let timeout: AbortSignal | undefined;
     try {
       const body = JSON.stringify({
         name: formData.get('name'),
@@ -261,7 +261,7 @@ export function EnquiryForm({
         website: formData.get('website'),
       });
       const key = retry.keyFor(body);
-      timeout = AbortSignal.timeout(PUBLIC_SUBMISSION_TIMEOUT_MS);
+      const timeout = AbortSignal.timeout(PUBLIC_SUBMISSION_TIMEOUT_MS);
       const response = await fetch('/api/enquiries', {
         method: 'POST',
         headers: {
@@ -275,10 +275,7 @@ export function EnquiryForm({
         signal: timeout,
       });
 
-      const payload = (await response.json()) as {
-        submitted?: boolean;
-        code?: string;
-      };
+      const payload = await readPublicSubmissionReceipt(response, 'submitted');
       if (payload.code === 'programme_intake_unavailable') {
         setSubmission({ status: 'error', message: interest.unavailable });
         return;
@@ -306,7 +303,15 @@ export function EnquiryForm({
         setSubmission({ status: 'error', message: message[locale] });
         return;
       }
-      if (!response.ok || !payload.submitted) throw new Error(copy.error);
+      if (!payload.confirmed) {
+        setSubmission({
+          status: 'error',
+          message: response.ok
+            ? publicSubmissionUnconfirmed[locale]
+            : copy.error,
+        });
+        return;
+      }
 
       const destination = requiresEmail ? contacts.email : contacts.phone;
       retry.complete();
@@ -364,9 +369,7 @@ export function EnquiryForm({
     } catch {
       setSubmission({
         status: 'error',
-        message: timeout?.aborted
-          ? publicSubmissionUnconfirmed[locale]
-          : copy.error,
+        message: publicSubmissionUnconfirmed[locale],
       });
     } finally {
       setChallenge((value) => value + 1);
