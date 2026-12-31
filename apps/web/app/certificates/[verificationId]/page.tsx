@@ -88,21 +88,24 @@ export default async function CertificateVerificationPage({
           className={styles.certificate}
           aria-labelledby="certificate-title"
         >
-          <div className={styles.seal} aria-hidden="true">
-            <GlassIcon name="certificate-seal" size="md" />L
-          </div>
+          {valid ? (
+            <div className={styles.seal} aria-hidden="true">
+              <GlassIcon name="certificate-seal" size="md" />L
+            </div>
+          ) : null}
           <div className={styles.heading}>
-            <span>{certificate.issuerNameSnapshot}</span>
+            <span dir="auto">{certificate.issuerNameSnapshot}</span>
             <p className={valid ? styles.valid : styles.revoked}>
               {valid ? copy.validCredential : copy.revokedCredential}
             </p>
           </div>
+          {!valid && <p className={styles.notice}>{copy.revokedNotice}</p>}
           <div className={styles.statement}>
-            <p>{copy.certifies}</p>
-            <h2 id="certificate-title">
+            {valid && <p>{copy.certifies}</p>}
+            <h2 id="certificate-title" dir="auto">
               {certificate.recipientNameSnapshot ?? certificate.recipientName}
             </h2>
-            <p>{copy.completed}</p>
+            {valid && <p>{copy.completed}</p>}
             <h3 dir="auto">{certificate.courseTitleSnapshot}</h3>
           </div>
           <dl className={styles.details}>
@@ -123,12 +126,11 @@ export default async function CertificateVerificationPage({
             <div>
               <dt>{copy.serial}</dt>
               <dd>
-                <code>{certificate.serialNumber}</code>
+                <code dir="ltr">{certificate.serialNumber}</code>
               </dd>
             </div>
           </dl>
           <p>{copy.scopeNotice}</p>
-          {!valid && <p className={styles.notice}>{copy.revokedNotice}</p>}
         </section>
 
         <aside
