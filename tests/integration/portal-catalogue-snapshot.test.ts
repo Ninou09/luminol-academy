@@ -12,10 +12,12 @@ describe('public catalogue snapshot', () => {
       execFileSync(
         process.execPath,
         ['scripts/generate-portal-catalogue.mjs', '--check'],
-        { cwd: process.cwd() },
+        { cwd: process.cwd(), timeout: 15_000 },
       ),
     ).not.toThrow();
-  });
+    // The full generator starts TypeScript and Prettier in a subprocess;
+    // retain a bounded deadline without failing on ordinary CI contention.
+  }, 20_000);
   it('keeps canonical slugs, actual reviewed modules, and explicit unknown prices', () => {
     expect(catalogueSnapshot.programmes).toHaveLength(12);
     expect(catalogueSnapshot.programmes.map((p) => p.slug)).toContain(

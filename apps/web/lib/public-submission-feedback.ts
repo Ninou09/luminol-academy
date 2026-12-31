@@ -8,3 +8,28 @@ export const publicSubmissionUnconfirmed: Record<Locale, string> = {
   fr: 'Nous n’avons pas pu confirmer la réception. Vos informations sont conservées dans le formulaire. Veuillez réessayer la même demande.',
   ar: 'تعذّر تأكيد الاستلام. لا تزال بياناتك في النموذج. يُرجى إعادة إرسال الطلب نفسه.',
 };
+
+/** A successful HTTP status alone does not establish that the request was saved. */
+export async function readPublicSubmissionReceipt(
+  response: Response,
+  flag: 'submitted' | 'subscribed',
+): Promise<{ confirmed: boolean; code?: string }> {
+  let payload: unknown;
+  try {
+    payload = await response.json();
+  } catch {
+    return { confirmed: false };
+  }
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload))
+    return { confirmed: false };
+
+  const record = payload as Record<string, unknown>;
+  return {
+    confirmed:
+      response.ok &&
+      record[flag] === true &&
+      !('code' in record) &&
+      !('error' in record),
+    ...(typeof record.code === 'string' ? { code: record.code } : {}),
+  };
+}

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 export { getAttendanceCertificateCopy } from './certificates';
+export { getRecoveryCopy } from './recovery';
 
 export const SUPPORTED_LOCALES = ['ar', 'fr', 'en'] as const;
 export const localeSchema = z.enum(SUPPORTED_LOCALES);
