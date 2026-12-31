@@ -235,3 +235,90 @@ html[data-motion='reduced'] {
     opacity: 1;
   }
 }
+
+/* Learning at Luminol: the original whole-frame presentation, with a top
+   arrival between the diagonal slides. Separate from image-level reveals. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  html[data-motion='full'] [data-archive-presentation] {
+    --archive-x: -24%;
+    --archive-y: 8%;
+    --archive-angle: -3.5deg;
+    --archive-delay: 0ms;
+  }
+  html[data-motion='full'] [data-archive-presentation]:nth-child(3n + 2) {
+    --archive-x: 0%;
+    --archive-y: -28%;
+    --archive-angle: 0deg;
+  }
+  html[data-motion='full'] [data-archive-presentation]:nth-child(3n) {
+    --archive-x: 24%;
+    --archive-angle: 3.5deg;
+  }
+  html[dir='rtl'][data-motion='full'] [data-archive-presentation] {
+    --archive-x: 24%;
+    --archive-angle: 3.5deg;
+  }
+  html[dir='rtl'][data-motion='full']
+    [data-archive-presentation]:nth-child(3n + 2) {
+    --archive-x: 0%;
+    --archive-angle: 0deg;
+  }
+  html[dir='rtl'][data-motion='full']
+    [data-archive-presentation]:nth-child(3n) {
+    --archive-x: -24%;
+    --archive-angle: -3.5deg;
+  }
+  html[data-motion='full'] [data-archive-presentation]:nth-child(2) {
+    --archive-delay: 240ms;
+  }
+  html[data-motion='full'] [data-archive-presentation]:nth-child(3) {
+    --archive-delay: 480ms;
+  }
+  html[data-motion='full'] [data-archive-presentation]:nth-child(4) {
+    --archive-delay: 720ms;
+  }
+  @media (max-width: 625px) {
+    html[data-motion='full'] [data-archive-presentation] {
+      --archive-x: -12%;
+    }
+    html[data-motion='full'] [data-archive-presentation]:nth-child(3n + 2) {
+      --archive-x: 0%;
+    }
+    html[data-motion='full'] [data-archive-presentation]:nth-child(3n) {
+      --archive-x: 12%;
+    }
+    html[dir='rtl'][data-motion='full'] [data-archive-presentation] {
+      --archive-x: 12%;
+    }
+    html[dir='rtl'][data-motion='full']
+      [data-archive-presentation]:nth-child(3n + 2) {
+      --archive-x: 0%;
+    }
+    html[dir='rtl'][data-motion='full']
+      [data-archive-presentation]:nth-child(3n) {
+      --archive-x: -12%;
+    }
+  }
+  html[data-motion='full']
+    [data-archive-presentation='pending']:not(:focus-within) {
+    transform: translate(var(--archive-x), var(--archive-y))
+      rotate(var(--archive-angle)) scale(0.9);
+    opacity: 0.16;
+  }
+  html[data-motion='full']
+    [data-archive-presentation='arrived']:not(:focus-within) {
+    animation: archive-frame-presentation 2.1s
+      cubic-bezier(0.215, 0.61, 0.355, 1) var(--archive-delay) backwards;
+  }
+}
+@keyframes archive-frame-presentation {
+  from {
+    transform: translate(var(--archive-x), var(--archive-y))
+      rotate(var(--archive-angle)) scale(0.9);
+    opacity: 0.16;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
