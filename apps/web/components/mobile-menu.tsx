@@ -127,6 +127,8 @@ export function MobileMenu({
 
   const localPath = pathname.replace(/^\/(en|fr|ar)(?=\/|$)/, '') || '/';
 
+  // The portal is only available after hydration. A visible but enabled
+  // SSR button otherwise silently loses a visitor's first click.
   return (
     <>
       <button
@@ -136,8 +138,10 @@ export function MobileMenu({
         aria-expanded={open}
         aria-controls="mobile-menu-panel"
         aria-label={open ? closeLabel : openLabel}
+        disabled={!mounted}
+        aria-busy={!mounted || undefined}
         data-open={open || undefined}
-        onClick={() => setOpen(!open)}
+        onClick={() => setOpen((value) => !value)}
       >
         <span />
         <span />
