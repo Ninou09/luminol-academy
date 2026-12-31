@@ -116,6 +116,7 @@ describe('private Zoom participant entrypoint', () => {
       const response = await POST(request(origin), params());
       expect(response.status).toBe(404);
       expect(response.headers.has('location')).toBe(false);
+      expect(await response.text()).toBe('');
       expect(mocks.requireUser).not.toHaveBeenCalled();
       expect(mocks.findFirst).not.toHaveBeenCalled();
     },
@@ -189,12 +190,77 @@ describe('private Zoom participant entrypoint', () => {
     expect(mocks.findFirst).not.toHaveBeenCalled();
   });
 
-  it('hides database failure text and never emits a URL on failure', async () => {
+  it.each([
+    ['en', 'ltr', 'This session is unavailable'],
+    ['fr', 'ltr', 'Cette séance est indisponible'],
+    ['ar', 'rtl', 'هذه الجلسة غير متاحة'],
+  ] as const)(
+    'shows a private, equivalent recovery page for unavailable same-origin joins (%s)',
+    async (locale, dir, title) => {
+      const joinRequest = new Request(
+        `https://portal.example.test/${locale}/schedule/synthetic-private-id/join?pwd=DO_NOT_REFLECT`,
+        {
+          method: 'POST',
+          headers: { origin: 'https://portal.example.test' },
+        },
+      );
+      const unknown = await POST(joinRequest, params('synthetic-private-id'));
+      const body = await unknown.text();
+      expect(unknown.status).toBe(404);
+      expect(unknown.headers.get('cache-control')).toBe('private, no-store');
+      expect(unknown.headers.get('referrer-policy')).toBe('no-referrer');
+      expect(unknown.headers.get('content-type')).toContain('text/html');
+      expect(unknown.headers.get('content-security-policy')).toContain(
+        "default-src 'none'",
+      );
+      expect(unknown.headers.has('location')).toBe(false);
+      expect(body).toContain(`<html lang="${locale}" dir="${dir}">`);
+      expect(body).toContain(title);
+      expect(body).toContain(`href="/${locale}/schedule"`);
+      expect(body).not.toContain('synthetic-private-id');
+      expect(body).not.toContain('DO_NOT_REFLECT');
+      expect(body).not.toContain('zoom.us');
+      expect(body).not.toMatch(/<script|https?:\/\//i);
+      mocks.requireUser.mockRejectedValue(new AuthorizationError());
+      const unauthorized = await POST(joinRequest, params('other-learner'));
+      expect(unauthorized.status).toBe(404);
+      expect(await unauthorized.text()).toBe(body);
+      vi.stubEnv('LUMINOL_ZOOM_PARTICIPANT_LINKS_ENABLED', '0');
+      mocks.requireUser.mockClear();
+      mocks.findFirst.mockClear();
+      const disabled = await POST(joinRequest, params('disabled-session'));
+      expect(disabled.status).toBe(404);
+      expect(await disabled.text()).toBe(body);
+      expect(mocks.requireUser).not.toHaveBeenCalled();
+      expect(mocks.findFirst).not.toHaveBeenCalled();
+    },
+  );
+
+  it('hides database failure text and shows safe recovery without emitting a participant URL', async () => {
     mocks.findFirst.mockRejectedValue(new Error(participant));
     const response = await POST(request(), params());
     expect(response.status).toBe(503);
     expect(response.headers.has('location')).toBe(false);
-    expect(await response.text()).toBe('');
+    const body = await response.text();
+    expect(body).toContain('Temporarily unavailable');
+    expect(body).toContain('href="/en/schedule"');
+    expect(body).not.toContain(participant);
+    expect(body).not.toContain('session-1');
+    expect(body).not.toMatch(/<script|https?:\/\//i);
+  });
+
+  it('uses the trusted localized route header when middleware rewrites the path', async () => {
+    const response = await POST(
+      new Request('https://portal.example.test/schedule/session-1/join', {
+        method: 'POST',
+        headers: {
+          origin: 'https://portal.example.test',
+          'x-luminol-locale': 'ar',
+        },
+      }),
+      params(),
+    );
+    expect(await response.text()).toContain('href="/ar/schedule"');
   });
 
   it('requests only session IDs for eligible list metadata, never a meeting URL', async () => {

@@ -213,6 +213,8 @@ the page HTML, list, public calendar, audit history or response body. The
 learner must be signed in, and this policy remains independent of any later
 payment-evidence integration.
 
+A same-origin failed join now shows a static, localized recovery page (EN/FR/AR) with a link back to the schedule. Disabled, unknown, ineligible and unauthorized joins remain indistinguishable `404` responses for the same locale; dependency failures remain `503`. The page is private/no-store/no-referrer and contains no request or session data, participant URI, exception text, script or external resource. Cross-origin or missing-Origin requests still return empty `404` responses and perform no protected lookups. A successful `303` still has an empty body.
+
 A shared Zoom participant URI can be copied by a recipient after the
 authorized redirect; the portal cannot enforce subsequent provider-side
 attendance. Use Zoom-side attendance controls appropriate to the academy
