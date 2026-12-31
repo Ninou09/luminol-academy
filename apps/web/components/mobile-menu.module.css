@@ -19,6 +19,10 @@
     background: rgb(255 255 255 / 0.06);
     cursor: pointer;
   }
+  .toggle:disabled {
+    opacity: 0.65;
+    cursor: wait;
+  }
   .toggle span {
     display: block;
     width: 1.15rem;
