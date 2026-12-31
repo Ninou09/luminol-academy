@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
 
 import { getProgrammeSlugFromPathname } from '../lib/programme-enquiry';
+import { observeEditorialPhotos } from '../lib/editorial-photo-motion';
 
 type MotionMode = 'full' | 'reduced';
 
@@ -137,6 +138,11 @@ export function PublicMotionController() {
       for (const element of elements) delete element.dataset.revealState;
       for (const heading of headings) delete heading.dataset.titleArrived;
     };
+  }, [allowMotion, pathname]);
+
+  useEffect(() => {
+    if (!allowMotion) return;
+    return observeEditorialPhotos(pathname);
   }, [allowMotion, pathname]);
 
   return null;

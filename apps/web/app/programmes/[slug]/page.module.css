@@ -1343,8 +1343,8 @@
     transparent
   );
   --course-type-shadow:
-    0 1px 3px var(--color-brand-night), 0 1px 10px var(--color-brand-night),
-    0 3px 20px color-mix(in srgb, var(--color-brand-night) 76%, transparent);
+    0 1px 4px color-mix(in srgb, var(--color-brand-night) 75%, transparent),
+    0 2px 12px color-mix(in srgb, var(--color-brand-night) 44%, transparent);
 }
 .page[data-programme-theme] .hero {
   padding-block: clamp(1.65rem, 3vw, 3rem) clamp(1.65rem, 3vw, 3.2rem);
@@ -1361,20 +1361,12 @@
   position: absolute;
   z-index: -1;
   pointer-events: none;
-  inset: -2.3rem -3rem;
+  inset: -4rem -5rem;
   background: radial-gradient(
-    ellipse at 38% 50%,
-    color-mix(in srgb, var(--color-brand-night) 77%, transparent),
-    color-mix(in srgb, var(--color-brand-night) 43%, transparent) 46%,
-    transparent 76%
-  );
-}
-:global(html[dir='rtl']) .page[data-programme-theme] .heroCopy::before {
-  background: radial-gradient(
-    ellipse at 62% 50%,
-    color-mix(in srgb, var(--color-brand-night) 77%, transparent),
-    color-mix(in srgb, var(--color-brand-night) 43%, transparent) 46%,
-    transparent 76%
+    ellipse 50% 50% at center,
+    color-mix(in srgb, var(--color-brand-night) 58%, transparent),
+    color-mix(in srgb, var(--color-brand-night) 28%, transparent) 36%,
+    transparent 100%
   );
 }
 .page[data-programme-theme] .heroCopy h1 {
@@ -1584,13 +1576,13 @@
 .galleryIntro::before {
   content: '';
   position: absolute;
-  inset: -1.6rem -2rem;
+  inset: -3.2rem -4rem;
   z-index: -1;
   pointer-events: none;
   background: radial-gradient(
-    ellipse,
-    color-mix(in srgb, var(--color-brand-night) 58%, transparent),
-    transparent 74%
+    ellipse 50% 50% at center,
+    color-mix(in srgb, var(--color-brand-night) 40%, transparent) 0%,
+    transparent 100%
   );
 }
 .galleryNote {
@@ -1708,7 +1700,7 @@
     gap: 1.35rem;
   }
   .page[data-programme-theme] .heroCopy::before {
-    inset: -1.4rem -1.5rem;
+    inset: -3rem -2.5rem;
   }
   .page[data-programme-theme] .heroCopy h1 {
     font-size: clamp(1.85rem, 7vw, 2.55rem);
@@ -1902,9 +1894,9 @@
 }
 @keyframes programme-photo-arrival {
   from {
-    opacity: 0.78;
-    clip-path: inset(5% 7% 5% 7% round 1rem);
-    transform: scale(1.035);
+    opacity: 0.58;
+    clip-path: inset(13% 15% 13% 15% round 1rem);
+    transform: scale(0.94);
   }
   to {
     opacity: 1;
@@ -2340,8 +2332,8 @@
   border-radius: 0.5rem 2rem;
   background: radial-gradient(
     ellipse at center,
-    var(--course-panel),
-    transparent 76%
+    color-mix(in srgb, var(--course-panel) 65%, transparent),
+    transparent 68%
   );
   color: var(--color-editorial-cream);
 }
@@ -3387,8 +3379,8 @@
 }
 @keyframes course-photo-lift {
   from {
-    opacity: 0.88;
-    transform: translateY(12px);
+    opacity: 0.58;
+    transform: translateY(18px) scale(0.95);
   }
   to {
     opacity: 1;
@@ -3397,8 +3389,8 @@
 }
 @keyframes course-photo-depth {
   from {
-    opacity: 0.92;
-    transform: scale(1.055);
+    opacity: 0.68;
+    transform: scale(0.88);
   }
   to {
     opacity: 1;
@@ -3407,9 +3399,9 @@
 }
 @keyframes course-photo-glide {
   from {
-    opacity: 0.9;
-    clip-path: inset(0 6% 0 6%);
-    transform: translateX(6px);
+    opacity: 0.62;
+    clip-path: inset(0 10% 0 10%);
+    transform: translateX(16px) scale(0.94);
   }
   to {
     opacity: 1;

@@ -71,3 +71,63 @@ test('reduced motion keeps photo content static and does not add dynamic entranc
   await expect(photo).toHaveCSS('animation-name', 'none');
   await expect(page.locator('[data-photo-entrance]')).toHaveCount(0);
 });
+
+test('Learning archive photographs actually animate as they enter and keep their layout', async ({
+  page,
+}) => {
+  await page.goto('/en');
+  const gallery = page.locator('[aria-labelledby="home-archive-title"]');
+  const photos = gallery.locator('img[data-editorial-photo]');
+  await expect(photos).toHaveCount(4);
+  expect(
+    new Set(
+      await photos.evaluateAll((images) =>
+        images.map((image) => image.getAttribute('data-editorial-photo')),
+      ),
+    ).size,
+  ).toBe(4);
+  const first = photos.first();
+  const started = first.evaluate(
+    (image) =>
+      new Promise<string>((resolve) => {
+        image.addEventListener(
+          'animationstart',
+          (event) => resolve((event as AnimationEvent).animationName),
+          { once: true },
+        );
+        window.setTimeout(() => resolve('missing'), 5000);
+      }),
+  );
+  await first.scrollIntoViewIfNeeded();
+  await expect(first).toHaveAttribute('data-editorial-photo-arrived', '');
+  expect(await started).toMatch(/^editorial-photo-/);
+  await expect(first).toBeVisible();
+  await expect(gallery).toHaveCSS('isolation', 'isolate');
+  expect(
+    await gallery.evaluate(
+      (section) => getComputedStyle(section, '::before').backgroundImage,
+    ),
+  ).toContain('radial-gradient');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    390,
+  );
+});
+
+test('catalogue cards use editorial motion for covers and reduced motion remains immediately readable', async ({
+  page,
+}) => {
+  await page.goto('/fr/programmes');
+  const card =
+    ':is([data-programme-card], [data-programme-outline-card], [data-paid-training-card])';
+  const covers = page.locator(`${card} img[data-editorial-photo]`);
+  await expect(covers.first()).toBeAttached();
+  await covers.first().scrollIntoViewIfNeeded();
+  await expect(covers.first()).toHaveAttribute(
+    'data-editorial-photo-arrived',
+    '',
+  );
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced');
+  await expect(page.locator('img[data-editorial-photo]')).toHaveCount(0);
+  await expect(page.locator(`${card} img`).first()).toBeVisible();
+});
