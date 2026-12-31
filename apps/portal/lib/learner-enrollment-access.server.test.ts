@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => {
   const enrollmentUpdateMany = vi.fn();
   const enrollmentFindUniqueOrThrow = vi.fn();
   const learningFindMany = vi.fn();
+  const learningFindUnique = vi.fn();
   const learningUpsert = vi.fn();
   const learningCount = vi.fn();
   const lessonFindFirst = vi.fn();
@@ -20,6 +21,7 @@ const mocks = vi.hoisted(() => {
     enrollmentUpdateMany,
     enrollmentFindUniqueOrThrow,
     learningFindMany,
+    learningFindUnique,
     learningUpsert,
     learningCount,
     lessonFindFirst,
@@ -36,6 +38,7 @@ const mocks = vi.hoisted(() => {
       },
       learningRecord: {
         findMany: learningFindMany,
+        findUnique: learningFindUnique,
         upsert: learningUpsert,
         count: learningCount,
       },
@@ -88,6 +91,7 @@ beforeEach(() => {
   mocks.enrollmentFindMany.mockResolvedValue([]);
   mocks.sessionsFindMany.mockResolvedValue([]);
   mocks.lessonFindFirst.mockResolvedValue(null);
+  mocks.learningFindUnique.mockResolvedValue(null);
 });
 
 afterEach(() => vi.useRealTimers());
@@ -170,6 +174,76 @@ describe('learner paid-content authorization queries', () => {
       where: { ...active, courseId: 'course-id' },
       data: { status: 'COMPLETED', completedAt: now },
     });
+    expect(mocks.eventCreate).toHaveBeenCalledTimes(1);
+  });
+
+  it('preserves the original completion timestamp when a learner retries an already completed lesson', async () => {
+    const lesson = {
+      id: 'lesson-1',
+      module: { course: { id: 'course-id', slug: 'course-1' } },
+    };
+    mocks.lessonFindFirst.mockResolvedValue(lesson);
+    mocks.lessonFindMany.mockResolvedValue([
+      { id: 'lesson-1' },
+      { id: 'lesson-2' },
+    ]);
+    mocks.learningCount.mockResolvedValue(1);
+    const form = new FormData();
+    form.set('lessonId', lesson.id);
+
+    await completeLesson(form);
+    const originalCompletion = mocks.learningUpsert.mock.calls[0]?.[0].create;
+    expect(originalCompletion.completedAt).toEqual(now);
+    expect(originalCompletion.status).toBe('COMPLETED');
+    mocks.learningFindUnique.mockResolvedValue({ status: 'COMPLETED' });
+    vi.setSystemTime(new Date(now.getTime() + 60_000));
+
+    await completeLesson(form);
+
+    expect(mocks.learningUpsert).toHaveBeenCalledTimes(1);
+    expect(mocks.learningFindUnique).toHaveBeenLastCalledWith({
+      where: {
+        userId_courseId_lessonId: {
+          userId: 'learner-1',
+          courseId: 'course-id',
+          lessonId: 'lesson-1',
+        },
+      },
+      select: { status: true },
+    });
+    expect(mocks.enrollmentUpdateMany).not.toHaveBeenCalled();
+    expect(mocks.eventCreate).not.toHaveBeenCalled();
+  });
+
+  it('still transitions an in-progress lesson and emits exactly one final enrollment event', async () => {
+    mocks.learningFindUnique.mockResolvedValue({ status: 'IN_PROGRESS' });
+    mocks.lessonFindFirst.mockResolvedValue({
+      id: 'lesson-1',
+      module: { course: { id: 'course-id', slug: 'course-1' } },
+    });
+    mocks.lessonFindMany.mockResolvedValue([{ id: 'lesson-1' }]);
+    mocks.learningCount.mockResolvedValue(1);
+    mocks.enrollmentUpdateMany.mockResolvedValue({ count: 1 });
+    mocks.enrollmentFindUniqueOrThrow.mockResolvedValue({
+      id: 'enrollment-id',
+    });
+    const form = new FormData();
+    form.set('lessonId', 'lesson-1');
+    await completeLesson(form);
+    expect(mocks.learningUpsert).toHaveBeenCalledTimes(1);
+    expect(mocks.learningUpsert.mock.calls[0]?.[0].update).toEqual({
+      status: 'COMPLETED',
+      progress: 100,
+      completedAt: now,
+      lastActivityAt: now,
+    });
+    expect(mocks.eventCreate).toHaveBeenCalledTimes(1);
+
+    // An expired, cancelled or completed enrollment no longer has the
+    // active write lock. No additional learning or enrollment event is made.
+    mocks.lockQuery.mockResolvedValueOnce([]);
+    await expect(completeLesson(form)).rejects.toThrow();
+    expect(mocks.learningUpsert).toHaveBeenCalledTimes(1);
     expect(mocks.eventCreate).toHaveBeenCalledTimes(1);
   });
 
