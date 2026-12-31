@@ -131,7 +131,7 @@ const cmsProgrammeImageSchema = z
   });
 
 const cmsProgrammeSchema = z.object({
-  _id: z.string().min(1),
+  _id: z.string().min(1).refine(isPublishedSanityDocumentId),
   title: z.string().trim().min(1).max(120),
   summary: z.string().trim().min(1).max(320),
   localizedCopy: localizedProgrammeCopiesSchema,
@@ -306,6 +306,20 @@ export function getSanityConfig(): SanityConfig | null {
   return { projectId, dataset };
 }
 
+/** Public readers never opt into draft or content-release perspectives. */
+export function buildPublicSanityQueryUrl(config: SanityConfig, query: string) {
+  const endpoint = new URL(
+    `https://${config.projectId}.api.sanity.io/v${SANITY_API_VERSION}/data/query/${config.dataset}`,
+  );
+  endpoint.searchParams.set('query', query);
+  endpoint.searchParams.set('perspective', 'published');
+  return endpoint;
+}
+
+export function isPublishedSanityDocumentId(id: string) {
+  return !/^(?:drafts|versions)\./.test(id);
+}
+
 export async function getProgrammesForSchool(
   school: SchoolSlug,
 ): Promise<CmsProgramme[] | null> {
@@ -318,6 +332,7 @@ export async function getProgrammesForSchool(
     active == true &&
     (!defined(publicUntil) || dateTime(publicUntil) > dateTime(now())) &&
     !(_id in path("drafts.**")) &&
+    !(_id in path("versions.**")) &&
     defined(slug.current)
   ] | order(order asc, title asc) {
     _id,
@@ -344,10 +359,7 @@ export async function getProgrammesForSchool(
     )
   }`;
 
-  const endpoint = new URL(
-    `https://${config.projectId}.api.sanity.io/v${SANITY_API_VERSION}/data/query/${config.dataset}`,
-  );
-  endpoint.searchParams.set('query', query);
+  const endpoint = buildPublicSanityQueryUrl(config, query);
   endpoint.searchParams.set('$school', JSON.stringify(school));
 
   try {
@@ -379,6 +391,7 @@ export async function getPublicProgrammes(
     active == true &&
     (!defined(publicUntil) || dateTime(publicUntil) > dateTime(now())) &&
     !(_id in path("drafts.**")) &&
+    !(_id in path("versions.**")) &&
     defined(slug.current)
   ] | order(featured desc, school asc, order asc, title asc, _id asc) {
     _id,
@@ -410,10 +423,7 @@ export async function getPublicProgrammes(
     )
   }`;
 
-  const endpoint = new URL(
-    `https://${config.projectId}.api.sanity.io/v${SANITY_API_VERSION}/data/query/${config.dataset}`,
-  );
-  endpoint.searchParams.set('query', query);
+  const endpoint = buildPublicSanityQueryUrl(config, query);
 
   try {
     const response = await fetch(endpoint, {

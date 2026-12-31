@@ -6,7 +6,11 @@ import {
   luminolEvents,
   type LuminolEvent,
 } from './events';
-import { getSanityConfig, SANITY_PUBLIC_CONTENT_TAG } from './sanity';
+import {
+  buildPublicSanityQueryUrl,
+  getSanityConfig,
+  SANITY_PUBLIC_CONTENT_TAG,
+} from './sanity';
 import { getUpcomingWorkshops } from './workshop-plan';
 
 const title = z.string().trim().min(3).max(160);
@@ -48,11 +52,8 @@ async function getPublishedEvents(): Promise<PublishedEvent[]> {
   const config = getSanityConfig();
   if (!config) return [];
   const query =
-    '*[_type == "academyEvent" && active == true && !(_id in path("drafts.**"))] | order(date asc) { "id": slug.current, title, date, venue, startsAt, endsAt, scheduleStatus, registerHref, billing }';
-  const url = new URL(
-    `https://${config.projectId}.api.sanity.io/v2024-01-01/data/query/${config.dataset}`,
-  );
-  url.searchParams.set('query', query);
+    '*[_type == "academyEvent" && active == true && !(_id in path("drafts.**")) && !(_id in path("versions.**"))] | order(date asc) { "id": slug.current, title, date, venue, startsAt, endsAt, scheduleStatus, registerHref, billing }';
+  const url = buildPublicSanityQueryUrl(config, query);
   try {
     const response = await fetch(url, {
       next: { revalidate: 60, tags: [SANITY_PUBLIC_CONTENT_TAG] },

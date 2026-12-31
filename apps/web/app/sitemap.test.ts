@@ -4,7 +4,8 @@ const { getPublicProgrammesMock } = vi.hoisted(() => ({
   getPublicProgrammesMock: vi.fn(),
 }));
 
-vi.mock('../lib/sanity', () => ({
+vi.mock(import('../lib/sanity'), async (importOriginal) => ({
+  ...(await importOriginal()),
   getPublicProgrammes: getPublicProgrammesMock,
 }));
 
