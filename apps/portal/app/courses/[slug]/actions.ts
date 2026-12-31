@@ -73,31 +73,41 @@ export async function completeLesson(formData: FormData) {
 
     const course = lesson.module.course;
 
-    await transaction.learningRecord.upsert({
-      where: {
-        userId_courseId_lessonId: {
-          userId: user.id,
-          courseId: course.id,
-          lessonId: lesson.id,
-        },
-      },
-      create: {
+    const recordKey = {
+      userId_courseId_lessonId: {
         userId: user.id,
         courseId: course.id,
         lessonId: lesson.id,
-        status: 'COMPLETED',
-        progress: 100,
-        startedAt: now,
-        completedAt: now,
-        lastActivityAt: now,
       },
-      update: {
-        status: 'COMPLETED',
-        progress: 100,
-        completedAt: now,
-        lastActivityAt: now,
-      },
+    };
+    // The existing enrollment/lesson locks serialize competing completions.
+    // A retry must not rewrite the learner's observed completion date or
+    // manufacture additional activity for a lesson already completed.
+    const existing = await transaction.learningRecord.findUnique({
+      where: recordKey,
+      select: { status: true },
     });
+    if (existing?.status !== 'COMPLETED') {
+      await transaction.learningRecord.upsert({
+        where: recordKey,
+        create: {
+          userId: user.id,
+          courseId: course.id,
+          lessonId: lesson.id,
+          status: 'COMPLETED',
+          progress: 100,
+          startedAt: now,
+          completedAt: now,
+          lastActivityAt: now,
+        },
+        update: {
+          status: 'COMPLETED',
+          progress: 100,
+          completedAt: now,
+          lastActivityAt: now,
+        },
+      });
+    }
 
     const publishedLessons = await transaction.lesson.findMany({
       where: {
