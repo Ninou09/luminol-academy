@@ -4,6 +4,7 @@ import { localizeHref, type Locale } from '@luminol/localization';
 import Image from 'next/image';
 import { z } from 'zod';
 import { publicSearch } from '../lib/public-seo';
+import { publicLegal } from '../lib/public-legal';
 import {
   reviewedProgrammeOutlines,
   reviewedProgrammePath,
@@ -36,6 +37,14 @@ const assistantPageTitles = new Map<string, Record<Locale, { title: string }>>([
     publicSearch[path],
   ]),
   [
+    '/legal/refunds',
+    {
+      en: { title: publicLegal.en.documents.refunds.title },
+      fr: { title: publicLegal.fr.documents.refunds.title },
+      ar: { title: publicLegal.ar.documents.refunds.title },
+    },
+  ],
+  [
     '/psy-library/visual-resources',
     {
       en: { title: 'Visual resources' },
@@ -60,6 +69,7 @@ const pageSchema = z
 
 const skillSchema = z.enum([
   'founder-teaching-language',
+  'booking-support',
   'compare-programmes',
   'syllabus-guide',
   'course-orientation',

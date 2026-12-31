@@ -7,12 +7,14 @@ import {
   shortTermProgramme,
   type ReviewedProgrammeOutline,
 } from './reviewed-programme-outlines';
+import { resolveBookingSupport } from './assistant-booking-support';
 
 /** Deterministic, narrow public-site skills. These have no mutable tools, no
  * credentials, no arbitrary URLs and no outside knowledge. The model remains
  * available for open-ended educational support. */
 export type AssistantSkill = {
   id:
+    | 'booking-support'
     | 'compare-programmes'
     | 'syllabus-guide'
     | 'course-orientation'
@@ -235,6 +237,8 @@ export function resolveAssistantSkill(
   locale: Locale,
 ): AssistantSkill | null {
   const text = normaliseQuestion(question);
+  const booking = resolveBookingSupport(question, locale);
+  if (booking) return booking;
   // Merely requesting general knowledge about a therapy is not a course enquiry.
   const matches = matchingReviewedProgrammes(question);
   if (comparison.test(text) && matches.length === 2) {
