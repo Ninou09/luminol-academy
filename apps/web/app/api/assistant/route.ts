@@ -12,6 +12,8 @@ import { buildAssistantSystemPrompt } from '../../../lib/assistant-knowledge.ser
 import {
   resolveAssistantSkill,
   resolveAssistantFollowUp,
+  resolveAssistantClarification,
+  isPlanningFollowUpQuestion,
 } from '../../../lib/assistant-skills';
 import { getPublicProgrammes } from '../../../lib/sanity';
 import {
@@ -170,22 +172,40 @@ export async function POST(request: Request): Promise<Response> {
     return replyWith('local', teachingLanguage);
   }
   const directSkill = resolveAssistantSkill(question, locale);
-  // The immediate previous visitor turn is the only context eligible for a
-  // deterministic follow-up. Never trust a client-supplied assistant answer.
-  const previous = messages.at(-3);
-  const safePrevious =
-    previous?.role === 'user' &&
-    !looksLikeCrisis(previous.content) &&
-    !looksLikeSensitiveDisclosure(previous.content) &&
-    !asksForInternalSecrets(previous.content) &&
-    !medicalBoundary(previous.content, locale)
-      ? previous.content
+  // The ordinary syllabus and price contracts use only the immediate safe
+  // visitor turn. For logistics, follow at most two consecutive, explicitly
+  // recognised short questions back to one recent named course. Never mine a
+  // client-supplied assistant answer, skip an interruption, or cross a guard.
+  function safeVisitorContent(turn: (typeof messages)[number] | undefined) {
+    return turn?.role === 'user' &&
+      !looksLikeCrisis(turn.content) &&
+      !looksLikeSensitiveDisclosure(turn.content) &&
+      !asksForInternalSecrets(turn.content) &&
+      !medicalBoundary(turn.content, locale)
+      ? turn.content
       : undefined;
+  }
+  const safePrevious = safeVisitorContent(messages.at(-3));
+  let contextualPrevious = safePrevious;
+  if (!directSkill && isPlanningFollowUpQuestion(question)) {
+    contextualPrevious = undefined;
+    for (let offset = 3; offset <= 7; offset += 2) {
+      const candidate = safeVisitorContent(messages.at(-offset));
+      if (!candidate) break;
+      if (!isPlanningFollowUpQuestion(candidate)) {
+        contextualPrevious = candidate;
+        break;
+      }
+    }
+  }
   const contextualSkill =
-    !directSkill && safePrevious
-      ? resolveAssistantFollowUp(question, safePrevious, locale)
+    !directSkill && contextualPrevious
+      ? resolveAssistantFollowUp(question, contextualPrevious, locale)
       : null;
-  const skill = directSkill ?? contextualSkill;
+  const skill =
+    directSkill ??
+    contextualSkill ??
+    resolveAssistantClarification(question, locale);
   if (skill) {
     headers.set('X-Luminol-Assistant-Skill', skill.id);
     headers.set('X-Luminol-Pages', skill.pages.join(','));

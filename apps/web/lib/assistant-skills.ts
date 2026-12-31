@@ -91,6 +91,8 @@ const aliases: Record<string, readonly string[]> = {
   ],
   'child-psychology-diagnosis-intervention': [
     'child psychology',
+    'child psychology diagnosis and intervention',
+    'psychologie de l enfant diagnostic et intervention',
     'psychologie de l enfant',
     'علم نفس الطفل',
   ],
@@ -200,7 +202,141 @@ function syllabusFor(
   };
 }
 
-/** Recognise a narrow syllabus follow-up about a single previously mentioned
+type PlanningKind = 'schedule' | 'format' | 'registration' | 'language';
+
+/** Narrow, explicit logistic questions rather than an arbitrary inferred goal. */
+function contextualPlanningKind(text: string): PlanningKind | null {
+  if (
+    /^(?:and )?when (?:does|will) (?:it|this course|the course) (?:start|begin)$|^when is the next (?:cohort|session)$|^(?:et )?quand (?:commence|debute)(?: t)? (?:elle|cette formation|la formation)$|^quand est la prochaine session$|^(?:و)?متي (?:تبدا|يبدا)(?: هذه الدوره| الدوره| هذا البرنامج| البرنامج)?$/u.test(
+      text,
+    )
+  )
+    return 'schedule';
+  if (
+    /^(?:and )?(?:is (?:it|this course) (?:online|in person|online or in person)|can i (?:take|study) it online)$|^(?:et )?(?:est elle|est ce) (?:en ligne|a distance|en presentiel)$|^(?:و)?هل (?:هي (?:عن بعد|حضوريه|اونلاين)|يمكن دراستها عن بعد)$/u.test(
+      text,
+    )
+  )
+    return 'format';
+  if (
+    /^(?:and )?how (?:do i|can i) (?:register|apply|enrol|enroll) (?:for|in) (?:it|this course)$|^comment (?:m inscrire|s inscrire) a (?:cette formation|ce cours)$|^(?:و)?كيف (?:اسجل فيها|التسجيل فيها|اسجل في هذه الدوره)$/u.test(
+      text,
+    )
+  )
+    return 'registration';
+  if (
+    /^(?:and )?is (?:it|this course) (?:taught|offered|delivered) in (?:english|french|arabic)$|^(?:et )?est elle (?:dispensee|enseignee) en (?:anglais|francais|arabe)$|^(?:و)?هل (?:تدرس|هي تدرس) بال(?:انجليزيه|فرنسيه|عربيه)$/u.test(
+      text,
+    )
+  )
+    return 'language';
+  return null;
+}
+
+export function isPlanningFollowUpQuestion(question: string): boolean {
+  return contextualPlanningKind(normaliseQuestion(question)) !== null;
+}
+
+function namedPlanningKind(
+  question: string,
+  entry: ReviewedProgrammeOutline,
+): PlanningKind | null {
+  const text = normaliseQuestion(question);
+  const slug = reviewedProgrammePath(entry.slug).split('/').at(-1) ?? '';
+  const names = [...Object.values(entry.title), ...(aliases[slug] ?? [])]
+    .map(normaliseQuestion)
+    .sort((a, b) => b.length - a.length);
+  for (const name of names) {
+    const padded = ` ${text} `;
+    if (!padded.includes(` ${name} `)) continue;
+    const template = padded.replace(` ${name} `, ' course_title ').trim();
+    if (
+      /^when (?:does|will) (?:the )?(?:course_title course|course course_title|course_title) (?:start|begin)$|^quand (?:commence|debute) (?:la formation|le cours) course_title$|^متي (?:تبدا|يبدا) (?:دوره|برنامج|تكوين) course_title$/u.test(
+        template,
+      )
+    )
+      return 'schedule';
+    if (
+      /^is (?:the )?(?:course_title course|course course_title|course_title) (?:online|in person)$|^(?:la formation|le cours) course_title est (?:elle|il) (?:en ligne|a distance|en presentiel)$|^هل (?:دوره|برنامج|تكوين) course_title (?:متاحه )?(?:عن بعد|حضوريه|اونلاين)$/u.test(
+        template,
+      )
+    )
+      return 'format';
+    if (
+      /^how (?:do i|can i) (?:register|apply|enrol|enroll) (?:for|in) (?:the )?(?:course_title course|course course_title|course_title)$|^comment (?:m inscrire|s inscrire) a (?:la formation|le cours) course_title$|^كيف (?:اسجل|التسجيل) في (?:دوره|برنامج|تكوين) course_title$/u.test(
+        template,
+      )
+    )
+      return 'registration';
+  }
+  return null;
+}
+
+/** Only an exact named public logistics template may bypass a title's medical
+ * vocabulary. Any additional health question still reaches the medical guard. */
+export function isPublishedPlanningQuestion(question: string): boolean {
+  const entries = matchingReviewedProgrammes(question);
+  return (
+    entries.length === 1 && namedPlanningKind(question, entries[0]!) !== null
+  );
+}
+
+const planningCopy = {
+  schedule: {
+    en: 'The next cohort date and remaining places are not confirmed in the published information I use. Ask the academy to confirm the actual schedule before registering.',
+    fr: 'La date de la prochaine session et les places restantes ne sont pas confirmées dans les informations publiées dont je dispose. Demandez à l’académie de confirmer les dates avant de vous inscrire.',
+    ar: 'لا تؤكد المعلومات المنشورة المتاحة لي موعد الفوج القادم أو المقاعد المتبقية. اطلب من الأكاديمية تأكيد المواعيد الفعلية قبل التسجيل.',
+  },
+  format: {
+    en: 'The format of the next cohort (online or in person) has not been confirmed in the published outline. Ask the academy which format is available for that cohort.',
+    fr: 'Le format de la prochaine session (en ligne ou en présentiel) n’est pas confirmé dans le programme publié. Demandez à l’académie quel format est disponible pour cette session.',
+    ar: 'لا تؤكد المحاور المنشورة صيغة الفوج القادم (عن بعد أو حضوريًا). اسأل الأكاديمية عن الصيغة المتاحة لهذا الفوج.',
+  },
+  registration: {
+    en: 'Open the programme page and use its request or enquiry option to contact the academy. A request is not a confirmed enrolment or a reserved place. The team must confirm the admission conditions and session. I have not submitted anything for you.',
+    fr: 'Ouvrez la page de la formation et utilisez son option de demande ou de contact. Une demande ne constitue pas une inscription confirmée ni une place réservée. L’équipe doit confirmer les conditions d’admission et la session. Je n’ai rien envoyé pour vous.',
+    ar: 'افتح صفحة البرنامج واستخدم خيار الطلب أو التواصل مع الأكاديمية. الطلب لا يعني تأكيد التسجيل أو حجز مقعد. يجب أن يؤكد الفريق شروط القبول والفوج. لم أرسل أي طلب نيابةً عنك.',
+  },
+  language: {
+    en: 'The teaching language of the next cohort must be confirmed by the academy. The language of this chat does not establish a teaching language.',
+    fr: 'La langue d’enseignement de la prochaine session doit être confirmée par l’académie. La langue de cette conversation ne détermine pas la langue d’enseignement.',
+    ar: 'يجب أن تؤكد الأكاديمية لغة تدريس الفوج القادم. لغة هذه المحادثة لا تحدد لغة التدريس.',
+  },
+} as const satisfies Record<PlanningKind, Record<Locale, string>>;
+
+function planningFor(
+  entry: ReviewedProgrammeOutline,
+  locale: Locale,
+  kind: PlanningKind,
+): AssistantSkill {
+  const taughtByFounder =
+    kind === 'language' && entry.instructorHref === founderPath;
+  const fact = taughtByFounder
+    ? `${founderTeachingLanguageCopy[locale].answer} `
+    : '';
+  return {
+    id: 'course-orientation',
+    text: `${entry.title[locale]}: ${fact}${planningCopy[kind][locale]}`,
+    pages: paths([entry]),
+  };
+}
+
+/** A follow-up without one safe, explicit course should request a course name
+ * without mining older conversation or a client-supplied assistant answer. */
+export function resolveAssistantClarification(
+  question: string,
+  locale: Locale,
+): AssistantSkill | null {
+  if (!contextualPlanningKind(normaliseQuestion(question))) return null;
+  const text = {
+    en: 'Which programme are you considering? Choose its exact title from the catalogue. The academy can confirm its current dates, format, language and admission conditions.',
+    fr: 'Quel programme souhaitez-vous suivre ? Choisissez son titre exact dans le catalogue. L’académie peut confirmer ses dates, son format, sa langue et ses conditions d’admission.',
+    ar: 'أي برنامج تقصد؟ اختر اسمه المحدد من الدليل. يمكن للأكاديمية تأكيد مواعيده الحالية وصيغته ولغته وشروط القبول.',
+  }[locale];
+  return { id: 'course-orientation', text, pages: ['/programmes', '/contact'] };
+}
+
+/** Recognise a narrow syllabus or logistics follow-up about a single previously mentioned
  * public course. The caller must pass a safe preceding USER turn only. */
 export function resolveAssistantFollowUp(
   question: string,
@@ -210,7 +346,9 @@ export function resolveAssistantFollowUp(
   const text = normaliseQuestion(question);
   const followup =
     /^(?:and )?(?:what are (?:its|the|this course s) (?:modules|topics)|what (?:does it|does this course) cover|what will i learn in it)$|^(?:et )?(?:quels sont (?:ses|les) (?:modules|themes)|quel est son contenu|ses modules)$|^(?:و)?ما (?:محاورها|محاوره|هي محاورها|هي محاوره|المحاور|محتواها|محتواه)$/u;
-  if (!followup.test(text)) return null;
+  const syllabus = followup.test(text);
+  const planning = contextualPlanningKind(text);
+  if (!syllabus && !planning) return null;
   const previous = normaliseQuestion(previousUserQuestion);
   if (
     comparison.test(previous) ||
@@ -227,7 +365,9 @@ export function resolveAssistantFollowUp(
   )
     return null;
   const entries = matchingReviewedProgrammes(previousUserQuestion);
-  return entries.length === 1 ? syllabusFor(entries[0]!, locale) : null;
+  if (entries.length !== 1) return null;
+  if (syllabus) return syllabusFor(entries[0]!, locale);
+  return planning ? planningFor(entries[0]!, locale, planning) : null;
 }
 
 export function resolveAssistantSkill(
@@ -251,6 +391,10 @@ export function resolveAssistantSkill(
   }
   if (outline.test(text) && matches.length === 1)
     return syllabusFor(matches[0]!, locale);
+  if (matches.length === 1) {
+    const planning = namedPlanningKind(question, matches[0]!);
+    if (planning) return planningFor(matches[0]!, locale, planning);
+  }
   if (
     choice.test(text) &&
     courseAnchor.test(text) &&

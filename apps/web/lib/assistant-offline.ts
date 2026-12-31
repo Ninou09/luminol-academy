@@ -3,6 +3,7 @@ import { normaliseQuestion } from './assistant-text';
 import {
   matchingReviewedProgrammes,
   isPublishedSyllabusQuestion,
+  isPublishedPlanningQuestion,
   resolveAssistantSkill,
 } from './assistant-skills';
 
@@ -950,6 +951,7 @@ export function medicalBoundary(question: string, locale: Locale) {
   const text = normaliseQuestion(question);
   if (
     isPublishedSyllabusQuestion(question) ||
+    isPublishedPlanningQuestion(question) ||
     isNamedCourseTeachingLanguageQuestion(question)
   )
     return null;
