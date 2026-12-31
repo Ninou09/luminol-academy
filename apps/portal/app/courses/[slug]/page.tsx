@@ -7,6 +7,7 @@ import {
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
+import { LessonCompletionButton } from '../../../components/lesson-completion-button';
 import { PortalHeader } from '../../../components/portal-header';
 import { getLearnerCourse } from '../../../lib/course.server';
 import {
@@ -156,7 +157,10 @@ export default async function CoursePage({
                             name="lessonId"
                             value={lesson.id}
                           />
-                          <button type="submit">{copy.markComplete}</button>
+                          <LessonCompletionButton
+                            label={copy.markComplete}
+                            pendingLabel={copy.savingProgress}
+                          />
                         </form>
                       ) : null}
                     </li>

@@ -116,6 +116,7 @@ type PortalCopy = {
     module: string;
     minutes: string;
     markComplete: string;
+    savingProgress: string;
     completed: string;
     preparingTitle: string;
     preparingBody: string;
@@ -310,6 +311,7 @@ const PORTAL_COPY = {
       module: 'Module',
       minutes: 'min',
       markComplete: 'Mark complete',
+      savingProgress: 'Saving progress…',
       completed: 'Completed',
       preparingTitle: 'Your curriculum is being prepared.',
       preparingBody:
@@ -512,6 +514,7 @@ const PORTAL_COPY = {
       module: 'Module',
       minutes: 'min',
       markComplete: 'Marquer comme terminé',
+      savingProgress: 'Enregistrement de la progression…',
       completed: 'Terminé',
       preparingTitle: 'Votre parcours est en préparation.',
       preparingBody:
@@ -709,6 +712,7 @@ const PORTAL_COPY = {
       module: 'الوحدة',
       minutes: 'د',
       markComplete: 'تحديد كمكتمل',
+      savingProgress: 'جارٍ حفظ التقدّم…',
       completed: 'مكتمل',
       preparingTitle: 'يتم تحضير مسارك التعليمي.',
       preparingBody:
