@@ -1,5 +1,5 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   type Locale,
   formatLocalizedDate,
@@ -66,6 +66,15 @@ const labels = {
     zone: 'توقيت الجزائر',
   },
 } as const;
+type CalendarClockAnchor = { serverTime: number; clientTime: number };
+function calendarClockDate(now: string, anchor: CalendarClockAnchor | null) {
+  // Use elapsed time from the server-provided clock instead of replacing its
+  // absolute time with the learner device's potentially different clock.
+  return anchor
+    ? new Date(anchor.serverTime + Math.max(0, Date.now() - anchor.clientTime))
+    : new Date(now);
+}
+
 export function StudentCalendarMonth({
   locale,
   events,
@@ -78,7 +87,28 @@ export function StudentCalendarMonth({
   compact?: boolean;
 }) {
   const t = labels[locale];
-  const today = calendarDayKey(new Date(now));
+  const [today, setToday] = useState(() => calendarDayKey(new Date(now)));
+  const clockAnchor = useRef<CalendarClockAnchor | null>(null);
+  useEffect(() => {
+    clockAnchor.current = {
+      serverTime: Date.parse(now),
+      clientTime: Date.now(),
+    };
+    const refreshToday = () =>
+      setToday(calendarDayKey(calendarClockDate(now, clockAnchor.current)));
+    refreshToday();
+    // Update the indicator at the academy day boundary, including on return
+    // from a suspended tab, without hijacking the selected day or month.
+    const interval = window.setInterval(refreshToday, 60_000);
+    document.addEventListener('visibilitychange', refreshToday);
+    window.addEventListener('focus', refreshToday);
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener('visibilitychange', refreshToday);
+      window.removeEventListener('focus', refreshToday);
+      clockAnchor.current = null;
+    };
+  }, [now]);
   const [month, setMonth] = useState(() => monthAt(new Date(now)));
   const [selected, setSelected] = useState(today);
   const [view, setView] = useState<'month' | 'week'>('month');
@@ -178,8 +208,11 @@ export function StudentCalendarMonth({
         <button
           type="button"
           onClick={() => {
-            setSelected(today);
-            setMonth(monthAt(new Date(now)));
+            const current = calendarClockDate(now, clockAnchor.current);
+            const currentDay = calendarDayKey(current);
+            setToday(currentDay);
+            setSelected(currentDay);
+            setMonth(monthAt(current));
           }}
         >
           {t.today}
