@@ -3,6 +3,7 @@ import { formatLocalizedNumber, localizeHref } from '@luminol/localization';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
+import { LessonCompletionButton } from '../../../../../components/lesson-completion-button';
 import { PortalHeader } from '../../../../../components/portal-header';
 import { getLearnerLesson } from '../../../../../lib/course.server';
 import { getSafeResourceUrl } from '../../../../../lib/lesson-resource-url';
@@ -166,9 +167,11 @@ export default async function LessonPage({
               <form action={completeLesson}>
                 <input type="hidden" name="lessonId" value={lesson.id} />
                 <input type="hidden" name="redirectTo" value={rawNextHref} />
-                <button className={styles.primaryAction} type="submit">
-                  {copy.completeContinue}
-                </button>
+                <LessonCompletionButton
+                  className={styles.primaryAction}
+                  label={copy.completeContinue}
+                  pendingLabel={portalCopy.course.savingProgress}
+                />
               </form>
             ) : null}
           </aside>
