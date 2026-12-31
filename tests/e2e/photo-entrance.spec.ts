@@ -72,46 +72,68 @@ test('reduced motion keeps photo content static and does not add dynamic entranc
   await expect(page.locator('[data-photo-entrance]')).toHaveCount(0);
 });
 
-test('Learning archive photographs actually animate as they enter and keep their layout', async ({
-  page,
-}) => {
-  await page.goto('/en');
-  const gallery = page.locator('[aria-labelledby="home-archive-title"]');
-  const photos = gallery.locator('img[data-editorial-photo]');
-  await expect(photos).toHaveCount(4);
-  expect(
-    new Set(
-      await photos.evaluateAll((images) =>
-        images.map((image) => image.getAttribute('data-editorial-photo')),
-      ),
-    ).size,
-  ).toBe(4);
-  const first = photos.first();
-  const started = first.evaluate(
-    (image) =>
-      new Promise<string>((resolve) => {
-        image.addEventListener(
-          'animationstart',
-          (event) => resolve((event as AnimationEvent).animationName),
-          { once: true },
-        );
-        window.setTimeout(() => resolve('missing'), 5000);
+for (const [locale, width] of [
+  ['en', 1440],
+  ['ar', 390],
+] as const) {
+  test(`Learning archive restores the original framed photo presentation (${locale})`, async ({
+    page,
+  }) => {
+    test.setTimeout(90_000);
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto(`/${locale}`);
+    const gallery = page.locator('[aria-labelledby="home-archive-title"]');
+    const photos = gallery.locator('figure');
+    await expect(photos).toHaveCount(4);
+    await expect(gallery.locator('img[data-editorial-photo]')).toHaveCount(0);
+    // The middle frame comes down from above, while its neighbors enter
+    // diagonally. Assert the real frame transform and opacity, not a marker.
+    const from = photos.nth(1);
+    await expect(from).toHaveCSS('opacity', '0.16', { timeout: 20_000 });
+    const initialY = await from.evaluate(
+      (el) => new DOMMatrix(getComputedStyle(el).transform).m42,
+    );
+    expect(initialY).toBeLessThan(-15);
+    const start = from.evaluate(
+      (frame) =>
+        new Promise<string>((resolve) => {
+          frame.addEventListener(
+            'animationstart',
+            (event) => resolve((event as AnimationEvent).animationName),
+            { once: true },
+          );
+          window.setTimeout(() => resolve('missing'), 5000);
+        }),
+    );
+    await from.evaluate((el) =>
+      window.scrollBy({
+        top: el.getBoundingClientRect().top - window.innerHeight * 0.35,
+        behavior: 'instant',
       }),
-  );
-  await first.scrollIntoViewIfNeeded();
-  await expect(first).toHaveAttribute('data-editorial-photo-arrived', '');
-  expect(await started).toMatch(/^editorial-photo-/);
-  await expect(first).toBeVisible();
-  await expect(gallery).toHaveCSS('isolation', 'isolate');
-  expect(
-    await gallery.evaluate(
-      (section) => getComputedStyle(section, '::before').backgroundImage,
-    ),
-  ).toContain('radial-gradient');
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
-    390,
-  );
-});
+    );
+    await expect(from).toBeInViewport();
+    expect(await start).toBe('archive-frame-presentation');
+    await expect(from).toHaveCSS('animation-delay', '0.24s');
+    await expect(from).toHaveCSS('opacity', '1', { timeout: 8000 });
+    await expect(from).toHaveCSS('transform', 'none');
+    await expect(photos.first()).toHaveCSS('opacity', '1');
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    await expect(from).toHaveCSS('opacity', '0.16');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(from).toHaveCSS('opacity', '1');
+    await expect(from).toHaveCSS('transform', 'none');
+    await expect(gallery).toHaveCSS('isolation', 'isolate');
+    expect(
+      await gallery.evaluate(
+        (section) => getComputedStyle(section, '::before').backgroundImage,
+      ),
+    ).toContain('radial-gradient');
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(width);
+  });
+}
 
 test('catalogue cards use editorial motion for covers and reduced motion remains immediately readable', async ({
   page,
