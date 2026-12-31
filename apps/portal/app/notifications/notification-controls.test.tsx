@@ -123,4 +123,147 @@ describe('notification preference feedback', () => {
       ]);
     },
   );
+
+  it.each(['en', 'fr', 'ar'] as const)(
+    'uses newer server notification state after a locally saved change (%s)',
+    async (locale) => {
+      const copy = getPortalCopy(locale).notifications;
+      actions.setNotificationRead.mockResolvedValue(undefined);
+      const renderRead = async (read: boolean) => {
+        await act(() =>
+          root.render(
+            <NotificationReadToggle
+              id="synthetic-note"
+              read={read}
+              copy={copy}
+            />,
+          ),
+        );
+      };
+      await renderRead(false);
+      await act(async () => container.querySelector('button')!.click());
+      expect(container.querySelector('button')?.textContent).toBe(
+        copy.markUnread,
+      );
+      await renderRead(true); // acknowledgement from server
+      await renderRead(false); // later changed by another client
+      expect(container.querySelector('button')?.textContent).toBe(
+        copy.markRead,
+      );
+      expect(
+        container.querySelector<HTMLInputElement>('input[name=read]')?.value,
+      ).toBe('true');
+      expect(actions.setNotificationRead).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it.each(['en', 'fr', 'ar'] as const)(
+    'honors newer saved marketing preferences without submitting a stale draft (%s)',
+    async (locale) => {
+      const copy = getPortalCopy(locale).notifications;
+      actions.updateMarketingPreference.mockResolvedValue(undefined);
+      const renderPreference = async (enabled: boolean, timeZone: string) => {
+        await act(() =>
+          root.render(
+            <MarketingPreferenceForm
+              enabled={enabled}
+              timeZone={timeZone}
+              copy={copy}
+            />,
+          ),
+        );
+      };
+      const checkbox = () =>
+        container.querySelector<HTMLInputElement>('input[name=enabled]')!;
+      const zone = () =>
+        container.querySelector<HTMLInputElement>('input[name=timeZone]')!;
+      await renderPreference(false, 'Africa/Algiers');
+      await act(() => checkbox().click());
+      await act(async () => container.querySelector('button')!.click());
+      expect(checkbox().checked).toBe(true);
+      await renderPreference(true, 'Africa/Algiers');
+      await renderPreference(false, 'Europe/Paris');
+      expect(checkbox().checked).toBe(false);
+      expect(zone().value).toBe('Europe/Paris');
+      // A user started an unsaved opt-in, then a different server preference arrived.
+      await act(() => checkbox().click());
+      expect(checkbox().checked).toBe(true);
+      await renderPreference(false, 'UTC');
+      expect(checkbox().checked).toBe(false);
+      expect(zone().value).toBe('UTC');
+      expect(actions.updateMarketingPreference).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it('does not let a late read acknowledgement override a newer server snapshot', async () => {
+    const copy = getPortalCopy('en').notifications;
+    let complete!: () => void;
+    actions.setNotificationRead.mockReturnValue(
+      new Promise<void>((resolve) => {
+        complete = resolve;
+      }),
+    );
+    const renderRead = async (read: boolean) => {
+      await act(() =>
+        root.render(
+          <NotificationReadToggle
+            id="synthetic-note"
+            read={read}
+            copy={copy}
+          />,
+        ),
+      );
+    };
+    await renderRead(false);
+    await act(async () => {
+      container.querySelector('button')!.click();
+    });
+    expect(container.querySelector('button')?.disabled).toBe(true);
+    await renderRead(true);
+    await renderRead(false);
+    await act(async () => complete());
+    expect(container.querySelector('button')?.textContent).toBe(copy.markRead);
+    expect(container.querySelector('button')?.disabled).toBe(false);
+    expect(actions.setNotificationRead).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not let a late consent acknowledgement restore an outdated opt-in', async () => {
+    const copy = getPortalCopy('en').notifications;
+    let complete!: () => void;
+    actions.updateMarketingPreference.mockReturnValue(
+      new Promise<void>((resolve) => {
+        complete = resolve;
+      }),
+    );
+    const renderPreference = async (enabled: boolean, timeZone: string) => {
+      await act(() =>
+        root.render(
+          <MarketingPreferenceForm
+            enabled={enabled}
+            timeZone={timeZone}
+            copy={copy}
+          />,
+        ),
+      );
+    };
+    const checkbox = () =>
+      container.querySelector<HTMLInputElement>('input[name=enabled]')!;
+    await renderPreference(false, 'Africa/Algiers');
+    await act(() => checkbox().click());
+    await act(async () => {
+      container.querySelector('button')!.click();
+    });
+    expect(checkbox().disabled).toBe(true);
+    await renderPreference(false, 'UTC');
+    await act(async () => complete());
+    expect(checkbox().checked).toBe(false);
+    expect(checkbox().disabled).toBe(false);
+    expect(
+      container.querySelector<HTMLInputElement>('input[name=timeZone]')?.value,
+    ).toBe('UTC');
+    expect(container.querySelector('[role=status]')?.textContent).not.toBe(
+      copy.saved,
+    );
+    expect(actions.updateMarketingPreference).toHaveBeenCalledTimes(1);
+  });
 });
