@@ -5,6 +5,8 @@ const scenarios = [
     launcher: 'Ask Luminol Assistant',
     consent: 'I understand — start',
     question: 'What is the next workshop?',
+    realAnswer:
+      /I cannot verify the current public events schedule|Upcoming dated events listed in the published schedule|No confirmed upcoming event is listed/,
     fixture: 'Synthetic published workshop',
     badge: 'Published academy information',
   },
@@ -13,6 +15,8 @@ const scenarios = [
     launcher: 'Demander à l’assistant Luminol',
     consent: 'J’ai compris — commencer',
     question: 'Quel est le prochain atelier ?',
+    realAnswer:
+      /Je ne peux pas vérifier le calendrier public actuel|Événements à venir datés figurant dans le calendrier publié|Aucun événement à venir confirmé/,
     fixture: 'Atelier public synthétique',
     badge: 'Informations publiées par l’académie',
   },
@@ -21,6 +25,8 @@ const scenarios = [
     launcher: 'اسأل مساعد لومينول',
     consent: 'فهمت، لنبدأ',
     question: 'ما هي الورشة القادمة؟',
+    realAnswer:
+      /لا أستطيع التحقق من جدول الفعاليات المنشور حاليًا|الفعاليات القادمة ذات التاريخ المنشور|لا توجد فعاليات قادمة مؤكدة/,
     fixture: 'ورشة منشورة تجريبية',
     badge: 'معلومات منشورة من الأكاديمية',
   },
@@ -79,10 +85,14 @@ for (const scenario of scenarios) {
       await expect(
         turn.locator(`a[href="/${scenario.locale}/contact"]`),
       ).toBeVisible();
-      return { response, turn };
+      return turn;
     };
     const actual = await ask();
-    expect(await actual.response.text()).not.toBe('');
+    // Verify the actual rendered answer, not the DevTools response-body cache.
+    // Chromium can discard a consumed response body while the UI is settling.
+    await expect(actual.locator('p[dir="auto"]')).toContainText(
+      scenario.realAnswer,
+    );
     // Real route is exercised above; separately verify the UI accepts the
     // exact published-schedule response contract with synthetic public text.
     await page.route('**/api/assistant', (route) =>
@@ -98,8 +108,8 @@ for (const scenario of scenarios) {
       }),
     );
     const verified = await ask();
-    await expect(verified.turn).toContainText(scenario.fixture);
-    await expect(verified.turn).toContainText(scenario.badge);
+    await expect(verified).toContainText(scenario.fixture);
+    await expect(verified).toContainText(scenario.badge);
     expect(external).toEqual([]);
     expect(unexpected).toEqual([]);
   });
