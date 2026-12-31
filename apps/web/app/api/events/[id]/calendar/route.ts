@@ -1,3 +1,4 @@
+import { serializeICalendar } from '../../../../../lib/icalendar';
 import { hasEventEnded } from '../../../../../lib/events';
 import {
   getPublicEvents,
@@ -91,7 +92,7 @@ export async function GET(
     'END:VEVENT',
     'END:VCALENDAR',
   ];
-  return new Response(lines.join('\r\n') + '\r\n', {
+  return new Response(serializeICalendar(lines), {
     headers: {
       'Content-Type': 'text/calendar; charset=utf-8',
       'Content-Disposition': `attachment; filename="luminol-${event.id}.ics"`,

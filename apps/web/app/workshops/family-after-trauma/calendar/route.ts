@@ -1,4 +1,6 @@
-const calendar = [
+import { serializeICalendar } from '../../../../lib/icalendar';
+
+const calendar = serializeICalendar([
   'BEGIN:VCALENDAR',
   'VERSION:2.0',
   'PRODID:-//Luminol Academy//Workshop Calendar//AR',
@@ -26,8 +28,7 @@ const calendar = [
   'TRANSP:OPAQUE',
   'END:VEVENT',
   'END:VCALENDAR',
-  '',
-].join('\r\n');
+]);
 
 export function GET() {
   return new Response(calendar, {
