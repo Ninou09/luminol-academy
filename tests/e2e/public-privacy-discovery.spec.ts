@@ -198,6 +198,8 @@ test('assistant keeps a bounded conversation and restores a draft after a reject
     await route.fulfill({
       status: rejected ? 429 : 200,
       contentType: 'text/plain',
+      // Successful fixtures must use the same explicit mode as the real API.
+      ...(rejected ? {} : { headers: { 'X-Luminol-Assistant-Mode': 'local' } }),
       body: rejected ? 'Too many requests' : reply,
     });
   });
