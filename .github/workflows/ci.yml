@@ -27,6 +27,8 @@ jobs:
           --health-retries 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: 10.34.5
@@ -44,8 +46,11 @@ jobs:
           key: nextjs-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('apps/web/**', 'apps/admin/**', 'apps/portal/**', 'packages/**', 'turbo.json') }}
           restore-keys: |
             nextjs-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
+      - name: Check tracked secrets and pinned actions before installing dependencies
+        run: |
+          node scripts/security-check.mjs
+          node scripts/check-action-pins.mjs
       - run: pnpm install --frozen-lockfile
-      - run: pnpm security:check
       - run: pnpm db:generate
       - name: Validate, deploy, backfill, and verify migrations on ephemeral PostgreSQL
         run: |
@@ -153,7 +158,10 @@ jobs:
             browser-tests.log
             test-results/
           if-no-files-found: ignore
+      # Only trusted main pushes read restricted browser state. PRs run
+      # synthetic/public journeys; a verified internal preview remains a release gate.
       - name: Check authenticated smoke configuration
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         id: authenticated-smoke
         shell: bash
         run: |
@@ -169,10 +177,11 @@ jobs:
           PLAYWRIGHT_ADMIN_BASE_URL: ${{ vars.PLAYWRIGHT_ADMIN_BASE_URL }}
           PLAYWRIGHT_PORTAL_BASE_URL: ${{ vars.PLAYWRIGHT_PORTAL_BASE_URL }}
       - name: Run authenticated preview smoke tests
-        if: steps.authenticated-smoke.outputs.ready == 'true'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.authenticated-smoke.outputs.ready == 'true'
         shell: bash
         run: |
           umask 077
+          trap 'rm -f -- "$RUNNER_TEMP/admin-state.json" "$RUNNER_TEMP/portal-state.json"' EXIT
           printf '%s' "$ADMIN_STATE" > "$RUNNER_TEMP/admin-state.json"
           printf '%s' "$PORTAL_STATE" > "$RUNNER_TEMP/portal-state.json"
           PLAYWRIGHT_ADMIN_STORAGE_STATE="$RUNNER_TEMP/admin-state.json" \
