@@ -47,18 +47,22 @@ const nextConfig: NextConfig = {
             : []),
         ],
       },
-      // Public certificate verification is individually opted in. Never
-      // index or cache identifying records, including after withdrawal.
-      ...['/certificates/:path*', '/:locale(en|fr|ar)/certificates/:path*'].map(
-        (source) => ({
-          source,
-          headers: [
-            ...privateCacheHeaders,
-            ...privateDiscoveryHeaders,
-            { key: 'Referrer-Policy', value: 'no-referrer' },
-          ],
-        }),
-      ),
+      // Certificate verification can identify a recipient. Newsletter opt-out
+      // links contain signed tokens and receipts. Protect HTTP responses,
+      // including localized routes and locale redirects, before HTML loads.
+      ...[
+        '/certificates/:path*',
+        '/:locale(en|fr|ar)/certificates/:path*',
+        '/newsletter/unsubscribe',
+        '/:locale(en|fr|ar)/newsletter/unsubscribe',
+      ].map((source) => ({
+        source,
+        headers: [
+          ...privateCacheHeaders,
+          ...privateDiscoveryHeaders,
+          { key: 'Referrer-Policy', value: 'no-referrer' },
+        ],
+      })),
     ];
   },
 };
