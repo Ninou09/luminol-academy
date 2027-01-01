@@ -13,6 +13,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 
 import { AssistantGuide, AssistantGuideSkillTrigger } from './assistant-guide';
 import { assistantGuideCopy } from '../lib/assistant-guide-copy';
+import { quizChoiceLabels, quizTopics } from '../lib/assistant-quiz-copy';
 import type { GuideSeed } from '../lib/assistant-guide';
 import guideStyles from './assistant-guide.module.css';
 import styles from './assistant-chat.module.css';
@@ -66,6 +67,8 @@ const skillSchema = z.enum([
   'learning-resources',
   'learning-practice',
   'learning-practice-answer',
+  'learning-quiz',
+  'learning-quiz-feedback',
 ]);
 
 type Message = {
@@ -103,6 +106,9 @@ const copy: Record<
     skillMode: string;
     tutorMode: string;
     checkAnswer: string;
+    practiceTitle: string;
+    practiceSuggestions: readonly string[];
+    chooseAnswer: string;
     newConversation: string;
   }
 > = {
@@ -138,6 +144,12 @@ const copy: Record<
     skillMode: 'Published academy information',
     tutorMode: 'Guided learning · local practice',
     checkAnswer: 'Check answer',
+    practiceTitle: 'More learning exercises',
+    practiceSuggestions: [
+      'Practice French past tenses',
+      'Create a 7-day study plan',
+    ],
+    chooseAnswer: 'Choose an answer',
     newConversation: 'New conversation',
   },
   fr: {
@@ -175,6 +187,12 @@ const copy: Record<
     skillMode: 'Informations publiées par l’académie',
     tutorMode: 'Apprentissage guidé · exercice local',
     checkAnswer: 'Vérifier la réponse',
+    practiceTitle: 'Plus d’exercices',
+    practiceSuggestions: [
+      'Pratiquer le passé composé et l’imparfait',
+      'Créer un plan de révision sur 7 jours',
+    ],
+    chooseAnswer: 'Choisissez une réponse',
     newConversation: 'Nouvelle conversation',
   },
   ar: {
@@ -209,6 +227,12 @@ const copy: Record<
     skillMode: 'معلومات منشورة من الأكاديمية',
     tutorMode: 'تعلم موجّه · تمرين محلي',
     checkAnswer: 'تحقق من الإجابة',
+    practiceTitle: 'المزيد من التمارين',
+    practiceSuggestions: [
+      'تدرب على الماضي في الفرنسية',
+      'أنشئ خطة مراجعة لمدة 7 أيام',
+    ],
+    chooseAnswer: 'اختر إجابة',
     newConversation: 'محادثة جديدة',
   },
 };
@@ -499,7 +523,9 @@ export function AssistantChat({
                 {message.mode === 'local' ? (
                   <small className={styles.mode}>
                     {message.skill === 'learning-practice' ||
-                    message.skill === 'learning-practice-answer'
+                    message.skill === 'learning-practice-answer' ||
+                    message.skill === 'learning-quiz' ||
+                    message.skill === 'learning-quiz-feedback'
                       ? text.tutorMode
                       : message.skill
                         ? text.skillMode
@@ -519,6 +545,29 @@ export function AssistantChat({
                   >
                     {text.checkAnswer}
                   </button>
+                ) : null}
+                {message.skill === 'learning-quiz' &&
+                index === messages.length - 1 &&
+                !busy ? (
+                  <div
+                    className={styles.quizChoices}
+                    role="group"
+                    aria-label={text.chooseAnswer}
+                  >
+                    {(['A', 'B'] as const).map((option) => (
+                      <button
+                        key={option}
+                        type="button"
+                        className={styles.restart}
+                        onClick={() => {
+                          inputRef.current?.focus();
+                          void ask(quizChoiceLabels[locale][option]);
+                        }}
+                      >
+                        {quizChoiceLabels[locale][option]}
+                      </button>
+                    ))}
+                  </div>
                 ) : null}
                 {message.pages?.map((path) => (
                   <a key={path} href={localizeHref(locale, path)}>
@@ -584,6 +633,35 @@ export function AssistantChat({
                   </button>
                 ))}
               </div>
+            ) : null}
+            {!guide &&
+            !busy &&
+            (messages.length === 0 ||
+              messages.at(-1)?.skill === 'learning-quiz-feedback' ||
+              messages.at(-1)?.skill === 'learning-practice-answer') ? (
+              <details className={styles.practiceMenu}>
+                <summary>{text.practiceTitle}</summary>
+                <div className={styles.suggestions}>
+                  {[
+                    ...text.practiceSuggestions,
+                    ...Object.values(quizTopics).map((title) => title[locale]),
+                  ].map((suggestion) => (
+                    <button
+                      key={suggestion}
+                      type="button"
+                      onClick={() => {
+                        inputRef.current?.focus();
+                        void ask(suggestion);
+                      }}
+                    >
+                      {suggestion}
+                      <span aria-hidden="true">
+                        {locale === 'ar' ? '←' : '→'}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </details>
             ) : null}
           </div>
           <form className={styles.form} onSubmit={submit}>

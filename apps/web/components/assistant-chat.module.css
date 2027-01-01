@@ -421,6 +421,35 @@
   background: var(--gilt-wash);
   color: var(--assistant-cream);
 }
+/* Compact, native disclosure keeps the initial phone chat uncluttered. */
+.practiceMenu {
+  min-width: 0;
+  border: 1px solid var(--assistant-rule);
+  border-radius: 0.65rem;
+  padding-inline: 0.75rem;
+}
+.practiceMenu summary {
+  min-height: 44px;
+  padding-block: 0.75rem;
+  color: var(--assistant-gold);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.practiceMenu[open] .suggestions {
+  padding-block-end: 0.65rem;
+}
+.quizChoices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  min-width: 0;
+}
+.quizChoices .restart {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
 .error {
   margin: 0;
   padding: 0.75rem;
