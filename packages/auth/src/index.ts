@@ -16,7 +16,11 @@ export { hasPermission, hasPlatformPermission } from './authorization';
 
 export { ClerkProvider, SignIn, SignUp, UserButton } from '@clerk/nextjs';
 
-const clerkEmailSchema = z.object({ id: z.string(), email_address: z.email() });
+const clerkEmailSchema = z.object({
+  id: z.string(),
+  email_address: z.email(),
+  verification: z.object({ status: z.string().optional() }).nullish(),
+});
 const clerkUserSchema = z.object({
   id: z.string().min(1),
   email_addresses: z.array(clerkEmailSchema),
@@ -25,6 +29,7 @@ const clerkUserSchema = z.object({
   last_name: z.string().nullable(),
   image_url: z.url().nullable().optional(),
   last_sign_in_at: z.number().nullable().optional(),
+  updated_at: z.number().optional(),
 });
 const clerkEventSchema = z.discriminatedUnion('type', [
   z.object({
@@ -112,6 +117,17 @@ export function verifyClerkWebhook(
   return clerkEventSchema.parse(JSON.parse(payload));
 }
 
+// Compare provider snapshot versions, not local arrival time. A delayed or
+// retried signed event can otherwise restore an older email or profile.
+function providerSnapshotDate(value: unknown): Date | null {
+  return typeof value === 'number' &&
+    Number.isSafeInteger(value) &&
+    value > 0 &&
+    value <= 8_640_000_000_000_000
+    ? new Date(value)
+    : null;
+}
+
 export async function synchronizeClerkUser(
   event: ClerkUserEvent,
 ): Promise<void> {
@@ -124,6 +140,7 @@ export async function synchronizeClerkUser(
       lastName: null,
       imageUrl: null,
       lastSignInAt: null,
+      clerkProfileUpdatedAt: null,
       deletedAt: new Date(),
     };
     await db.user.upsert({
@@ -133,14 +150,19 @@ export async function synchronizeClerkUser(
     });
     return;
   }
-  const primaryEmail = event.data.email_addresses.find(
+  const primary = event.data.email_addresses.find(
     ({ id }) => id === event.data.primary_email_address_id,
-  )?.email_address;
-  if (!primaryEmail)
-    throw new Error('Clerk user does not have a primary email address');
+  );
+  // A signed provider event proves its origin, not that the user verified an
+  // address. Ignore incomplete identities until a verified update or the
+  // authenticated first-visit flow provides that evidence.
+  const snapshot = providerSnapshotDate(event.data.updated_at);
+  if (!primary || primary.verification?.status !== 'verified' || !snapshot)
+    return;
 
   const profile = {
-    email: primaryEmail,
+    email: primary.email_address,
+    clerkProfileUpdatedAt: snapshot,
     firstName: event.data.first_name,
     lastName: event.data.last_name,
     imageUrl: event.data.image_url ?? null,
@@ -153,24 +175,41 @@ export async function synchronizeClerkUser(
   // transaction. It cannot remove a concurrent or previously saved tombstone.
   // Never reuse a user matching a different provider subject by email.
   await db.$transaction(async (tx) => {
-    await tx.user.createMany({
+    const created = await tx.user.createMany({
       data: { clerkId: event.data.id, ...profile },
       skipDuplicates: true,
     });
-    const updated = await tx.user.updateMany({
-      where: { clerkId: event.data.id, deletedAt: null },
-      data: profile,
-    });
-    if (updated.count !== 1) {
-      const existing = await tx.user.findUnique({
-        where: { clerkId: event.data.id },
-        select: { deletedAt: true },
+    if (created.count === 0) {
+      const updated = await tx.user.updateMany({
+        where: {
+          clerkId: event.data.id,
+          deletedAt: null,
+          OR: [
+            { clerkProfileUpdatedAt: null },
+            { clerkProfileUpdatedAt: { lt: snapshot } },
+          ],
+        },
+        data: profile,
       });
-      if (existing?.deletedAt) return;
-      throw new Error('Clerk user could not be synchronized');
+      if (updated.count !== 1) {
+        const existing = await tx.user.findUnique({
+          where: { clerkId: event.data.id },
+          select: { deletedAt: true, clerkProfileUpdatedAt: true },
+        });
+        if (
+          existing?.deletedAt ||
+          (existing?.clerkProfileUpdatedAt &&
+            existing.clerkProfileUpdatedAt.getTime() >= snapshot.getTime())
+        )
+          return;
+        throw new Error('Clerk user could not be synchronized');
+      }
     }
 
-    if (event.type === 'user.created') {
+    // A verified update may precede the creation event. Only the transaction
+    // that inserts the subject assigns the default learner role; repeated
+    // messages cannot add a role to an existing staff or learner account.
+    if (created.count === 1) {
       const user = await tx.user.findUniqueOrThrow({
         where: { clerkId: event.data.id },
         select: { id: true },
@@ -208,11 +247,13 @@ export async function provisionAuthenticatedLearner() {
   }
   const provider = await clerkClient();
   const identity = await provider.users.getUser(userId);
+  const snapshot = providerSnapshotDate(identity.updatedAt);
   const primary = identity.emailAddresses.find(
     (email) => email.id === identity.primaryEmailAddressId,
   );
   if (
     identity.id !== userId ||
+    !snapshot ||
     !primary ||
     primary.verification?.status !== 'verified' ||
     !z.email().safeParse(primary.emailAddress).success
@@ -225,6 +266,7 @@ export async function provisionAuthenticatedLearner() {
       data: {
         clerkId: userId,
         email: primary.emailAddress,
+        clerkProfileUpdatedAt: snapshot,
         firstName: identity.firstName,
         lastName: identity.lastName,
       },
