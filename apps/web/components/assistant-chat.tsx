@@ -13,6 +13,12 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 
 import { AssistantGuide, AssistantGuideSkillTrigger } from './assistant-guide';
 import { assistantGuideCopy } from '../lib/assistant-guide-copy';
+import { quizChoiceLabels, quizTopics } from '../lib/assistant-quiz-copy';
+import {
+  studyPlanDurationLabel,
+  studyPlanDurations,
+  studyPlanTopic,
+} from '../lib/assistant-study-plan-copy';
 import type { GuideSeed } from '../lib/assistant-guide';
 import guideStyles from './assistant-guide.module.css';
 import styles from './assistant-chat.module.css';
@@ -64,6 +70,12 @@ const skillSchema = z.enum([
   'syllabus-guide',
   'course-orientation',
   'learning-resources',
+  'learning-practice',
+  'learning-practice-answer',
+  'learning-quiz',
+  'learning-quiz-feedback',
+  'learning-plan',
+  'learning-plan-result',
 ]);
 
 type Message = {
@@ -99,6 +111,11 @@ const copy: Record<
     rateLimited: string;
     localMode: string;
     skillMode: string;
+    tutorMode: string;
+    checkAnswer: string;
+    practiceTitle: string;
+    practiceSuggestions: readonly string[];
+    chooseAnswer: string;
     newConversation: string;
   }
 > = {
@@ -125,13 +142,21 @@ const copy: Record<
       'Is online study available?',
       'How do I request a consultation?',
       'Where is the academy?',
-      'How can I study more effectively?',
+      'Practice English present tenses',
     ],
     thinking: 'Writing…',
     error: 'Your message could not be sent. Try again or contact reception.',
     rateLimited: 'Too many messages. Wait a few minutes before trying again.',
     localMode: 'Website guide · fallback answer',
     skillMode: 'Published academy information',
+    tutorMode: 'Guided learning · local practice',
+    checkAnswer: 'Check answer',
+    practiceTitle: 'More learning exercises',
+    practiceSuggestions: [
+      'Practice French past tenses',
+      'Create a 7-day study plan',
+    ],
+    chooseAnswer: 'Choose an answer',
     newConversation: 'New conversation',
   },
   fr: {
@@ -158,7 +183,7 @@ const copy: Record<
       'Peut-on étudier en ligne ?',
       'Comment demander une consultation ?',
       'Où se trouve l’académie ?',
-      'Comment étudier plus efficacement ?',
+      'Pratiquer les temps du présent en anglais',
     ],
     thinking: 'Rédaction…',
     error:
@@ -167,6 +192,14 @@ const copy: Record<
       'Trop de messages. Attendez quelques minutes avant de réessayer.',
     localMode: 'Guide du site · réponse de secours',
     skillMode: 'Informations publiées par l’académie',
+    tutorMode: 'Apprentissage guidé · exercice local',
+    checkAnswer: 'Vérifier la réponse',
+    practiceTitle: 'Plus d’exercices',
+    practiceSuggestions: [
+      'Pratiquer le passé composé et l’imparfait',
+      'Créer un plan de révision sur 7 jours',
+    ],
+    chooseAnswer: 'Choisissez une réponse',
     newConversation: 'Nouvelle conversation',
   },
   ar: {
@@ -192,13 +225,21 @@ const copy: Record<
       'هل يوجد تكوين عن بُعد؟',
       'كيف أحجز استشارة؟',
       'أين تقع الأكاديمية؟',
-      'كيف أدرس بفاعلية أكبر؟',
+      'تدرب على أزمنة المضارع في الإنجليزية',
     ],
     thinking: 'يكتب…',
     error: 'تعذّر إرسال رسالتك. حاول مجددًا أو اتصل بالاستقبال.',
     rateLimited: 'أُرسلت رسائل كثيرة. انتظر بضع دقائق ثم حاول مجددًا.',
     localMode: 'دليل الموقع · إجابة بديلة',
     skillMode: 'معلومات منشورة من الأكاديمية',
+    tutorMode: 'تعلم موجّه · تمرين محلي',
+    checkAnswer: 'تحقق من الإجابة',
+    practiceTitle: 'المزيد من التمارين',
+    practiceSuggestions: [
+      'تدرب على الماضي في الفرنسية',
+      'أنشئ خطة مراجعة لمدة 7 أيام',
+    ],
+    chooseAnswer: 'اختر إجابة',
     newConversation: 'محادثة جديدة',
   },
 };
@@ -488,8 +529,77 @@ export function AssistantChat({
                 </p>
                 {message.mode === 'local' ? (
                   <small className={styles.mode}>
-                    {message.skill ? text.skillMode : text.localMode}
+                    {message.skill === 'learning-practice' ||
+                    message.skill === 'learning-practice-answer' ||
+                    message.skill === 'learning-quiz' ||
+                    message.skill === 'learning-quiz-feedback' ||
+                    message.skill === 'learning-plan' ||
+                    message.skill === 'learning-plan-result'
+                      ? text.tutorMode
+                      : message.skill
+                        ? text.skillMode
+                        : text.localMode}
                   </small>
+                ) : null}
+                {message.skill === 'learning-practice' &&
+                index === messages.length - 1 &&
+                !busy ? (
+                  <button
+                    type="button"
+                    className={styles.restart}
+                    onClick={() => {
+                      inputRef.current?.focus();
+                      void ask(text.checkAnswer);
+                    }}
+                  >
+                    {text.checkAnswer}
+                  </button>
+                ) : null}
+                {message.skill === 'learning-plan' &&
+                index === messages.length - 1 &&
+                !busy ? (
+                  <div
+                    className={styles.quizChoices}
+                    role="group"
+                    aria-label={studyPlanDurationLabel[locale]}
+                  >
+                    {([10, 20, 40] as const).map((minutes) => (
+                      <button
+                        key={minutes}
+                        type="button"
+                        className={styles.restart}
+                        onClick={() => {
+                          inputRef.current?.focus();
+                          void ask(studyPlanDurations[minutes][locale]);
+                        }}
+                      >
+                        {studyPlanDurations[minutes][locale]}
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
+                {message.skill === 'learning-quiz' &&
+                index === messages.length - 1 &&
+                !busy ? (
+                  <div
+                    className={styles.quizChoices}
+                    role="group"
+                    aria-label={text.chooseAnswer}
+                  >
+                    {(['A', 'B'] as const).map((option) => (
+                      <button
+                        key={option}
+                        type="button"
+                        className={styles.restart}
+                        onClick={() => {
+                          inputRef.current?.focus();
+                          void ask(quizChoiceLabels[locale][option]);
+                        }}
+                      >
+                        {quizChoiceLabels[locale][option]}
+                      </button>
+                    ))}
+                  </div>
                 ) : null}
                 {message.pages?.map((path) => (
                   <a key={path} href={localizeHref(locale, path)}>
@@ -555,6 +665,37 @@ export function AssistantChat({
                   </button>
                 ))}
               </div>
+            ) : null}
+            {!guide &&
+            !busy &&
+            (messages.length === 0 ||
+              messages.at(-1)?.skill === 'learning-quiz-feedback' ||
+              messages.at(-1)?.skill === 'learning-practice-answer' ||
+              messages.at(-1)?.skill === 'learning-plan-result') ? (
+              <details className={styles.practiceMenu}>
+                <summary>{text.practiceTitle}</summary>
+                <div className={styles.suggestions}>
+                  {[
+                    ...text.practiceSuggestions,
+                    studyPlanTopic[locale],
+                    ...Object.values(quizTopics).map((title) => title[locale]),
+                  ].map((suggestion) => (
+                    <button
+                      key={suggestion}
+                      type="button"
+                      onClick={() => {
+                        inputRef.current?.focus();
+                        void ask(suggestion);
+                      }}
+                    >
+                      {suggestion}
+                      <span aria-hidden="true">
+                        {locale === 'ar' ? '←' : '→'}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </details>
             ) : null}
           </div>
           <form className={styles.form} onSubmit={submit}>
