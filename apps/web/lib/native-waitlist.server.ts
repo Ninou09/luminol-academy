@@ -2,6 +2,7 @@ import 'server-only';
 import { crmIntakeConfig } from '@luminol/database';
 import { localizeHref, type Locale } from '@luminol/localization';
 import { nativeWaitlistSlug } from './native-waitlist';
+import { safeEventRegistrationHref } from './event-registration-link';
 
 export function nativeWaitlistEnabled() {
   const config = crmIntakeConfig();
@@ -57,7 +58,12 @@ export function eventRegistrationHref(
     scheduleStatus?: string | undefined;
   },
 ) {
+  if (
+    event.scheduleStatus === 'cancelled' ||
+    event.scheduleStatus === 'postponed'
+  )
+    return undefined;
   return isNativeWaitlistOpen(event) && nativeWaitlistEnabled()
     ? nativeWaitlistHref(locale)
-    : event.registerHref;
+    : safeEventRegistrationHref(event.registerHref);
 }

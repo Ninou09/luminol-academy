@@ -8,6 +8,7 @@ import {
 } from './events';
 import { getSanityConfig, SANITY_PUBLIC_CONTENT_TAG } from './sanity';
 import { getUpcomingWorkshops } from './workshop-plan';
+import { safeEventRegistrationHref } from './event-registration-link';
 
 const title = z.string().trim().min(3).max(160);
 const eventSchema = z.object({
@@ -21,7 +22,8 @@ const eventSchema = z.object({
   startsAt: z.iso.datetime({ offset: true }).nullish(),
   endsAt: z.iso.datetime({ offset: true }).nullish(),
   scheduleStatus: z.enum(['scheduled', 'cancelled', 'postponed']).nullish(),
-  registerHref: z.url({ protocol: /^https$/ }).nullish(),
+  // A bad registration link must not erase a valid cancellation or date.
+  registerHref: z.unknown().optional(),
   billing: z.enum(['paid', 'free']).nullish(),
 });
 export type PublishedEvent = Pick<
@@ -80,13 +82,16 @@ async function getPublishedEvents(): Promise<PublishedEvent[]> {
         (startsAt && endsAt && Date.parse(endsAt) <= Date.parse(startsAt))
       )
         return [];
+      const safeRegistrationHref = safeEventRegistrationHref(registerHref);
       return [
         {
           ...data,
           ...(startsAt ? { startsAt } : {}),
           ...(endsAt ? { endsAt } : {}),
           ...(scheduleStatus ? { scheduleStatus } : {}),
-          ...(registerHref ? { registerHref } : {}),
+          ...(safeRegistrationHref
+            ? { registerHref: safeRegistrationHref }
+            : {}),
           ...(billing ? { free: billing === 'free' } : {}),
           presenters: [],
         },

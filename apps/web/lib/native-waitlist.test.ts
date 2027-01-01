@@ -80,7 +80,7 @@ describe('native waitlist safe cutover', () => {
           ...event,
           scheduleStatus: 'cancelled',
         }),
-      ).toBe(event.registerHref);
+      ).toBeUndefined();
       expect(
         eventRegistrationHref(locale, { ...event, status: 'dateTbc' }),
       ).toBe(event.registerHref);
