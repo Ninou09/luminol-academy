@@ -126,8 +126,15 @@ describe.skipIf(!testUrl)(
           id: id('learner'),
           first_name: 'Fixture',
           last_name: 'Learner',
-          email_addresses: [{ id: 'primary', email_address: email('learner') }],
+          email_addresses: [
+            {
+              id: 'primary',
+              email_address: email('learner'),
+              verification: { status: 'verified' },
+            },
+          ],
           primary_email_address_id: 'primary',
+          updated_at: 1_798_329_600_000,
         },
       });
       runtime.clerkId = id('learner');
@@ -374,9 +381,14 @@ describe.skipIf(!testUrl)(
         first_name: 'Synthetic',
         last_name: null,
         email_addresses: [
-          { id: 'primary', email_address: email('deleted-before-create') },
+          {
+            id: 'primary',
+            email_address: email('deleted-before-create'),
+            verification: { status: 'verified' },
+          },
         ],
         primary_email_address_id: 'primary',
+        updated_at: 1_798_329_600_000,
       };
       await synchronizeClerkUser({
         type: 'user.deleted',
@@ -399,7 +411,11 @@ describe.skipIf(!testUrl)(
         ...data,
         id: existing,
         email_addresses: [
-          { id: 'primary', email_address: email('deleted-after-create') },
+          {
+            id: 'primary',
+            email_address: email('deleted-after-create'),
+            verification: { status: 'verified' },
+          },
         ],
       };
       await synchronizeClerkUser({ type: 'user.created', data: existingData });
@@ -416,6 +432,99 @@ describe.skipIf(!testUrl)(
       expect(redacted.firstName).toBeNull();
       expect(redacted.deletedAt).not.toBeNull();
       runtime.clerkId = null;
+    });
+
+    it('requires a verified primary identity and gives a new subject only the default student role', async () => {
+      const subject = id('webhook-pending');
+      const data = {
+        id: subject,
+        first_name: 'Synthetic',
+        last_name: null,
+        email_addresses: [
+          {
+            id: 'primary',
+            email_address: email('webhook-pending'),
+            verification: { status: 'unverified' },
+          },
+        ],
+        primary_email_address_id: 'primary',
+        updated_at: 1_798_329_600_000,
+      };
+      await synchronizeClerkUser({ type: 'user.created', data });
+      expect(
+        await db.user.findUnique({ where: { clerkId: subject } }),
+      ).toBeNull();
+      const verified = {
+        ...data,
+        email_addresses: [
+          { ...data.email_addresses[0]!, verification: { status: 'verified' } },
+        ],
+      };
+      await synchronizeClerkUser({ type: 'user.updated', data: verified });
+      const learner = await db.user.findUniqueOrThrow({
+        where: { clerkId: subject },
+        include: { roles: { include: { role: true } } },
+      });
+      expect(learner.roles.map(({ role }) => role.key)).toEqual(['student']);
+      await synchronizeClerkUser({ type: 'user.created', data: verified });
+      const repeated = await db.user.findUniqueOrThrow({
+        where: { clerkId: subject },
+        include: { roles: { include: { role: true } } },
+      });
+      expect(repeated.roles.map(({ role }) => role.key)).toEqual(['student']);
+      // A newer verified profile must not be overwritten by delayed or equal-version events.
+      const fresh = {
+        ...verified,
+        updated_at: verified.updated_at + 1,
+        email_addresses: [
+          {
+            id: 'primary',
+            email_address: email('webhook-fresh'),
+            verification: { status: 'verified' },
+          },
+        ],
+      };
+      await synchronizeClerkUser({ type: 'user.updated', data: fresh });
+      await synchronizeClerkUser({ type: 'user.updated', data: verified });
+      await synchronizeClerkUser({
+        type: 'user.updated',
+        data: { ...verified, updated_at: fresh.updated_at },
+      });
+      const latest = await db.user.findUniqueOrThrow({
+        where: { clerkId: subject },
+        include: { roles: { include: { role: true } } },
+      });
+      expect(latest.email).toBe(email('webhook-fresh'));
+      expect(latest.clerkProfileUpdatedAt?.getTime()).toBe(fresh.updated_at);
+      expect(latest.roles.map(({ role }) => role.key)).toEqual(['student']);
+
+      const staffSubject = id('webhook-preexisting-staff');
+      await db.user.create({
+        data: {
+          clerkId: staffSubject,
+          email: email('webhook-preexisting-staff'),
+          roles: { create: { role: { connect: { key: 'admin' } } } },
+        },
+      });
+      await synchronizeClerkUser({
+        type: 'user.created',
+        data: {
+          ...verified,
+          id: staffSubject,
+          email_addresses: [
+            {
+              id: 'primary',
+              email_address: email('webhook-preexisting-staff'),
+              verification: { status: 'verified' },
+            },
+          ],
+        },
+      });
+      const staff = await db.user.findUniqueOrThrow({
+        where: { clerkId: staffSubject },
+        include: { roles: { include: { role: true } } },
+      });
+      expect(staff.roles.map(({ role }) => role.key)).toEqual(['admin']);
     });
 
     it('rejects anonymous, unsynced and deactivated identities; a learner cannot work the staff desk', async () => {

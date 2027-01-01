@@ -58,6 +58,7 @@ const user = {
 const identity = {
   id: 'clerk-current',
   createdAt: 1_798_329_600_000,
+  updatedAt: 1_798_329_600_001,
   primaryEmailAddressId: 'email-1',
   emailAddresses: [
     {
@@ -89,6 +90,7 @@ describe('first learner visit', () => {
       data: {
         clerkId: 'clerk-current',
         email: 'learner@example.test',
+        clerkProfileUpdatedAt: new Date(identity.updatedAt),
         firstName: 'Demo',
         lastName: null,
       },
