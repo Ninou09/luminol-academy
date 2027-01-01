@@ -64,6 +64,8 @@ const skillSchema = z.enum([
   'syllabus-guide',
   'course-orientation',
   'learning-resources',
+  'learning-practice',
+  'learning-practice-answer',
 ]);
 
 type Message = {
@@ -99,6 +101,8 @@ const copy: Record<
     rateLimited: string;
     localMode: string;
     skillMode: string;
+    tutorMode: string;
+    checkAnswer: string;
     newConversation: string;
   }
 > = {
@@ -125,13 +129,15 @@ const copy: Record<
       'Is online study available?',
       'How do I request a consultation?',
       'Where is the academy?',
-      'How can I study more effectively?',
+      'Practice English present tenses',
     ],
     thinking: 'Writing…',
     error: 'Your message could not be sent. Try again or contact reception.',
     rateLimited: 'Too many messages. Wait a few minutes before trying again.',
     localMode: 'Website guide · fallback answer',
     skillMode: 'Published academy information',
+    tutorMode: 'Guided learning · local practice',
+    checkAnswer: 'Check answer',
     newConversation: 'New conversation',
   },
   fr: {
@@ -158,7 +164,7 @@ const copy: Record<
       'Peut-on étudier en ligne ?',
       'Comment demander une consultation ?',
       'Où se trouve l’académie ?',
-      'Comment étudier plus efficacement ?',
+      'Pratiquer les temps du présent en anglais',
     ],
     thinking: 'Rédaction…',
     error:
@@ -167,6 +173,8 @@ const copy: Record<
       'Trop de messages. Attendez quelques minutes avant de réessayer.',
     localMode: 'Guide du site · réponse de secours',
     skillMode: 'Informations publiées par l’académie',
+    tutorMode: 'Apprentissage guidé · exercice local',
+    checkAnswer: 'Vérifier la réponse',
     newConversation: 'Nouvelle conversation',
   },
   ar: {
@@ -192,13 +200,15 @@ const copy: Record<
       'هل يوجد تكوين عن بُعد؟',
       'كيف أحجز استشارة؟',
       'أين تقع الأكاديمية؟',
-      'كيف أدرس بفاعلية أكبر؟',
+      'تدرب على أزمنة المضارع في الإنجليزية',
     ],
     thinking: 'يكتب…',
     error: 'تعذّر إرسال رسالتك. حاول مجددًا أو اتصل بالاستقبال.',
     rateLimited: 'أُرسلت رسائل كثيرة. انتظر بضع دقائق ثم حاول مجددًا.',
     localMode: 'دليل الموقع · إجابة بديلة',
     skillMode: 'معلومات منشورة من الأكاديمية',
+    tutorMode: 'تعلم موجّه · تمرين محلي',
+    checkAnswer: 'تحقق من الإجابة',
     newConversation: 'محادثة جديدة',
   },
 };
@@ -488,8 +498,27 @@ export function AssistantChat({
                 </p>
                 {message.mode === 'local' ? (
                   <small className={styles.mode}>
-                    {message.skill ? text.skillMode : text.localMode}
+                    {message.skill === 'learning-practice' ||
+                    message.skill === 'learning-practice-answer'
+                      ? text.tutorMode
+                      : message.skill
+                        ? text.skillMode
+                        : text.localMode}
                   </small>
+                ) : null}
+                {message.skill === 'learning-practice' &&
+                index === messages.length - 1 &&
+                !busy ? (
+                  <button
+                    type="button"
+                    className={styles.restart}
+                    onClick={() => {
+                      inputRef.current?.focus();
+                      void ask(text.checkAnswer);
+                    }}
+                  >
+                    {text.checkAnswer}
+                  </button>
                 ) : null}
                 {message.pages?.map((path) => (
                   <a key={path} href={localizeHref(locale, path)}>

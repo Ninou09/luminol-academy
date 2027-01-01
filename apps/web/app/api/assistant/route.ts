@@ -1,3 +1,4 @@
+import { resolveTutorPractice } from '../../../lib/assistant-tutor';
 import { readJsonBody } from '@luminol/validation/http-body';
 import Anthropic from '@anthropic-ai/sdk';
 import { z } from 'zod';
@@ -158,6 +159,19 @@ export async function POST(request: Request): Promise<Response> {
       'Too many messages. Please try again in a few minutes.',
       429,
     );
+  }
+
+  // Every practice lesson and answer is a fixed local response. Only the exact
+  // immediately preceding user question may select an exercise answer.
+  const tutorPrevious = messages.at(-3);
+  const tutor = resolveTutorPractice(
+    question,
+    tutorPrevious?.role === 'user' ? tutorPrevious.content : undefined,
+    locale,
+  );
+  if (tutor) {
+    headers.set('X-Luminol-Assistant-Skill', tutor.id);
+    return replyWith('local', tutor.text);
   }
 
   const pages = assistantPages(question);
