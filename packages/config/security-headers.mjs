@@ -14,8 +14,26 @@ const csp = [
   'upgrade-insecure-requests',
 ].join('; ');
 
+// The staff and learner workspaces have no arbitrary remote image requirement.
+// Clerk's documented image and abuse-protection hosts remain allowed for auth.
+// https://clerk.com/docs/guides/secure/best-practices/csp-headers
+const privateCsp = csp
+  .replace(
+    "img-src 'self' data: blob: https:",
+    "img-src 'self' data: blob: https://img.clerk.com",
+  )
+  .replace(
+    "script-src 'self' 'unsafe-inline'",
+    "script-src 'self' 'unsafe-inline' https://*.protect.clerk.com",
+  )
+  .replace(
+    "connect-src 'self'",
+    "connect-src 'self' https://*.protect.clerk.com:* https://img.clerk.com",
+  )
+  .replace('frame-src ', 'frame-src https://*.protect.clerk.com ');
+
 export const securityHeaders = [
-  { key: 'Content-Security-Policy', value: csp },
+  { key: 'Content-Security-Policy', value: privateCsp },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'X-Frame-Options', value: 'DENY' },
