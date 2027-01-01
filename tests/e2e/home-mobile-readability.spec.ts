@@ -378,14 +378,22 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
       await expect(control).toHaveAttribute('aria-pressed', 'true');
       await expect(slide.locator('img')).toHaveCSS('animation-name', 'none');
       expect(
-        await slide.locator('img').evaluate((image) => {
+        await slide.locator('img').evaluate((image, mirrored) => {
           const style = getComputedStyle(image);
           const transform = style.transform;
-          // The archive treatment may retain its fixed 4% cover crop; no
-          // flipping, growing parallax zoom or translation is allowed here.
+          // Arabic mirrors the photograph only. No rotating, growing
+          // parallax zoom or translation is allowed here.
+          const matrix =
+            transform === 'none'
+              ? new DOMMatrixReadOnly()
+              : new DOMMatrixReadOnly(transform);
           return (
-            (transform === 'none' ||
-              new DOMMatrixReadOnly(transform).isIdentity) &&
+            matrix.a === (mirrored ? -1 : 1) &&
+            matrix.d === 1 &&
+            matrix.b === 0 &&
+            matrix.c === 0 &&
+            matrix.e === 0 &&
+            matrix.f === 0 &&
             (style.scale === 'none' ||
               style.scale
                 .split(/\s+/)
@@ -397,7 +405,7 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
                 .split(/\s+/)
                 .every((value) => Number.parseFloat(value) === 0))
           );
-        }),
+        }, locale === 'ar'),
       ).toBe(true);
       const after = await action.boundingBox();
       expect(Math.abs(after!.y - initial!.y)).toBeLessThanOrEqual(1);

@@ -1670,10 +1670,12 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
 }
 
 .heroPhoto :global(.gold-river) {
-  inset-inline: 25% -10%;
+  /* Keep the strands visible beyond both clipped edges, even during drift. */
+  inset-inline: -5%;
   height: 34%;
   bottom: -6%;
   opacity: 0.92;
+  mask-image: none;
 }
 .heroPhoto .heroCaption {
   inset-inline-end: max(5rem, var(--luminol-page-gutter));
@@ -1755,7 +1757,6 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
   outline-offset: 2px;
 }
 .hero .slides:not([data-slide='0']) .heroBand img {
-  transform: none;
   object-position: 55% center;
 }
 @media (min-width: 861px) {
@@ -2835,14 +2836,15 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
   }
 }
 
-/* The owner-supplied documentary photograph retains its original orientation. */
+/* Preserve the original photograph in LTR; mirror only the image in RTL,
+   including its crop, as requested for the Arabic cover. */
 .hero .slides[data-slide='0'] .heroBand img {
   object-position: 70% 50%;
   transform: none;
 }
 .hero:dir(rtl) .slides[data-slide='0'] .heroBand img {
-  object-position: 55% 50%;
-  transform: none;
+  object-position: 70% 50%;
+  transform: scaleX(-1);
 }
 @media (max-width: 860px) {
   .hero .slides[data-slide='0'] .heroBand img,
@@ -2938,8 +2940,8 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
 
 /* Mobile edition: one full-bleed photographic cover, rather than a copy
    panel followed by a separate photo. The desktop composition is unchanged.
-   The photograph stays upright and the graduated navy scrim protects the
-   reading area regardless of which of the three cover scenes is selected. */
+   The photograph mirrors for RTL, while the independent navy scrim protects
+   the reading area regardless of which cover scene is selected. */
 @media (max-width: 860px) {
   .hero {
     min-block-size: 0;
@@ -2991,6 +2993,10 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
     filter: saturate(0.89) contrast(1.02);
   }
 
+  .hero:dir(rtl) .heroPhoto .slides .heroBand img {
+    transform: scaleX(-1);
+  }
+
   .hero .heroPhoto .heroBand::after {
     background: linear-gradient(
       180deg,
@@ -3017,7 +3023,7 @@ main:global(#main-content).page :is(.schools, [data-academy-reviews]) h2 {
   .hero .heroPhoto :global(.gold-river) {
     block-size: 17%;
     bottom: -2%;
-    opacity: 0.26;
+    opacity: 0.5;
   }
 
   .hero .frames {
