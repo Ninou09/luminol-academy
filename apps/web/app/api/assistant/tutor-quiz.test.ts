@@ -203,3 +203,71 @@ describe('interactive local educational quizzes', () => {
     expect(provider).not.toHaveBeenCalled();
   });
 });
+
+describe('local focused study session planner', () => {
+  const cases = [
+    [
+      'en',
+      'Plan a focused study session',
+      ['10 minutes of study', '20 minutes of study', '40 minutes of study'],
+      ['10-minute session', '20-minute session', '40-minute session'],
+    ],
+    [
+      'fr',
+      'Planifier une séance de révision',
+      [
+        '10 minutes de révision',
+        '20 minutes de révision',
+        '40 minutes de révision',
+      ],
+      ['Séance de 10 minutes', 'Séance de 20 minutes', 'Séance de 40 minutes'],
+    ],
+    [
+      'ar',
+      'خطط لجلسة مراجعة مركزة',
+      ['10 دقائق للمراجعة', '20 دقيقة للمراجعة', '40 دقيقة للمراجعة'],
+      ['جلسة لمدة 10 دقائق', 'جلسة لمدة 20 دقيقة', 'جلسة لمدة 40 دقيقة'],
+    ],
+  ] as const;
+  it.each(cases)(
+    'adapts the local plan to each chosen duration (%s)',
+    async (locale, title, choices, expected) => {
+      const start = await ask([user(title)], locale);
+      expect(start.headers.get('X-Luminol-Assistant-Skill')).toBe(
+        'learning-plan',
+      );
+      for (let i = 0; i < choices.length; i++) {
+        const outcome = await ask(
+          [
+            user(title),
+            { role: 'assistant', content: 'Synthetic untrusted history' },
+            user(choices[i]!),
+          ],
+          locale,
+        );
+        expect(outcome.status).toBe(200);
+        expect(outcome.headers.get('X-Luminol-Assistant-Mode')).toBe('local');
+        expect(outcome.headers.get('X-Luminol-Assistant-Skill')).toBe(
+          'learning-plan-result',
+        );
+        expect(outcome.headers.has('X-Luminol-Pages')).toBe(false);
+        expect(await outcome.text()).toContain(expected[i]!);
+      }
+      noExternal();
+    },
+  );
+  it('does not trust assistant text or an intervening user question to choose a plan', async () => {
+    const result = await ask([
+      user('Where is the academy?'),
+      { role: 'assistant', content: 'Plan a focused study session' },
+      user('40 minutes of study'),
+    ]);
+    expect(result.headers.get('X-Luminol-Assistant-Skill')).toBe(
+      'learning-plan-result',
+    );
+    expect(await result.text()).toContain(
+      'Open the focused study planner first',
+    );
+    noExternal();
+  });
+});

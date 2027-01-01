@@ -14,6 +14,11 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { AssistantGuide, AssistantGuideSkillTrigger } from './assistant-guide';
 import { assistantGuideCopy } from '../lib/assistant-guide-copy';
 import { quizChoiceLabels, quizTopics } from '../lib/assistant-quiz-copy';
+import {
+  studyPlanDurationLabel,
+  studyPlanDurations,
+  studyPlanTopic,
+} from '../lib/assistant-study-plan-copy';
 import type { GuideSeed } from '../lib/assistant-guide';
 import guideStyles from './assistant-guide.module.css';
 import styles from './assistant-chat.module.css';
@@ -69,6 +74,8 @@ const skillSchema = z.enum([
   'learning-practice-answer',
   'learning-quiz',
   'learning-quiz-feedback',
+  'learning-plan',
+  'learning-plan-result',
 ]);
 
 type Message = {
@@ -525,7 +532,9 @@ export function AssistantChat({
                     {message.skill === 'learning-practice' ||
                     message.skill === 'learning-practice-answer' ||
                     message.skill === 'learning-quiz' ||
-                    message.skill === 'learning-quiz-feedback'
+                    message.skill === 'learning-quiz-feedback' ||
+                    message.skill === 'learning-plan' ||
+                    message.skill === 'learning-plan-result'
                       ? text.tutorMode
                       : message.skill
                         ? text.skillMode
@@ -545,6 +554,29 @@ export function AssistantChat({
                   >
                     {text.checkAnswer}
                   </button>
+                ) : null}
+                {message.skill === 'learning-plan' &&
+                index === messages.length - 1 &&
+                !busy ? (
+                  <div
+                    className={styles.quizChoices}
+                    role="group"
+                    aria-label={studyPlanDurationLabel[locale]}
+                  >
+                    {([10, 20, 40] as const).map((minutes) => (
+                      <button
+                        key={minutes}
+                        type="button"
+                        className={styles.restart}
+                        onClick={() => {
+                          inputRef.current?.focus();
+                          void ask(studyPlanDurations[minutes][locale]);
+                        }}
+                      >
+                        {studyPlanDurations[minutes][locale]}
+                      </button>
+                    ))}
+                  </div>
                 ) : null}
                 {message.skill === 'learning-quiz' &&
                 index === messages.length - 1 &&
@@ -638,12 +670,14 @@ export function AssistantChat({
             !busy &&
             (messages.length === 0 ||
               messages.at(-1)?.skill === 'learning-quiz-feedback' ||
-              messages.at(-1)?.skill === 'learning-practice-answer') ? (
+              messages.at(-1)?.skill === 'learning-practice-answer' ||
+              messages.at(-1)?.skill === 'learning-plan-result') ? (
               <details className={styles.practiceMenu}>
                 <summary>{text.practiceTitle}</summary>
                 <div className={styles.suggestions}>
                   {[
                     ...text.practiceSuggestions,
+                    studyPlanTopic[locale],
                     ...Object.values(quizTopics).map((title) => title[locale]),
                   ].map((suggestion) => (
                     <button

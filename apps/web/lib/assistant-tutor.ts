@@ -1,6 +1,7 @@
 import type { Locale } from '@luminol/localization';
 import { normaliseQuestion } from './assistant-text';
 import { resolveTutorQuiz } from './assistant-tutor-quiz';
+import { resolveStudyPlan } from './assistant-study-plan';
 
 // Closed, non-clinical lessons written locally. No user-derived prompts,
 // external facts, prices, personal assessment, or mutable progress records.
@@ -90,6 +91,8 @@ export function resolveTutorPractice(
   previousUserQuestion: string | undefined,
   locale: Locale,
 ) {
+  const plan = resolveStudyPlan(question, previousUserQuestion, locale);
+  if (plan) return plan;
   const quiz = resolveTutorQuiz(question, previousUserQuestion, locale);
   if (quiz) return quiz;
   const lesson = findLesson(question);
