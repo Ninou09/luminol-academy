@@ -91,7 +91,7 @@ test('mobile atlas filters and the print view display the selected worksheet', a
 });
 
 for (const width of [390, 768, 1440]) {
-  test(`owner-supplied seminar photograph preserves Arabic orientation at ${width}px`, async ({
+  test(`owner-supplied seminar photograph mirrors Arabic orientation at ${width}px`, async ({
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -103,7 +103,9 @@ for (const width of [390, 768, 1440]) {
       await hero.locator('img').evaluate((image) => {
         const transform = getComputedStyle(image).transform;
         return (
-          transform === 'none' || new DOMMatrixReadOnly(transform).isIdentity
+          transform !== 'none' &&
+          new DOMMatrixReadOnly(transform).a === -1 &&
+          new DOMMatrixReadOnly(transform).d === 1
         );
       }),
     ).toBe(true);
@@ -157,6 +159,57 @@ for (const locale of ['en', 'fr']) {
         );
       }),
     ).toBe(true);
+  });
+}
+
+for (const locale of ['en', 'fr', 'ar'] as const) {
+  test(`${locale} hero gold river spans the cover and every slide retains its locale orientation`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`/${locale}`);
+    const hero = page.locator('[data-home-hero]');
+    const slides = hero.locator('[data-slide]');
+    const river = hero.locator('.gold-river');
+    for (const width of [1440, 768, 390, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      await expect(river).toHaveCSS('mask-image', 'none');
+      const [cover, gold] = await Promise.all([
+        hero.boundingBox(),
+        river.boundingBox(),
+      ]);
+      expect(cover).not.toBeNull();
+      expect(gold).not.toBeNull();
+      expect(gold!.x).toBeLessThanOrEqual(cover!.x + 1);
+      expect(gold!.x + gold!.width).toBeGreaterThanOrEqual(
+        cover!.x + cover!.width - 1,
+      );
+      for (const index of [0, 1, 2]) {
+        await slides
+          .getByRole('button', { name: new RegExp(`^0${index + 1}`) })
+          .click();
+        await expect(slides).toHaveAttribute('data-slide', String(index));
+        const photo = slides.locator('img');
+        await expect(photo).toBeVisible();
+        const matrix = await photo.evaluate((image) => {
+          const transform = getComputedStyle(image).transform;
+          const m =
+            transform === 'none'
+              ? new DOMMatrixReadOnly()
+              : new DOMMatrixReadOnly(transform);
+          return [m.a, m.b, m.c, m.d, m.e, m.f];
+        });
+        expect(matrix).toEqual([locale === 'ar' ? -1 : 1, 0, 0, 1, 0, 0]);
+      }
+      await expect(hero.getByRole('heading', { level: 1 })).toHaveCSS(
+        'transform',
+        'none',
+      );
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBe(width);
+    }
   });
 }
 
