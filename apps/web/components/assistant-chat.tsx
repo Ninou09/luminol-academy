@@ -111,7 +111,7 @@ const copy: Record<
     you: 'You',
     consentTitle: 'Before we start',
     consentBody:
-      'I am an AI helper, not a therapist or a crisis service. I answer questions about Luminol from the website, offer general educational guidance and connect you with the team. Please don’t share personal email addresses or phone numbers, sensitive medical, financial or identity details, or credentials. The local guide processes your message on this site without sending it to the external AI provider. Only if you choose external AI, and it is available, may relevant messages and recent exchanges go to Anthropic to generate a reply. Changing your choice clears this chat but cannot undo messages already sent. In an emergency, contact local emergency services.',
+      'I am an AI helper, not a therapist or a crisis service. I answer questions about Luminol from the website, offer general educational guidance and connect you with the team. Please don’t share personal email addresses or phone numbers, sensitive medical, financial or identity details, or credentials. The local guide processes your message on this site without sending it to the external AI provider. Only if you choose external AI and it is available, a predefined general learning topic and the selected language may go to Anthropic. Your original messages, conversation history and academy records are not sent to that model. Changing your choice clears this chat but cannot undo an earlier provider request. In an emergency, contact local emergency services.',
     start: 'I understand — start',
     externalStart: 'Allow external AI',
     privacyChoices: 'Privacy choices',
@@ -143,7 +143,7 @@ const copy: Record<
     you: 'Vous',
     consentTitle: 'Avant de commencer',
     consentBody:
-      'Je suis un assistant IA, pas un thérapeute ni un service d’urgence. Je réponds aux questions sur Luminol à partir du site, je propose une aide générale à l’apprentissage et je vous mets en contact avec l’équipe. Ne partagez pas vos coordonnées personnelles (e-mail, téléphone), d’informations médicales, financières ou d’identité sensibles, ni de mots de passe. Le guide local traite votre message sur ce site sans le transmettre au fournisseur d’IA externe. Uniquement si vous choisissez l’IA externe et qu’elle est disponible, les messages utiles et les échanges récents peuvent être transmis à Anthropic pour générer une réponse. Modifier votre choix efface ce fil local mais ne peut pas annuler les messages déjà transmis. En cas d’urgence, contactez les services d’urgence locaux.',
+      'Je suis un assistant IA, pas un thérapeute ni un service d’urgence. Je réponds aux questions sur Luminol à partir du site, je propose une aide générale à l’apprentissage et je vous mets en contact avec l’équipe. Ne partagez pas vos coordonnées personnelles (e-mail, téléphone), d’informations médicales, financières ou d’identité sensibles, ni de mots de passe. Le guide local traite votre message sur ce site sans le transmettre au fournisseur d’IA externe. Uniquement si vous choisissez l’IA externe et qu’elle est disponible, un sujet d’apprentissage général prédéfini et la langue choisie peuvent être transmis à Anthropic. Vos messages originaux, l’historique de la conversation et les dossiers de l’académie ne sont pas envoyés à ce modèle. Modifier votre choix efface ce fil local sans annuler une demande antérieure au fournisseur. En cas d’urgence, contactez les services d’urgence locaux.',
     start: 'J’ai compris — commencer',
     externalStart: 'Autoriser l’IA externe',
     privacyChoices: 'Choix de confidentialité',
@@ -178,7 +178,7 @@ const copy: Record<
     you: 'أنت',
     consentTitle: 'قبل أن نبدأ',
     consentBody:
-      'أنا مساعد ذكاء اصطناعي، ولست معالجًا ولا خدمة طوارئ. أجيب عن أسئلة لومينول من محتوى الموقع وأقدّم إرشادات تعليمية عامة وأوصلك بالفريق. يُرجى عدم مشاركة بريدك الإلكتروني أو رقم هاتفك الشخصي أو معلومات طبية أو مالية أو تعريفية حساسة أو كلمات المرور. يعالج الدليل المحلي رسالتك على هذا الموقع دون إرسالها إلى مزود الذكاء الاصطناعي الخارجي. فقط إذا اخترت الذكاء الاصطناعي الخارجي وكان متاحًا، قد تُرسل الرسائل ذات الصلة والمحادثات الأخيرة إلى Anthropic لإنشاء رد. يؤدي تغيير اختيارك إلى مسح المحادثة هنا، ولكنه لا يلغي الرسائل التي أُرسلت سابقًا. في حالة الطوارئ اتصل بخدمات الطوارئ المحلية.',
+      'أنا مساعد ذكاء اصطناعي، ولست معالجًا ولا خدمة طوارئ. أجيب عن أسئلة لومينول من محتوى الموقع وأقدّم إرشادات تعليمية عامة وأوصلك بالفريق. يُرجى عدم مشاركة بريدك الإلكتروني أو رقم هاتفك الشخصي أو معلومات طبية أو مالية أو تعريفية حساسة أو كلمات المرور. يعالج الدليل المحلي رسالتك على هذا الموقع دون إرسالها إلى مزود الذكاء الاصطناعي الخارجي. فقط إذا اخترت الذكاء الاصطناعي الخارجي وكان متاحًا، قد يُرسل موضوع تعليمي عام محدد مسبقًا واللغة المختارة إلى Anthropic. لا تُرسل رسائلك الأصلية أو سجل المحادثة أو سجلات الأكاديمية إلى هذا النموذج. يؤدي تغيير اختيارك إلى مسح المحادثة هنا دون إلغاء طلب سابق أُرسل إلى المزود. في حالة الطوارئ اتصل بخدمات الطوارئ المحلية.',
     start: 'فهمت، لنبدأ',
     externalStart: 'السماح بالذكاء الاصطناعي الخارجي',
     privacyChoices: 'خيارات الخصوصية',

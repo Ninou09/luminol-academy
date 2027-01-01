@@ -92,10 +92,10 @@ describe('public assistant API', () => {
       expect(response.headers.get('X-Luminol-Assistant-Mode')).toBe('provider');
       expect(provider).toHaveBeenCalledOnce();
       expect(provider.mock.calls[0]?.[0].system[0].text).toContain(
-        'only source for claims about Luminol',
+        'general educational tutor',
       );
       expect(provider.mock.calls[0]?.[0].system[0].text).toContain(
-        'general academic question',
+        'server-authored learning topic',
       );
       expect(provider.mock.calls[0]?.[0].system[1].text).toContain(
         `locale is ${locale}`,
@@ -134,14 +134,12 @@ describe('public assistant API', () => {
     },
   );
 
-  it('supplies the confirmed founder teaching language to provider facts', async () => {
-    await ask('Who founded Luminol Academy?');
-    expect(provider.mock.calls[0]?.[0].system[0].text).toContain(
-      'French and Arabic, not English',
-    );
-    expect(provider.mock.calls[0]?.[0].system[0].text).toContain(
-      'a translated page is not an English-taught course',
-    );
+  it('answers founder facts locally without supplying academy context to the provider', async () => {
+    const response = await ask('Who founded Luminol Academy?');
+    expect(await response.text()).toContain('Kheddaoui Fettouma');
+    expect(response.headers.get('X-Luminol-Assistant-Mode')).toBe('local');
+    expect(provider).not.toHaveBeenCalled();
+    expect(reserve).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -383,16 +381,13 @@ describe('public assistant API', () => {
         delivery: 'HYBRID',
       },
     ]);
-    await ask('When do your courses start?');
-    const prompt = provider.mock.calls[0]?.[0].system[0].text;
-    expect(prompt).toContain('next cohort waitlist, no confirmed date');
-    expect(prompt).not.toContain('2099-12-01');
-    expect(prompt).toContain('next announced date: 2099-12-02');
-    expect(prompt).toContain('published duration: 30 hours');
-    expect(prompt).toContain('published format: Hybrid');
-    expect(prompt).toContain(
-      'Can I choose an individual, couples or family consultation?',
-    );
+    const response = await ask('When do your courses start?');
+    const reply = await response.text();
+    expect(response.headers.get('X-Luminol-Assistant-Mode')).toBe('local');
+    expect(reply).not.toContain('2099-12-01');
+    expect(reply).toContain('waitlist');
+    expect(provider).not.toHaveBeenCalled();
+    expect(reserve).not.toHaveBeenCalled();
   });
 
   it('uses the current academy pages for navigation', async () => {
@@ -493,7 +488,11 @@ describe('public assistant API', () => {
       );
       expect(followUp.status).toBe(200);
       expect(provider.mock.calls[0]?.[0].messages).toEqual([
-        { role: 'user', content: 'Explain photosynthesis' },
+        {
+          role: 'user',
+          content:
+            'Explain photosynthesis at a beginner level with one educational example.',
+        },
       ]);
     },
   );
@@ -527,19 +526,29 @@ describe('public assistant API', () => {
         ),
       );
       expect(provider.mock.calls[0]?.[0].messages).toEqual([
-        { role: 'user', content: 'Explain photosynthesis' },
+        {
+          role: 'user',
+          content:
+            'Explain photosynthesis at a beginner level with one educational example.',
+        },
       ]);
     },
   );
 
-  it('preserves ordinary history containing only an official public contact', async () => {
+  it('does not forward even previously allowed official contact history', async () => {
     const messages = [
       { role: 'user', content: 'Is +213 777 07 71 97 the reception?' },
       { role: 'assistant', content: 'Reception is +213 777 07 71 97.' },
       { role: 'user', content: 'Explain photosynthesis' },
     ] as const;
     await POST(request([...messages]));
-    expect(provider.mock.calls[0]?.[0].messages).toEqual(messages);
+    expect(provider.mock.calls[0]?.[0].messages).toEqual([
+      {
+        role: 'user',
+        content:
+          'Explain photosynthesis at a beginner level with one educational example.',
+      },
+    ]);
   });
 
   it('rejects non-alternating or oversized conversations', async () => {
@@ -556,7 +565,7 @@ describe('public assistant API', () => {
     expect(provider).not.toHaveBeenCalled();
   });
 
-  it('passes repeated exchanges but drops earlier guarded disclosures', async () => {
+  it('keeps unspecified follow-up and earlier conversation local', async () => {
     const response = await POST(
       request([
         { role: 'user', content: 'my password is test-private-value' },
@@ -567,11 +576,9 @@ describe('public assistant API', () => {
       ]),
     );
     expect(response.status).toBe(200);
-    expect(provider.mock.calls[0]?.[0].messages).toEqual([
-      { role: 'user', content: 'Explain photosynthesis' },
-      { role: 'assistant', content: 'Plants use light.' },
-      { role: 'user', content: 'Can you give an example?' },
-    ]);
+    expect(response.headers.get('X-Luminol-Assistant-Mode')).toBe('local');
+    expect(provider).not.toHaveBeenCalled();
+    expect(reserve).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -596,9 +603,9 @@ describe('public assistant API', () => {
     'does not show incomplete or unapproved provider replies',
     async (reply) => {
       provider.mockResolvedValue(reply);
-      const response = await ask('What are your opening hours?');
+      const response = await ask('What is photosynthesis?');
       const text = await response.text();
-      expect(text).toContain('closed on Friday');
+      expect(text).toContain('General learning guidance');
       expect(text).not.toContain('Partial text');
       expect(text).not.toContain('unverified');
     },
@@ -607,8 +614,8 @@ describe('public assistant API', () => {
   it('falls back on provider failure without leaking its message', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     provider.mockRejectedValue(new Error('private-error-detail'));
-    const response = await ask('What are your opening hours?');
-    expect(await response.text()).toContain('closed on Friday');
+    const response = await ask('What is photosynthesis?');
+    expect(await response.text()).toContain('General learning guidance');
     expect(console.error).toHaveBeenCalledOnce();
     expect(console.error).not.toHaveBeenCalledWith(
       expect.stringContaining('private-error-detail'),
@@ -631,8 +638,8 @@ describe('public assistant API', () => {
           );
         }),
     );
-    const response = await ask('What are your opening hours?');
-    expect(await response.text()).toContain('closed on Friday');
+    const response = await ask('What is photosynthesis?');
+    expect(await response.text()).toContain('General learning guidance');
     expect(provider).toHaveBeenCalledOnce();
   });
 
@@ -747,9 +754,9 @@ describe('public assistant API', () => {
         stop_reason: 'end_turn',
         content: [{ type: 'text', text: reply }],
       });
-      const response = await ask('What are your opening hours?');
+      const response = await ask('What is photosynthesis?');
       expect(response.headers.get('X-Luminol-Assistant-Mode')).toBe('local');
-      expect(await response.text()).toContain('closed on Friday');
+      expect(await response.text()).toContain('General learning guidance');
       expect(reserve).toHaveBeenCalledOnce();
       expect(console.info).not.toHaveBeenCalledWith(
         expect.stringContaining(reply),
@@ -757,20 +764,14 @@ describe('public assistant API', () => {
     },
   );
 
-  it('permits a provider response with dates, course hours and official contact', async () => {
-    const reply =
-      'The course has 30 hours, starts 2027-01-08; reception is +213 777 07 71 97.';
-    provider.mockResolvedValue({
-      stop_reason: 'end_turn',
-      content: [{ type: 'text', text: reply }],
-    });
+  it('does not use a model for academy dates, course hours and contact facts', async () => {
     const response = await ask('When do your courses start?');
-    expect(response.headers.get('X-Luminol-Assistant-Mode')).toBe('provider');
-    expect(await response.text()).toBe(reply);
-    expect(reserve).toHaveBeenCalledOnce();
+    expect(response.headers.get('X-Luminol-Assistant-Mode')).toBe('local');
+    expect(provider).not.toHaveBeenCalled();
+    expect(reserve).not.toHaveBeenCalled();
   });
 
-  it('does not reserve or transmit an excessively large CMS prompt', async () => {
+  it('does not fetch or transmit even a large CMS dataset for generic topics', async () => {
     cms.mockResolvedValue(
       Array.from({ length: 450 }, (_, index) => ({
         _id: `course-${index}`,
@@ -786,9 +787,13 @@ describe('public assistant API', () => {
       })),
     );
     const response = await ask('What is photosynthesis?');
-    expect(response.headers.get('X-Luminol-Assistant-Mode')).toBe('local');
-    expect(reserve).not.toHaveBeenCalled();
-    expect(provider).not.toHaveBeenCalled();
+    expect(response.headers.get('X-Luminol-Assistant-Mode')).toBe('provider');
+    expect(reserve).toHaveBeenCalledOnce();
+    expect(provider).toHaveBeenCalledOnce();
+    expect(cms).not.toHaveBeenCalled();
+    expect(JSON.stringify(provider.mock.calls[0]?.[0])).not.toContain(
+      'Synthetic public course',
+    );
   });
 
   it('does not contact the provider for a request aborted by the client', async () => {
