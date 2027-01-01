@@ -8,6 +8,7 @@ import {
   validateJsonRequest,
 } from '../../../lib/public-request.server';
 import { consumePublicRateLimit } from '../../../lib/public-rate-limit.server';
+import { consumeEmergencyAssistantBudget } from '../../../lib/assistant-emergency-budget.server';
 import { buildAssistantSystemPrompt } from '../../../lib/assistant-knowledge.server';
 import {
   resolveAssistantSkill,
@@ -147,13 +148,19 @@ export async function POST(request: Request): Promise<Response> {
     return replyWith('local', boundary);
   }
 
+  const address = trustedClientAddress(request);
   const limit = await consumePublicRateLimit(
     'assistant',
-    trustedClientAddress(request),
+    address,
     headers.get('X-Request-Id'),
   );
-  if (limit && 'retryAfter' in limit) {
-    headers.set('Retry-After', String(limit.retryAfter));
+  const fallbackLimit =
+    limit && 'unavailable' in limit
+      ? consumeEmergencyAssistantBudget(address)
+      : null;
+  const throttled = limit && 'retryAfter' in limit ? limit : fallbackLimit;
+  if (throttled) {
+    headers.set('Retry-After', String(throttled.retryAfter));
     return textResponse(
       'Too many messages. Please try again in a few minutes.',
       429,
