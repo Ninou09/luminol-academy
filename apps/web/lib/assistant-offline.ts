@@ -127,8 +127,8 @@ function findLearningConcepts(text: string) {
 
 /**
  * Conservative distinction for deterministic fallback and navigation only.
- * Claude receives the visitor's original question and handles ambiguous or
- * mixed intent itself. A bare school/language/psychology word is not enough
+ * External AI receives only a server-authored topic from a closed list. A
+ * bare school/language/psychology word is not enough
  * to infer that a general learning question asks about the academy.
  */
 export function isGeneralAcademicQuestion(question: string): boolean {

@@ -84,7 +84,7 @@ export const privacyPolicy: Record<Locale, PrivacyCopy> = {
         id: 'assistant',
         title: 'Luminol Assistant',
         body: [
-          'The website assistant is an automated information helper. The local guide processes your message and recent exchanges without sending them to an external AI model. If the external AI option is made available and you separately choose it, the site may send the necessary message and recent exchanges to Anthropic to generate a reply. Changing your choice clears this chat but cannot undo messages already sent.',
+          'The website assistant is an automated information helper. The local guide processes your message and recent exchanges without sending them to an external AI model. If the external AI option is made available and you separately choose it, the site may send a predefined general learning topic and the selected language to Anthropic. Your original messages, conversation history and academy records are not sent to that model. Changing your choice clears this chat but cannot undo an earlier provider request.',
           'The assistant offers academy information and general educational guidance. It is not a therapist or a crisis service. Please do not share personal email addresses or phone numbers, sensitive medical, financial or identity information, or credentials with it.',
           'Under the provider’s published standard commercial API terms, inputs and outputs are normally deleted within 30 days, subject to service, contractual, safety and legal exceptions. Clearing the local chat cannot erase messages already sent and the provider does not offer ad hoc deletion of a single API conversation.',
         ],
@@ -186,7 +186,7 @@ export const privacyPolicy: Record<Locale, PrivacyCopy> = {
         id: 'assistant',
         title: 'Assistant Luminol',
         body: [
-          'L’assistant du site est une aide automatique à l’information. Le guide local traite votre message et les échanges récents sans les envoyer à un modèle externe. Si l’option IA externe est disponible et que vous la choisissez séparément, le site peut transmettre le message nécessaire et les échanges récents à Anthropic pour générer une réponse. Changer votre choix efface ce dialogue mais ne peut pas annuler les messages déjà transmis.',
+          'L’assistant du site est une aide automatique à l’information. Le guide local traite votre message et les échanges récents sans les envoyer à un modèle externe. Si l’option IA externe est disponible et que vous la choisissez séparément, le site peut transmettre un sujet d’apprentissage général prédéfini et la langue choisie à Anthropic. Vos messages originaux, l’historique de la conversation et les dossiers de l’académie ne sont pas envoyés à ce modèle. Changer votre choix efface ce dialogue sans annuler une demande antérieure au fournisseur.',
           'L’assistant fournit des informations sur l’académie et une aide générale à l’apprentissage. Il n’est ni un thérapeute ni un service d’urgence. Ne lui communiquez pas vos coordonnées personnelles (e-mail, téléphone), d’informations médicales, financières ou d’identité sensibles, ni de mots de passe.',
           'Selon les conditions commerciales standard publiées par le fournisseur pour son API, les entrées et sorties sont normalement supprimées sous 30 jours, sous réserve d’exceptions liées au service, aux contrats, à la sécurité et à la loi. Effacer le dialogue local ne peut pas effacer les messages déjà transmis ; le fournisseur ne propose pas la suppression à la demande d’une conversation API individuelle.',
         ],
@@ -288,7 +288,7 @@ export const privacyPolicy: Record<Locale, PrivacyCopy> = {
         id: 'assistant',
         title: 'مساعد لومينول',
         body: [
-          'مساعد الموقع أداة آلية للمعلومات. يعالج الدليل المحلي رسالتك والمحادثات الأخيرة دون إرسالها إلى نموذج ذكاء اصطناعي خارجي. إذا كان خيار الذكاء الاصطناعي الخارجي متاحًا واخترته بشكل منفصل، فقد يرسل الموقع الرسالة اللازمة والمحادثات الأخيرة إلى Anthropic لإنشاء الرد. يتيح تغيير الاختيار مسح هذه المحادثة ولكنه لا يلغي الرسائل المرسلة سابقًا.',
+          'مساعد الموقع أداة آلية للمعلومات. يعالج الدليل المحلي رسالتك والمحادثات الأخيرة دون إرسالها إلى نموذج ذكاء اصطناعي خارجي. إذا كان خيار الذكاء الاصطناعي الخارجي متاحًا واخترته بشكل منفصل، فقد يرسل الموقع موضوعًا تعليميًا عامًا محددًا مسبقًا واللغة المختارة إلى Anthropic. لا تُرسل رسائلك الأصلية أو سجل المحادثة أو سجلات الأكاديمية إلى هذا النموذج. يؤدي تغيير الاختيار إلى مسح هذه المحادثة دون إلغاء طلب سابق أُرسل إلى المزود.',
           'يقدّم المساعد معلومات عن الأكاديمية وإرشادات تعليمية عامة. المساعد ليس معالجًا ولا خدمة طوارئ، يُرجى عدم مشاركة بريدك الإلكتروني أو رقم هاتفك الشخصي أو معلومات طبية أو مالية أو تعريفية حساسة أو كلمات المرور معه.',
           'وفق الشروط التجارية القياسية المنشورة لمزوّد واجهة برمجة التطبيقات، تُحذف المدخلات والمخرجات عادة خلال 30 يومًا، مع استثناءات تتعلق بالخدمة والعقود والسلامة والقانون. مسح المحادثة المحلية لا يمحو الرسائل المرسلة سابقًا، ولا يوفّر المزوّد حذف محادثة منفردة عبر الواجهة عند الطلب.',
         ],

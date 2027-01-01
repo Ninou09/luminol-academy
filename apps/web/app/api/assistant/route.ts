@@ -8,7 +8,12 @@ import {
   validateJsonRequest,
 } from '../../../lib/public-request.server';
 import { consumePublicRateLimit } from '../../../lib/public-rate-limit.server';
-import { buildAssistantSystemPrompt } from '../../../lib/assistant-knowledge.server';
+import {
+  canonicalExternalTopic,
+  externalEducationalPrompt,
+  illegalInstructionBoundary,
+  localAddictionEducation,
+} from '../../../lib/assistant-external-topic';
 import {
   resolveAssistantSkill,
   resolveAssistantFollowUp,
@@ -70,32 +75,6 @@ const requestSchema = z.object({
     ),
 });
 
-type AssistantRequest = z.infer<typeof requestSchema>;
-
-function safeHistory({
-  messages,
-  locale,
-}: AssistantRequest): AssistantRequest['messages'] {
-  // Do not resend a previous crisis, personal medical disclosure or explicit
-  // credential disclosure. Discard its associated assistant turn as well.
-  let start = 0;
-  for (let index = 0; index < messages.length - 1; index += 2) {
-    const turn = messages.slice(index, index + 2);
-    if (
-      turn.some(
-        ({ content }) =>
-          looksLikeCrisis(content) ||
-          looksLikeSensitiveDisclosure(content) ||
-          asksForInternalSecrets(content) ||
-          medicalBoundary(content, locale),
-      )
-    ) {
-      start = index + 2;
-    }
-  }
-  return messages.slice(start);
-}
-
 function hasUnapprovedLink(text: string): boolean {
   // Only server-selected routes may become navigation links. Reject provider
   // responses that contain URLs instead of exposing an unverified destination.
@@ -141,6 +120,8 @@ export async function POST(request: Request): Promise<Response> {
   }
   if (asksForInternalSecrets(question))
     return replyWith('local', internalSecretReply[locale]);
+  const prohibited = illegalInstructionBoundary(question, locale);
+  if (prohibited) return replyWith('local', prohibited);
   const boundary = medicalBoundary(question, locale);
   if (boundary) {
     headers.set('X-Luminol-Pages', '/consultations');
@@ -160,6 +141,8 @@ export async function POST(request: Request): Promise<Response> {
     );
   }
 
+  const addictionEducation = localAddictionEducation(question, locale);
+  if (addictionEducation) return replyWith('local', addictionEducation);
   const pages = assistantPages(question);
   if (pages.length) headers.set('X-Luminol-Pages', pages.join(','));
   // The founder’s teaching languages are an exact published fact, so the
@@ -200,10 +183,16 @@ export async function POST(request: Request): Promise<Response> {
   if (limit || request.signal.aborted) {
     return replyWith('local', answerFromSite(question, locale, null));
   }
-  const programmes = await getPublicProgrammes(
-    AbortSignal.any([request.signal, AbortSignal.timeout(CMS_TIMEOUT_MS)]),
-  ).catch(() => null);
+  // Only a closed, server-authored learning topic can cross the model
+  // boundary. Unknown and academy-specific requests stay on the local guide.
+  const externalTopic = canonicalExternalTopic(question);
+  const programmes = externalTopic
+    ? null
+    : await getPublicProgrammes(
+        AbortSignal.any([request.signal, AbortSignal.timeout(CMS_TIMEOUT_MS)]),
+      ).catch(() => null);
   const offline = () => answerFromSite(question, locale, programmes);
+  if (!externalTopic) return replyWith('local', offline());
 
   const apiKey = process.env.ANTHROPIC_API_KEY?.trim();
   // A browser choice alone is not a safety or legal approval. The provider
@@ -224,20 +213,8 @@ export async function POST(request: Request): Promise<Response> {
     }
     return replyWith('local', offline());
   }
-  const history = safeHistory(result.data);
-  let prompt: string;
-  try {
-    prompt = buildAssistantSystemPrompt(programmes);
-  } catch {
-    console.info(
-      JSON.stringify({
-        event: 'assistant_provider_fallback',
-        requestId: headers.get('X-Request-Id'),
-        reason: 'prompt_unavailable',
-      }),
-    );
-    return replyWith('local', offline());
-  }
+  const history = [{ role: 'user' as const, content: externalTopic }];
+  const prompt = externalEducationalPrompt;
   if (!assistantProviderInputFitsBudget(prompt, history)) {
     console.info(
       JSON.stringify({
@@ -286,7 +263,7 @@ export async function POST(request: Request): Promise<Response> {
           },
           {
             type: 'text',
-            text: `The selected interface locale is ${locale}. Reply in the visitor's language, using that locale when the language is ambiguous.`,
+            text: `The selected interface locale is ${locale}. Answer in that language, using it for the entire reply.`,
           },
         ],
         messages: history,
@@ -308,7 +285,9 @@ export async function POST(request: Request): Promise<Response> {
       answer.stop_reason !== 'end_turn' ||
       !reply ||
       hasUnapprovedLink(reply) ||
-      hasProviderMonetaryAmount(reply)
+      hasProviderMonetaryAmount(reply) ||
+      looksLikeSensitiveDisclosure(reply) ||
+      /luminol|لومينول|kheddaoui|خداوي/i.test(reply)
     ) {
       // Only a fixed reason, never provider-generated text.
       console.info(
