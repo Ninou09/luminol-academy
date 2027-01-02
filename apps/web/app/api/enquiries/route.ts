@@ -35,7 +35,7 @@ import { sendTelegramEnquiryAlert } from '../../../lib/telegram-notify.server';
 import { verifyTurnstileToken } from '../../../lib/turnstile.server';
 import { nativeWaitlist } from '../../../lib/native-waitlist';
 
-import { getPublicEvents } from '../../../lib/public-events';
+import { getCurrentPublicEvents } from '../../../lib/public-events';
 
 const MAX_BODY_SIZE = 20_000;
 export async function POST(request: Request): Promise<Response> {
@@ -107,12 +107,15 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   const waitlist = result.data.waitlistSlug ? nativeWaitlist : null;
-  if (
-    waitlist &&
-    (!nativeWaitlistEnabled() ||
-      !(await getPublicEvents()).some(isNativeWaitlistOpen))
-  )
-    return jsonResponse({ code: 'waitlist_unavailable' }, 503);
+  if (waitlist) {
+    if (!nativeWaitlistEnabled())
+      return jsonResponse({ code: 'waitlist_unavailable' }, 503);
+    const signal = AbortSignal.any([request.signal, AbortSignal.timeout(2500)]);
+    const events = await getCurrentPublicEvents(signal);
+    if (events === null) headers.set('Retry-After', '30');
+    if (!events?.some(isNativeWaitlistOpen))
+      return jsonResponse({ code: 'waitlist_unavailable' }, 503);
+  }
   if (result.data.programmeInterest && !nativeProgrammeInterestEnabled())
     return jsonResponse({ code: 'programme_intake_unavailable' }, 503);
   let programme = null;

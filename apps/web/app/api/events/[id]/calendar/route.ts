@@ -1,22 +1,28 @@
+import { serializeICalendar } from '../../../../../lib/icalendar';
 import { hasEventEnded } from '../../../../../lib/events';
 import {
-  getPublicEvents,
+  getCurrentPublicEvents,
   isEventScheduled,
 } from '../../../../../lib/public-events';
 
 const copy = {
   en: {
     reminder: 'Time to be confirmed. Date shown in Algeria time.',
+    unavailable:
+      'The current calendar is temporarily unavailable. Please try again.',
     blida: 'Blida',
     zoom: 'Online (Zoom)',
   },
   fr: {
     reminder: 'Horaire à confirmer. Date indiquée à l’heure d’Algérie.',
+    unavailable:
+      'Le calendrier actuel est temporairement indisponible. Veuillez réessayer.',
     blida: 'Blida',
     zoom: 'En ligne (Zoom)',
   },
   ar: {
     reminder: 'الوقت قيد التأكيد. التاريخ بتوقيت الجزائر.',
+    unavailable: 'الجدول الحالي غير متاح مؤقتًا. يرجى المحاولة مرة أخرى.',
     blida: 'البليدة',
     zoom: 'عبر الإنترنت (Zoom)',
   },
@@ -49,9 +55,23 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> },
 ): Promise<Response> {
   const { id } = await params;
-  const event = (await getPublicEvents()).find((item) => item.id === id);
+  const url = new URL(request.url);
+  const locale = url.searchParams.get('lang');
+  const lang = locale === 'fr' || locale === 'ar' ? locale : 'en';
+  const signal = AbortSignal.any([request.signal, AbortSignal.timeout(2500)]);
+  const events = await getCurrentPublicEvents(signal);
+  if (events === null) {
+    return new Response(copy[lang].unavailable, {
+      status: 503,
+      headers: { 'Cache-Control': 'no-store', 'Retry-After': '30' },
+    });
+  }
+  const event = events.find((item) => item.id === id);
   if (!event || !event.date) {
-    return new Response('Not found', { status: 404 });
+    return new Response('Not found', {
+      status: 404,
+      headers: { 'Cache-Control': 'no-store' },
+    });
   }
   if (!isEventScheduled(event) || hasEventEnded(event)) {
     return new Response(null, {
@@ -59,9 +79,6 @@ export async function GET(
       headers: { 'Cache-Control': 'no-store' },
     });
   }
-  const url = new URL(request.url);
-  const locale = url.searchParams.get('lang');
-  const lang = locale === 'fr' || locale === 'ar' ? locale : 'en';
   const now = new Date();
   const day = event.date;
   const utcStamp = (value: string) =>
@@ -91,7 +108,7 @@ export async function GET(
     'END:VEVENT',
     'END:VCALENDAR',
   ];
-  return new Response(lines.join('\r\n') + '\r\n', {
+  return new Response(serializeICalendar(lines), {
     headers: {
       'Content-Type': 'text/calendar; charset=utf-8',
       'Content-Disposition': `attachment; filename="luminol-${event.id}.ics"`,
