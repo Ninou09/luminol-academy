@@ -44,9 +44,13 @@ export type PublishedEvent = Pick<
   audience?: LuminolEvent['audience'];
 };
 
-async function getPublishedEvents(): Promise<PublishedEvent[]> {
+async function getPublishedEvents(
+  signal?: AbortSignal,
+  strict = false,
+): Promise<PublishedEvent[] | null> {
+  if (signal?.aborted) return null;
   const config = getSanityConfig();
-  if (!config) return [];
+  if (!config) return null;
   const query =
     '*[_type == "academyEvent" && active == true && !(_id in path("drafts.**"))] | order(date asc) { "id": slug.current, title, date, venue, startsAt, endsAt, scheduleStatus, registerHref, billing }';
   const url = new URL(
@@ -55,14 +59,17 @@ async function getPublishedEvents(): Promise<PublishedEvent[]> {
   url.searchParams.set('query', query);
   try {
     const response = await fetch(url, {
-      next: { revalidate: 60, tags: [SANITY_PUBLIC_CONTENT_TAG] },
+      ...(strict
+        ? { cache: 'no-store' as const }
+        : { next: { revalidate: 60, tags: [SANITY_PUBLIC_CONTENT_TAG] } }),
+      ...(signal ? { signal } : {}),
     });
-    if (!response.ok) return [];
+    if (!response.ok) return null;
     const payload = z
       .object({ result: z.array(z.unknown()) })
       .safeParse(await response.json());
-    if (!payload.success) return [];
-    return payload.data.result.flatMap((entry) => {
+    if (!payload.success) return null;
+    const events = payload.data.result.flatMap((entry) => {
       const event = eventSchema.safeParse(entry);
       if (!event.success) return [];
       const {
@@ -92,8 +99,13 @@ async function getPublishedEvents(): Promise<PublishedEvent[]> {
         },
       ];
     });
+    return strict &&
+      (events.length !== payload.data.result.length ||
+        new Set(events.map(({ id }) => id)).size !== events.length)
+      ? null
+      : events;
   } catch {
-    return [];
+    return null;
   }
 }
 
@@ -104,7 +116,10 @@ function endTime(event: PublishedEvent) {
 }
 
 export async function getPublicEvents() {
-  const published = await getPublishedEvents();
+  return mergePublishedEvents((await getPublishedEvents()) ?? []);
+}
+
+function mergePublishedEvents(published: readonly PublishedEvent[]) {
   const events = new Map<string, PublishedEvent>(
     luminolEvents.map((event) => [event.id, event]),
   );
@@ -122,6 +137,18 @@ export async function getPublicEvents() {
     });
   }
   return [...events.values()];
+}
+
+/** Calendar files represent a current dated commitment, not a cached
+ * marketing page. Static source events remain usable only without a CMS.
+ */
+export async function getCalendarEvents(signal: AbortSignal) {
+  if (signal.aborted) return null;
+  if (!getSanityConfig()) return mergePublishedEvents([]);
+  const published = await getPublishedEvents(signal, true);
+  return published === null || signal.aborted
+    ? null
+    : mergePublishedEvents(published);
 }
 
 export async function getEventSchedule(now = new Date()) {
