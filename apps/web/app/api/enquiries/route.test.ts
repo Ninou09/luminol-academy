@@ -7,6 +7,7 @@ const {
   findEnquiry,
   dispatchEnquiryCommunications,
   getPublicProgrammeBySlug,
+  getCurrentPublicEvents,
   scheduleAfter,
   queryRaw,
   storeCrmQueuedEnquiry,
@@ -19,6 +20,7 @@ const {
   findEnquiry: vi.fn(),
   dispatchEnquiryCommunications: vi.fn(),
   getPublicProgrammeBySlug: vi.fn(),
+  getCurrentPublicEvents: vi.fn(),
   scheduleAfter: vi.fn((task: () => Promise<unknown> | unknown) => {
     afterTasks.push(task);
   }),
@@ -52,6 +54,7 @@ vi.mock('../../../lib/public-events', () => ({
   getPublicEvents: async () => [
     { id: 'short-term-therapies', status: 'waitlist' },
   ],
+  getCurrentPublicEvents,
 }));
 
 vi.mock('../../../lib/programme-detail', () => ({
@@ -134,6 +137,9 @@ describe('POST /api/enquiries', () => {
     getPublicProgrammeBySlug.mockReset();
     getPublicProgrammeBySlug.mockResolvedValue(null);
     scheduleAfter.mockClear();
+    getCurrentPublicEvents
+      .mockReset()
+      .mockResolvedValue([{ id: 'short-term-therapies', status: 'waitlist' }]);
   });
 
   afterEach(() => {
@@ -154,7 +160,72 @@ describe('POST /api/enquiries', () => {
     expect(response.status).toBe(503);
     expect(createEnquiry).not.toHaveBeenCalled();
     expect(storeCrmQueuedEnquiry).not.toHaveBeenCalled();
+    expect(getCurrentPublicEvents).not.toHaveBeenCalled();
   });
+
+  it.each([
+    { events: null },
+    {
+      events: [
+        {
+          id: 'short-term-therapies',
+          status: 'waitlist',
+          scheduleStatus: 'cancelled',
+        },
+      ],
+    },
+    {
+      events: [
+        {
+          id: 'short-term-therapies',
+          status: 'waitlist',
+          scheduleStatus: 'postponed',
+        },
+      ],
+    },
+  ])(
+    'refuses a new waitlist submission on an unavailable or closed current schedule (%j)',
+    async ({ events }) => {
+      for (const flag of [
+        'LUMINOL_NATIVE_WAITLIST_ENABLED',
+        'LUMINOL_CRM_INTAKE_CAPTURE_ENABLED',
+        'LUMINOL_CRM_INTAKE_DELIVERY_ENABLED',
+        'LUMINOL_CRM_WORKER_VERIFIED',
+        'LUMINOL_CRM_INTAKE_CONTRACT_VERIFIED',
+        'LUMINOL_CRM_WAITLIST_CONTRACT_VERIFIED',
+      ])
+        vi.stubEnv(flag, '1');
+      vi.stubEnv(
+        'LUMINOL_CRM_INTAKE_TOKEN',
+        'synthetic-only-token-012345678901234',
+      );
+      getCurrentPublicEvents.mockResolvedValue(events);
+      const response = await POST(
+        createRequest({
+          ...validEnquiry,
+          preferredContact: 'PHONE',
+          phone: '+213555123456',
+          deliveryPreference: 'ONLINE',
+          waitlistSlug: 'short-term-therapies',
+          waitlistRole: 'PRACTITIONER',
+        }),
+      );
+      expect(response.status).toBe(503);
+      expect(await response.json()).toMatchObject({
+        code: 'waitlist_unavailable',
+      });
+      expect(getCurrentPublicEvents).toHaveBeenCalledWith(
+        expect.any(AbortSignal),
+      );
+      expect(response.headers.get('Retry-After')).toBe(
+        events === null ? '30' : null,
+      );
+      expect(storeCrmQueuedEnquiry).not.toHaveBeenCalled();
+      expect(createKeyedEnquiry).not.toHaveBeenCalled();
+      expect(createEnquiry).not.toHaveBeenCalled();
+      expect(scheduleAfter).not.toHaveBeenCalled();
+    },
+  );
 
   it('queues an approved waitlist with verified server context and no parallel staff notification', async () => {
     for (const flag of [

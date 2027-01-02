@@ -139,10 +139,10 @@ function mergePublishedEvents(published: readonly PublishedEvent[]) {
   return [...events.values()];
 }
 
-/** Calendar files represent a current dated commitment, not a cached
- * marketing page. Static source events remain usable only without a CMS.
+/** Current calendar downloads and submission gates require a successful
+ * uncached CMS read when configured. Without a CMS, use the source schedule.
  */
-export async function getCalendarEvents(signal: AbortSignal) {
+export async function getCurrentPublicEvents(signal: AbortSignal) {
   if (signal.aborted) return null;
   if (!getSanityConfig()) return mergePublishedEvents([]);
   const published = await getPublishedEvents(signal, true);

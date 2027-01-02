@@ -1,7 +1,7 @@
 import { serializeICalendar } from '../../../../../lib/icalendar';
 import { hasEventEnded } from '../../../../../lib/events';
 import {
-  getCalendarEvents,
+  getCurrentPublicEvents,
   isEventScheduled,
 } from '../../../../../lib/public-events';
 
@@ -59,7 +59,7 @@ export async function GET(
   const locale = url.searchParams.get('lang');
   const lang = locale === 'fr' || locale === 'ar' ? locale : 'en';
   const signal = AbortSignal.any([request.signal, AbortSignal.timeout(2500)]);
-  const events = await getCalendarEvents(signal);
+  const events = await getCurrentPublicEvents(signal);
   if (events === null) {
     return new Response(copy[lang].unavailable, {
       status: 503,
